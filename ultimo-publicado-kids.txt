@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista Kids
-fecha:    2026-11-26 11:19 UTC
-libro:    ¿A qué sabe la luna? | Michael Grejniec (de la lista aprobada)
+fecha:    2026-11-30 11:15 UTC
+libro:    James y el melocotón gigante | Roald Dahl (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   el libro Kids más reciente (arriba de contenido_kids.json)
