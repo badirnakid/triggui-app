@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista del Director
-fecha:    2026-11-26 12:13 UTC
-libro:    Los hábitos secretos de los genios | Craig Wright (de la lista aprobada)
+fecha:    2026-11-30 12:07 UTC
+libro:    El cisne negro | Nassim Nicholas Taleb (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   lo lleva el correo diario del cartero (Apps Script, de 7 a 8 de la mañana, hora de México)
