@@ -1,8 +1,8 @@
 # 🔬 AUDIT_REPORT — Agente revisor Triggui
 
-**Fecha:** 2026-11-26 · **Modo:** solo sugerencias (nada se implementa solo) · **Hallazgos:** 🔴 2 · 🟠 1 · 🟡 3 · 🟢 21
+**Fecha:** 2026-12-03 · **Modo:** solo sugerencias (nada se implementa solo) · **Hallazgos:** 🔴 2 · 🟠 1 · 🟡 3 · 🟢 21
 
-**Inventario:** 182 libros adultos (47 ediciones) · 137 libros kids (20 ediciones) · cartero V24
+**Inventario:** 184 libros adultos (49 ediciones) · 138 libros kids (21 ediciones) · cartero V24
 
 
 ## Hallazgos
@@ -43,13 +43,13 @@
 - todas las ediciones adultas tienen ≥3 melodías con preview
 - jamás silencio: 0 ediciones mudas (adulto + kids)
 - ninguna edición viva con portada Google zoom=1
-- los 319 libros de ambos catálogos tienen su portada de la app verificada
+- los 322 libros de ambos catálogos tienen su portada de la app verificada
 - todas las ediciones traen 4 colores + 4 textColors
 - todas las ediciones adultas tienen tarjeta_en
 - 0 marcadores de contaminación LLM en frases y tarjetas
 - slugs de edición únicos
 - ninguna portada viva es placeholder (detector por píxeles)
-- activos base completos (index, en, og, og_en, tarjeta, portada) en las 67 ediciones vivas
+- activos base completos (index, en, og, og_en, tarjeta, portada) en las 70 ediciones vivas
 - cada video del catálogo tiene su página y su OG
 - node --check limpio en todos los scripts inline de las ediciones vivas
 - paridad byte a byte public/index.html = public/kids/index.html
@@ -59,7 +59,7 @@
 - triggui.yml: caché de navegadores Playwright (E2 cerrado)
 - triggui.yml: run-name sin texto libre del usuario (S2 cerrado)
 - triggui.yml: el paso de música completa candidatas en cada corrida
-- producción responde 200 en app, kids, /mi, sitio, sala y la última edición (los-habitos-secretos-de-los-genios)
+- producción responde 200 en app, kids, /mi, sitio, sala y la última edición (en-pocas-palabras)
 - cartero vivo (V24)
 
 ## Para el «va» de Badir
