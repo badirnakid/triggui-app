@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista del Director
-fecha:    2026-12-07 12:08 UTC
-libro:    Las cuatro puertas | Jorge Benito (de la lista aprobada)
+fecha:    2026-12-10 12:07 UTC
+libro:    La ciencia del éxito | Napoleon Hill (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   lo lleva el correo diario del cartero (Apps Script, de 7 a 8 de la mañana, hora de México)
