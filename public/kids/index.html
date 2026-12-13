@@ -1155,7 +1155,7 @@ html.keyboard-open #barraFooterLogo {
 #share{ background:linear-gradient(135deg,#ff8a00,#ff3d3d); color:#fff; }
 #like{ background:linear-gradient(135deg, #ff416c, #ff4b2b); color:#fff; }
 #espiral{ background:linear-gradient(135deg, #7b61ff, #30ffe4); color:#fff; }   /* 🌀 v4: la puerta a la espiral (color fijo: no es una accion del libro) */
-html.kids-mode #espiral{ display:none; }   /* la espiral es del catalogo adulto */
+/* 🌀 C843: Kids también tiene su Espiral (la de la familia, en /mi/): el botón se ve en los dos modos */
 </style>
 
 <style id="tarjeta-overlay">
@@ -3383,7 +3383,7 @@ if (btnEspiral) {
         sessionStorage.setItem('triggui_regreso', JSON.stringify({ ruta: location.pathname, idx: __idx, titulo: libro.titulo, libro: libro, portIdx: (typeof portIdx === 'number') ? portIdx : null, dado: __dado, t: Date.now() }));
       }
     } catch (err) {}
-    window.location.href = '/espiral/';
+    window.location.href = (window.TRIGGUI_MODE === 'kids') ? '/mi/?de=kids' : '/espiral/';   // C843: Kids entra a los guardados de la familia (la hélice es de las ediciones de adultos)
   };
 }
 // 🌀 v4.2: si el navegador restauro la pagina por si mismo (cache de paginas), la foto ya no hace falta.

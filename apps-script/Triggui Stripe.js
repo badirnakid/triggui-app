@@ -32,6 +32,8 @@
  * Usa del cartero: SHEET_NAME, UNSUBSCRIBE_COL, DIAG_EMAIL, REMITENTE_DISPLAY_NAME, REMITENTE_REPLY_TO,
  * parseEmailsFromCell, isRowUnsubscribed, enviarTrigguiAUno, recordSend, leerIdiomaFila y sanitizarNombre.
  * Y del módulo de WhatsApp: waHoja_, waColumna_, waLeerPermiso_, waBienvenida_ y waIguales_.
+ * 🌀 C843: al pagar, la clave de la Espiral (espiralAsegurarClave_ y espiralCorreo_ del cartero) va en «Ya eres miembro»,
+ * también para quien no estaba en la hoja; al renovar, quien aún no tenía clave la recibe una vez.
  * ══════════════════════════════════════════════════════════════════════════════════════════ */
 
 const STRIPE_HOJA_EVENTOS = "Stripe eventos";
@@ -110,10 +112,11 @@ function stripeAlta_(d, previos) {
     if (salio) recordSend(sheet, nueva);
     const motivo = (envio && envio.reason) || "sin motivo";
     const waNueva = stripeWa_(sheet, nueva, d.tel, d, "es");
-    return stripeAvisar_({ ok: true, detalle: "nueva fila " + nueva + (salio ? "; bienvenida" : "; sin bienvenida: " + motivo) + (waNueva ? "; " + waNueva : "") },
+    const espNueva = stripeMiembroConEspiral_(sheet, nueva, d.email, partes[0] || "", "es", false);
+    return stripeAvisar_({ ok: true, detalle: "nueva fila " + nueva + (salio ? "; bienvenida" : "; sin bienvenida: " + motivo) + (waNueva ? "; " + waNueva : "") + "; " + espNueva.detalle },
       "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + ". No estaba en la hoja: quedó en la fila " + nueva +
       (salio ? " y le mandé la bienvenida con el libro de la semana." : ". No pude mandarle la bienvenida con el libro de la semana (" +
-        motivo + "); le llega con el envío del lunes.") + otro + (waNueva ? " " + waNueva + "." : ""));
+        motivo + "); le llega con el envío del lunes.") + otro + (waNueva ? " " + waNueva + "." : "") + " " + espNueva.aviso);
   }
 
   const previo = String(data[fila - 1][UNSUBSCRIBE_COL - 1] || "").trim();
@@ -130,16 +133,18 @@ function stripeAlta_(d, previos) {
   if (marca) sheet.getRange(fila, colS).setValue(marca);
   let lang = "es";
   try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
-  const correo = stripeCorreoMiembro_(d.email, String(data[fila - 1][0] || ""), lang);
+  const kidsFila = perfilDeFila_(data[fila - 1], data[0] || []) === "kids";
+  const esp = stripeMiembroConEspiral_(sheet, fila, d.email, String(data[fila - 1][0] || ""), lang, kidsFila);
+  const correo = esp.correo;
   const waPago = stripeWa_(sheet, fila, data[fila - 1][3], d, lang);
   let whatsapp = waPago || "sin permiso de WhatsApp";
   if (!waPago) {
     const colWa = waColumna_(data[0] || [], WA_COL_PERMISO);
     if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], perfilDeFila_(data[fila - 1], data[0] || [])).motivo;
   }
-  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp },
+  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp + "; " + esp.detalle },
     "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + " (fila " + fila + ", antes «" + (previo || "sin estado") + "»)." + otro +
-    (correo ? "" : " No había cuota de correo para su «Ya eres miembro».") + (waPago ? " " + waPago + "." : ""));
+    (correo ? "" : " No había cuota de correo para su «Ya eres miembro».") + (waPago ? " " + waPago + "." : "") + " " + esp.aviso);
 }
 
 /** C823 (13 de diciembre de 2026, go de Badir de las 08:23): el Completo ($149) y el Anual ($1,490) incluyen WhatsApp, y su liga de
@@ -175,17 +180,17 @@ function stripeRenovacion_(d) {
   const quien = d.email || d.cliente;
   if (stripeEsMiembro_(previo)) {
     const es129 = stripeEsEstado_(previo, "SUBSCRIBED_MEMBER_129");
-    if (d.plan === "otro" || (d.plan === "129") === es129) return { ok: true, detalle: "fila " + fila + "; sigue como miembro" };
+    if (d.plan === "otro" || (d.plan === "129") === es129) return { ok: true, detalle: "fila " + fila + "; sigue como miembro" + stripeEspiralSiFalta_(sheet, fila, data) };
     const nuevo = d.plan === "129" ? "SUBSCRIBED_MEMBER_129" : "SUBSCRIBED_MEMBER";
     sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(nuevo + " " + stripeHoy_() + " (cambió de plan en Stripe; era " + previo.slice(0, 60) + ")");
-    return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; cambió a $" + d.plan },
+    return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; cambió a $" + d.plan + stripeEspiralSiFalta_(sheet, fila, data) },
       "Triggui: " + quien + " cambió de plan: ahora es miembro de $" + d.plan + " (fila " + fila + ").");
   }
   if (isRowUnsubscribed(data[fila - 1])) return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; dada de baja del correo" },
     "Triggui: " + quien + " pagó su suscripción, pero se dio de baja del correo (fila " + fila + "). No le cambié nada: decide tú.");
   const estado = d.plan === "129" ? "SUBSCRIBED_MEMBER_129" : "SUBSCRIBED_MEMBER";
   sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(estado + " " + stripeHoy_() + " (renovó en Stripe; era " + previo.slice(0, 60) + ")");
-  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; vuelve a ser miembro" },
+  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; vuelve a ser miembro" + stripeEspiralSiFalta_(sheet, fila, data) },
     "Triggui: " + quien + " pagó su suscripción y no estaba como miembro (fila " + fila + ", «" + (previo || "sin estado") + "»). Ya lo está.");
 }
 
@@ -271,19 +276,45 @@ function stripeFilaPorCliente_(data, colS, cliente) {
 
 function stripeHoy_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"); }
 
-/** «Ya eres miembro»: corto, sin promesas de frecuencia. Devuelve false si no hay cuota de correo. */
-function stripeCorreoMiembro_(email, nombre, lang) {
+/** «Ya eres miembro»: corto, sin promesas de frecuencia, con su Espiral y su clave (C843; espiralCorreo_ del cartero).
+ *  espiral: { clave, pausada, kids }. Devuelve false si no hay cuota de correo. */
+function stripeCorreoMiembro_(email, nombre, lang, espiral) {
   if (MailApp.getRemainingDailyQuota() < 3) return false;
-  const n = sanitizarNombre(nombre);
-  const en = lang === "en";
-  const asunto = en ? "You're a Triggui member" : "Ya eres miembro de Triggui";
-  const texto = en
-    ? (n ? "Hi " + n + "," : "Hi,") + "\n\nYour Triggui subscription is active: your books arrive every week.\n\n" +
-      "If a book lifts your mood, save it in your Spiral: https://app.triggui.com/espiral/\n\nFor anything, just reply to this email.\n\nTriggui"
-    : (n ? "Hola, " + n + ":" : "Hola:") + "\n\nTu suscripción de Triggui ya está activa: tus libros te llegan cada semana.\n\n" +
-      "Si un libro mejora tu ánimo, guárdalo en tu Espiral: https://app.triggui.com/espiral/\n\nPara cualquier cosa, responde este correo.\n\nTriggui";
-  MailApp.sendEmail(email, asunto, texto, { name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
+  const e = espiral || {};
+  const m = espiralCorreo_({ nombre: nombre, lang: lang === "en" ? "en" : "es", kids: !!e.kids, clave: e.clave || "", pausada: !!e.pausada, motivo: "alta" });
+  MailApp.sendEmail(email, m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
   return true;
+}
+
+/** 🌀 C843: al pagar, la fila queda con su clave de la Espiral y le llega «Ya eres miembro» con ella. Si el correo no sale
+ *  (sin cuota), la clave nueva se borra: la manda después espiralClavesEnviar o la siguiente renovación, nunca una clave
+ *  que nadie recibió. Devuelve { correo, detalle, aviso }. */
+function stripeMiembroConEspiral_(sheet, fila, email, nombre, lang, kids) {
+  const r = espiralAsegurarClave_(sheet, fila);
+  const correo = stripeCorreoMiembro_(email, nombre, lang, { clave: r.clave, pausada: r.pausada, kids: kids });
+  if (!correo && r.nueva) sheet.getRange(fila, r.col).setValue("");
+  const detalle = r.pausada ? "Espiral: clave pausada" : (correo ? "Espiral: clave " + (r.nueva ? "nueva" : "que ya tenía") + " en «Ya eres miembro»" : "Espiral: sin cuota");
+  const aviso = r.pausada ? "Su clave de la Espiral está pausada («off:»): su «Ya eres miembro» no la lleva."
+    : (correo ? "Su «Ya eres miembro» lleva su clave de la Espiral" + (r.nueva ? " (nueva)." : " (la que ya tenía).")
+      : "Su clave de la Espiral queda pendiente: la manda espiralClavesEnviar.");
+  return { correo: correo, detalle: detalle, aviso: aviso };
+}
+
+/** 🌀 C843: a un miembro que aún no tiene clave (los de antes de C843), al renovar se le genera y se le manda, una vez.
+ *  Devuelve el pedazo para el detalle del aviso ("" si ya la tenía o está pausada). */
+function stripeEspiralSiFalta_(sheet, fila, data) {
+  const correos = parseEmailsFromCell(data[fila - 1][2]);
+  if (!correos.length) return "";
+  const r = espiralAsegurarClave_(sheet, fila, correos[0]);
+  if (!r.nueva) return "";
+  let lang = "es";
+  try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
+  const kids = perfilDeFila_(data[fila - 1], data[0] || []) === "kids";
+  let ok = false;
+  try { ok = espiralMandar_(correos.join(","), { nombre: correos.length > 1 ? "" : data[fila - 1][0], lang: lang, kids: kids, clave: r.clave, motivo: "clave" }); }
+  catch (e) { ok = false; }
+  if (!ok) { sheet.getRange(fila, r.col).setValue(""); return "; Espiral: sin cuota para su clave (la manda espiralClavesEnviar)"; }
+  return "; Espiral: clave nueva mandada";
 }
 
 /** El aviso a Badir. Si no hay cuota de correo, queda en el registro y en la hoja «Stripe eventos». */

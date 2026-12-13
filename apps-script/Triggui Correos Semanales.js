@@ -577,8 +577,20 @@ function whatsappPromoTopPlain_(rowData, encabezados) {
 // V22 — ESPIRAL PROMO BANNER (gemela del patrón Kids, asiento de honor)
 // Toggleable global con ESPIRAL_PROMO_ENABLED.
 // ═══════════════════════════════════════════════════════════════════════
-function generarEspiralPromoTopHTML(cardWidth, accent) {
+function generarEspiralPromoTopHTML(cardWidth, accent, modo) {
   const A = accent || "#B8862A";
+  // 🌀 C843: a un miembro, su Espiral con «Entrar» (Kids: la de su familia); a quien aún no lo es, la promoción de siempre.
+  const en = (IDIOMA_ENVIO_ACTUAL === "en");
+  const fuerte = function (s) { return `<strong style="font-weight:600;color:${A};">${s}</strong>`; };
+  const miembro = (modo === "miembro" || modo === "miembro_kids");
+  const url = modo === "miembro_kids" ? ESPIRAL_URL_KIDS + "?utm_source=triggui&utm_medium=email&utm_campaign=kids_espiral_miembro"
+    : modo === "miembro" ? ESPIRAL_URL + "?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro" : ESPIRAL_URL_TARGET;
+  const linea = modo === "miembro_kids"
+    ? (en ? fuerte("Your family's Spiral") + ": the stories your kids loved most stay with you." : fuerte("La Espiral de tu familia") + ": los cuentos que más les gustaron se quedan con ustedes.")
+    : modo === "miembro"
+      ? (en ? fuerte("Your Spiral") + ": the books that lifted your mood stay with you." : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.")
+      : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.";
+  const boton = miembro ? (en ? "Open &rarr;" : "Entrar &rarr;") : "Conocer &rarr;";
   return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:8px 12px 10px 12px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
@@ -592,15 +604,15 @@ function generarEspiralPromoTopHTML(cardWidth, accent) {
             letter-spacing:-0.1px;
             margin:0 0 10px 0;
             mso-line-height-rule:exactly;
-          "><strong style="font-weight:600;color:${A};">Tu Espiral</strong> — Los libros que mejoraron tu ánimo, se quedan contigo.</div>
+          ">${linea}</div>
           <!--[if mso]>
-          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${ESPIRAL_URL_TARGET}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
+          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
             <w:anchorlock/>
-            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">Conocer &rarr;</center>
+            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">${boton}</center>
           </v:roundrect>
           <![endif]-->
           <!--[if !mso]><!-->
-          <a href="${ESPIRAL_URL_TARGET}" target="_blank" style="
+          <a href="${url}" target="_blank" style="
             display:inline-block;
             background:${A};
             color:#FFFFFF;
@@ -613,7 +625,7 @@ function generarEspiralPromoTopHTML(cardWidth, accent) {
             letter-spacing:0.04em;
             mso-line-height-rule:exactly;
             line-height:1;
-          ">Conocer &rarr;</a>
+          ">${boton}</a>
           <!--<![endif]-->
         </td></tr>
       </table>
@@ -621,12 +633,308 @@ function generarEspiralPromoTopHTML(cardWidth, accent) {
   </table>`);
 }
 
-const ESPIRAL_PROMO_TOP_PLAIN = "\n────────────────────────────\nNUEVO · TU ESPIRAL\n\nLos libros que mejoraron tu ánimo, se quedan contigo.\n" + ESPIRAL_URL_TARGET + "\n────────────────────────────\n";
+const ESPIRAL_PROMO_TOP_PLAIN = "\n────────────────────────────\nNUEVO · TU ESPIRAL\n\nLos libros que mejoraron tu ánimo se quedan contigo.\n" + ESPIRAL_URL_TARGET + "\n────────────────────────────\n";
 
 function testEspiralBanner() {
   Logger.log(generarEspiralPromoTopHTML(560, "#2864DC"));
   Logger.log(generarKidsPromoTopHTML(560, "#2864DC"));
   Logger.log(ESPIRAL_PROMO_TOP_PLAIN);
+}
+
+// ═════════════════════════════════════════════════════════════════
+// 🌀 C843 · LA ESPIRAL DE CADA MIEMBRO (13 de diciembre de 2026, «ok si… nivel dios», Badir, 14:17)
+// Quien paga (el Completo de $149, el Anual o el de $129; en adultos o en Kids) tiene su Espiral, y su clave de miembro
+// le llega sola: al pagar, en «Ya eres miembro», con su liga mágica (#k=). La bóveda (espiral-script/boveda.js) la busca
+// tal cual, sin mayúsculas cambiadas, en la columna «espiral_clave» de esta hoja.
+//   · Una clave que ya existe jamás se cambia; una que empieza con «off:» está pausada a mano y jamás se toca.
+//   · A los miembros que aún no la tienen: espiralClavesEnsayo() (cuenta y le manda a Badir las muestras; no toca la hoja
+//     ni escribe a nadie más) y espiralClavesEnviar() (de verdad, con el go de Badir).
+//   · Quien la perdió la pide desde la puerta de la Espiral (doPost, action=espiral_reenviar): le llega a su correo,
+//     solo si es miembro; la respuesta es siempre la misma, para no revelar quién es miembro.
+// ═════════════════════════════════════════════════════════════════
+const ESPIRAL_CLAVE_HEADER = "espiral_clave";
+const ESPIRAL_ALFABETO = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";   // 32 signos, sin 0/O ni 1/I: 5 bits exactos por signo
+const ESPIRAL_LARGO = 10;                                        // 50 bits al azar
+const ESPIRAL_URL = "https://app.triggui.com/espiral/";                 // adultos: la hélice de sus ediciones (y su cuarto de guardados)
+const ESPIRAL_URL_KIDS = "https://app.triggui.com/mi/";                 // Kids: los guardados de la familia (la hélice es de las ediciones de adultos)
+const ESPIRAL_REENVIO_ESPERA_S = 600;                            // una clave por correo cada 10 minutos
+const ESPIRAL_REENVIO_TOPE_HORA = 30;                            // y no más de 30 por hora en total
+
+/** La columna «espiral_clave» (1-based), escrita exactamente como la busca la bóveda. Con crear, si falta, nace en la
+ *  primera columna libre (jamás pisa datos). Sin crear y sin columna: 0. */
+function espiralColumna_(sheet, encabezados, crear) {
+  const enc = encabezados || [];
+  for (let j = 0; j < enc.length; j++) if (String(enc[j] == null ? "" : enc[j]).trim() === ESPIRAL_CLAVE_HEADER) return j + 1;
+  if (!crear) return 0;
+  const nueva = Math.max(enc.length, sheet.getLastColumn()) + 1;
+  sheet.getRange(1, nueva).setValue(ESPIRAL_CLAVE_HEADER);
+  return nueva;
+}
+
+/** Una clave nueva: 10 signos del alfabeto, con 50 bits de SHA-256 sobre dos UUID v4 (el azar seguro de Apps Script). */
+function espiralClaveNueva_() {
+  const d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    Utilities.getUuid() + "·" + Utilities.getUuid() + "·" + Date.now(), Utilities.Charset.UTF_8);
+  let acumulado = 0, bits = 0, i = 0, out = "";
+  while (out.length < ESPIRAL_LARGO) {
+    acumulado = ((acumulado << 8) | (d[i++] & 0xff)) & 0xffff;   // 16 bits bastan: nunca quedan más de 12 pendientes
+    bits += 8;
+    while (bits >= 5 && out.length < ESPIRAL_LARGO) { bits -= 5; out += ESPIRAL_ALFABETO.charAt((acumulado >> bits) & 31); }
+  }
+  return out;
+}
+
+/** El estado de una celda de clave: { clave, pausada }. */
+function espiralLeerCelda_(valor) {
+  const v = String(valor == null ? "" : valor).trim();
+  if (v.indexOf("off:") === 0) return { clave: "", pausada: true };
+  return { clave: v, pausada: false };
+}
+
+/** Le asegura su clave a la fila (1-based): la que ya tiene, o una nueva y única. Escribe la celda como texto (una clave
+ *  de puros números no se vuelve número). Con «correo», antes de escribir confirma que la fila sigue siendo de ese correo
+ *  (el envío semanal borra filas repetidas y las demás se recorren); si ya no, no toca nada y devuelve movida: true.
+ *  Devuelve { clave, nueva, pausada, col, movida }. */
+function espiralAsegurarClave_(sheet, fila, correo) {
+  if (correo) {
+    const actual = parseEmailsFromCell(sheet.getRange(fila, 3).getValue()).map(function (e) { return String(e).toLowerCase(); });
+    if (actual.indexOf(String(correo).trim().toLowerCase()) === -1) return { clave: "", nueva: false, pausada: false, col: 0, movida: true };
+  }
+  const ultima = Math.max(1, sheet.getLastColumn());
+  const enc = sheet.getRange(1, 1, 1, ultima).getValues()[0];
+  const col = espiralColumna_(sheet, enc, true);
+  const celda = espiralLeerCelda_(sheet.getRange(fila, col).getValue());
+  if (celda.pausada) return { clave: "", nueva: false, pausada: true, col: col, movida: false };
+  if (celda.clave) return { clave: celda.clave, nueva: false, pausada: false, col: col, movida: false };
+  const usadas = {};
+  const n = sheet.getLastRow();
+  if (n >= 2) sheet.getRange(2, col, n - 1, 1).getValues().forEach(function (r) {
+    const v = String(r[0] == null ? "" : r[0]).trim().replace(/^off:/, "").toUpperCase();   // sin distinguir mayúsculas:
+    if (v) usadas[v] = true;                                                                // la puerta también prueba así
+  });
+  let clave = espiralClaveNueva_();
+  for (let k = 0; k < 8 && usadas[clave]; k++) clave = espiralClaveNueva_();
+  if (usadas[clave]) throw new Error("Espiral: no pude generar una clave única");
+  const r = sheet.getRange(fila, col);
+  try { r.setNumberFormat("@"); } catch (e) {}
+  r.setValue(clave);
+  return { clave: clave, nueva: true, pausada: false, col: col, movida: false };
+}
+
+/** ¿La fila es de un miembro al que se le escribe? (de $149, Anual o $129; sin baja del correo) */
+function espiralEsMiembro_(rowData) {
+  return !!rowData && isRowSubscribedMember(rowData) && !isRowUnsubscribed(rowData);
+}
+
+/** 🌀 Qué Espiral lleva el correo de una fila: «miembro» o «miembro_kids» (la suya, con «Entrar»), «promo» (la de
+ *  siempre, para adultos que aún no son miembros) o "" (Kids sin ser miembro: la Espiral se vende en la página de adultos). */
+function espiralModoCorreo_(rowData, kids) {
+  if (!ESPIRAL_PROMO_ENABLED) return "";
+  if (espiralEsMiembro_(rowData)) return kids ? "miembro_kids" : "miembro";
+  return kids ? "" : "promo";
+}
+
+/** El correo de la Espiral, en texto y en HTML, en el idioma de la fila y con las palabras de su perfil.
+ *  op: { nombre, lang: "es"|"en", kids, clave, pausada, motivo: "alta"|"clave", muestra }
+ *    alta  → «Ya eres miembro» (al pagar): la suscripción activa y, si hay clave, la Espiral con su liga y su clave.
+ *    clave → la Espiral y su clave, para quien ya era miembro (sin clave aún, la que se pidió de nuevo o al renovar). */
+function espiralCorreo_(op) {
+  const n = sanitizarNombre(op.nombre || "");
+  const en = op.lang === "en";
+  const kids = !!op.kids;
+  const clave = op.pausada ? "" : String(op.clave || "");
+  // En las muestras del ensayo la liga no lleva la clave de ejemplo: abrirla le cambiaría a Badir la suya en ese teléfono.
+  const liga = clave ? (kids ? ESPIRAL_URL_KIDS : ESPIRAL_URL) + (op.muestra ? "" : "#k=" + encodeURIComponent(clave)) : "";
+  const alta = op.motivo === "alta";
+  const T = en ? {
+    asunto: alta ? "You're a Triggui member" : (kids ? "Your family's Triggui Spiral: your member key" : "Your Triggui Spiral: your member key"),
+    hola: n ? "Hi " + n + "," : "Hi,",
+    activa: kids ? "Your Triggui subscription is active: Triggui Kids stories arrive every week." : "Your Triggui subscription is active: your books arrive every week.",
+    espiral: kids
+      ? (alta ? "And your family's Spiral is now yours: " : "As a Triggui member, your family's Spiral is yours: ") + "the stories your kids love most stay there. When one is a hit, save it with 😍 in the Kids app."
+      : (alta ? "And your Spiral is now yours: " : "As a Triggui member, your Spiral is yours: ") + "the books that lift your mood stay there. When one moves you, save it with 😍 in the app.",
+    entra: kids ? "Open your family's Spiral" : "Open your Spiral",
+    boton: kids ? "Open our Spiral" : "Open my Spiral",
+    clave: "Your member key",
+    guarda: kids ? "Keep it: it opens your family's Spiral from any phone or computer." : "Keep it: it opens your Spiral from any phone or computer.",
+    pie: "For anything, just reply to this email."
+  } : {
+    asunto: alta ? "Ya eres miembro de Triggui" : (kids ? "La Espiral de tu familia en Triggui: tu clave de miembro" : "Tu Espiral de Triggui: tu clave de miembro"),
+    hola: n ? "Hola, " + n + ":" : "Hola:",
+    activa: kids ? "Tu suscripción de Triggui ya está activa: los cuentos de Triggui Kids les llegan cada semana." : "Tu suscripción de Triggui ya está activa: tus libros te llegan cada semana.",
+    espiral: kids
+      ? (alta ? "Y la Espiral de tu familia ya es tuya: " : "Como miembro de Triggui, la Espiral de tu familia es tuya: ") + "ahí se quedan los cuentos que más les gustan a tus niños. Cuando uno les encante, guárdalo con 😍 en la app de Kids."
+      : (alta ? "Y tu Espiral ya es tuya: " : "Como miembro de Triggui, tu Espiral es tuya: ") + "ahí se quedan los libros que mejoran tu ánimo. Cuando uno te mueva, guárdalo con 😍 en la app.",
+    entra: kids ? "Entra a la Espiral de tu familia" : "Entra a tu Espiral",
+    boton: kids ? "Entrar a nuestra Espiral" : "Entrar a mi Espiral",
+    clave: "Tu clave de miembro",
+    guarda: "Guárdala: con ella entras desde cualquier teléfono o computadora.",
+    pie: "Para cualquier cosa, responde este correo."
+  };
+  const partes = [T.hola, ""];
+  if (alta) partes.push(T.activa, "");
+  if (clave) partes.push(T.espiral, "", T.entra + ": " + liga, T.clave + ": " + clave, T.guarda, "");
+  partes.push(T.pie, "", "Triggui");
+  const texto = partes.join("\n");
+
+  const c = TRIGGUI_STYLE_CONFIG;
+  const W = c.cardWidth || 520;
+  const sans = "'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
+  const serif = "'Noto Serif Display',Georgia,'Times New Roman',serif";
+  const esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  const p = function (t, extra) { return '<p style="margin:0 0 14px 0;font-family:' + serif + ';font-size:16px;line-height:1.55;color:#1A1A1A;' + (extra || "") + '">' + esc(t) + "</p>"; };
+  let cuerpo = p(T.hola);
+  if (alta) cuerpo += p(T.activa);
+  if (clave) {
+    cuerpo += p(T.espiral) +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px 0;"><tr><td align="center" bgcolor="#7B61FF" style="border-radius:8px;">' +
+      '<a href="' + esc(liga) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-family:' + sans + ';font-size:14px;font-weight:600;letter-spacing:0.02em;color:#FFFFFF;text-decoration:none;border-radius:8px;background:#7B61FF;">🌀 ' + esc(T.boton) + ' &rarr;</a>' +
+      "</td></tr></table>" +
+      '<p style="margin:0 0 6px 0;font-family:' + sans + ';font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;">' + esc(T.clave) + "</p>" +
+      '<p style="margin:0 0 8px 0;"><span style="display:inline-block;padding:8px 14px;border:1px solid #E5E7EB;border-radius:8px;background:#FAFAFA;font-family:\'SFMono-Regular\',Menlo,Consolas,monospace;font-size:20px;letter-spacing:0.16em;color:#1A1A1A;">' + esc(clave) + "</span></p>" +
+      p(T.guarda, "font-size:14px;color:#4B5563;");
+  }
+  cuerpo += p(T.pie, "font-size:14px;color:#4B5563;") +
+    '<p style="margin:18px 0 0 0;font-family:' + sans + ';font-size:13px;font-weight:600;letter-spacing:0.04em;color:#1A1A1A;">Triggui</p>';
+  const html = '<!DOCTYPE html><html lang="' + (en ? "en" : "es") + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:' + (c.background || "#ffffff") + ';">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:' + W + 'px;"><tr><td style="text-align:left;">' +
+    cuerpo + "</td></tr></table></td></tr></table></body></html>";
+  return { asunto: T.asunto, texto: texto, html: html };
+}
+
+/** Manda el correo de la Espiral a uno o varios correos (separados por coma). Devuelve false si no hay cuota. */
+function espiralMandar_(para, op) {
+  const destinos = String(para || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  if (!destinos.length) return false;
+  if (MailApp.getRemainingDailyQuota() < destinos.length + 2) return false;
+  const m = espiralCorreo_(op);
+  MailApp.sendEmail(destinos.join(","), m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
+  return true;
+}
+
+/** 🌀 Ensayo: cuenta a los miembros con y sin clave y le manda a Badir las cuatro muestras del correo (adultos y Kids, en
+ *  español y en inglés) con una clave de ejemplo. No toca la hoja ni le escribe a ningún miembro. */
+function espiralClavesEnsayo() { return espiralClavesMiembros_(false); }
+
+/** 🌀 De verdad (solo con el go de Badir): a cada miembro sin clave le genera la suya y le manda su correo de la Espiral.
+ *  Se puede correr dos veces: quien ya tiene clave no recibe nada. Si se acaba la cuota, lo que falta va en la siguiente. */
+function espiralClavesEnviar() { return espiralClavesMiembros_(true); }
+
+function espiralClavesMiembros_(enviar) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  if (!sheet) throw new Error("No encuentro la hoja «" + SHEET_NAME + "».");
+  const data = sheet.getDataRange().getValues();
+  const enc = data[0] || [];
+  const col = espiralColumna_(sheet, enc, false);
+  const cuenta = { miembros: 0, conClave: 0, pausadas: 0, sinClave: 0, sinCorreo: 0, mandados: 0, pendientes: 0, porTipo: {} };
+  const sinClave = [];
+  for (let i = 1; i < data.length; i++) {
+    const fila = data[i];
+    if (!espiralEsMiembro_(fila)) continue;
+    cuenta.miembros++;
+    const celda = espiralLeerCelda_(col ? fila[col - 1] : "");
+    if (celda.pausada) { cuenta.pausadas++; continue; }
+    if (celda.clave) { cuenta.conClave++; continue; }
+    const correos = parseEmailsFromCell(fila[2]);
+    if (!correos.length) { cuenta.sinCorreo++; continue; }
+    cuenta.sinClave++;
+    const kids = perfilDeFila_(fila, enc) === "kids";
+    let lang = "es";
+    try { lang = leerIdiomaFila(sheet, i + 1) || "es"; } catch (e) {}
+    const tipo = (kids ? "Kids" : "adultos") + " · " + (lang === "en" ? "inglés" : "español");
+    cuenta.porTipo[tipo] = (cuenta.porTipo[tipo] || 0) + 1;
+    sinClave.push({ fila: i + 1, correos: correos, nombre: correos.length > 1 ? "" : fila[0], kids: kids, lang: lang });
+  }
+  if (!enviar) {
+    const cuotaTras = MailApp.getRemainingDailyQuota() - 5;   // el resumen y las cuatro muestras
+    const resumen = "Ensayo de la Espiral (C843), sin tocar la hoja ni escribirle a ningún miembro.\n\n" +
+      "Miembros: " + cuenta.miembros + ". Con clave: " + cuenta.conClave + ". Pausadas («off:»): " + cuenta.pausadas +
+      ". Sin clave: " + cuenta.sinClave + ". Sin correo válido: " + cuenta.sinCorreo + ".\n" +
+      "Sin clave, por perfil e idioma: " + (Object.keys(cuenta.porTipo).map(function (k) { return k + ": " + cuenta.porTipo[k]; }).join(" · ") || "ninguno") +
+      ".\n\nCuota de correo que queda hoy, ya sin los cinco correos de este ensayo: " + cuotaTras + " (cada miembro usa uno por cada correo de su celda)." +
+      "\n\nTe llegan aparte las cuatro muestras, con una clave de ejemplo. Su botón abre la Espiral sin clave, para no cambiarte la tuya en ese teléfono; en los correos de verdad lleva la de cada miembro. Si se ven bien, «espiralClavesEnviar» les manda a esos " +
+      cuenta.sinClave + " miembros su clave.";
+    MailApp.sendEmail(DIAG_EMAIL, "🌀 Ensayo de la Espiral: " + cuenta.sinClave + " miembros sin clave", resumen);
+    [[false, "es"], [true, "es"], [false, "en"], [true, "en"]].forEach(function (v) {
+      const m = espiralCorreo_({ nombre: "Badir", lang: v[1], kids: v[0], clave: "EJEMPLO234", motivo: "clave", muestra: true });
+      MailApp.sendEmail(DIAG_EMAIL, "[Muestra] " + m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
+    });
+    Logger.log(resumen);
+    return cuenta;
+  }
+  // De verdad. El candado se toma por fila (lo que tarda escribir una celda), no por toda la corrida: así el formulario, el
+  // puente de Stripe y la puerta no esperan mientras salen los correos. Cada clave se escribe solo si la fila sigue siendo
+  // de ese miembro, y la que no se pudo mandar se borra (solo si sigue siendo la misma).
+  const lock = LockService.getScriptLock();
+  const inicio = Date.now();
+  for (let k = 0; k < sinClave.length; k++) {
+    const s = sinClave[k];
+    // Se detiene limpia antes del límite de 6 minutos de Apps Script, o sin cuota: lo que falte va en la siguiente corrida.
+    if (MailApp.getRemainingDailyQuota() < s.correos.length + 3 || Date.now() - inicio > 270000) { cuenta.pendientes += sinClave.length - k; break; }
+    let r;
+    try { lock.waitLock(30000); } catch (e) { cuenta.pendientes += sinClave.length - k; break; }
+    try { r = espiralAsegurarClave_(sheet, s.fila, s.correos[0]); } finally { lock.releaseLock(); }
+    if (r.movida) { cuenta.pendientes++; continue; }
+    if (!r.nueva || !r.clave) continue;
+    let salio = false;
+    try { salio = espiralMandar_(s.correos.join(","), { nombre: s.nombre, lang: s.lang, kids: s.kids, clave: r.clave, motivo: "clave" }); }
+    catch (e) { Logger.log("Espiral: fila " + s.fila + " sin correo: " + (e && e.message)); }
+    if (salio) { cuenta.mandados++; continue; }
+    let conCandado = true;
+    try { lock.waitLock(60000); } catch (e) { conCandado = false; }   // sin candado igual se borra: solo si sigue siendo la misma
+    try {
+      const c = sheet.getRange(s.fila, r.col);
+      if (String(c.getValue() == null ? "" : c.getValue()).trim() === r.clave) c.setValue("");   // sin correo no hay clave
+    } finally { if (conCandado) lock.releaseLock(); }
+    cuenta.pendientes++;
+  }
+  const fin = "La Espiral (C843): a " + cuenta.mandados + " miembros les llegó su clave." +
+    (cuenta.pendientes ? " Quedan " + cuenta.pendientes + " para la siguiente corrida (por la cuota de correo, el tiempo o porque su fila se movió)." : " No queda ninguno sin clave.") +
+    " Ya la tenían " + cuenta.conClave + "; pausadas: " + cuenta.pausadas + ".";
+  MailApp.sendEmail(DIAG_EMAIL, "🌀 La Espiral: " + cuenta.mandados + " claves mandadas", fin);
+  Logger.log(fin);
+  return cuenta;
+}
+
+/** doPost(action=espiral_reenviar): la puerta de la Espiral pide la clave para un correo. Si es de un miembro, le llega su
+ *  clave (o una nueva, si no tenía); si no, nada. La respuesta es siempre { ok: true }: no revela quién es miembro.
+ *  Antibot: «website» vacío y al menos 2 segundos con la página abierta («dt», medidos con el reloj del propio teléfono:
+ *  así un reloj adelantado no deja sin su clave a un miembro, como pasaría comparando «t0» con el reloj de Google). */
+function espiralReenviar_(p) {
+  const email = String((p && p.email) || "").trim().toLowerCase();
+  if (String((p && p.website) || "")) return { ok: true };
+  const dt = parseInt(String((p && p.dt) || ""), 10);
+  if (!(dt >= 2000)) return { ok: true };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return { ok: false, error: "correo" };
+  const cache = CacheService.getScriptCache();
+  const huella = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email, Utilities.Charset.UTF_8)
+    .slice(0, 8).map(function (b) { return ("0" + (b & 0xff).toString(16)).slice(-2); }).join("");
+  if (cache.get("espiral_reenvio_" + huella)) return { ok: true };
+  const hora = "espiral_reenvio_hora_" + Utilities.formatDate(new Date(), "UTC", "yyyyMMddHH");
+  const enLaHora = parseInt(cache.get(hora) || "0", 10);
+  if (enLaHora >= ESPIRAL_REENVIO_TOPE_HORA) { Logger.log("Espiral: tope de reenvíos en esta hora"); return { ok: true }; }
+  cache.put(hora, String(enLaHora + 1), 3600);
+  cache.put("espiral_reenvio_" + huella, "1", ESPIRAL_REENVIO_ESPERA_S);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  if (!sheet) return { ok: true };
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (!parseEmailsFromCell(data[i][2]).some(function (e) { return String(e).toLowerCase() === email; })) continue;
+    if (!espiralEsMiembro_(data[i])) return { ok: true };
+    const r = espiralAsegurarClave_(sheet, i + 1, email);
+    if (!r.clave) return { ok: true };
+    let lang = "es";
+    try { lang = leerIdiomaFila(sheet, i + 1) || "es"; } catch (e) {}
+    const kids = perfilDeFila_(data[i], data[0] || []) === "kids";
+    let salio = false;
+    try { salio = espiralMandar_(email, { nombre: parseEmailsFromCell(data[i][2]).length > 1 ? "" : data[i][0], lang: lang, kids: kids, clave: r.clave, motivo: "clave" }); }
+    catch (e) { Logger.log("Espiral: no salió la clave pedida desde la puerta: " + (e && e.message)); }
+    if (!salio && r.nueva) { try { sheet.getRange(i + 1, r.col).setValue(""); } catch (e) {} }   // sin correo no hay clave nueva
+    return { ok: true };
+  }
+  return { ok: true };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -651,7 +959,7 @@ function generarKidsPromoTopHTML(cardWidth, accent) {
             letter-spacing:-0.1px;
             margin:0 0 10px 0;
             mso-line-height-rule:exactly;
-          "><strong style="font-weight:600;color:${A};">Triggui Kids</strong> — Un valor en 30 segundos para los niños.</div>
+          "><strong style="font-weight:600;color:${A};">Triggui Kids</strong>: un valor en 30 segundos para los niños.</div>
           <!--[if mso]>
           <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${KIDS_URL_TARGET}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
             <w:anchorlock/>
@@ -3103,7 +3411,9 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
         const _accCorreo = (typeof tarjeta !== "undefined" && tarjeta && tarjeta.style && tarjeta.style.accent) || "";
         // V22 — ESPIRAL PROMO (asiento de honor)
         // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve (como la promoción de Kids en el de adultos)
-        const espiralTopHTML = (ESPIRAL_PROMO_ENABLED && !kidsEnvio) ? generarEspiralPromoTopHTML(c.cardWidth, _accCorreo) : "";
+        // C843: la Espiral según quién es: miembro (adultos o Kids), promoción a adultos que aún no lo son, nada a Kids sin serlo
+        const _modoEsp = espiralModoCorreo_(rowData, kidsEnvio);
+        const espiralTopHTML = _modoEsp ? generarEspiralPromoTopHTML(c.cardWidth, _accCorreo, _modoEsp) : "";
         // V20: KIDS PROMO si KIDS_PROMO_ENABLED; C477: no en el correo Kids
         const kidsTopHTML = (KIDS_PROMO_ENABLED && !kidsEnvio) ? generarKidsPromoTopHTML(c.cardWidth, _accCorreo) : "";
         const kidsTopPlain = (KIDS_PROMO_ENABLED && !kidsEnvio) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
@@ -3312,6 +3622,12 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // ─── 🌀 C843: la puerta de la Espiral pide la clave de un miembro (siempre la misma respuesta) ───
+    if (action === "espiral_reenviar") {
+      return ContentService.createTextOutput(JSON.stringify(espiralReenviar_(params)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // ─── Stripe: el puente desde triggui.com/api/stripe (altas, renovaciones, bajas y cobros fallidos; con su clave) ───
     if (action === "stripe_puente") {
       return ContentService.createTextOutput(JSON.stringify(stripePuente_(params)))
@@ -3345,10 +3661,16 @@ function doPost(e) {
     // PORTON ANTIBOT V2: honeypot lleno, sin t0, o envio <3s = maquina.
     // Senuelo identico al "new" real (nombre capitalizado incluido):
     // el bot recibe exactamente lo que recibe un humano. Cero escritura.
+    // C844: los 3 segundos se miden con «dt», el tiempo con la página abierta medido con el reloj del propio teléfono.
+    // «t0» comparaba dos relojes (el del teléfono y el de Google) y rechazaba en silencio a quien tiene el suyo
+    // adelantado. Sin «dt» (una página vieja en la caché), se mide como antes; y sin «t0» sigue siendo máquina.
     const hpWeb = params.website || "";
     const t0Bot = parseInt(params.t0 || "0", 10);
-    if (hpWeb || !t0Bot || (Date.now() - t0Bot) < 3000) {
-      Logger.log("🚪 PORTON: rechazo silencioso — hp:" + (hpWeb ? "1" : "0") + " t0:" + t0Bot);
+    const dtTxt = String(params.dt == null ? "" : params.dt).trim();
+    const dtBot = /^\d{1,9}$/.test(dtTxt) ? parseInt(dtTxt, 10) : -1;
+    const muyRapido = dtBot >= 0 ? dtBot < 3000 : (Date.now() - t0Bot) < 3000;
+    if (hpWeb || !t0Bot || muyRapido) {
+      Logger.log("🚪 PORTON: rechazo silencioso — hp:" + (hpWeb ? "1" : "0") + " t0:" + t0Bot + " dt:" + (dtBot >= 0 ? dtBot : "no"));
       return ContentService.createTextOutput(JSON.stringify({
         result: "new",
         first_name: sanitizarNombre(params.first_name) || ""
@@ -4305,7 +4627,9 @@ function sendToRow(row, batchInfo) {
     const _accFila = (libroFila && libroFila.tarjeta && libroFila.tarjeta.style && libroFila.tarjeta.style.accent) || "";
     // V22 — ESPIRAL PROMO por fila (asiento de honor)
     // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve
-    const espiralTopHTMLFila = (ESPIRAL_PROMO_ENABLED && !kidsFila) ? generarEspiralPromoTopHTML(cFila.cardWidth, _accFila) : "";
+    // C843: la Espiral según quién es: miembro (adultos o Kids), promoción a adultos que aún no lo son, nada a Kids sin serlo
+    const _modoEspFila = espiralModoCorreo_(data[i], kidsFila);
+    const espiralTopHTMLFila = _modoEspFila ? generarEspiralPromoTopHTML(cFila.cardWidth, _accFila, _modoEspFila) : "";
     // V20: KIDS PROMO banner por fila (si KIDS_PROMO_ENABLED); C477: no en el correo Kids
     const kidsTopHTMLFila = (KIDS_PROMO_ENABLED && !kidsFila) ? generarKidsPromoTopHTML(cFila.cardWidth, _accFila) : "";
     const kidsTopPlainFila = (KIDS_PROMO_ENABLED && !kidsFila) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
@@ -5339,10 +5663,10 @@ const DIC_CASCARA_EN = [
   ["Una tarjeta como esta en el momento exacto que mejore un poco tu ánimo.", "A card like this one, at the exact moment it lifts your mood a little."],
   ["ALGO NUEVO", "SOMETHING NEW"],
   ["CONOCE TRIGGUI KIDS", "MEET TRIGGUI KIDS"],
-  ["— Un valor en 30 segundos para los niños.", "— One value in 30 seconds, for children."],
+  [": un valor en 30 segundos para los niños.", ": one value in 30 seconds, for children."],
   ["Un valor en 30 segundos para los niños.", "One value in 30 seconds, for children."],
-  ["— Los libros que mejoraron tu ánimo, se quedan contigo.", "— The books that lifted your mood stay with you."],
-  ["Los libros que mejoraron tu ánimo, se quedan contigo.", "The books that lifted your mood stay with you."],
+  [": los libros que mejoraron tu ánimo se quedan contigo.", ": the books that lifted your mood stay with you."],
+  ["Los libros que mejoraron tu ánimo se quedan contigo.", "The books that lifted your mood stay with you."],
   ["Tu Espiral", "Your Spiral"],
   ["TU ESPIRAL", "YOUR SPIRAL"],
   ["Conocer &rarr;", "See it &rarr;"],
@@ -5450,10 +5774,10 @@ function rutaDiagnostico(params) {
     /* 🕵️ Cazador de restos: en modo EN, ninguna de estas cadenas debe existir. */
     if (IDIOMA_ENVIO_ACTUAL === "en") {
       var marcasES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer &rarr;", "Conocer →",
-        "Cancelar suscripción", "Tu Espiral", "Recibe también", "Un valor en 30 segundos",
+        "Cancelar suscripción", "Tu Espiral", "Recibe también", "valor en 30 segundos",
         "o por WhatsApp al", "$129/mes", "$149/mes", "días de tus dos libros",
         "Te comparto estas tarjetas", "chispas de lectura", "suscríbete", "ALGO NUEVO",
-        "Los libros que mejoraron tu ánimo"];
+        "libros que mejoraron tu ánimo"];
       var restos = [];
       for (var z = 0; z < marcasES.length; z++) if (h.indexOf(marcasES[z]) >= 0) restos.push(marcasES[z]);
       out.restosEspanol = restos;
@@ -5472,7 +5796,7 @@ function rutaDiagnostico(params) {
           .replace(/\{\{GREETING_BLOCK\}\}/g, generarSaludoHTML(nombre, c2.sans, c2.background, c2.cardWidth))
           .replace(/\{\{MEDIOS_TOP\}\}/g, generarMediosTopHTML(pm.libro, c2.cardWidth, IDIOMA_ENVIO_ACTUAL, semillaMedios_(DIAG_EMAIL, pm.libro)))
           .replace(/\{\{TRIAL_BANNER_TOP\}\}/g, generarTrialBannerTopHTML(data[fila - 1], c2.sans, c2.background, c2.cardWidth))
-          .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, (ESPIRAL_PROMO_ENABLED && PERFIL_ENVIO_ACTUAL !== "kids") ? generarEspiralPromoTopHTML(c2.cardWidth, acc2) : "")
+          .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, espiralModoCorreo_(data[fila - 1], PERFIL_ENVIO_ACTUAL === "kids") ? generarEspiralPromoTopHTML(c2.cardWidth, acc2, espiralModoCorreo_(data[fila - 1], PERFIL_ENVIO_ACTUAL === "kids")) : "")
           .replace(/\{\{KIDS_PROMO_BOTTOM\}\}/g, (KIDS_PROMO_ENABLED && PERFIL_ENVIO_ACTUAL !== "kids") ? generarKidsPromoTopHTML(c2.cardWidth, acc2) : "")
           .replace(/\{\{WHATSAPP_PROMO_TOP\}\}/g, generarWhatsAppPromoTopHTML(c2.cardWidth))
           .replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(c2.cardWidth, acc2))
@@ -5481,7 +5805,7 @@ function rutaDiagnostico(params) {
         var restos2 = [];
         if (IDIOMA_ENVIO_ACTUAL === "en") {
           var mES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer →", "Cancelar suscripción",
-                     "Tu Espiral", "Recibe también", "Un valor en 30 segundos", "$129/mes", "suscríbete"];
+                     "Tu Espiral", "Recibe también", "valor en 30 segundos", "$129/mes", "suscríbete", "libros que mejoraron tu ánimo"];
           for (var w = 0; w < mES.length; w++) if (hm.indexOf(mES[w]) >= 0) restos2.push(mES[w]);
         }
         out.masivo = {
