@@ -81,7 +81,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/baby-elephant-walk/254979185?i=254979664&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
-  <div class="foot"><span class="sem">Triggui · <b id="footLibro">Si le das una Galletita a un Raton</b></span></div>
+  <div class="foot"><span class="sem">Triggui · <b id="footLibro">Si le das una galletita a un ratón</b></span></div>
 </main>
 <script>
 (function(){
@@ -101,7 +101,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   var arrancando=false;
   function play(){if(fade){clearInterval(fade);fade=null;}au.volume=1;arrancando=true;kick.textContent=en?'🎧 Loading…':'🎧 Cargando…';
     return au.play().then(function(){arrancando=false;ui(true);hint.textContent='';if(!sono){sono=true;try{gtag('event','musica_play',{contexto:'pieza',slug:"si-le-das-una-galletita-a-un-raton",cancion:cur.cancion,artista:cur.artista,indice:idx});}catch(e){}}
-    try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:cur.cancion,artist:cur.artista,album:"Si le das una Galletita a un Raton",artwork:cur.art?[{src:cur.art,sizes:'600x600',type:'image/jpeg'}]:[]});}}catch(e){}}).catch(function(){arrancando=false;ui(false);});}
+    try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:cur.cancion,artist:cur.artista,album:"Si le das una galletita a un ratón",artwork:cur.art?[{src:cur.art,sizes:'600x600',type:'image/jpeg'}]:[]});}}catch(e){}}).catch(function(){arrancando=false;ui(false);});}
   au.addEventListener('playing',function(){arrancando=false;ui(true);});
   function toggle(){if(arrancando)return;if(au.paused){pausado=false;play();}else{pausado=true;au.pause();ui(false);hint.textContent=T.p;}}
   $('vin').addEventListener('click',function(ev){ev.stopPropagation();toggle();});
