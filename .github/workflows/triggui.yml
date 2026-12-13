@@ -1513,6 +1513,10 @@ jobs:
           # 🌒 v3.7 FASE 7B: commit kids-aware
           if [ "$CATALOG_MODE" = "kids" ]; then
             [ -d public/kids/t ] && git add public/kids/t/ || true
+            # 🎲 La edición Kids también entra a la lista del dado y al mapa del sitio, que build-editions.py ya escribió
+            # (C843, 13 dic 2026: «Orejas de mariposa» quedó fuera de los dos porque este paso solo los subía con adultos).
+            [ -f public/t/ediciones.json ] && git add public/t/ediciones.json || true
+            [ -f public/sitemap.xml ] && git add public/sitemap.xml || true
           else
             [ -d public/t ] && git add public/t/ || true
             [ -f public/sitemap.xml ] && git add public/sitemap.xml || true
