@@ -39,8 +39,12 @@ on:
   # CRON SCHEDULES — descomenta UNA línea para activar automatización
   # ───────────────────────────────────────────────────────────────────────
   schedule:
-    - cron: '0 11 * * 1,4'        # LUNES y JUEVES, 5 AM hora de México: la lista Kids (C477): solo títulos aprobados, el primero que se consiga
-    - cron: '0 12 * * 1,4'        # LUNES y JUEVES, 6 AM hora de México: la lista del Director (adultos): solo títulos aprobados, el primero que se consiga
+    - cron: '17 22 * * 0,3'       # DOMINGO y MIÉRCOLES, 16:17 hora de México: la lista Kids (C477): solo títulos aprobados, el primero que se consiga
+    - cron: '17 23 * * 0,3'       # DOMINGO y MIÉRCOLES, 17:17 hora de México: la lista del Director (adultos): solo títulos aprobados, el primero que se consiga
+  # 🌒 La víspera (C831, Badir, 13 de diciembre de 2026): la edición del lunes sale el domingo en la tarde y la del jueves,
+  # el miércoles, para que Badir la vea y pueda cambiarla con 🎬 antes de que salga el correo de las 7. El texto se
+  # escribe para el lunes o el jueves a las 7 (TRIGGUI_CRONO_PARA, de scripts/lista-semanal.py). Estos dos crones
+  # y CRON_KIDS / CRON_ADULTOS de ese script se cambian juntos: el script reconoce el catálogo por el texto del cron.
   # Dos ediciones por semana en cada catálogo (Badir, 17 de noviembre de 2026): la del jueves la lleva el correo diario
   # del cartero a quien tiene tope de 2 por semana (miembros de $149, Anual y prueba), siempre que el activador de
   # enviarTrigguiSegundo no esté instalado (el respaldo de la opción B: anota en la misma columna y le quitaría su cupo).
@@ -218,6 +222,7 @@ jobs:
       catalogo: ${{ steps.leer.outputs.catalogo }}
       origen: ${{ steps.leer.outputs.origen }}
       saltados: ${{ steps.leer.outputs.saltados }}
+      crono_para: ${{ steps.leer.outputs.crono_para }}
     steps:
       - uses: actions/checkout@v4
       # 🎬 C477: solo se publica lo que Badir aprobó (su lista), y el primero que se consiga en Casa del Libro o Gandhi.
@@ -277,6 +282,8 @@ jobs:
       TRIGGUI_LENS: ${{ inputs.lente }}
       TRIGGUI_BOOK_CONTEXT: ${{ inputs.nota_libro }}
       TRIGGUI_CRONO_ENABLED: ${{ github.event_name == 'schedule' && 'true' || inputs.cronobiologia }}
+      # 🌒 C831: la víspera escribe para el lunes o el jueves a las 7 (vacío: la hora en que corre)
+      TRIGGUI_CRONO_PARA: ${{ needs.lista.outputs.crono_para }}
       BASE_URL: ${{ github.ref_name == 'main' && 'https://app.triggui.com' || 'https://beta.app.triggui.com' }}
       # v3.4: ruta absoluta al ring para que validate-book.js no dependa de cwd
       RECENT_BOOKS_PATH: ${{ github.workspace }}/recent-books.json

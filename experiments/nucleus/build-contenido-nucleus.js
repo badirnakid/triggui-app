@@ -68,6 +68,7 @@ import {
   judgeHighlightCoherence,
   cronobioContext
 } from "./extractors.js";
+import { momentoCrono } from "./momento-crono.js";   // 🌒 C831: la víspera escribe para el lunes o el jueves a las 7
 import {
   expandHighlightToFullSentence,
   getHighlightSegments,
@@ -437,7 +438,7 @@ async function processBook(book, inputs, inputsSnapshot) {
   if (curatorContext.sentimiento) console.log(`      sentimiento: ${curatorContext.sentimiento.substring(0, 60)}`);
 
   const t0 = Date.now();
-  const crono = CFG.cronoEnabled ? cronobioContext() : cronobioContext(new Date());
+  const crono = cronobioContext(momentoCrono());   // C831: la hora en que llega el correo (TRIGGUI_CRONO_PARA), o la de ahora
   const tokensByPhase = {};
   const elapsedByPhase = {};
   const modelsUsed = new Set();
@@ -2255,7 +2256,7 @@ async function runBatch() {
   const seed = process.env.TRIGGUI_SEED || null;
   const selected = fisherYatesShuffle(books, seed).slice(0, Math.min(CFG.maxBatch, books.length));
   const outputFile = CFG.shadowMode ? CFG.files.outShadow : CFG.files.outBatch;
-  const crono = cronobioContext();
+  const crono = cronobioContext(momentoCrono());
   const inputsSnapshot = await snapshotInputs(INPUTS, crono);
 
   console.log(`\n🚀 BATCH v3.7.1+step3 — ${selected.length}/${books.length} libros`);
@@ -2359,7 +2360,7 @@ async function runSingle() {
   };
   if (!book.titulo || !book.autor) throw new Error("Libro inválido");
 
-  const crono = cronobioContext();
+  const crono = cronobioContext(momentoCrono());
   const inputsSnapshot = await snapshotInputs(INPUTS, crono);
   console.log(`\n🚀 SINGLE v3.7.1+step3: ${book.titulo}`);
 

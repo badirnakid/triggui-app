@@ -2,12 +2,18 @@
 """
 🎬 La lista de la semana (C477, paso 1 · 16 de noviembre de 2026)
 
-Decide qué libro se publica cada lunes y cada jueves, para adultos o para Kids, y lo escribe como
-salidas de GitHub Actions (hay, libro, catalogo, origen, saltados).
+Decide qué libro se publica para cada lunes y cada jueves, para adultos o para Kids, y lo escribe como
+salidas de GitHub Actions (hay, libro, catalogo, origen, saltados, crono_para).
 
-  · Lunes y jueves 5:00 (hora de México), cron «0 11 * * 1,4»  → Kids: lista-kids.txt
-  · Lunes y jueves 6:00 (hora de México), cron «0 12 * * 1,4»  → adultos: lista-adultos.txt (la lista del Director)
+La víspera (C831, decisión de Badir del 13 de diciembre de 2026): la edición se publica la tarde anterior, el
+domingo y el miércoles, para que Badir la vea antes que nadie y pueda cambiarla con el modo 🎬 antes de que salga
+el correo de las 7. El texto se escribe para esa hora (crono_para), no para la hora en que corre el horno.
+
+  · Domingo y miércoles 16:17 (hora de México), cron «17 22 * * 0,3»  → Kids: lista-kids.txt
+  · Domingo y miércoles 17:17 (hora de México), cron «17 23 * * 0,3»  → adultos: lista-adultos.txt (la lista del Director)
   · A mano, con el modo «🎬 Publicar ya el siguiente libro», solo desde main → el catálogo que se elija
+    (en la víspera, también escribe para el lunes o el jueves a las 7)
+  Los minutos 17 esquivan el arranque de cada hora, cuando GitHub más retrasa las corridas programadas.
 
 Dos ediciones por semana en cada catálogo (decisión de Badir del 17 de noviembre de 2026): la del jueves la lleva el
 correo diario del cartero a quien tiene tope de 2 por semana, siempre que el activador de enviarTrigguiSegundo no esté
@@ -33,9 +39,11 @@ import re
 import subprocess
 import sys
 import unicodedata
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
-CRON_KIDS = "0 11 * * 1,4"
-CRON_ADULTOS = "0 12 * * 1,4"
+CRON_KIDS = "17 22 * * 0,3"      # domingo y miércoles, 16:17 de México (22:17 UTC)
+CRON_ADULTOS = "17 23 * * 0,3"   # domingo y miércoles, 17:17 de México (23:17 UTC)
 MARCA_MODO_LISTA = "🎬"
 REF_MAIN = "refs/heads/main"
 
@@ -48,10 +56,28 @@ TIENDAS = os.path.join("data", "tiendas.json")
 LARGO_MAXIMO = 200
 SEGUNDOS_POR_REVISION = 180
 
+ZONA = ZoneInfo("America/Mexico_City")
+HORA_DEL_CORREO = 7                 # el correo del cartero sale hacia las 7
+DIAS_DE_EDICION = (0, 3)            # lunes y jueves (datetime.weekday)
+VENTANA_VISPERA = timedelta(hours=16)
+
 
 def es_corrida_de_lista(evento, modo):
     """El cron siempre; a mano, solo con el modo «🎬 Publicar ya el siguiente libro»."""
     return evento == "schedule" or MARCA_MODO_LISTA in (modo or "")
+
+
+def crono_para(ahora=None):
+    """La hora para la que se escribe la edición: el siguiente lunes o jueves a las 7 de México, si llega en las
+    próximas 16 horas (la víspera, o un 🎬 de esa noche); si no (un 🎬 a media semana), vacío: el horno escribe
+    para la hora en que corre."""
+    ahora = (ahora or datetime.now(timezone.utc)).astimezone(ZONA)
+    for dias in range(8):
+        dia = ahora + timedelta(days=dias)
+        destino = datetime(dia.year, dia.month, dia.day, HORA_DEL_CORREO, tzinfo=ZONA)
+        if destino.weekday() in DIAS_DE_EDICION and destino > ahora:
+            return destino.isoformat() if destino - ahora <= VENTANA_VISPERA else ""
+    return ""
 
 
 def catalogo_de(evento, cron, catalogo_manual):
@@ -107,9 +133,9 @@ def revisar_con_horno(nucleus, tiendas):
     return revisar
 
 
-def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None):
-    """Devuelve un dict con hay, libro, catalogo, origen, saltados y un mensaje para el registro."""
-    vacio = {"hay": "", "libro": "", "catalogo": "", "origen": "", "saltados": ""}
+def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None, ahora=None):
+    """Devuelve un dict con hay, libro, catalogo, origen, saltados, crono_para y un mensaje para el registro."""
+    vacio = {"hay": "", "libro": "", "catalogo": "", "origen": "", "saltados": "", "crono_para": ""}
     if not es_corrida_de_lista(evento, modo):
         return dict(vacio, mensaje="ℹ️  Disparo manual: la lista no aplica")
     if evento != "schedule" and ref and ref != REF_MAIN:
@@ -126,9 +152,11 @@ def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None)
             saltados.append(f"{libro} ({detalle})")
             continue
         aviso = f" · saltados: {'; '.join(saltados)}" if saltados else ""
+        para = crono_para(ahora)
+        cuando = f" · escrito para {para}" if para else ""
         return {"hay": "true", "libro": libro, "catalogo": catalogo, "origen": "lista",
-                "saltados": limpiar("; ".join(saltados)),
-                "mensaje": f"🎬 Libro de la semana ({catalogo}): {libro} · {detalle}{aviso}"}
+                "saltados": limpiar("; ".join(saltados)), "crono_para": para,
+                "mensaje": f"🎬 Libro de la semana ({catalogo}): {libro} · {detalle}{aviso}{cuando}"}
     return dict(vacio, catalogo=catalogo, saltados=limpiar("; ".join(saltados)),
                 mensaje=f"🟡 Ningún título de la lista {nombre} se consigue hoy: no se publica nada · {'; '.join(saltados)}")
 
@@ -215,7 +243,7 @@ def main(argv=None):
     if resumen:
         with open(resumen, "a", encoding="utf-8") as f:
             f.write(f"### 🎬 La lista de la semana\n\n{r['mensaje']}\n\n")
-    for clave in ("hay", "libro", "catalogo", "origen", "saltados"):
+    for clave in ("hay", "libro", "catalogo", "origen", "saltados", "crono_para"):
         print(f"{clave}={r[clave]}")
     return 0
 

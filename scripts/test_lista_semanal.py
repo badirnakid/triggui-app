@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from unittest import mock
+from datetime import datetime, timezone
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -61,8 +62,8 @@ class Fixture(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def decidir(self, evento="schedule", cron=ls.CRON_KIDS, modo="", catalogo="", ref="refs/heads/main", revisar=None):
-        return ls.decidir(evento, cron, modo, catalogo, self.app, ref=ref, revisar=revisar or tiendas())
+    def decidir(self, evento="schedule", cron=ls.CRON_KIDS, modo="", catalogo="", ref="refs/heads/main", revisar=None, ahora=None):
+        return ls.decidir(evento, cron, modo, catalogo, self.app, ref=ref, revisar=revisar or tiendas(), ahora=ahora)
 
 
 class Lista(Fixture):
@@ -132,7 +133,7 @@ class Lista(Fixture):
         self.assertEqual(ls.limpiar('Uno "dos"\n$(rm -rf) `x` \\ tres'), "Uno dos (rm -rf) x tres")
         self.assertEqual(len(ls.limpiar("a" * 500)), ls.LARGO_MAXIMO)
 
-    def test_main_escribe_cinco_salidas_y_el_resumen(self):
+    def test_main_escribe_seis_salidas_y_el_resumen(self):
         resumen = os.path.join(self.tmp.name, "resumen.md")
         os.environ.update({"EVENTO": "schedule", "CRON": ls.CRON_KIDS, "MODO": "", "CATALOGO_MANUAL": "",
                            "REF": "refs/heads/main", "GITHUB_STEP_SUMMARY": resumen})
@@ -144,7 +145,7 @@ class Lista(Fixture):
             for k in ("EVENTO", "CRON", "MODO", "CATALOGO_MANUAL", "REF", "GITHUB_STEP_SUMMARY"):
                 os.environ.pop(k, None)
         lineas = salida.getvalue().splitlines()
-        self.assertEqual([l.split("=", 1)[0] for l in lineas], ["hay", "libro", "catalogo", "origen", "saltados"])
+        self.assertEqual([l.split("=", 1)[0] for l in lineas], ["hay", "libro", "catalogo", "origen", "saltados", "crono_para"])
         self.assertEqual(lineas[1], "libro=Heidi | Johanna Spyri")
         with open(resumen, encoding="utf-8") as f:
             self.assertIn("Heidi", f.read())
@@ -183,6 +184,54 @@ class Forzado(Fixture):
             texto = f.read()
         self.assertIn("limpiar(l.strip()) == libro", texto)   # compara la línea completa, con su «!»
         self.assertEqual(ls.limpiar("!Orejas de mariposa | Luisa Aguilar"), "!Orejas de mariposa | Luisa Aguilar")
+
+
+def utc(año, mes, dia, hora, minuto=0):
+    return datetime(año, mes, dia, hora, minuto, tzinfo=timezone.utc)
+
+
+class Vispera(Fixture):
+    """C831: la edición sale la tarde anterior y se escribe para el lunes o el jueves a las 7 de México."""
+
+    def test_los_crones_son_domingo_y_miercoles_en_la_tarde_de_mexico(self):
+        self.assertEqual(ls.CRON_KIDS, "17 22 * * 0,3")      # 22:17 UTC = 16:17 de México, domingo y miércoles
+        self.assertEqual(ls.CRON_ADULTOS, "17 23 * * 0,3")   # 23:17 UTC = 17:17 de México, domingo y miércoles
+        self.assertNotEqual(ls.CRON_KIDS, ls.CRON_ADULTOS)
+
+    def test_el_cron_de_kids_publica_kids_y_el_de_adultos_adultos(self):
+        self.assertEqual(ls.catalogo_de("schedule", ls.CRON_KIDS, ""), "kids")
+        self.assertEqual(ls.catalogo_de("schedule", ls.CRON_ADULTOS, ""), "adulto")
+        self.assertEqual(ls.catalogo_de("schedule", "0 11 * * 1,4", ""), "adulto")   # el cron viejo ya no es Kids
+
+    def test_la_tarde_del_domingo_escribe_para_el_lunes_a_las_7(self):
+        for t in (utc(2026, 12, 13, 22, 17), utc(2026, 12, 13, 23, 17), utc(2026, 12, 14, 4, 30)):   # 16:17, 17:17, 22:30
+            self.assertEqual(ls.crono_para(t), "2026-12-14T07:00:00-06:00")
+
+    def test_la_tarde_del_miercoles_escribe_para_el_jueves_a_las_7(self):
+        self.assertEqual(ls.crono_para(utc(2026, 12, 16, 22, 17)), "2026-12-17T07:00:00-06:00")
+        self.assertEqual(ls.crono_para(utc(2026, 12, 16, 23, 17)), "2026-12-17T07:00:00-06:00")
+
+    def test_un_retraso_de_github_sigue_escribiendo_para_la_manana(self):
+        self.assertEqual(ls.crono_para(utc(2026, 12, 14, 2, 50)), "2026-12-14T07:00:00-06:00")   # 20:50, tres horas tarde
+
+    def test_a_media_semana_escribe_para_la_hora_en_que_corre(self):
+        self.assertEqual(ls.crono_para(utc(2026, 12, 14, 13, 30)), "")   # lunes 7:30: el siguiente es el jueves
+        self.assertEqual(ls.crono_para(utc(2026, 12, 15, 16, 0)), "")    # martes 10:00
+        self.assertEqual(ls.crono_para(utc(2026, 12, 13, 18, 0)), "")    # domingo 12:00: faltan 19 horas
+
+    def test_la_lista_entrega_la_hora_y_el_disparo_normal_no(self):
+        r = self.decidir(cron=ls.CRON_KIDS, ahora=utc(2026, 12, 13, 22, 17))
+        self.assertEqual(r["hay"], "true")
+        self.assertEqual(r["crono_para"], "2026-12-14T07:00:00-06:00")
+        self.assertIn("escrito para 2026-12-14T07:00:00-06:00", r["mensaje"])
+        r = self.decidir(evento="workflow_dispatch", cron="", modo="📘 Un libro específico", catalogo="kids")
+        self.assertEqual(r["crono_para"], "")
+
+    def test_el_flujo_le_pasa_la_hora_al_horno(self):
+        with open(os.path.join(RAIZ, ".github", "workflows", "triggui.yml"), encoding="utf-8") as f:
+            texto = f.read()
+        self.assertIn("crono_para: ${{ steps.leer.outputs.crono_para }}", texto)
+        self.assertIn("TRIGGUI_CRONO_PARA: ${{ needs.lista.outputs.crono_para }}", texto)
 
 
 class Tiendas(unittest.TestCase):
@@ -264,7 +313,7 @@ class Workflow(unittest.TestCase):
 
     def test_la_lista_entrega_sus_salidas_y_revisa_tiendas(self):
         job = self.yml["jobs"]["lista"]
-        self.assertEqual(set(job["outputs"]), {"hay", "libro", "catalogo", "origen", "saltados"})
+        self.assertEqual(set(job["outputs"]), {"hay", "libro", "catalogo", "origen", "saltados", "crono_para"})
         nombres = [p.get("name", "") for p in job["steps"]]
         self.assertTrue(any("triggui-content" in n for n in nombres))
         self.assertTrue(any("Node" in n for n in nombres))
@@ -412,7 +461,8 @@ class SinEsaPalabra(unittest.TestCase):
         "scripts/lista-semanal.py", "scripts/revisar-tiendas.py", "scripts/test_lista_semanal.py",
         "lista-adultos.txt", "lista-kids.txt",
         "experiments/nucleus/tiendas-horno.mjs", "experiments/nucleus/tiendas.mjs",
-        "experiments/nucleus/build-contenido-nucleus.js",
+        "experiments/nucleus/build-contenido-nucleus.js", "experiments/nucleus/momento-crono.js",
+        "experiments/nucleus/test-momento-crono.mjs",
     )
 
     def test_ningun_archivo_de_la_lista_la_trae(self):
