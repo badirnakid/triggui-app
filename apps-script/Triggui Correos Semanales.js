@@ -3213,6 +3213,8 @@ function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
     IDIOMA_ENVIO_ACTUAL = _sh ? leerIdiomaFila(_sh, rowIdx) : "es";
     PERFIL_ENVIO_ACTUAL = (_sh && rowIdx >= 2) ? leerPerfilFila_(_sh, rowIdx) : "adultos";
   } catch (e) { IDIOMA_ENVIO_ACTUAL = "es"; PERFIL_ENVIO_ACTUAL = "adultos"; }
+  // 🌒 C831: la vista previa de la víspera no tiene fila; pide el correo de su catálogo.
+  if (opciones && (opciones.perfil === "kids" || opciones.perfil === "adultos")) PERFIL_ENVIO_ACTUAL = opciones.perfil;
   // 1. Verificar quota Gmail
   const remainingQuota = MailApp.getRemainingDailyQuota();
   if (remainingQuota < 5) {
@@ -4777,6 +4779,147 @@ function correrSegundo_(hoy, ensayo) {
       (r.esperanLunes ? "\nNo han recibido el correo de este lunes: " + r.esperanLunes + ". Corre enviarTrigguiLunes() para mandárselo." : "") +
       (cats.avisos.length ? "\nCatálogos que no pude leer: " + cats.avisos.join("; ") + "." : ""));
   }
+  return r;
+}
+
+/* ═════════════════════ 🌒 LA VÍSPERA (C831, 13 de diciembre de 2026) ═════════════════════
+ * El horno publica la edición la tarde anterior: Kids el domingo y el miércoles desde las 16:17, adultos desde las
+ * 17:17 (crones de .github/workflows/triggui.yml; GitHub suele arrancarlos de 5 a 15 minutos tarde y cada edición
+ * tarda unos 15 minutos en salir). A las 19, este aviso le manda a Badir (DIAG_EMAIL):
+ *   · los correos de adultos y de Kids tal como los van a recibir, sin fila: no tocan la hoja, la historia ni el tope;
+ *   · el domingo, si el WhatsApp de los lunes está prendido (WA_ACTIVO), las dos plantillas a su teléfono de prueba;
+ *   · al final, un correo con lo que sale mañana en cada catálogo (número, título, autor y página) y cómo cambiarlo.
+ * Si un catálogo no trae una edición de las últimas VISPERA_NUEVA_HORAS horas (la lista estaba vacía, ningún título
+ * se consiguió, la puerta de identidad lo detuvo o GitHub no corrió), ese correo lo dice primero, con cómo sacarla a
+ * mano. ensayoVispera() dice lo que mandaría, sin mandar nada. El activador lo instala instalarAvisoVispera(), con
+ * el go de Badir (es una tarea programada).
+ * ══════════════════════════════════════════════════════════════════════════════════════════════ */
+const VISPERA_HORA = 19;
+const VISPERA_DIAS = ["SUNDAY", "WEDNESDAY"];
+const VISPERA_NUEVA_HORAS = 8;
+const VISPERA_ACCIONES = "https://github.com/badirnakid/triggui-app/actions/workflows/triggui.yml";
+const VISPERA_CATALOGOS = [
+  { perfil: "adultos", nombre: "Adultos", url: CONTENIDO_URL, ruta: "t/", modo: "adulto" },
+  { perfil: "kids", nombre: "Kids", url: CONTENIDO_KIDS_URL, ruta: "kids/t/", modo: "kids" }
+];
+
+function avisoVispera(e) { return correrVispera_(esFecha_(e) ? e : new Date(), false); }
+function ensayoVispera() { return correrVispera_(new Date(), true); }
+
+function instalarAvisoVispera() {
+  quitarAvisoVispera();
+  VISPERA_DIAS.forEach(function (d) {
+    ScriptApp.newTrigger("avisoVispera").timeBased().onWeekDay(ScriptApp.WeekDay[d]).atHour(VISPERA_HORA).create();
+  });
+  Logger.log("Listo: el aviso de la víspera sale los domingos y los miércoles hacia las " + VISPERA_HORA + ".");
+}
+
+function quitarAvisoVispera() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "avisoVispera") ScriptApp.deleteTrigger(t);
+  });
+}
+
+/** Lo que trae cada catálogo: su edición más nueva, si es de las últimas horas y su página. */
+function estadoVispera_(ahora) {
+  return VISPERA_CATALOGOS.map(function (c) {
+    const s = { perfil: c.perfil, nombre: c.nombre, modo: c.modo, libro: null, nueva: false, generada: null, motivo: "", pagina: "" };
+    try {
+      const r = UrlFetchApp.fetch(c.url, { muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) throw new Error("HTTP " + r.getResponseCode());
+      const j = JSON.parse(r.getContentText("UTF-8"));
+      s.libro = (Array.isArray(j && j.libros) && j.libros[0]) || null;
+      if (!s.libro) s.motivo = "el catálogo no trae libros";
+    } catch (err) { s.motivo = "no pude leer el catálogo: " + err.message; }
+    if (s.libro) {
+      s.generada = fechaDeLibro_(s.libro);
+      const edad = s.generada ? ahora.getTime() - s.generada.getTime() : Infinity;
+      s.nueva = edad >= -10 * 60 * 1000 && edad <= VISPERA_NUEVA_HORAS * 3600 * 1000;   // diez minutos de reloj distinto
+      if (s.libro._slug) s.pagina = "https://app.triggui.com/" + c.ruta + s.libro._slug + "/";
+      if (!s.nueva) s.motivo = "la publicada sigue siendo la anterior";
+    }
+    return s;
+  });
+}
+
+function nombreVispera_(libro) {
+  const b = libro || {};
+  const num = formatEdicionNumero(b._edicion_numero);
+  return (num ? "#" + num + " " : "") + "«" + (b.titulo || "sin título") + "»" + (b.autor ? ", de " + b.autor : "");
+}
+
+function correrVispera_(ahora, ensayo) {
+  const estado = estadoVispera_(ahora);
+  const domingo = new Date(diaLocal_(ahora) + "T12:00:00Z").getUTCDay() === 0;
+  const nuevas = estado.filter(function (s) { return s.nueva; });
+  const faltan = estado.filter(function (s) { return !s.nueva; });
+  const r = { ok: true, ensayo: !!ensayo, estado: estado.map(function (s) {
+    return { perfil: s.perfil, nueva: s.nueva, libro: s.libro ? nombreVispera_(s.libro) : "", motivo: s.motivo, pagina: s.pagina };
+  }), correos: 0, whatsapp: [] };
+
+  // 1. Los correos tal como los van a recibir (primero, para que el resumen quede arriba en el buzón).
+  const previas = [];
+  if (!ensayo) {
+    nuevas.forEach(function (s) {
+      let envio = null;
+      try {
+        if (MailApp.getRemainingDailyQuota() < 5) envio = { ok: false, reason: "sin cuota de correo hoy" };
+        else envio = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { libro: s.libro, perfil: s.perfil });
+      } catch (e) { envio = { ok: false, reason: e.message }; }
+      if (envio && envio.ok) r.correos++;
+      previas.push({ nombre: s.nombre, ok: !!(envio && envio.ok), motivo: (envio && envio.reason) || "sin motivo" });
+    });
+    PERFIL_ENVIO_ACTUAL = "adultos";
+  }
+
+  // 2. El domingo, el WhatsApp de las 9 a tu teléfono de prueba, si está prendido.
+  let lineaWa = "";
+  if (domingo) {
+    const cfg = waConfig_();
+    if (!cfg.activo) lineaWa = "El WhatsApp de los lunes sigue apagado (WA_ACTIVO): no te mandé su prueba.";
+    else if (!ensayo) {
+      nuevas.forEach(function (s) {
+        let w = null;
+        try { w = waProbar_("es", s.perfil === "kids" ? "kids" : "adultos"); } catch (e) { w = { ok: false, detalle: e.message }; }
+        const motivo = w ? (w.aviso || [w.codigo || w.http, w.detalle].filter(function (x) { return !!x; }).join(": ")) : "";
+        r.whatsapp.push(s.nombre + ": " + (w && w.ok ? "te llegó a tu WhatsApp de prueba" : "no salió (" + (motivo || "sin motivo") + ")"));
+      });
+      lineaWa = r.whatsapp.length ? "WhatsApp de prueba, como el de las 9: " + r.whatsapp.join("; ") + "." : "";
+    } else lineaWa = "El domingo te manda también el WhatsApp de prueba de cada catálogo.";
+  }
+
+  // 3. El resumen.
+  const tz = Session.getScriptTimeZone();
+  const lineas = estado.map(function (s) {
+    if (s.nueva) return s.nombre + ": " + nombreVispera_(s.libro) + "." + (s.pagina ? "\nPágina: " + s.pagina : "");
+    return "⚠️ " + s.nombre + ": no salió la edición de mañana (" + s.motivo + ")." +
+      (s.libro ? " La publicada es " + nombreVispera_(s.libro) + (s.generada ? ", del " + Utilities.formatDate(s.generada, tz, "dd/MM HH:mm") : "") + "." : "") +
+      "\nPor qué: la corrida de hoy en " + VISPERA_ACCIONES + ". Para sacarla a mano, los pasos de abajo con el catálogo «" + s.modo + "».";
+  });
+  const titulo = function (s) { return "«" + ((s.libro && s.libro.titulo) || "") + "»"; };
+  const asunto = faltan.length
+    ? "Triggui: ⚠️ " + (faltan.length === estado.length ? "no salió ninguna edición" : "no salió la edición de " + faltan[0].nombre) + " para mañana"
+    : "Triggui: mañana sale " + titulo(estado[0]) + " y, en Kids, " + titulo(estado[1]);
+  const texto = "Lo que sale mañana a las 7 por correo" + (domingo ? " (y a las 9 por WhatsApp, si está prendido)" : "") + ":\n\n" +
+    lineas.join("\n\n") + "\n\n" +
+    (previas.some(function (p) { return p.ok; }) ? "Los correos tal como los van a recibir te llegaron aparte (" +
+      previas.filter(function (p) { return p.ok; }).map(function (p) { return p.nombre; }).join(" y ") + "). Son de verdad: no toques «darme de baja» en ellos.\n" : "") +
+    (previas.some(function (p) { return !p.ok; }) ? "No te llegó la muestra de " +
+      previas.filter(function (p) { return !p.ok; }).map(function (p) { return p.nombre + " (" + p.motivo + ")"; }).join(" ni la de ") + ".\n" : "") +
+    (lineaWa ? lineaWa + "\n" : "") +
+    "\nSi no te gusta una, cámbiala a más tardar a las 6 de la mañana:\n" +
+    "1. Abre " + VISPERA_ACCIONES + " y toca «Run workflow».\n" +
+    "2. En «¿Qué generar?» elige «🎬 Publicar ya el siguiente libro» y, en «Catálogo», adulto o kids.\n" +
+    "3. Toca el botón verde «Run workflow». En unos 15 minutos queda publicado el siguiente libro de la lista, y el correo de las 7 lleva ese. " +
+    "El que no te gustó ya salió de la lista; su página se queda en la app.";
+  r.asunto = asunto;
+  r.texto = texto;
+  if (ensayo) { Logger.log("🌒 Víspera (ensayo, no salió nada): " + asunto + "\n\n" + texto); return r; }
+  try {
+    if (MailApp.getRemainingDailyQuota() > 0) { MailApp.sendEmail(DIAG_EMAIL, asunto, texto); r.correos++; }
+    else r.ok = false;
+  } catch (e) { r.ok = false; Logger.log("⚠️ No pude mandar el aviso de la víspera: " + e.message); }
+  Logger.log("🌒 Víspera: " + asunto + " · correos: " + r.correos + (r.whatsapp.length ? " · WhatsApp: " + r.whatsapp.join("; ") : ""));
   return r;
 }
 
