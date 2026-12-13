@@ -3102,7 +3102,8 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
         // V23 — accent del libro para los banners
         const _accCorreo = (typeof tarjeta !== "undefined" && tarjeta && tarjeta.style && tarjeta.style.accent) || "";
         // V22 — ESPIRAL PROMO (asiento de honor)
-        const espiralTopHTML = ESPIRAL_PROMO_ENABLED ? generarEspiralPromoTopHTML(c.cardWidth, _accCorreo) : "";
+        // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve (como la promoción de Kids en el de adultos)
+        const espiralTopHTML = (ESPIRAL_PROMO_ENABLED && !kidsEnvio) ? generarEspiralPromoTopHTML(c.cardWidth, _accCorreo) : "";
         // V20: KIDS PROMO si KIDS_PROMO_ENABLED; C477: no en el correo Kids
         const kidsTopHTML = (KIDS_PROMO_ENABLED && !kidsEnvio) ? generarKidsPromoTopHTML(c.cardWidth, _accCorreo) : "";
         const kidsTopPlain = (KIDS_PROMO_ENABLED && !kidsEnvio) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
@@ -4303,7 +4304,8 @@ function sendToRow(row, batchInfo) {
     // V23 — accent del libro para los banners (por fila)
     const _accFila = (libroFila && libroFila.tarjeta && libroFila.tarjeta.style && libroFila.tarjeta.style.accent) || "";
     // V22 — ESPIRAL PROMO por fila (asiento de honor)
-    const espiralTopHTMLFila = ESPIRAL_PROMO_ENABLED ? generarEspiralPromoTopHTML(cFila.cardWidth, _accFila) : "";
+    // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve
+    const espiralTopHTMLFila = (ESPIRAL_PROMO_ENABLED && !kidsFila) ? generarEspiralPromoTopHTML(cFila.cardWidth, _accFila) : "";
     // V20: KIDS PROMO banner por fila (si KIDS_PROMO_ENABLED); C477: no en el correo Kids
     const kidsTopHTMLFila = (KIDS_PROMO_ENABLED && !kidsFila) ? generarKidsPromoTopHTML(cFila.cardWidth, _accFila) : "";
     const kidsTopPlainFila = (KIDS_PROMO_ENABLED && !kidsFila) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
@@ -5470,7 +5472,7 @@ function rutaDiagnostico(params) {
           .replace(/\{\{GREETING_BLOCK\}\}/g, generarSaludoHTML(nombre, c2.sans, c2.background, c2.cardWidth))
           .replace(/\{\{MEDIOS_TOP\}\}/g, generarMediosTopHTML(pm.libro, c2.cardWidth, IDIOMA_ENVIO_ACTUAL, semillaMedios_(DIAG_EMAIL, pm.libro)))
           .replace(/\{\{TRIAL_BANNER_TOP\}\}/g, generarTrialBannerTopHTML(data[fila - 1], c2.sans, c2.background, c2.cardWidth))
-          .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, ESPIRAL_PROMO_ENABLED ? generarEspiralPromoTopHTML(c2.cardWidth, acc2) : "")
+          .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, (ESPIRAL_PROMO_ENABLED && PERFIL_ENVIO_ACTUAL !== "kids") ? generarEspiralPromoTopHTML(c2.cardWidth, acc2) : "")
           .replace(/\{\{KIDS_PROMO_BOTTOM\}\}/g, (KIDS_PROMO_ENABLED && PERFIL_ENVIO_ACTUAL !== "kids") ? generarKidsPromoTopHTML(c2.cardWidth, acc2) : "")
           .replace(/\{\{WHATSAPP_PROMO_TOP\}\}/g, generarWhatsAppPromoTopHTML(c2.cardWidth))
           .replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(c2.cardWidth, acc2))

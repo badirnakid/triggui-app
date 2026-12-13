@@ -127,7 +127,7 @@ function nuevoMundo(op) {
       '  var libro = (opciones && opciones.libro) || (kids ? ' + JSON.stringify(LIBRO_K) + ' : ' + JSON.stringify(LIBRO_A) + ');',
       '  var marca = (kids ? "KIDS" : "ADULTOS") + "-" + IDIOMA_ENVIO_ACTUAL;',
       '  return { ok: true, libro: libro, subject: "Asunto " + marca,',
-      '    finalHTML: "<html><body>{{LANG_BAR}}{{PERFIL_BAR}}{{GREETING_BLOCK}}{{KIDS_PROMO_BOTTOM}}<p>" + marca + "</p>{{UNSUB_LINK}}</body></html>",',
+      '    finalHTML: "<html><body>{{LANG_BAR}}{{PERFIL_BAR}}{{GREETING_BLOCK}}{{ESPIRAL_PROMO_TOP}}{{KIDS_PROMO_BOTTOM}}<p>" + marca + "</p>{{UNSUB_LINK}}</body></html>",',
       '    finalPlain: "{{GREETING_PLAIN}}" + marca + " {{UNSUB_LINK}}", inlineImages: { portadaTriggui: marca } };',
       '};',
       'generarMediosTopHTML = function () { return ""; };',
@@ -239,6 +239,20 @@ prueba('el lunes: Kids no promueve Kids, y «ya lo recibió» se mide contra la 
   assert.ok(/KIDS/.test(leo.html));
   assert.ok(/app\.triggui\.com\/kids/.test(ana.html), 'el de adultos sí trae la promoción de Kids (la prueba no es vacía)');
   assert.ok(!/app\.triggui\.com\/kids/.test(leo.html), 'el correo Kids no trae la promoción de Kids');
+});
+
+prueba('el lunes: «Tu Espiral», de la app de adultos, va en el correo de adultos y no en el de Kids (C839)', () => {
+  const m = nuevoMundo({ filas: [
+    fila('Ana', 'ana@ejemplo.com', { ultimo: 'Otro libro', dias: 10 }),
+    fila('Leo', 'leo@ejemplo.com', { perfil: 'kids', ultimo: 'Otro libro', dias: 10 }),
+  ] });
+  m.ctx.enviarTrigguiLunes();
+  const ana = m.enviados.find(e => e.para === 'ana@ejemplo.com');
+  const leo = m.enviados.find(e => e.para === 'leo@ejemplo.com');
+  assert.ok(ana && leo, m.enviados.map(e => e.para).join(','));
+  assert.ok(/Tu Espiral/.test(ana.html), 'el de adultos sí trae «Tu Espiral» (la prueba no es vacía)');
+  assert.ok(!/Tu Espiral|Your Spiral|#espiral/.test(leo.html), 'el correo Kids no trae «Tu Espiral»');
+  assert.ok(!/\{\{ESPIRAL_PROMO_TOP\}\}/.test(leo.html), 'y no deja el lugar vacío a la vista');
 });
 
 prueba('el lunes: si el correo Kids no se puede armar, los adultos reciben y Badir recibe un aviso con el motivo', () => {
