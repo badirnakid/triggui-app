@@ -150,6 +150,41 @@ class Lista(Fixture):
             self.assertIn("Heidi", f.read())
 
 
+class Forzado(Fixture):
+    """Una línea con «!» al inicio: las tiendas la revisan sin la marca y el horno la recibe completa (13 de diciembre
+    de 2026: «Orejas de mariposa» detuvo Kids tres veces porque la puerta de identidad la confundía con otro libro)."""
+
+    def test_las_tiendas_se_revisan_sin_la_marca_y_el_horno_la_recibe_completa(self):
+        escribir(os.path.join(self.app, "lista-kids.txt"), COMENTARIOS + "!Heidi | Johanna Spyri\nMatilda | Roald Dahl\n")
+        revisar = tiendas()
+        r = self.decidir(revisar=revisar)
+        self.assertEqual(revisar.vistos, ["Heidi | Johanna Spyri"])
+        self.assertEqual(r["libro"], "!Heidi | Johanna Spyri")
+        self.assertEqual(r["hay"], "true")
+
+    def test_si_no_se_consigue_se_salta_igual_que_sin_marca(self):
+        escribir(os.path.join(self.app, "lista-kids.txt"), COMENTARIOS + "!Heidi | Johanna Spyri\nMatilda | Roald Dahl\n")
+        r = self.decidir(revisar=tiendas(no=("Heidi",)))
+        self.assertEqual(r["libro"], "Matilda | Roald Dahl")
+        self.assertIn("!Heidi | Johanna Spyri", r["saltados"])
+
+    def test_ya_entro_reconoce_el_titulo_con_la_marca(self):
+        self.assertTrue(ls.ya_entro("!El principito | Antoine", "kids", self.con))
+        self.assertTrue(ls.ya_entro("! El principito | Antoine", "kids", self.con))
+        self.assertEqual(ls.sin_forzar("!  Orejas de mariposa | Luisa Aguilar"), "Orejas de mariposa | Luisa Aguilar")
+        self.assertEqual(ls.sin_forzar("Orejas de mariposa | Luisa Aguilar"), "Orejas de mariposa | Luisa Aguilar")
+
+    def test_la_lista_kids_de_verdad_trae_orejas_forzado_primero(self):
+        primera = ls.lineas_utiles(os.path.join(RAIZ, "lista-kids.txt"))[0]
+        self.assertEqual(primera, "!Orejas de mariposa | Luisa Aguilar")
+
+    def test_el_tachado_del_flujo_encuentra_la_linea_con_la_marca(self):
+        with open(os.path.join(RAIZ, ".github", "workflows", "triggui.yml"), encoding="utf-8") as f:
+            texto = f.read()
+        self.assertIn("limpiar(l.strip()) == libro", texto)   # compara la línea completa, con su «!»
+        self.assertEqual(ls.limpiar("!Orejas de mariposa | Luisa Aguilar"), "!Orejas de mariposa | Luisa Aguilar")
+
+
 class Tiendas(unittest.TestCase):
     """Cómo se lee la salida de tiendas-horno.mjs revisar."""
 

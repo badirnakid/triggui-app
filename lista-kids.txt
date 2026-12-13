@@ -12,9 +12,14 @@
 # Las líneas con # se ignoran. Ejemplo (borra el # para activarlo):
 # Donde viven los monstruos | Maurice Sendak
 #
+# Una línea que empieza con «!» se publica tal cual: la puerta de identidad no la busca ni
+# la corrige. Es para cuando esa puerta confunde el libro con otro del mismo título.
+#
 # Aprobados por Badir el 16 de noviembre de 2026, 18:54 (B436). Se consiguen en
 # Casa del Libro o Gandhi al 16 de noviembre.
-Orejas de mariposa | Luisa Aguilar
+# 13 de diciembre de 2026: con «!» porque la puerta lo confundía con otro «Orejas de mariposa»
+# (de otro autor) y detuvo Kids el 3, el 7 y el 10 de diciembre.
+!Orejas de mariposa | Luisa Aguilar
 Platero y yo | Juan Ramón Jiménez
 El pájaro del alma | Mijal Snunit
 La edad de oro | José Martí

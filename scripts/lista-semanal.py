@@ -60,6 +60,13 @@ def catalogo_de(evento, cron, catalogo_manual):
     return "kids" if (catalogo_manual or "").strip() == "kids" else "adulto"
 
 
+def sin_forzar(libro):
+    """Una línea de la lista puede empezar con «!»: se publica tal cual, sin que la puerta de identidad la busque ni
+    la corrija (validate-book.js), para cuando esa puerta la confunde con otro libro del mismo título. Las tiendas se
+    revisan sin esa marca; el horno la recibe completa y la línea se tacha completa."""
+    return re.sub(r"^!\s*", "", str(libro or "")).strip()
+
+
 def limpiar(libro):
     """Una sola línea, sin caracteres que rompan el shell o las salidas de Actions."""
     t = re.sub(r"[\r\n\t]+", " ", str(libro or ""))
@@ -114,7 +121,7 @@ def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None)
         return dict(vacio, catalogo=catalogo, mensaje=f"🟡 La lista {nombre} está vacía: no se publica nada")
     saltados = []
     for libro in lineas:
-        estado, detalle = revisar(libro) if revisar else ("?", "sin revisar tiendas")
+        estado, detalle = revisar(sin_forzar(libro)) if revisar else ("?", "sin revisar tiendas")
         if estado == "no":
             saltados.append(f"{libro} ({detalle})")
             continue
@@ -169,7 +176,7 @@ def ya_entro(libro, catalogo, raiz_contenido, slug=""):
     slug = str(slug or "").strip()
     if slug:
         return slug in slugs_de(archivo)
-    buscado = normalizar(str(libro or "").split(" | ")[0])
+    buscado = normalizar(sin_forzar(libro).split(" | ")[0])
     if not buscado:
         return False
     for t in titulos_de(archivo):
