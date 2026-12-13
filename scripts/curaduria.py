@@ -45,7 +45,8 @@ Lo duro, que ningún puntaje compensa: que el juez conozca el libro, que la misi
 bien escrito (el horno publica el título y el autor de su catálogo maestro: adultos, data/libros_master.csv; Kids,
 data/libros_master_kids.csv; así que una errata o un acento que falta llegarían a la edición: esos se listan para
 corregir el catálogo y no entran; en Kids el filtro vale igual para data/libros_masterbkids.csv, que el horno no lee),
-que se consiga (con su ISBN) y, en Kids, que sea apto, traiga su edad y tenga el «sí» del segundo juez.
+que se consiga (con su ISBN) y, en Kids, que sea apto, traiga su edad, que esa edad sea de 3 a 8 años (C835) y tenga el «sí»
+del segundo juez.
 
 Uso:
   python3 -I -B scripts/curaduria.py --lista adultos|kids [--cuantos 9] [--forzar] [--app .] \
@@ -87,6 +88,7 @@ POOL_PARECIDO = 40   # candidatos que el juez compara al buscar el más parecido
 SEGUIDAS_SIN_RESPUESTA = 3   # como el horno: tras 3 revisiones de tiendas sin respuesta, seguidas, ya no se revisa más
 ESTADOS = ("apatia", "tristeza", "miedo", "ira", "serena")
 EDADES = ("3-5", "6-8", "9-12")
+EDADES_KIDS = ("3-5", "6-8")   # C835 (Badir, 13 de diciembre de 2026, 11:44): Triggui Kids es para 3 a 8 años
 NOMBRE_ESTADO = {"apatia": "apatía", "tristeza": "tristeza", "miedo": "miedo", "ira": "ira", "serena": "serena"}
 NOMBRE_TIENDA = {"ambas": "Casa del Libro y Gandhi", "casadelibro": "Casa del Libro", "gandhi": "Gandhi"}
 PUNTOS_TIENDA = {"ambas": 15, "casadelibro": 13, "gandhi": 11}
@@ -672,12 +674,14 @@ def pasa(c, perfil, con_errata=True, con_segundo=True):
         return "no apto para Kids"
     if perfil == "kids" and not j["edad"]:
         return "sin edad"
+    if perfil == "kids" and j["edad"] not in EDADES_KIDS:
+        return "fuera de edad: Kids es de 3 a 8 años"
     if perfil == "kids" and con_segundo and j.get("segundo") != "si":
         return "el segundo juez no lo ve apto" if j.get("segundo") == "no" else "sin el «sí» del segundo juez"
     return ""
 
 
-SEGUNDO_SISTEMA = """Eres el segundo juez de Triggui Kids: un modelo distinto del primero, que revisa solo lo delicado. Triggui Kids recomienda libros para leer con niñas y niños de 3 a 12 años.
+SEGUNDO_SISTEMA = """Eres el segundo juez de Triggui Kids: un modelo distinto del primero, que revisa solo lo delicado. Triggui Kids recomienda libros para leer con niñas y niños de 3 a 8 años.
 Para cada libro, con la edad que le puso el primer juez:
 - conoce: true solo si sabes con certeza qué libro es (título y autor).
 - apto: false si no lo conoces con certeza, o si trae violencia gráfica, insultos raciales, guerra u Holocausto contados para mayores, sexualidad o terror intenso para esa edad, o si es de una franquicia comercial (series de televisión, juguetes). Si no, true.

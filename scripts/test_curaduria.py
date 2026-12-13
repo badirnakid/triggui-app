@@ -554,6 +554,16 @@ class Salida(Base):
         self.assertIn("- **Tiendas:** con sus marcas de Casa del Libro y Gandhi de menos de 25 días; ninguno hizo falta "
                       "revisarlo hoy. 1 de los mejores no se conseguía.", md)
 
+    def test_kids_es_de_3_a_8_anos(self):
+        c = {"titulo": "Mafalda", "autor": "Quino", "juicio": juicio(mision=0.9, edad="9-12")}
+        c["juicio"]["segundo"] = "si"
+        self.assertEqual(cu.pasa(c, "kids"), "fuera de edad: Kids es de 3 a 8 años")
+        for edad in ("3-5", "6-8"):
+            c["juicio"]["edad"] = edad
+            self.assertEqual(cu.pasa(c, "kids"), "", edad)
+        c["juicio"]["edad"] = "9-12"
+        self.assertEqual(cu.pasa(c, "adultos"), "", "en adultos la edad no cuenta")
+
     def test_kids_lleva_edad_lo_delicado_y_sus_edades(self):
         escribir(os.path.join(self.app, "edades-kids.json"), json.dumps({"edades": {"viejo__autor": "6-8"}}))
         juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8", estado="miedo", delicado="Una bruja da miedo."),
@@ -791,7 +801,7 @@ class Criterio(Base):
     def test_el_segundo_juez_de_kids_deja_fuera_lo_que_no_ve_apto(self):
         juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8", estado="miedo"),
                    "Franquicia": juicio(mision=0.95, edad="3-5", estado="serena"),
-                   "Cuento K3": juicio(mision=0.85, edad="9-12", estado="ira")}
+                   "Cuento K3": juicio(mision=0.85, edad="6-8", estado="ira")}
         juez = JuezFalso(juicios, segundo={"Franquicia": (True, False, "Es de una serie de televisión."),
                                            "Cuento K3": (False, False, "")})
         codigo, _ = self.correr(juez, lista="kids", cuantos=3)
@@ -807,7 +817,7 @@ class Criterio(Base):
         self.assertIn("y el segundo juez, de otro modelo, también lo vio apto", self.leer("propuesta-kids.md"))
 
     def test_sin_el_segundo_juez_no_entra_nada_de_kids(self):
-        juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8"), "Cuento K3": juicio(mision=0.85, edad="9-12")}
+        juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8"), "Cuento K3": juicio(mision=0.85, edad="6-8")}
         codigo, _ = self.correr(JuezFalso(juicios, segundo_falla=True), lista="kids", cuantos=2)
         self.assertEqual(codigo, 2)
         r = self.registro("kids")
@@ -830,7 +840,7 @@ class Criterio(Base):
         self.assertEqual(cu.pasa({"titulo": "Y", "juicio": dict(juicio(), errata=False)}, "adultos"), "")
 
     def test_si_al_primer_juez_le_califico_el_mini_no_hay_doble_revision(self):
-        juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8"), "Cuento K3": juicio(mision=0.85, edad="9-12")}
+        juicios = {"Cuento K1": juicio(mision=0.9, edad="6-8"), "Cuento K3": juicio(mision=0.85, edad="6-8")}
         juez = JuezFalso(juicios, mini_en={"Cuento K1"})   # el único lote lo calificó el «mini»
         codigo, _ = self.correr(juez, lista="kids", cuantos=2)
         self.assertEqual(codigo, 2)
