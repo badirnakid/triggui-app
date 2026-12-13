@@ -46,6 +46,17 @@ class Detector(unittest.TestCase):
             d.rectangle((60, y, 340, y + 7), fill=(10, 10, 10))
         self.assertEqual(es_placeholder(png(im)), 0)
 
+    def test_una_portada_blanca_con_retrato_gris_claro_y_titulo_rojo_no_es_placeholder(self):
+        # Como «Lovemarks»: fondo blanco, un retrato de letras gris claro (sin nada oscuro) y el título en rojo.
+        im = Image.new("RGB", (408, 500), (252, 252, 252))
+        d = ImageDraw.Draw(im)
+        for y in range(40, 400, 6):
+            for x in range(60 + (y % 12), 350, 9):
+                d.point((x, y), fill=(150, 150, 150))
+        d.ellipse((90, 60, 330, 380), outline=(160, 160, 160), width=6)
+        d.rectangle((40, 420, 250, 445), fill=(200, 30, 40))
+        self.assertEqual(es_placeholder(png(im)), 0)
+
     def test_imagen_ilegible_nunca_bloquea(self):
         self.assertEqual(es_placeholder(b"no es una imagen"), 0)
 
