@@ -643,6 +643,24 @@ prueba("C843, si un correo de clave no sale, su clave nueva se borra (en la corr
   assert.strictEqual(claveDe(P, 3), "", "desde la puerta, tampoco se queda una clave que no salió");
 });
 
+prueba("C844, el antibot del formulario mide con el reloj del teléfono: un reloj adelantado ya no deja fuera a nadie", function () {
+  const E = entorno();
+  const hay = function (correo) { return E.principal.filas.some(function (f) { return String(f[2]).toLowerCase() === correo; }); };
+  const adelantado = String(Date.now() + 5 * 60 * 1000);   // un teléfono con el reloj 5 minutos adelantado
+  assert.strictEqual(doPost(E, formulario({ email: "antes@x.com", t0: adelantado })).result, "new");
+  assert.strictEqual(hay("antes@x.com"), false, "así se perdía: «new» en pantalla y ninguna fila (la página vieja, sin «dt»)");
+  assert.strictEqual(doPost(E, formulario({ email: "reloj@x.com", t0: adelantado, dt: "8000" })).result, "new");
+  assert.strictEqual(hay("reloj@x.com"), true, "con «dt», el mismo teléfono entra");
+  assert.strictEqual(doPost(E, formulario({ email: "rapido@x.com", dt: "1200" })).result, "new");
+  assert.strictEqual(hay("rapido@x.com"), false, "menos de 3 segundos con la página abierta: máquina");
+  assert.strictEqual(doPost(E, formulario({ email: "sint0@x.com", t0: "", dt: "9000" })).result, "new");
+  assert.strictEqual(hay("sint0@x.com"), false, "sin «t0» sigue siendo máquina, aunque traiga «dt»");
+  assert.strictEqual(doPost(E, formulario({ email: "raro@x.com", dt: "-5" })).result, "new");
+  assert.strictEqual(hay("raro@x.com"), true, "un «dt» que no es número se ignora y se mide como antes (aquí, 6 segundos)");
+  assert.strictEqual(doPost(E, formulario({ email: "trampa@x.com", website: "http://spam", dt: "9000" })).result, "new");
+  assert.strictEqual(hay("trampa@x.com"), false);
+});
+
 prueba("C843, la puerta pide la clave: al miembro le llega; a quien no lo es, nada; la respuesta es siempre la misma, con antibot y tope", function () {
   const E = entorno({ cache: true });
   const pide = function (extra) { return doPost(E, Object.assign({ action: "espiral_reenviar", email: "B@x.com", website: "", dt: "6000" }, extra || {})); };
@@ -686,10 +704,18 @@ prueba("C843, qué Espiral lleva cada correo: la suya con «Entrar» al miembro 
   assert.ok(a.indexOf("Tu Espiral</strong>: los libros que mejoraron tu ánimo se quedan contigo.") !== -1 &&
     a.indexOf("https://app.triggui.com/espiral/?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro") !== -1);
   const p = E.ctx.generarEspiralPromoTopHTML(520, "#123456");
-  assert.ok(p.indexOf("Conocer &rarr;") !== -1 && p.indexOf(E.run("ESPIRAL_URL_TARGET")) !== -1, "la promoción de siempre, igual");
+  assert.ok(p.indexOf("Conocer &rarr;") !== -1 && p.indexOf(E.run("ESPIRAL_URL_TARGET")) !== -1, "la promoción de siempre, a quien aún no es miembro");
+  assert.ok(p.indexOf("Tu Espiral</strong>: los libros que mejoraron tu ánimo se quedan contigo.") !== -1 && !/—/.test(p), "sin raya larga ni coma de más");
+  const kp = E.ctx.generarKidsPromoTopHTML(520, "#123456");
+  assert.ok(kp.indexOf("Triggui Kids</strong>: un valor en 30 segundos para los niños.") !== -1 && !/—/.test(kp), kp);
   E.run('IDIOMA_ENVIO_ACTUAL = "en";');
   const ke = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro_kids");
   assert.ok(ke.indexOf("Your family's Spiral") !== -1 && ke.indexOf("Open &rarr;") !== -1 && ke.indexOf("cuentos") === -1, ke);
+  const pe = E.ctx.generarEspiralPromoTopHTML(520, "#123456");
+  assert.ok(pe.indexOf("Your Spiral</strong>: the books that lifted your mood stay with you.") !== -1 && pe.indexOf("See it &rarr;") !== -1 &&
+    !/libros|Conocer|ánimo|—/.test(pe), "la promoción en inglés, completa y sin restos en español: " + pe);
+  const kpe = E.ctx.generarKidsPromoTopHTML(520, "#123456");
+  assert.ok(kpe.indexOf("Triggui Kids</strong>: one value in 30 seconds, for children.") !== -1 && !/valor|niños|—/.test(kpe), kpe);
   E.run('IDIOMA_ENVIO_ACTUAL = "es";');
 });
 

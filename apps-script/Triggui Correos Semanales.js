@@ -589,7 +589,7 @@ function generarEspiralPromoTopHTML(cardWidth, accent, modo) {
     ? (en ? fuerte("Your family's Spiral") + ": the stories your kids loved most stay with you." : fuerte("La Espiral de tu familia") + ": los cuentos que más les gustaron se quedan con ustedes.")
     : modo === "miembro"
       ? (en ? fuerte("Your Spiral") + ": the books that lifted your mood stay with you." : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.")
-      : fuerte("Tu Espiral") + " — Los libros que mejoraron tu ánimo, se quedan contigo.";
+      : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.";
   const boton = miembro ? (en ? "Open &rarr;" : "Entrar &rarr;") : "Conocer &rarr;";
   return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:8px 12px 10px 12px;">
@@ -633,7 +633,7 @@ function generarEspiralPromoTopHTML(cardWidth, accent, modo) {
   </table>`);
 }
 
-const ESPIRAL_PROMO_TOP_PLAIN = "\n────────────────────────────\nNUEVO · TU ESPIRAL\n\nLos libros que mejoraron tu ánimo, se quedan contigo.\n" + ESPIRAL_URL_TARGET + "\n────────────────────────────\n";
+const ESPIRAL_PROMO_TOP_PLAIN = "\n────────────────────────────\nNUEVO · TU ESPIRAL\n\nLos libros que mejoraron tu ánimo se quedan contigo.\n" + ESPIRAL_URL_TARGET + "\n────────────────────────────\n";
 
 function testEspiralBanner() {
   Logger.log(generarEspiralPromoTopHTML(560, "#2864DC"));
@@ -959,7 +959,7 @@ function generarKidsPromoTopHTML(cardWidth, accent) {
             letter-spacing:-0.1px;
             margin:0 0 10px 0;
             mso-line-height-rule:exactly;
-          "><strong style="font-weight:600;color:${A};">Triggui Kids</strong> — Un valor en 30 segundos para los niños.</div>
+          "><strong style="font-weight:600;color:${A};">Triggui Kids</strong>: un valor en 30 segundos para los niños.</div>
           <!--[if mso]>
           <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${KIDS_URL_TARGET}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
             <w:anchorlock/>
@@ -3661,10 +3661,16 @@ function doPost(e) {
     // PORTON ANTIBOT V2: honeypot lleno, sin t0, o envio <3s = maquina.
     // Senuelo identico al "new" real (nombre capitalizado incluido):
     // el bot recibe exactamente lo que recibe un humano. Cero escritura.
+    // C844: los 3 segundos se miden con «dt», el tiempo con la página abierta medido con el reloj del propio teléfono.
+    // «t0» comparaba dos relojes (el del teléfono y el de Google) y rechazaba en silencio a quien tiene el suyo
+    // adelantado. Sin «dt» (una página vieja en la caché), se mide como antes; y sin «t0» sigue siendo máquina.
     const hpWeb = params.website || "";
     const t0Bot = parseInt(params.t0 || "0", 10);
-    if (hpWeb || !t0Bot || (Date.now() - t0Bot) < 3000) {
-      Logger.log("🚪 PORTON: rechazo silencioso — hp:" + (hpWeb ? "1" : "0") + " t0:" + t0Bot);
+    const dtTxt = String(params.dt == null ? "" : params.dt).trim();
+    const dtBot = /^\d{1,9}$/.test(dtTxt) ? parseInt(dtTxt, 10) : -1;
+    const muyRapido = dtBot >= 0 ? dtBot < 3000 : (Date.now() - t0Bot) < 3000;
+    if (hpWeb || !t0Bot || muyRapido) {
+      Logger.log("🚪 PORTON: rechazo silencioso — hp:" + (hpWeb ? "1" : "0") + " t0:" + t0Bot + " dt:" + (dtBot >= 0 ? dtBot : "no"));
       return ContentService.createTextOutput(JSON.stringify({
         result: "new",
         first_name: sanitizarNombre(params.first_name) || ""
@@ -5657,10 +5663,10 @@ const DIC_CASCARA_EN = [
   ["Una tarjeta como esta en el momento exacto que mejore un poco tu ánimo.", "A card like this one, at the exact moment it lifts your mood a little."],
   ["ALGO NUEVO", "SOMETHING NEW"],
   ["CONOCE TRIGGUI KIDS", "MEET TRIGGUI KIDS"],
-  ["— Un valor en 30 segundos para los niños.", "— One value in 30 seconds, for children."],
+  [": un valor en 30 segundos para los niños.", ": one value in 30 seconds, for children."],
   ["Un valor en 30 segundos para los niños.", "One value in 30 seconds, for children."],
-  ["— Los libros que mejoraron tu ánimo, se quedan contigo.", "— The books that lifted your mood stay with you."],
-  ["Los libros que mejoraron tu ánimo, se quedan contigo.", "The books that lifted your mood stay with you."],
+  [": los libros que mejoraron tu ánimo se quedan contigo.", ": the books that lifted your mood stay with you."],
+  ["Los libros que mejoraron tu ánimo se quedan contigo.", "The books that lifted your mood stay with you."],
   ["Tu Espiral", "Your Spiral"],
   ["TU ESPIRAL", "YOUR SPIRAL"],
   ["Conocer &rarr;", "See it &rarr;"],
@@ -5768,10 +5774,10 @@ function rutaDiagnostico(params) {
     /* 🕵️ Cazador de restos: en modo EN, ninguna de estas cadenas debe existir. */
     if (IDIOMA_ENVIO_ACTUAL === "en") {
       var marcasES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer &rarr;", "Conocer →",
-        "Cancelar suscripción", "Tu Espiral", "Recibe también", "Un valor en 30 segundos",
+        "Cancelar suscripción", "Tu Espiral", "Recibe también", "valor en 30 segundos",
         "o por WhatsApp al", "$129/mes", "$149/mes", "días de tus dos libros",
         "Te comparto estas tarjetas", "chispas de lectura", "suscríbete", "ALGO NUEVO",
-        "Los libros que mejoraron tu ánimo"];
+        "libros que mejoraron tu ánimo"];
       var restos = [];
       for (var z = 0; z < marcasES.length; z++) if (h.indexOf(marcasES[z]) >= 0) restos.push(marcasES[z]);
       out.restosEspanol = restos;
@@ -5799,7 +5805,7 @@ function rutaDiagnostico(params) {
         var restos2 = [];
         if (IDIOMA_ENVIO_ACTUAL === "en") {
           var mES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer →", "Cancelar suscripción",
-                     "Tu Espiral", "Recibe también", "Un valor en 30 segundos", "$129/mes", "suscríbete"];
+                     "Tu Espiral", "Recibe también", "valor en 30 segundos", "$129/mes", "suscríbete", "libros que mejoraron tu ánimo"];
           for (var w = 0; w < mES.length; w++) if (hm.indexOf(mES[w]) >= 0) restos2.push(mES[w]);
         }
         out.masivo = {
