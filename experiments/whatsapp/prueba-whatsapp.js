@@ -163,6 +163,11 @@ function entorno(opciones) {
           const r = opciones.numero(url, JSON.parse(o.payload));
           return resp(r.code, JSON.stringify(r.body));
         }
+        if (opciones.cuenta && /^https:\/\/graph\.facebook\.com\/v\d{2}\.\d\/\d+\/subscribed_apps$/.test(url)) {   // C462
+          if (opciones.cuenta === "sin red") throw new Error("sin red");
+          const r = opciones.cuenta(String(o.method || "get").toLowerCase());
+          return resp(r.code, JSON.stringify(r.body));
+        }
         throw new Error("URL inesperada: " + url);
       }
     }
@@ -1087,6 +1092,99 @@ prueba("C477, la bienvenida A sigue al perfil: con Kids, la edición Kids, su im
   assert.strictEqual(r.bienvenida.motivo, "mandada");
   assert.strictEqual(JSON.parse(mensajes(F)[0].o.payload).template.components[0].parameters[0].image.link,
     "https://app.triggui.com/kids/t/cuento-de-prueba/og.jpg");
+});
+
+/* ─────────────── los avisos de una cuenta nueva (C462, 12 de diciembre de 2026) ─────────────── */
+
+const CUENTA_OK = Object.assign({}, PROPS_OK, { WA_WABA_ID: "222333444555666", WA_APP_ID: "777888999000111" });
+const sinToken = function (E, r) {
+  const todo = E.logs.join("\n") + JSON.stringify(E.correos) + JSON.stringify(r);
+  assert.ok(todo.indexOf("TOKEN-DE-PRUEBA") === -1, "el token nunca sale en el registro, en un correo ni en lo que regresa");
+};
+const soloCuenta = function (E) {
+  assert.ok(E.llamadas.every(function (l) { return /\/subscribed_apps$/.test(l.url); }), "solo llama a la suscripción: no manda mensajes");
+  assert.deepStrictEqual(Object.keys(E.hojas), ["Triggui Emails Prueba"], "no crea hojas");
+  assert.strictEqual(E.correos.length, 0, "no manda correos");
+};
+
+prueba("C462, suscribir la app: sin token, cuenta o app no llama a Meta y lo dice", function () {
+  ["WA_TOKEN", "WA_WABA_ID", "WA_APP_ID"].forEach(function (k) {
+    const props = Object.assign({}, CUENTA_OK);
+    delete props[k];
+    const E = entorno({ props: props, cuenta: function () { throw new Error("no debía llamar"); } });
+    const r = JSON.parse(JSON.stringify(E.ctx.waSuscribirApp()));
+    assert.strictEqual(r.ok, false);
+    assert.strictEqual(E.llamadas.length, 0, "ni una llamada sin " + k);
+    assert.ok(/Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID\./.test(E.logs.join("\n")));
+    soloCuenta(E);
+  });
+});
+
+prueba("C462, suscribir la app: alta y lista, en ese orden, a la cuenta de WA_WABA_ID, y confirma la nuestra", function () {
+  const E = entorno({ props: CUENTA_OK, cuenta: function (metodo) {
+    return metodo === "post" ? { code: 200, body: { success: true } }
+      : { code: 200, body: { data: [{ whatsapp_business_api_data: { link: "https://x.example", name: "Trestme Mensajes", id: "777888999000111" } }] } };
+  } });
+  const r = JSON.parse(JSON.stringify(E.ctx.waSuscribirApp()));
+  assert.deepStrictEqual(r, { ok: true, suscrita: true, http: 200, codigo: 0, apps: [{ id: "777888999000111", nombre: "Trestme Mensajes" }] });
+  assert.deepStrictEqual(E.llamadas.map(function (l) { return l.o.method + " " + l.url; }), [
+    "post https://graph.facebook.com/v26.0/222333444555666/subscribed_apps",
+    "get https://graph.facebook.com/v26.0/222333444555666/subscribed_apps"]);
+  E.llamadas.forEach(function (l) {
+    assert.strictEqual(l.o.headers.Authorization, "Bearer TOKEN-DE-PRUEBA");
+    assert.strictEqual(l.o.payload, undefined, "no manda cuerpo");
+  });
+  assert.ok(/Listo: la app 777888999000111 quedó suscrita a los avisos de la cuenta 222333444555666\. Apps suscritas: Trestme Mensajes \(777888999000111\)\./
+    .test(E.logs.join("\n")));
+  soloCuenta(E);
+  sinToken(E, r);
+});
+
+prueba("C462, suscribir la app: si Meta no la suscribe, no pide la lista y dice el código", function () {
+  const E = entorno({ props: CUENTA_OK, cuenta: function (metodo) {
+    assert.strictEqual(metodo, "post", "sin alta no pide la lista");
+    return { code: 403, body: { error: { code: 200, message: "Permissions error" } } };
+  } });
+  const r = JSON.parse(JSON.stringify(E.ctx.waSuscribirApp()));
+  assert.deepStrictEqual(r, { ok: false, suscrita: false, http: 403, codigo: 200, apps: [] });
+  assert.strictEqual(E.llamadas.length, 1);
+  assert.ok(/Meta no suscribió la app a la cuenta 222333444555666: 200 · Permissions error/.test(E.logs.join("\n")));
+  soloCuenta(E);
+  sinToken(E, r);
+});
+
+prueba("C462, suscribir la app: si la nuestra no aparece en la lista, no da el listo", function () {
+  const E = entorno({ props: CUENTA_OK, cuenta: function (metodo) {
+    return metodo === "post" ? { code: 200, body: { success: true } }
+      : { code: 200, body: { data: [{ whatsapp_business_api_data: { name: "Otra app", id: "111" } }, {}, null] } };
+  } });
+  const r = JSON.parse(JSON.stringify(E.ctx.waSuscribirApp()));
+  assert.deepStrictEqual(r, { ok: false, suscrita: true, http: 200, codigo: 0, apps: [{ id: "111", nombre: "Otra app" }] });
+  const log = E.logs.join("\n");
+  assert.ok(/la app 777888999000111 no aparece en la lista de la cuenta 222333444555666 \(Otra app \(111\)\): revisa que WA_TOKEN sea de esa app\./.test(log));
+  assert.ok(!/Listo/.test(log));
+  soloCuenta(E);
+  sinToken(E, r);
+});
+
+prueba("C462, suscribir la app: sin red, o sin poder leer la lista, lo dice y no da el listo", function () {
+  const E = entorno({ props: CUENTA_OK, cuenta: "sin red" });
+  const r = JSON.parse(JSON.stringify(E.ctx.waSuscribirApp()));
+  assert.deepStrictEqual(r, { ok: false, suscrita: false, http: 0, codigo: 0, apps: [] });
+  assert.ok(/Meta no suscribió la app a la cuenta 222333444555666: HTTP 0 · Sin conexión con Meta: sin red/.test(E.logs.join("\n")));
+  soloCuenta(E);
+  sinToken(E, r);
+  const F = entorno({ props: CUENTA_OK, cuenta: function (metodo) {
+    return metodo === "post" ? { code: 200, body: { success: true } }
+      : { code: 500, body: { error: { code: 2, message: "Service temporarily unavailable" } } };
+  } });
+  const s = JSON.parse(JSON.stringify(F.ctx.waSuscribirApp()));
+  assert.deepStrictEqual(s, { ok: false, suscrita: true, http: 500, codigo: 2, apps: [] });
+  const log = F.logs.join("\n");
+  assert.ok(/Meta aceptó la suscripción de la cuenta 222333444555666, pero no pude leer la lista para confirmarla: 2 · Service temporarily unavailable\. Córrela otra vez\./.test(log));
+  assert.ok(!/Listo/.test(log));
+  soloCuenta(F);
+  sinToken(F, s);
 });
 
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

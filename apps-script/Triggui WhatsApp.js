@@ -1005,6 +1005,53 @@ function waLlamarNumero_(cfg, ruta, cuerpo, pin) {
     detalle: tapa(err.message || ("HTTP " + code)).slice(0, 300) };
 }
 
+/* ─────────────────────────────── los avisos de una cuenta nueva (C462) ─────────────────────────────── */
+
+/** Suscribe la app de Trestme (WA_APP_ID) a los avisos de la cuenta de WhatsApp WA_WABA_ID y lee qué apps quedaron
+ *  suscritas. Meta lo pide una vez por cuenta («You must individually subscribe to every WABA», página de Meta del
+ *  30 de junio de 2026): sin esto, triggui.com/api/wa no recibe los botones, las bajas ni los estados de su número.
+ *  Correrla otra vez no duplica nada. No manda mensajes ni escribe en la hoja, y el token no sale en el registro. */
+function waSuscribirApp() {
+  const cfg = waConfig_();
+  if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
+  const url = "https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/subscribed_apps";
+  const pedir = function (metodo) {
+    let resp;
+    try {
+      resp = UrlFetchApp.fetch(url, { method: metodo, muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token } });
+    } catch (e) {
+      return { ok: false, http: 0, codigo: 0, j: {}, detalle: waLimpia_("Sin conexión con Meta: " + String(e.message || e), 200) };
+    }
+    const http = resp.getResponseCode();
+    let j = {};
+    try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
+    if (!j || typeof j !== "object") j = {};
+    const err = (j.error && typeof j.error === "object") ? j.error : {};
+    return { ok: http === 200 && !j.error, http: http, codigo: Number(err.code) || 0, j: j,
+      detalle: waLimpia_(err.message || ("HTTP " + http), 300) };
+  };
+  const alta = pedir("post");
+  if (!alta.ok || alta.j.success !== true) {
+    Logger.log("Meta no suscribió la app a la cuenta " + cfg.wabaId + ": " + (alta.codigo || ("HTTP " + alta.http)) + " · " + alta.detalle);
+    return { ok: false, suscrita: false, http: alta.http, codigo: alta.codigo, apps: [] };
+  }
+  const lista = pedir("get");
+  const apps = (lista.ok && Array.isArray(lista.j.data) ? lista.j.data : []).map(function (a) {
+    const d = (a && a.whatsapp_business_api_data && typeof a.whatsapp_business_api_data === "object") ? a.whatsapp_business_api_data : {};
+    return { id: String(d.id || ""), nombre: waLimpia_(d.name, 80) };
+  }).filter(function (a) { return a.id; });
+  const nuestra = apps.some(function (a) { return a.id === cfg.appId; });
+  const nombres = apps.map(function (a) { return (a.nombre || "sin nombre") + " (" + a.id + ")"; }).join(", ");
+  Logger.log(!lista.ok
+    ? "Meta aceptó la suscripción de la cuenta " + cfg.wabaId + ", pero no pude leer la lista para confirmarla: " +
+      (lista.codigo || ("HTTP " + lista.http)) + " · " + lista.detalle + ". Córrela otra vez."
+    : nuestra
+      ? "Listo: la app " + cfg.appId + " quedó suscrita a los avisos de la cuenta " + cfg.wabaId + ". Apps suscritas: " + nombres + "."
+      : "Meta aceptó la suscripción, pero la app " + cfg.appId + " no aparece en la lista de la cuenta " + cfg.wabaId +
+        " (" + (nombres || "vacía") + "): revisa que WA_TOKEN sea de esa app.");
+  return { ok: lista.ok && nuestra, suscrita: true, http: lista.http, codigo: lista.codigo, apps: apps };
+}
+
 /* ─────────────────────────────── piezas pequeñas ─────────────────────────────── */
 
 function waProp_(k, def) {
