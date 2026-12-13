@@ -735,7 +735,7 @@ function espiralModoCorreo_(rowData, kids) {
 }
 
 /** El correo de la Espiral, en texto y en HTML, en el idioma de la fila y con las palabras de su perfil.
- *  op: { nombre, lang: "es"|"en", kids, clave, pausada, motivo: "alta"|"clave" }
+ *  op: { nombre, lang: "es"|"en", kids, clave, pausada, motivo: "alta"|"clave", muestra }
  *    alta  → «Ya eres miembro» (al pagar): la suscripción activa y, si hay clave, la Espiral con su liga y su clave.
  *    clave → la Espiral y su clave, para quien ya era miembro (sin clave aún, la que se pidió de nuevo o al renovar). */
 function espiralCorreo_(op) {
@@ -743,7 +743,8 @@ function espiralCorreo_(op) {
   const en = op.lang === "en";
   const kids = !!op.kids;
   const clave = op.pausada ? "" : String(op.clave || "");
-  const liga = clave ? (kids ? ESPIRAL_URL_KIDS : ESPIRAL_URL) + "#k=" + encodeURIComponent(clave) : "";
+  // En las muestras del ensayo la liga no lleva la clave de ejemplo: abrirla le cambiaría a Badir la suya en ese teléfono.
+  const liga = clave ? (kids ? ESPIRAL_URL_KIDS : ESPIRAL_URL) + (op.muestra ? "" : "#k=" + encodeURIComponent(clave)) : "";
   const alta = op.motivo === "alta";
   const T = en ? {
     asunto: alta ? "You're a Triggui member" : (kids ? "Your family's Triggui Spiral: your member key" : "Your Triggui Spiral: your member key"),
@@ -847,15 +848,17 @@ function espiralClavesMiembros_(enviar) {
     sinClave.push({ fila: i + 1, correos: correos, nombre: correos.length > 1 ? "" : fila[0], kids: kids, lang: lang });
   }
   if (!enviar) {
+    const cuotaTras = MailApp.getRemainingDailyQuota() - 5;   // el resumen y las cuatro muestras
     const resumen = "Ensayo de la Espiral (C843), sin tocar la hoja ni escribirle a ningún miembro.\n\n" +
       "Miembros: " + cuenta.miembros + ". Con clave: " + cuenta.conClave + ". Pausadas («off:»): " + cuenta.pausadas +
       ". Sin clave: " + cuenta.sinClave + ". Sin correo válido: " + cuenta.sinCorreo + ".\n" +
       "Sin clave, por perfil e idioma: " + (Object.keys(cuenta.porTipo).map(function (k) { return k + ": " + cuenta.porTipo[k]; }).join(" · ") || "ninguno") +
-      ".\n\nTe llegan aparte las cuatro muestras, con una clave de ejemplo. Si se ven bien, «espiralClavesEnviar» les manda a esos " +
+      ".\n\nCuota de correo que queda hoy, ya sin los cinco correos de este ensayo: " + cuotaTras + " (cada miembro usa uno por cada correo de su celda)." +
+      "\n\nTe llegan aparte las cuatro muestras, con una clave de ejemplo. Su botón abre la Espiral sin clave, para no cambiarte la tuya en ese teléfono; en los correos de verdad lleva la de cada miembro. Si se ven bien, «espiralClavesEnviar» les manda a esos " +
       cuenta.sinClave + " miembros su clave.";
     MailApp.sendEmail(DIAG_EMAIL, "🌀 Ensayo de la Espiral: " + cuenta.sinClave + " miembros sin clave", resumen);
     [[false, "es"], [true, "es"], [false, "en"], [true, "en"]].forEach(function (v) {
-      const m = espiralCorreo_({ nombre: "Badir", lang: v[1], kids: v[0], clave: "EJEMPLO234", motivo: "clave" });
+      const m = espiralCorreo_({ nombre: "Badir", lang: v[1], kids: v[0], clave: "EJEMPLO234", motivo: "clave", muestra: true });
       MailApp.sendEmail(DIAG_EMAIL, "[Muestra] " + m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
     });
     Logger.log(resumen);
@@ -865,11 +868,13 @@ function espiralClavesMiembros_(enviar) {
   // puente de Stripe y la puerta no esperan mientras salen los correos. Cada clave se escribe solo si la fila sigue siendo
   // de ese miembro, y la que no se pudo mandar se borra (solo si sigue siendo la misma).
   const lock = LockService.getScriptLock();
+  const inicio = Date.now();
   for (let k = 0; k < sinClave.length; k++) {
     const s = sinClave[k];
-    if (MailApp.getRemainingDailyQuota() < s.correos.length + 3) { cuenta.pendientes += sinClave.length - k; break; }
+    // Se detiene limpia antes del límite de 6 minutos de Apps Script, o sin cuota: lo que falte va en la siguiente corrida.
+    if (MailApp.getRemainingDailyQuota() < s.correos.length + 3 || Date.now() - inicio > 270000) { cuenta.pendientes += sinClave.length - k; break; }
     let r;
-    lock.waitLock(30000);
+    try { lock.waitLock(30000); } catch (e) { cuenta.pendientes += sinClave.length - k; break; }
     try { r = espiralAsegurarClave_(sheet, s.fila, s.correos[0]); } finally { lock.releaseLock(); }
     if (r.movida) { cuenta.pendientes++; continue; }
     if (!r.nueva || !r.clave) continue;
@@ -877,15 +882,16 @@ function espiralClavesMiembros_(enviar) {
     try { salio = espiralMandar_(s.correos.join(","), { nombre: s.nombre, lang: s.lang, kids: s.kids, clave: r.clave, motivo: "clave" }); }
     catch (e) { Logger.log("Espiral: fila " + s.fila + " sin correo: " + (e && e.message)); }
     if (salio) { cuenta.mandados++; continue; }
-    lock.waitLock(30000);
+    let conCandado = true;
+    try { lock.waitLock(60000); } catch (e) { conCandado = false; }   // sin candado igual se borra: solo si sigue siendo la misma
     try {
       const c = sheet.getRange(s.fila, r.col);
       if (String(c.getValue() == null ? "" : c.getValue()).trim() === r.clave) c.setValue("");   // sin correo no hay clave
-    } finally { lock.releaseLock(); }
+    } finally { if (conCandado) lock.releaseLock(); }
     cuenta.pendientes++;
   }
   const fin = "La Espiral (C843): a " + cuenta.mandados + " miembros les llegó su clave." +
-    (cuenta.pendientes ? " Quedan " + cuenta.pendientes + " para la siguiente corrida (cuota de correo, o su fila se movió)." : " No queda ninguno sin clave.") +
+    (cuenta.pendientes ? " Quedan " + cuenta.pendientes + " para la siguiente corrida (por la cuota de correo, el tiempo o porque su fila se movió)." : " No queda ninguno sin clave.") +
     " Ya la tenían " + cuenta.conClave + "; pausadas: " + cuenta.pausadas + ".";
   MailApp.sendEmail(DIAG_EMAIL, "🌀 La Espiral: " + cuenta.mandados + " claves mandadas", fin);
   Logger.log(fin);

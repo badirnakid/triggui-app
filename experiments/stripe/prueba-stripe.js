@@ -595,6 +595,9 @@ prueba("C843, el ensayo cuenta y solo le escribe a Badir (el resumen y cuatro mu
   assert.deepStrictEqual(E.correos.map(function (c) { return c.asunto; }), ["🌀 Ensayo de la Espiral: 2 miembros sin clave",
     "[Muestra] Tu Espiral de Triggui: tu clave de miembro", "[Muestra] La Espiral de tu familia en Triggui: tu clave de miembro",
     "[Muestra] Your Triggui Spiral: your member key", "[Muestra] Your family's Triggui Spiral: your member key"]);
+  assert.ok(E.correos[0].texto.indexOf("Cuota de correo que queda hoy, ya sin los cinco correos de este ensayo: 85 ") !== -1, E.correos[0].texto);
+  assert.ok(E.correos.slice(1).every(function (c) { return c.texto.indexOf("EJEMPLO234") !== -1 && c.texto.indexOf("#k=") === -1 && c.o.htmlBody.indexOf("#k=") === -1; }),
+    "las muestras llevan la clave de ejemplo, nunca una de verdad, y su liga no la lleva (no le cambia a Badir la suya)");
   const r = J(E.ctx.espiralClavesEnviar());
   assert.strictEqual(r.mandados, 2);
   assert.deepStrictEqual(E.correos.filter(function (c) { return c.to !== "badir@triggui.com"; }).map(function (c) { return [c.to, c.asunto]; }),
@@ -624,6 +627,20 @@ prueba("C843, la corrida masiva no escribe en una fila que se movió (el envío 
   const otra = J(E.ctx.espiralClavesEnviar());
   assert.strictEqual(otra.mandados, 1);
   assert.ok(FORMA.test(String(E.principal.filas[4][col - 1])) && E.principal.filas[4][2] === "e@x.com, e2@x.com", "la siguiente corrida se la da a Eve, en su fila nueva");
+});
+
+prueba("C843, si un correo de clave no sale, su clave nueva se borra (en la corrida masiva y en la puerta) y la siguiente vez sí llega", function () {
+  const E = entorno({ fallaCorreoA: "b@x.com" });
+  const r = J(E.ctx.espiralClavesEnviar());
+  assert.deepStrictEqual([r.mandados, r.pendientes], [1, 1]);
+  assert.strictEqual(claveDe(E, 3), "", "Bob no recibió su correo: su clave no se queda");
+  assert.ok(FORMA.test(claveDe(E, 6)));
+  const otra = J(E.ctx.espiralClavesEnviar());
+  assert.deepStrictEqual([otra.mandados, otra.pendientes], [1, 0]);
+  assert.ok(FORMA.test(claveDe(E, 3)) && alClient(E, "b@x.com")[0].texto.indexOf("#k=" + claveDe(E, 3)) !== -1);
+  const P = entorno({ fallaCorreoA: "b@x.com", cache: true });
+  assert.deepStrictEqual(doPost(P, { action: "espiral_reenviar", email: "b@x.com", website: "", dt: "5000" }), { ok: true });
+  assert.strictEqual(claveDe(P, 3), "", "desde la puerta, tampoco se queda una clave que no salió");
 });
 
 prueba("C843, la puerta pide la clave: al miembro le llega; a quien no lo es, nada; la respuesta es siempre la misma, con antibot y tope", function () {
