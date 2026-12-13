@@ -7,6 +7,8 @@
  *               Si la fila no existe, se crea (source «stripe») y recibe la bienvenida con el libro de la
  *               semana. Si ya existía, recibe el correo «Ya eres miembro». Si dio permiso de WhatsApp
  *               («sí» en la columna WhatsApp), también la bienvenida por WhatsApp (una vez por número).
+ *               El Completo y el Anual incluyen WhatsApp: su liga de pago pide el número con el texto del permiso,
+ *               y con él se escribe el «sí» como con la casilla del formulario (C823, stripeWa_).
  *   renovacion  la factura del mes (o de un cambio de plan) pagada: se guarda el cliente de Stripe en la fila
  *               (así se encuentra cuando cancele); si cambió de plan, se corrige su tope; si no estaba como
  *               miembro, vuelve a serlo. Una baja del correo (UNSUBSCRIBED) no se toca: se le avisa a Badir.
@@ -37,6 +39,7 @@ const STRIPE_ENC_EVENTOS = ["Fecha", "Evento", "Tipo", "Cliente", "Suscripción"
 const STRIPE_COL = "STRIPE";
 const STRIPE_TIPOS = ["alta", "renovacion", "baja", "fallo", "ajeno"];
 const STRIPE_MOTIVOS_BAJA = { cancelada: "canceló en Stripe", sin_pago: "quedó sin pagar en Stripe", pausada: "pausó en Stripe" };
+const STRIPE_PLANES_CON_WHATSAPP = { "149": true };   // C823: el Completo y el Anual (los dos llegan como «149»); el de $129 no
 
 /** doPost(action=stripe_puente). Devuelve { ok, error?, detalle? } para triggui.com/api/stripe. */
 function stripePuente_(p) {
@@ -106,10 +109,11 @@ function stripeAlta_(d, previos) {
     const salio = !!(envio && envio.ok);
     if (salio) recordSend(sheet, nueva);
     const motivo = (envio && envio.reason) || "sin motivo";
-    return stripeAvisar_({ ok: true, detalle: "nueva fila " + nueva + (salio ? "; bienvenida" : "; sin bienvenida: " + motivo) },
+    const waNueva = stripeWa_(sheet, nueva, d.tel, d, "es");
+    return stripeAvisar_({ ok: true, detalle: "nueva fila " + nueva + (salio ? "; bienvenida" : "; sin bienvenida: " + motivo) + (waNueva ? "; " + waNueva : "") },
       "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + ". No estaba en la hoja: quedó en la fila " + nueva +
       (salio ? " y le mandé la bienvenida con el libro de la semana." : ". No pude mandarle la bienvenida con el libro de la semana (" +
-        motivo + "); le llega con el envío del lunes.") + otro);
+        motivo + "); le llega con el envío del lunes.") + otro + (waNueva ? " " + waNueva + "." : ""));
   }
 
   const previo = String(data[fila - 1][UNSUBSCRIBE_COL - 1] || "").trim();
@@ -127,12 +131,29 @@ function stripeAlta_(d, previos) {
   let lang = "es";
   try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
   const correo = stripeCorreoMiembro_(d.email, String(data[fila - 1][0] || ""), lang);
-  let whatsapp = "sin permiso de WhatsApp";
-  const colWa = waColumna_(data[0] || [], WA_COL_PERMISO);
-  if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], perfilDeFila_(data[fila - 1], data[0] || [])).motivo;
+  const waPago = stripeWa_(sheet, fila, data[fila - 1][3], d, lang);
+  let whatsapp = waPago || "sin permiso de WhatsApp";
+  if (!waPago) {
+    const colWa = waColumna_(data[0] || [], WA_COL_PERMISO);
+    if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], perfilDeFila_(data[fila - 1], data[0] || [])).motivo;
+  }
   return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp },
     "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + " (fila " + fila + ", antes «" + (previo || "sin estado") + "»)." + otro +
-    (correo ? "" : " No había cuota de correo para su «Ya eres miembro»."));
+    (correo ? "" : " No había cuota de correo para su «Ya eres miembro».") + (waPago ? " " + waPago + "." : ""));
+}
+
+/** C823 (13 de diciembre de 2026, go de Badir de las 08:23): el Completo ($149) y el Anual ($1,490) incluyen WhatsApp, y su liga de
+ *  pago pide el número con el texto del permiso: «Te mandamos tus tarjetas de Triggui por WhatsApp a este número. Para dejarlas,
+ *  escribe BAJA.». Con ese número el «sí» se escribe igual que con la casilla del formulario (waPermisoFormulario_): si la fila no
+ *  tenía teléfono, se guarda el de Stripe; si tenía otro, no se toca y el aviso lo dice. El de $129 no incluye WhatsApp.
+ *  Devuelve null cuando no aplica (otro plan, o Stripe no trajo número), para que el alta siga como antes. */
+function stripeWa_(sheet, fila, telFila, d, lang) {
+  if (!STRIPE_PLANES_CON_WHATSAPP[d.plan] || !d.tel) return null;
+  const w = waPermisoFormulario_(sheet, fila, telFila, d.tel, lang, true);
+  if (!w.permiso) return w.motivo === "otro_tel"
+    ? "Su WhatsApp de Stripe no es el teléfono de su fila: no le puse «sí» (si el de Stripe es el bueno, cámbialo en la fila y escribe «sí»)"
+    : "WhatsApp: sin permiso (" + w.motivo + ")";
+  return "WhatsApp: «sí» " + (w.motivo === "nuevo" ? "nuevo, por su pago" : "que ya tenía") + "; bienvenida " + ((w.bienvenida && w.bienvenida.motivo) || "sin dato");
 }
 
 function stripeRenovacion_(d) {

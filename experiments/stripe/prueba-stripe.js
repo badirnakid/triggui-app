@@ -418,4 +418,73 @@ prueba("el portón antibot no escribe nada aunque venga la casilla", function ()
   assert.strictEqual(mensajes(E).length, 0);
 });
 
+/* ─────────────── C823 (13 de diciembre de 2026): el Completo y el Anual incluyen WhatsApp ─────────────── */
+
+prueba("C823, alta nueva del Completo con número: fila nueva con «sí» de hoy y la bienvenida por WhatsApp a ese número", function () {
+  const E = entorno();
+  const r = puente(E, { tipo: "alta", email: "nueva@x.com", nombre: "Zoe Rojas", tel: "+52 55 9999 8888",
+    cliente: "cus_NUEVA2X", suscripcion: "sub_NUEVA2X", plan: "149", monto: "149", moneda: "mxn" });
+  assert.strictEqual(r.ok, true);
+  const f = E.principal.filas[6];
+  assert.deepStrictEqual([f[2], f[3], f[14], f[17]], ["nueva@x.com", "'+525599998888", "SUBSCRIBED_MEMBER " + HOY + " (pagó en Stripe)", "sí " + HOY]);
+  assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.name, m.template.language.code]; }),
+    [["525599998888", "triggui_bienvenida_libro", "es_MX"]]);
+  assert.ok(/; WhatsApp: «sí» nuevo, por su pago; bienvenida mandada$/.test(r.detalle), r.detalle);
+  assert.ok(/WhatsApp: «sí» nuevo, por su pago; bienvenida mandada\.$/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
+});
+
+prueba("C823, el Anual ($1,490 llega como «149») también; sin número de Stripe no hay «sí», y el de $129 tampoco con número", function () {
+  const E = entorno();
+  puente(E, { tipo: "alta", email: "anual@x.com", nombre: "Ana Anual", tel: "+525588887777", cliente: "cus_ANUAL1", suscripcion: "sub_ANUAL1", plan: "149", monto: "1490", moneda: "mxn" });
+  const sinTel = puente(E, { tipo: "alta", email: "sintel@x.com", nombre: "Sin Tel", tel: "", cliente: "cus_SINTEL1", suscripcion: "sub_SINTEL1", plan: "149" });
+  const basico = puente(E, { tipo: "alta", email: "basico@x.com", nombre: "Bas Ico", tel: "+525577776666", cliente: "cus_BASICO1", suscripcion: "sub_BASICO1", plan: "129" });
+  const viejo = puente(E, { tipo: "alta", email: "viejo@x.com", nombre: "Vie Jo", tel: "+525566665555", cliente: "cus_VIEJO1", suscripcion: "sub_VIEJO1", plan: "otro", monto: "100", moneda: "mxn" });
+  const filas = E.principal.filas;
+  assert.deepStrictEqual([6, 7, 8, 9].map(function (i) { return filas[i][17] || ""; }), ["sí " + HOY, "", "", ""],
+    "el Anual con número sí; sin número, el de $129 y el plan viejo, no");
+  assert.ok(!/WhatsApp/.test(sinTel.detalle + basico.detalle + viejo.detalle), "donde no aplica, el alta sigue como antes");
+  assert.deepStrictEqual(mensajes(E).map(function (m) { return m.to; }), ["525588887777"]);
+});
+
+prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin teléfono, se guarda el de Stripe; con otro número, no se toca y el aviso lo dice", function () {
+  const E = entorno();
+  const filas = E.principal.filas;
+  // Bob ya era miembro de $149 sin «sí»; paga otra suscripción con su mismo número.
+  const rb = puente(E, { tipo: "alta", email: "b@x.com", tel: "+1 512 555 0101", cliente: "cus_BOB222", suscripcion: "sub_BOB222", plan: "149" });
+  assert.strictEqual(filas[2][17], "sí " + HOY);
+  assert.ok(/WhatsApp: «sí» nuevo, por su pago; bienvenida mandada/.test(rb.detalle), rb.detalle);
+  // Cy no tenía teléfono (y estaba de baja del correo): pagar lo hace miembro y su número de Stripe queda en la fila.
+  const rc = puente(E, { tipo: "alta", email: "c@x.com", tel: "+525533332222", cliente: "cus_CY2222", suscripcion: "sub_CY2222", plan: "149" });
+  assert.deepStrictEqual([filas[3][3], filas[3][17]], ["'+525533332222", "sí " + HOY]);
+  assert.ok(/bienvenida mandada/.test(rc.detalle), rc.detalle);
+  // Eve tiene otro número en su fila: no se toca, y a Badir se le dice.
+  const re = puente(E, { tipo: "alta", email: "e2@x.com", tel: "+525500000000", cliente: "cus_EVE222", suscripcion: "sub_EVE222", plan: "149" });
+  assert.deepStrictEqual([filas[5][3], filas[5][17]], ["'+525555555555", ""]);
+  assert.ok(/Su WhatsApp de Stripe no es el teléfono de su fila: no le puse «sí»/.test(re.detalle), re.detalle);
+  assert.ok(avisosABadir(E).some(function (c) { return /e2@x\.com[\s\S]*no le puse «sí»/.test(c.texto); }));
+  assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.language.code]; }),
+    [["15125550101", "en_US"], ["525533332222", "es_MX"]], "Bob en inglés por su IDIOMA; Cy en español; Eve nada");
+});
+
+prueba("C823, quien ya tenía «sí» paga el Completo: no se reescribe ni se repite la bienvenida; una baja de WhatsApp no la tumba un pago sin número", function () {
+  const E = entorno();
+  const filas = E.principal.filas;
+  puente(E, { tipo: "alta", email: "a@x.com", tel: "+525511111111", cliente: "cus_ANA222", suscripcion: "sub_ANA222", plan: "149" });
+  assert.strictEqual(filas[1][17], "sí 2026-11-10", "su «sí» de antes se queda como estaba");
+  assert.strictEqual(mensajes(E).length, 1, "una sola bienvenida");
+  puente(E, { tipo: "alta", email: "a@x.com", tel: "+525511111111", cliente: "cus_ANA333", suscripcion: "sub_ANA333", plan: "149" });
+  assert.strictEqual(mensajes(E).length, 1, "la bienvenida es una vez por número");
+  filas[2][17] = "baja 2026-12-01";
+  puente(E, { tipo: "alta", email: "b@x.com", tel: "", cliente: "cus_BOB333", suscripcion: "sub_BOB333", plan: "149" });
+  assert.strictEqual(filas[2][17], "baja 2026-12-01", "sin número de Stripe no hay permiso nuevo");
+});
+
+prueba("C823, con la bienvenida apagada el «sí» se escribe igual y el aviso dice que la bienvenida está apagada", function () {
+  const E = entorno({ props: { WA_BIENVENIDA: "" } });
+  const r = puente(E, { tipo: "alta", email: "nueva@x.com", nombre: "Zoe Rojas", tel: "+525599998888", cliente: "cus_NUEVA3X", suscripcion: "sub_NUEVA3X", plan: "149" });
+  assert.strictEqual(E.principal.filas[6][17], "sí " + HOY);
+  assert.strictEqual(mensajes(E).length, 0);
+  assert.ok(/bienvenida apagada$/.test(r.detalle), r.detalle);
+});
+
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");
