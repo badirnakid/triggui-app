@@ -3,3 +3,44 @@
 # proponer. Una línea por libro, con el mismo formato de la lista:  Título | Autor
 # Cuando Badir le quita su palomita a un libro en una propuesta, el flujo «🗳️ Decisiones» (scripts/decisiones.py) lo quita de lista-kids.txt en ese pull request y lo
 # anota aquí, con la fecha en un comentario. Las líneas con # se ignoran. Este archivo no publica nada.
+
+# 13 de diciembre de 2026 · go de Badir («ok go los 4», 13:36: «go: saca de Kids los grupos C, D y E»), C840: de marca o película, repetidos, uno que no consta y uno que no es infantil.
+# Salieron del catálogo Kids a contenido_kids_retirados.json de triggui-content; los de 9 a 12 no van aquí: los frena el filtro de edad y se guardan para un Kids de 9 a 12.
+Blancanieves Original | Hermanos Grimm
+Boss Baby | DreamWorks Press
+Cenicienta | Disney Books
+Cocomelon JJ | Cocomelon
+Dragon Ball Z | Akira Toriyama
+Dragon Ball | Akira Toriyama
+El Gato con Botas Original | Charles Perrault
+El castillo en el cielo | Hayao Miyazaki
+El curioso incidente del perro a medianoche | Mark Haddon
+El rey león | Disney Books
+El viaje de Chihiro | Hayao Miyazaki
+El zorro chiquito | Antoine de Saint-Exupéry
+Encanto | Disney Books
+Frozen 2 | Disney Books
+LEGO Friends | LEGO
+LEGO Ninjago | LEGO
+La bella y la bestia | Disney Books
+Los Pitufos | Peyo
+Mi vecino Totoro | Hayao Miyazaki
+Mighty Morphin Power Rangers | Saban
+Miles Morales Spider-Man | Marvel Press
+Pinocho | Disney Books
+Pokemon Pikachu | Pokemon Company
+Ponyo | Hayao Miyazaki
+Robin Hood | Disney Books
+Teen Titans Go | DC Comics
+Toy Story 3 | Disney Books
+La Cenicienta | Charles Perrault
+Paw Patrol Rescates Épicos | Nickelodeon
+Disney Classic Stories Frozen | Disney
+Spidey y sus sorprendentes amigos | Disney
+Rapunzel Mickey | Disney
+Winnie the pooh better than honey | Disney
+Moana 2 | Disney
+Intensamente | Disney
+La sirenita sorpresa de cumpleaños | Disney
+La bella el misterioso mensaje | Disney
+Pj masks save the library | frog box
