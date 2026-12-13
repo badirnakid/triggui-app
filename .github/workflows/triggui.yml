@@ -1076,10 +1076,12 @@ jobs:
           node experiments/nucleus/tiendas-horno.mjs marcar --contenido "$CATALOGO" --tiendas triggui-content/data/tiendas.json \
             || echo "::warning::🛒 No se pudo marcar la tienda de los libros: «Comprar» llevará a la búsqueda de Gandhi hasta la siguiente corrida"
 
-      # 🖼️ C846 · Si el libro de la corrida salió con portada de texto (Google Books dio el ISBN de otro libro), toma la
-      # portada del libro que se vende: la de Casa del Libro por el ISBN de `tienda_compra`, verificada. Va antes de la
-      # edición viva, la tarjeta y la imagen para compartir, para que las tres salgan con ella. Nunca detiene la corrida.
-      - name: 🖼️ La portada de la tienda, si la del libro es de texto (C846)
+      # 🖼️ C846 · Si el libro de la corrida salió con portada de texto (Google Books dio el ISBN de otro libro) o con la
+      # de una edición en otro idioma (el ISBN de su dirección es de un grupo que no publica en español y la tienda vende
+      # la edición en español), toma la portada del libro que se vende: la de Casa del Libro por el ISBN de
+      # `tienda_compra`, verificada. Va antes de la edición viva, la tarjeta y la imagen para compartir, para que las tres
+      # salgan con ella. Nunca detiene la corrida.
+      - name: 🖼️ La portada de la tienda, si la del libro es de texto o de otro idioma (C846)
         if: ${{ !inputs.modo_prueba && steps.modo.outputs.modo_tecnico != 'shadow_batch' }}
         timeout-minutes: 5
         continue-on-error: true
