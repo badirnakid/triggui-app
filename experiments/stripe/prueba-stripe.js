@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
+const crypto = require("crypto");
 
 const RAIZ = path.join(__dirname, "..", "..", "apps-script");
 const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Stripe.js"];
@@ -43,6 +44,7 @@ function hojaFalsa(filas, opciones) {
       return {
         getValue: function () { const v = (h.filas[r - 1] || [])[c - 1]; return v === undefined ? "" : v; },
         setValue: function (v) { while (h.filas.length < r) h.filas.push([]); h.filas[r - 1][c - 1] = v; },
+        setNumberFormat: function (f) { h.formatos = h.formatos || {}; h.formatos[r + ":" + c] = f; return this; },
         getValues: function () {
           const out = [];
           for (let i = 0; i < (nr || 1); i++) {
@@ -69,6 +71,7 @@ function entorno(opciones) {
   const props = Object.assign({ STRIPE_PUENTE_CLAVE: CLAVE, WA_TOKEN: "TOKEN-DE-PRUEBA", WA_NUMERO_ID: "1234567890",
     WA_ACTIVO: "si", WA_BIENVENIDA: "si" }, opciones.props || {});
   const correos = [], logs = [], llamadas = [], librosMandados = [];
+  const cache = new Map();   // C843: el tope de la puerta de la Espiral (solo con opciones.cache)
   let cuota = opciones.cuota === undefined ? 90 : opciones.cuota;
   let falloYa = false;
   const libro = {
@@ -86,7 +89,9 @@ function entorno(opciones) {
     SpreadsheetApp: { getActiveSpreadsheet: function () { return libro; } },
     LockService: { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: function (s) { return { contenido: s, setMimeType: function () { return this; } }; } },
-    Utilities: { sleep: function () {}, formatDate: function (d) { return new Date(d).toISOString().slice(0, 10); } },
+    Utilities: { sleep: function () {}, formatDate: function (d) { return new Date(d).toISOString().slice(0, 10); },
+      getUuid: function () { return crypto.randomUUID(); }, DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
+      computeDigest: function (alg, valor) { return Array.from(crypto.createHash("sha256").update(Buffer.from(String(valor), "utf8")).digest(), function (b) { return b > 127 ? b - 256 : b; }); } },
     Session: { getScriptTimeZone: function () { return "UTC"; } },
     MailApp: {
       getRemainingDailyQuota: function () { return cuota; },
@@ -95,7 +100,10 @@ function entorno(opciones) {
         cuota--; correos.push({ to: to, asunto: asunto, texto: texto, o: o || {} });
       }
     },
-    CacheService: { getScriptCache: function () { return { get: function () { return null; }, put: function () {}, remove: function () {} }; } },
+    CacheService: { getScriptCache: function () {
+      if (!opciones.cache) return { get: function () { return null; }, put: function () {}, remove: function () {} };
+      return { get: function (k) { return cache.has(k) ? cache.get(k) : null; }, put: function (k, v) { cache.set(k, String(v)); }, remove: function (k) { cache.delete(k); } };
+    } },
     UrlFetchApp: {
       fetch: function (url, o) {
         llamadas.push({ url: url, o: o || {} });
@@ -228,18 +236,25 @@ prueba("cambio de plan y correo en inglés: de $129 a $149, y quien tiene IDIOMA
 prueba("renovación: guarda el cliente, no molesta a nadie si sigue como miembro, devuelve a una prueba vencida y respeta una baja", function () {
   const E = entorno();
   assert.deepStrictEqual(puente(E, { tipo: "renovacion", email: "e2@x.com", cliente: "cus_EVE123", suscripcion: "sub_EVE1", plan: "129" }),
-    { ok: true, detalle: "fila 6; sigue como miembro" });
+    { ok: true, detalle: "fila 6; sigue como miembro; Espiral: clave nueva mandada" }, "C843: el miembro sin clave la recibe al renovar");
   assert.strictEqual(E.principal.filas[5][18], "cus_EVE123 · sub_EVE1");
-  assert.strictEqual(E.correos.length, 0);
+  assert.strictEqual(E.correos.length, 1);
+  assert.deepStrictEqual([E.correos[0].to, E.correos[0].asunto], ["e@x.com,e2@x.com", "Tu Espiral de Triggui: tu clave de miembro"]);
+  assert.ok(E.correos[0].texto.indexOf("#k=" + E.principal.filas[5][19]) !== -1 && /^[2-9A-HJ-NP-Z]{10}$/.test(E.principal.filas[5][19]));
+  assert.ok(/^Hola:\n\nComo miembro de Triggui, tu Espiral es tuya/.test(E.correos[0].texto), "dos correos en la fila: sin nombre");
+  assert.deepStrictEqual(puente(E, { tipo: "renovacion", email: "e2@x.com", cliente: "cus_EVE123", suscripcion: "sub_EVE1", plan: "129" }),
+    { ok: true, detalle: "fila 6; sigue como miembro" }, "la siguiente renovación ya no le escribe");
+  assert.strictEqual(E.correos.length, 1);
   const r = puente(E, { tipo: "renovacion", email: "d@x.com", cliente: "cus_DI1234", plan: "149" });
-  assert.strictEqual(r.detalle, "fila 5; vuelve a ser miembro");
+  assert.strictEqual(r.detalle, "fila 5; vuelve a ser miembro; Espiral: clave nueva mandada");
   assert.ok(E.principal.filas[4][14].indexOf("SUBSCRIBED_MEMBER " + HOY + " (renovó en Stripe; era SUBSCRIBED_EXPIRED") === 0);
   assert.strictEqual(puente(E, { tipo: "renovacion", email: "c@x.com", cliente: "cus_CY1234", plan: "149" }).detalle, "fila 4; dada de baja del correo");
   assert.ok(E.principal.filas[3][14].indexOf("UNSUBSCRIBED") === 0, "una baja del correo no se toca");
   const s = puente(E, { tipo: "renovacion", email: "nadie@x.com", cliente: "cus_NADIE1", plan: "149" });
   assert.deepStrictEqual([s.ok, s.error], [false, "sin_fila"]);
   assert.strictEqual(avisosABadir(E).length, 3);
-  assert.strictEqual(E.correos.filter(function (c) { return c.to !== "badir@triggui.com"; }).length, 0, "la renovación no le escribe al cliente");
+  assert.deepStrictEqual(E.correos.filter(function (c) { return c.to !== "badir@triggui.com"; }).map(function (c) { return c.to; }), ["e@x.com,e2@x.com", "d@x.com"],
+    "la renovación solo le escribe, una vez, a quien aún no tenía su clave de la Espiral (nunca a una baja ni a una fila que no existe)");
 });
 
 prueba("baja: por el cliente guardado deja de ser miembro; con otra suscripción vigente o sin fila, no toca nada y avisa", function () {
@@ -280,11 +295,11 @@ prueba("baja sin pago o pausada: deja de ser miembro con su motivo, y si despué
 
 prueba("renovación con cambio de plan: corrige el tope y avisa; un monto «otro» no cambia nada", function () {
   const E = entorno();
-  assert.strictEqual(puente(E, { tipo: "renovacion", email: "e2@x.com", cliente: "cus_EVE123", suscripcion: "sub_EVE1", plan: "149" }).detalle, "fila 6; cambió a $149");
+  assert.strictEqual(puente(E, { tipo: "renovacion", email: "e2@x.com", cliente: "cus_EVE123", suscripcion: "sub_EVE1", plan: "149" }).detalle, "fila 6; cambió a $149; Espiral: clave nueva mandada");
   assert.ok(E.principal.filas[5][14].indexOf("SUBSCRIBED_MEMBER " + HOY + " (cambió de plan en Stripe; era SUBSCRIBED_MEMBER_129") === 0);
   assert.strictEqual(E.ctx.getCapSemanal(E.principal.filas[5]), 2);
   assert.ok(/e2@x\.com cambió de plan: ahora es miembro de \$149 \(fila 6\)/.test(avisosABadir(E)[0].texto));
-  assert.strictEqual(puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "129" }).detalle, "fila 3; cambió a $129");
+  assert.strictEqual(puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "129" }).detalle, "fila 3; cambió a $129; Espiral: clave nueva mandada");
   assert.strictEqual(E.ctx.getCapSemanal(E.principal.filas[2]), 1);
   assert.strictEqual(puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "otro" }).detalle, "fila 3; sigue como miembro");
 });
@@ -429,8 +444,8 @@ prueba("C823, alta nueva del Completo con número: fila nueva con «sí» de hoy
   assert.deepStrictEqual([f[2], f[3], f[14], f[17]], ["nueva@x.com", "'+525599998888", "SUBSCRIBED_MEMBER " + HOY + " (pagó en Stripe)", "sí " + HOY]);
   assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.name, m.template.language.code]; }),
     [["525599998888", "triggui_bienvenida_libro", "es_MX"]]);
-  assert.ok(/; WhatsApp: «sí» nuevo, por su pago; bienvenida mandada$/.test(r.detalle), r.detalle);
-  assert.ok(/WhatsApp: «sí» nuevo, por su pago; bienvenida mandada\.$/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
+  assert.ok(/; WhatsApp: «sí» nuevo, por su pago; bienvenida mandada; Espiral: clave nueva en «Ya eres miembro»$/.test(r.detalle), r.detalle);
+  assert.ok(/WhatsApp: «sí» nuevo, por su pago; bienvenida mandada\. Su «Ya eres miembro» lleva su clave de la Espiral \(nueva\)\.$/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
 });
 
 prueba("C823, el Anual ($1,490 llega como «149») también; sin número de Stripe no hay «sí», y el de $129 tampoco con número", function () {
@@ -484,7 +499,181 @@ prueba("C823, con la bienvenida apagada el «sí» se escribe igual y el aviso d
   const r = puente(E, { tipo: "alta", email: "nueva@x.com", nombre: "Zoe Rojas", tel: "+525599998888", cliente: "cus_NUEVA3X", suscripcion: "sub_NUEVA3X", plan: "149" });
   assert.strictEqual(E.principal.filas[6][17], "sí " + HOY);
   assert.strictEqual(mensajes(E).length, 0);
-  assert.ok(/bienvenida apagada$/.test(r.detalle), r.detalle);
+  assert.ok(/bienvenida apagada; Espiral: clave nueva en «Ya eres miembro»$/.test(r.detalle), r.detalle);
+});
+
+// ═════════════════════════ 🌀 C843 · la Espiral de cada miembro ═════════════════════════
+const colDe = function (E, nombre) { return E.principal.filas[0].indexOf(nombre); };
+const claveDe = function (E, fila) { const v = E.principal.filas[fila - 1][colDe(E, "espiral_clave")]; return v === undefined ? "" : v; };
+const FORMA = /^[2-9A-HJ-NP-Z]{10}$/;
+function conPerfil(filas, perfiles) {   // agrega la columna PERFIL al final, con el perfil de cada fila (1-based)
+  const f = filas.map(function (x) { return x.slice(); });
+  f[0].push("PERFIL");
+  for (let i = 1; i < f.length; i++) f[i][18] = perfiles[i + 1] || "";
+  return f;
+}
+
+prueba("C843, al pagar quien estaba en prueba: «Ya eres miembro» lleva su clave, su liga y su botón; la clave queda escrita como texto", function () {
+  const E = entorno();
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149.00", moneda: "mxn" });
+  const col = colDe(E, "espiral_clave");
+  assert.ok(col > 0, "la columna «espiral_clave» nace sola, escrita como la busca la bóveda");
+  const clave = claveDe(E, 2);
+  assert.ok(FORMA.test(clave), clave);
+  assert.strictEqual(E.principal.formatos["2:" + (col + 1)], "@", "la celda queda como texto");
+  const c = alClient(E, "a@x.com");
+  assert.strictEqual(c.length, 1);
+  assert.strictEqual(c[0].asunto, "Ya eres miembro de Triggui");
+  assert.ok(c[0].texto.indexOf("Tu suscripción de Triggui ya está activa: tus libros te llegan cada semana.\n\nY tu Espiral ya es tuya:") !== -1, c[0].texto);
+  assert.ok(c[0].texto.indexOf("Entra a tu Espiral: https://app.triggui.com/espiral/#k=" + clave + "\nTu clave de miembro: " + clave + "\nGuárdala:") !== -1, c[0].texto);
+  assert.ok(c[0].o.htmlBody.indexOf('href="https://app.triggui.com/espiral/#k=' + clave + '"') !== -1 && c[0].o.htmlBody.indexOf("Entrar a mi Espiral") !== -1 &&
+    c[0].o.htmlBody.indexOf(">" + clave + "<") !== -1, "el HTML trae el botón y la clave");
+  assert.ok(!/[—–]/.test(c[0].texto), "sin rayas largas");
+  assert.ok(/Su «Ya eres miembro» lleva su clave de la Espiral \(nueva\)\./.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
+});
+
+prueba("C843, Kids e inglés: la Espiral de la familia, en su idioma", function () {
+  const filas = conPerfil(filasBase(), { 2: "kids", 3: "kids" });
+  filas[1][14] = "SUBSCRIBED_TRIAL " + HOY + " 10:00";
+  const E = entorno({ filas: filas });
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
+  const es = alClient(E, "a@x.com")[0];
+  assert.ok(es.texto.indexOf("los cuentos de Triggui Kids les llegan cada semana.") !== -1 && es.texto.indexOf("Y la Espiral de tu familia ya es tuya:") !== -1 &&
+    es.texto.indexOf("guárdalo con 😍 en la app de Kids") !== -1 && es.texto.indexOf("Entra a la Espiral de tu familia: https://app.triggui.com/mi/#k=") !== -1, es.texto);
+  assert.ok(es.o.htmlBody.indexOf("Entrar a nuestra Espiral") !== -1 && es.o.htmlBody.indexOf('href="https://app.triggui.com/mi/#k=') !== -1,
+    "Kids entra a los guardados de la familia, no a la hélice de las ediciones de adultos");
+  puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "149" });   // Bob: miembro, Kids y en inglés, sin clave
+  const en = alClient(E, "b@x.com")[0];
+  assert.strictEqual(en.asunto, "Your family's Triggui Spiral: your member key");
+  assert.ok(en.texto.indexOf("Hi Bob,\n\nAs a Triggui member, your family's Spiral is yours:") === 0 && en.texto.indexOf("Open your family's Spiral: https://app.triggui.com/mi/#k=" + claveDe(E, 3)) !== -1, en.texto);
+});
+
+prueba("C843, quien no estaba en la hoja también recibe «Ya eres miembro» con su clave, además del libro de la semana", function () {
+  const E = entorno();
+  puente(E, { tipo: "alta", email: "nueva@x.com", nombre: "Zoe Rojas", cliente: "cus_NUEVA1", suscripcion: "sub_NUEVA1", plan: "149", monto: "149", moneda: "mxn" });
+  assert.deepStrictEqual(E.librosMandados, [["nueva@x.com", 7, "Zoe"]]);
+  const c = alClient(E, "nueva@x.com");
+  assert.strictEqual(c.length, 1);
+  assert.strictEqual(c[0].asunto, "Ya eres miembro de Triggui");
+  assert.ok(FORMA.test(claveDe(E, 7)) && c[0].texto.indexOf("#k=" + claveDe(E, 7)) !== -1);
+});
+
+prueba("C843, una clave que ya existe no se cambia; una pausada («off:») no se toca ni se manda; el mismo pago dos veces no escribe de nuevo", function () {
+  const filas = filasBase().map(function (f) { return f.slice(); });
+  filas[0].push("Stripe", "espiral_clave");
+  filas[1][19] = "MIRA234QUE"; filas[5][19] = "off:EVEPAUSA";
+  const E = entorno({ filas: filas });
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
+  assert.strictEqual(claveDe(E, 2), "MIRA234QUE");
+  assert.ok(alClient(E, "a@x.com")[0].texto.indexOf("#k=MIRA234QUE") !== -1);
+  assert.ok(/clave de la Espiral \(la que ya tenía\)/.test(avisosABadir(E)[0].texto));
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
+  assert.strictEqual(alClient(E, "a@x.com").length, 1, "el mismo pago avisado dos veces no repite el correo");
+  E.principal.filas[5][14] = "SUBSCRIBED_TRIAL " + HOY + " 10:00";
+  puente(E, { tipo: "alta", email: "e@x.com", cliente: "cus_EVE123", suscripcion: "sub_EVE9", plan: "149", monto: "149", moneda: "mxn" });
+  assert.strictEqual(claveDe(E, 6), "off:EVEPAUSA", "la pausada no se toca");
+  const eve = alClient(E, "e@x.com")[0];
+  assert.ok(eve && eve.texto.indexOf("#k=") === -1 && eve.texto.indexOf("Espiral") === -1, "sin Espiral en su «Ya eres miembro»");
+  assert.ok(/clave de la Espiral está pausada/.test(avisosABadir(E).slice(-1)[0].texto));
+});
+
+prueba("C843, sin cuota para «Ya eres miembro», la clave nueva no se queda: nadie tiene una clave que no recibió", function () {
+  const E = entorno({ cuota: 2 });
+  const r = puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(claveDe(E, 2), "");
+  assert.ok(/Espiral: sin cuota/.test(r.detalle), r.detalle);
+});
+
+prueba("C843, el ensayo cuenta y solo le escribe a Badir (el resumen y cuatro muestras); de verdad, cada miembro sin clave recibe la suya una sola vez", function () {
+  const E = entorno();
+  const antes = J(E.principal.filas);
+  const cta = J(E.ctx.espiralClavesEnsayo());
+  assert.deepStrictEqual(J(E.principal.filas), antes, "el ensayo no toca la hoja");
+  assert.deepStrictEqual([cta.miembros, cta.conClave, cta.sinClave], [2, 0, 2]);
+  assert.ok(E.correos.every(function (c) { return c.to === "badir@triggui.com"; }));
+  assert.deepStrictEqual(E.correos.map(function (c) { return c.asunto; }), ["🌀 Ensayo de la Espiral: 2 miembros sin clave",
+    "[Muestra] Tu Espiral de Triggui: tu clave de miembro", "[Muestra] La Espiral de tu familia en Triggui: tu clave de miembro",
+    "[Muestra] Your Triggui Spiral: your member key", "[Muestra] Your family's Triggui Spiral: your member key"]);
+  const r = J(E.ctx.espiralClavesEnviar());
+  assert.strictEqual(r.mandados, 2);
+  assert.deepStrictEqual(E.correos.filter(function (c) { return c.to !== "badir@triggui.com"; }).map(function (c) { return [c.to, c.asunto]; }),
+    [["b@x.com", "Your Triggui Spiral: your member key"], ["e@x.com,e2@x.com", "Tu Espiral de Triggui: tu clave de miembro"]]);
+  assert.ok(FORMA.test(claveDe(E, 3)) && FORMA.test(claveDe(E, 6)) && claveDe(E, 3) !== claveDe(E, 6));
+  assert.strictEqual(claveDe(E, 2), "", "la prueba no es miembro: no recibe clave");
+  assert.strictEqual(claveDe(E, 4), "", "la baja no recibe clave");
+  const otra = J(E.ctx.espiralClavesEnviar());
+  assert.strictEqual(otra.mandados, 0, "la segunda corrida no le escribe a nadie");
+});
+
+prueba("C843, la corrida masiva no escribe en una fila que se movió (el envío semanal borra repetidas): esa queda para la siguiente", function () {
+  const E = entorno();
+  const mandar = E.ctx.MailApp.sendEmail;
+  let movida = false;
+  E.ctx.MailApp.sendEmail = function (to) {
+    mandar.apply(this, arguments);
+    if (to === "b@x.com" && !movida) { movida = true; E.principal.filas.splice(1, 1); }   // se borra la fila 2 (Ana): todas suben una
+  };
+  const r = J(E.ctx.espiralClavesEnviar());
+  assert.strictEqual(r.mandados, 1);
+  assert.strictEqual(r.pendientes, 1, "Eve ya no estaba en la fila 6: no se escribió nada ahí");
+  const col = E.principal.filas[0].indexOf("espiral_clave") + 1;
+  const claves = E.principal.filas.slice(1).map(function (f) { return [f[2], String(f[col - 1] || "")]; });
+  assert.deepStrictEqual(claves.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }), ["b@x.com"], "solo Bob tiene clave, en su propia fila");
+  assert.ok(/Quedan 1 para la siguiente corrida/.test(avisosABadir(E).slice(-1)[0].texto));
+  const otra = J(E.ctx.espiralClavesEnviar());
+  assert.strictEqual(otra.mandados, 1);
+  assert.ok(FORMA.test(String(E.principal.filas[4][col - 1])) && E.principal.filas[4][2] === "e@x.com, e2@x.com", "la siguiente corrida se la da a Eve, en su fila nueva");
+});
+
+prueba("C843, la puerta pide la clave: al miembro le llega; a quien no lo es, nada; la respuesta es siempre la misma, con antibot y tope", function () {
+  const E = entorno({ cache: true });
+  const pide = function (extra) { return doPost(E, Object.assign({ action: "espiral_reenviar", email: "B@x.com", website: "", dt: "6000" }, extra || {})); };
+  assert.deepStrictEqual(pide(), { ok: true });
+  assert.strictEqual(alClient(E, "b@x.com").length, 1);
+  assert.ok(FORMA.test(claveDe(E, 3)) && alClient(E, "b@x.com")[0].texto.indexOf("#k=" + claveDe(E, 3)) !== -1);
+  assert.deepStrictEqual(pide(), { ok: true });
+  assert.strictEqual(alClient(E, "b@x.com").length, 1, "el mismo correo no la recibe otra vez antes de 10 minutos");
+  assert.deepStrictEqual(pide({ email: "a@x.com" }), { ok: true });
+  assert.deepStrictEqual(pide({ email: "nadie@x.com" }), { ok: true });
+  assert.deepStrictEqual(pide({ email: "e2@x.com", website: "http://spam" }), { ok: true });
+  assert.deepStrictEqual(pide({ email: "e2@x.com", dt: "800" }), { ok: true });
+  assert.deepStrictEqual(pide({ email: "e2@x.com", dt: "" }), { ok: true });
+  assert.strictEqual(E.correos.filter(function (c) { return c.to !== "b@x.com"; }).length, 0, "ni la prueba, ni un desconocido, ni un robot reciben nada");
+  assert.deepStrictEqual(pide({ email: " E2@X.com " }), { ok: true });
+  const aEve = alClient(E, "e2@x.com");
+  assert.strictEqual(aEve.length, 1, "la clave va solo al correo que la pidió, no a todos los de su celda");
+  assert.ok(FORMA.test(claveDe(E, 6)) && aEve[0].texto.indexOf("#k=" + claveDe(E, 6)) !== -1);
+  assert.strictEqual(alClient(E, "e@x.com, e2@x.com").length + alClient(E, "e@x.com,e2@x.com").length, 0);
+  assert.deepStrictEqual(pide({ email: "no-es-correo" }), { ok: false, error: "correo" });
+});
+
+prueba("C843, la clave: 10 signos del alfabeto sin 0/O ni 1/I, todas distintas, y todo el alfabeto en uso", function () {
+  const E = entorno();
+  const vistas = new Set(), signos = new Set();
+  for (let i = 0; i < 2000; i++) { const k = E.ctx.espiralClaveNueva_(); assert.ok(FORMA.test(k), k); vistas.add(k); k.split("").forEach(function (s) { signos.add(s); }); }
+  assert.strictEqual(vistas.size, 2000);
+  assert.strictEqual(signos.size, 32);
+});
+
+prueba("C843, qué Espiral lleva cada correo: la suya con «Entrar» al miembro (Kids: la de la familia), la promoción a adultos que aún no lo son, nada a Kids sin serlo", function () {
+  const E = entorno();
+  const F = E.principal.filas;
+  assert.deepStrictEqual([E.ctx.espiralModoCorreo_(F[2], false), E.ctx.espiralModoCorreo_(F[2], true), E.ctx.espiralModoCorreo_(F[1], false), E.ctx.espiralModoCorreo_(F[1], true)],
+    ["miembro", "miembro_kids", "promo", ""]);
+  E.run('IDIOMA_ENVIO_ACTUAL = "es";');
+  const k = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro_kids");
+  assert.ok(k.indexOf("La Espiral de tu familia") !== -1 && k.indexOf("Entrar &rarr;") !== -1 &&
+    k.indexOf("https://app.triggui.com/mi/?utm_source=triggui&utm_medium=email&utm_campaign=kids_espiral_miembro") !== -1 && !/—/.test(k), k);
+  const a = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro");
+  assert.ok(a.indexOf("Tu Espiral</strong>: los libros que mejoraron tu ánimo se quedan contigo.") !== -1 &&
+    a.indexOf("https://app.triggui.com/espiral/?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro") !== -1);
+  const p = E.ctx.generarEspiralPromoTopHTML(520, "#123456");
+  assert.ok(p.indexOf("Conocer &rarr;") !== -1 && p.indexOf(E.run("ESPIRAL_URL_TARGET")) !== -1, "la promoción de siempre, igual");
+  E.run('IDIOMA_ENVIO_ACTUAL = "en";');
+  const ke = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro_kids");
+  assert.ok(ke.indexOf("Your family's Spiral") !== -1 && ke.indexOf("Open &rarr;") !== -1 && ke.indexOf("cuentos") === -1, ke);
+  E.run('IDIOMA_ENVIO_ACTUAL = "es";');
 });
 
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

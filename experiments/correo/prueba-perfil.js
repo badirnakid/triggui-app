@@ -241,6 +241,24 @@ prueba('el lunes: Kids no promueve Kids, y «ya lo recibió» se mide contra la 
   assert.ok(!/app\.triggui\.com\/kids/.test(leo.html), 'el correo Kids no trae la promoción de Kids');
 });
 
+prueba('el lunes (C843): el miembro ve su Espiral con «Entrar»; el miembro Kids, la de su familia; en su idioma; sin rayas largas', () => {
+  const m = nuevoMundo({ filas: [
+    fila('Mia', 'mia@ejemplo.com', { estado: 'SUBSCRIBED_MEMBER 2026-12-01', ultimo: 'Otro libro', dias: 10 }),
+    fila('Kai', 'kai@ejemplo.com', { estado: 'SUBSCRIBED_MEMBER 2026-12-01', perfil: 'kids', ultimo: 'Otro libro', dias: 10 }),
+    fila('Ken', 'ken@ejemplo.com', { estado: 'SUBSCRIBED_MEMBER_129 2026-12-01', perfil: 'kids', idioma: 'en', ultimo: 'Otro libro', dias: 10 }),
+  ] });
+  m.ctx.enviarTrigguiLunes();
+  const de = (c) => m.enviados.find(e => e.para === c);
+  const mia = de('mia@ejemplo.com'), kai = de('kai@ejemplo.com'), ken = de('ken@ejemplo.com');
+  assert.ok(mia && kai && ken, m.enviados.map(e => e.para).join(','));
+  assert.ok(/Tu Espiral<\/strong>: los libros que mejoraron tu ánimo se quedan contigo\./.test(mia.html) && /Entrar &rarr;/.test(mia.html) &&
+    /app\.triggui\.com\/espiral\/\?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro/.test(mia.html), 'el miembro adulto: su Espiral, con «Entrar»');
+  assert.ok(mia.html.indexOf(m.ctx.ESPIRAL_URL_TARGET || vm.runInContext('ESPIRAL_URL_TARGET', m.ctx)) === -1 && !/utm_campaign=lunes_espiral#espiral/.test(mia.html), 'a un miembro no se le vende lo que ya tiene');
+  assert.ok(/La Espiral de tu familia<\/strong>: los cuentos que más les gustaron se quedan con ustedes\./.test(kai.html) && /kids_espiral_miembro/.test(kai.html), 'el miembro Kids: la de su familia');
+  assert.ok(/Your family's Spiral<\/strong>: the stories your kids loved most stay with you\./.test(ken.html) && /Open &rarr;/.test(ken.html), 'en inglés');
+  [mia, kai, ken].forEach(c => assert.ok(!/\{\{ESPIRAL_PROMO_TOP\}\}/.test(c.html)));
+});
+
 prueba('el lunes: «Tu Espiral», de la app de adultos, va en el correo de adultos y no en el de Kids (C839)', () => {
   const m = nuevoMundo({ filas: [
     fila('Ana', 'ana@ejemplo.com', { ultimo: 'Otro libro', dias: 10 }),

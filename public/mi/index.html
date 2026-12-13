@@ -723,6 +723,13 @@ body::before {
 .puerta-pie{margin-top:18px;font-size:12px}
 
 .puerta-pie a{color:rgba(255,255,255,.5);text-decoration:underline}
+.pide-clave{margin-top:14px}
+.puerta-card .pide-clave input{padding:13px 16px;border-radius:16px;font-size:16px;letter-spacing:0}
+.puerta-card .pide-clave button{margin-top:10px;padding:13px 0;font-size:15px}
+.pide-msg{min-height:16px;font-size:12.5px;color:rgba(255,255,255,.78);margin:10px 0 2px;line-height:1.5}
+.puerta-card input.pide-trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;padding:0;border:0}
+.puerta-pie a.pide-miembro{display:inline-block;margin-top:12px}
+.puerta-pie a#ayudaClave:not([hidden]){display:inline-block;margin-top:6px}
 
 .puerta-marca{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;opacity:.85;pointer-events:none;transition:opacity .3s ease}
 
@@ -805,7 +812,15 @@ body:has(#puerta.ver) #casa{display:none !important}
   <input id="clave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu clave de miembro">
   <div class="puerta-err" id="puertaErr"></div>
   <button id="entrar" type="button">Entrar</button>
-  <div class="puerta-pie"><a id="manijaClave" href="https://triggui.com/#form" target="_blank" rel="noopener" onclick="try{gtag('event','puerta_manija',{pagina:'espiral'})}catch(e){}">&iquest;Sin clave? Escr&iacute;beme &rarr;</a></div>
+  <div class="puerta-pie"><a id="manijaClave" href="#" role="button" onclick="return false">&iquest;Eres miembro y no tienes tu clave?</a>
+  <div id="pideClave" class="pide-clave" hidden>
+    <input id="pideCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tu correo de miembro">
+    <input id="pideWeb" class="pide-trampa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button id="pideBtn" type="button">M&aacute;ndamela</button>
+    <div id="pideMsg" class="pide-msg" role="status" aria-live="polite"></div>
+    <a id="ayudaClave" href="https://triggui.com/#form" target="_blank" rel="noopener" hidden>&iquest;No te llega? Escr&iacute;beme &rarr;</a>
+  </div>
+  <a id="hazteMiembro" class="pide-miembro" href="https://triggui.com/#espiral" target="_blank" rel="noopener">&iquest;A&uacute;n no eres miembro? Conoce la Espiral &rarr;</a></div>
 </div><img class="puerta-marca" src="/espiral/logo-triggui.png" alt="Triggui"></div>
 
 <div id="vacio" class="centro-msg">
@@ -1610,12 +1625,12 @@ function cargarConClave(clave, esNueva){
         pintar();
         return;
       }
-      fallo('Sin conexi\u00f3n. Intenta de nuevo.');
+      fallo(pvT('Sin conexi\u00f3n. Intenta de nuevo.', 'No connection. Try again.'));
       return;
     }
     if (!r || r.ok !== true) {
       lsDel(LS_PAR);
-      fallo(r && r.error === 'clave' ? 'Clave no reconocida.' : 'Algo fall\u00f3. Intenta de nuevo.');
+      fallo(r && r.error === 'clave' ? pvT('Clave no reconocida.', 'Key not recognized.') : pvT('Algo fall\u00f3. Intenta de nuevo.', 'Something failed. Try again.'));
       return;
     }
     if (esNueva) lsSet(LS_PAR, JSON.stringify({ c: clave }));
@@ -1632,7 +1647,22 @@ el.entrar.addEventListener('click', function(){
   if (c.length < 6) { el.puertaErr.textContent = pvT('Esa clave se ve corta.','That key looks too short.'); return; }
   el.puertaErr.textContent = '';
   ver('cargando');
-  cargarConClave(c, true);
+  /* 🌀 C843: primero se comprueba la clave, y solo con una clave buena se le entregan los guardados pendientes (antes,
+     una clave mal escrita se los llevaba a la bandeja de salida y ah\u00ed se quedaban). Y como las claves que nacen solas
+     van en may\u00fasculas, si la teclearon en min\u00fasculas tambi\u00e9n entra. */
+  function tras(clave, err, r){
+    if (err) { fallo(pvT('Sin conexi\u00f3n. Intenta de nuevo.', 'No connection. Try again.')); return; }
+    if (!r || r.ok !== true) { fallo(r && r.error === 'clave' ? pvT('Clave no reconocida.', 'Key not recognized.') : pvT('Algo fall\u00f3. Intenta de nuevo.', 'Something failed. Try again.')); return; }
+    cargarConClave(clave, true);
+  }
+  pedirEspiral(c, function(err, r){
+    if (!err && r && r.ok !== true && r.error === 'clave' && c !== c.toUpperCase()) {
+      var C = c.toUpperCase();
+      pedirEspiral(C, function(err2, r2){ if (!err2 && r2 && r2.ok === true) tras(C, null, r2); else tras(c, err2, err2 ? null : r); });
+      return;
+    }
+    tras(c, err, r);
+  });
 });
 el.clave.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') el.entrar.click(); });
 
@@ -1750,7 +1780,7 @@ function casarYVaciarEspiral(clave, fin){
 (function(){ try {
   var ua = navigator.userAgent || '';
   var esWebView = /\bwv\b/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua));
-  if (!esWebView) { var m = document.getElementById('manijaClave'); if (m) m.href = 'https://wa.me/525532394017?text=Quiero%20mi%20clave%20de%20Triggui'; }
+  if (!esWebView) { var m = document.getElementById('ayudaClave'); if (m) m.href = 'https://wa.me/525532394017?text=Quiero%20mi%20clave%20de%20Triggui'; }
 } catch (e) {} })();
 </script>
 <script>
@@ -1796,11 +1826,11 @@ try{ if(document.getElementById('puerta')){ __pv_cargarLibros().then(__pv_puerta
   var MS={'esta semana':'this week','tus combos':'your combos'};
   document.querySelectorAll('.cuarto-t').forEach(function(e){ if(MT[e.textContent]) e.textContent=MT[e.textContent]; });
   document.querySelectorAll('.cuarto-s').forEach(function(e){ if(MS[e.textContent]) e.textContent=MS[e.textContent]; });
-  var e1=document.querySelector('#manijaClave'); if(e1) e1.textContent='No key? Text me \u2192';
+  var e1=document.querySelector('#manijaClave'); if(e1) e1.textContent='Member without your key?';
   var e2=document.querySelector('#clave'); if(e2) e2.setAttribute('placeholder','your member key');
   var e3=document.querySelector('#entrar'); if(e3) e3.textContent='Enter';
   var e4=document.querySelector('#tipX'); if(e4) e4.setAttribute('aria-label','Close');
-  var P=[['#puerta h1','Your spiral'],['#puerta .sub','Every Monday we activate you with a living edition and its video. Whatever you love, save it with \ud83d\ude0d \u2014 for whenever you need it.'],['#vacio .t1','Your spiral is ready.'],['#vacio .t2','When you save a book that speaks to you, its collection of pieces will grow here: words, phrases and cards growing with you.']];
+  var P=[['#puerta h1','Your spiral'],['#puerta .sub','Every Monday we activate you with a living edition and its video. Whatever you love, save it with \ud83d\ude0d and it stays here, for whenever you need it.'],['#vacio .t1','Your spiral is ready.'],['#vacio .t2','When you save a book that speaks to you, its collection of pieces will grow here: words, phrases and cards growing with you.']];
   P.forEach(function(par){ var e=document.querySelector(par[0]); if(e) e.textContent=par[1]; });
 })();
 </script>
@@ -2034,6 +2064,48 @@ body.hoja-abierta #vinBarra{display:none !important}
   <div class="vhProg"></div>
 </div>
 <script src="/radio.js?v=20260906b" defer></script>
+<script>
+/* 🌀 C843 · la puerta pide la clave: el miembro escribe su correo y su clave le llega sola (doPost action=espiral_reenviar del cartero).
+   La respuesta es siempre la misma, para no revelar quién es miembro. Desde la app de Kids (?de=kids), «¿Aún no eres miembro?» lleva a Kids. */
+(function(){ try {
+  var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
+  var t0=Date.now();
+  var T=window.pvT||function(es){return es;};
+  var deKids=/[?&]de=kids(&|$)/.test(location.search)||/\/kids\//.test(document.referrer||'');
+  var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
+      btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
+  if(!a||!caja||!inp||!btn) return;
+  a.textContent=T('\u00bfEres miembro y no tienes tu clave?','Member without your key?');
+  inp.setAttribute('placeholder',T('tu correo de miembro','your member email'));
+  btn.textContent=T('M\u00e1ndamela','Send it to me');
+  if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbeme \u2192','Not arriving? Text me \u2192');
+  if(hm){ hm.textContent=deKids?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce la Espiral \u2192','Not a member yet? See the Spiral \u2192');
+    hm.href=deKids?'https://triggui.com/kids/':'https://triggui.com/#espiral'; }
+  if(deKids){ var h1=document.querySelector('#puerta h1'),sb=document.querySelector('#puerta .sub');
+    if(h1) h1.textContent=T('La espiral de tu familia','Your family\u2019s spiral');
+    if(sb) sb.innerHTML=T('Los cuentos que m\u00e1s les gustan a tus ni\u00f1os los guardas con &#128525; en la app de Kids y quedan aqu\u00ed, <b>para volver a leerlos juntos</b>.',
+                          'Save the stories your kids love most with &#128525; in the Kids app: they stay here, <b>to read together again</b>.'); }
+  a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
+    try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
+  var enviando=false;
+  function pedir(){
+    if(enviando) return;
+    var c=String(inp.value||'').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)){ msg.textContent=T('Escribe el correo con el que eres miembro.','Type the email you subscribed with.'); return; }
+    enviando=true; btn.disabled=true; msg.textContent=T('Un momento\u2026','One moment\u2026');
+    var q=new URLSearchParams(); q.append('action','espiral_reenviar'); q.append('email',c); q.append('website',web?web.value:''); q.append('dt',String(Date.now()-t0));
+    fetch(CARTERO,{method:'POST',body:q}).then(function(r){return r.json();}).then(function(r){
+      if(r&&r.ok===false&&r.error==='correo'){ msg.textContent=T('Ese correo no se ve bien.','That email does not look right.'); return; }
+      msg.textContent=T('Si ese correo es de un miembro, tu clave te llega en un minuto. Revisa tambi\u00e9n Promociones o Spam.','If that email belongs to a member, your key arrives in a minute. Check Promotions or Spam too.');
+      if(ayuda) ayuda.hidden=false;
+      try{gtag('event','puerta_clave_pedida',{});}catch(_){}
+    }).catch(function(){ msg.textContent=T('Algo fall\u00f3. Intenta de nuevo.','Something failed. Try again.'); })
+      .then(function(){ enviando=false; btn.disabled=false; });
+  }
+  btn.addEventListener('click',pedir);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pedir(); } });
+} catch(e){} })();
+</script>
 </body>
 
 </html>
