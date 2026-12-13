@@ -40,6 +40,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { resolverPortadaPremium } from "./portada-premium.mjs";
+import { libroOAbortar } from "./libro-de-la-edicion.mjs";
 
 /* ═══════════════════════════════════════════════════════════════
    HELPERS
@@ -410,11 +411,8 @@ if (!(await fileExists("/tmp/triggui-book.json"))) {
 const bookMeta = JSON.parse(await fs.readFile("/tmp/triggui-book.json", "utf8"));
 const contenido = JSON.parse(await fs.readFile(contenidoPath, "utf8"));
 
-const libro = contenido?.libros?.[0];
-if (!libro) {
-  console.error(`❌ No hay libro en ${contenidoPath}`);
-  process.exit(1);
-}
+// 🎯 C837: el libro de ESTA edición, con la regla de build-editions.py (find_libro_by_meta); nunca libros[0] por descarte
+const libro = libroOAbortar(contenido, bookMeta, contenidoPath, "la imagen para compartir");
 
 const slug = bookMeta.slug;
 if (!slug) {
@@ -442,7 +440,7 @@ const accentGlow = withAlpha(accent, "42") || "#E35D3042";
 let portadaURL = resolvePortadaURL(bookMeta, libro);
 // Fábrica cortes 2-3: escalera A/B/C — SIEMPRE hay portada premium local (portada.jpg) y su data-URI alimenta la composición.
 let __premium = null;
-try { __premium = await resolverPortadaPremium({ titulo: bookMeta.titulo || libro.titulo, autor: bookMeta.autor || libro.autor, isbn: libro.isbn || bookMeta.isbn || "", portadaCandidatas: libro.portada_candidatas || [], portadaURL, colores: libro?.colores }, outDir); } catch (e) { console.log("   ⚠️ resolver portada:", e.message); }
+try { __premium = await resolverPortadaPremium({ titulo: bookMeta.titulo || libro.titulo, autor: bookMeta.autor || libro.autor, isbn: libro.isbn || bookMeta.isbn || "", portadaCandidatas: libro.portada_candidatas || [], portadaURL, colores: libro?.colores, portadaApp: libro.portada_app || null, catalogo: /(^|\/)kids(\/|$)/.test(String(outBase)) ? "kids" : "adultos" }, outDir); } catch (e) { console.log("   ⚠️ resolver portada:", e.message); }
 if (__premium?.dataURI) portadaURL = __premium.dataURI;
 const portadaSource = resolvePortadaSource(bookMeta, libro, portadaURL);
 
@@ -499,6 +497,10 @@ const cssVars = [
 ].join("; ");
 
 html = html.replace("<body>", `<body style="${cssVars}">`);
+// 🖼️ C837: una portada cuadrada o apaisada (libros ilustrados de Kids) se ve completa y centrada; no se le recortan los lados
+if (__premium?.w && __premium?.h && __premium.w / __premium.h > 0.85) {
+  html = html.replace("</head>", "<style>.cover-wrap{align-items:center}.cover{height:auto;max-height:100%;object-fit:contain}</style></head>");
+}
 
 /* ═══════════════════════════════════════════════════════════════
    RENDER WITH PLAYWRIGHT

@@ -11,11 +11,11 @@
  * exactamente la misma". El contenido sigue intacto en contenido.json; esto solo
  * re-renderiza las imágenes desde esos datos.
  *
- * NO modifica ningún generador (build-editions.py, build-tarjeta-png.js,
- * build-og-image.js son sagrados). Truco arquitectónico: los dos PNG renderizan
- * contenido.libros[0]; build-editions.py usa find_libro_by_meta(titulo+autor).
- * Así que alimentamos a los tres un JSON de UN solo libro (el objetivo en [0]) —
- * los tres convergen al mismo libro sin tocarlos.
+ * NO modifica ningún generador. Los tres buscan el libro de la edición con la misma regla
+ * (find_libro_by_meta en build-editions.py; scripts/libro-de-la-edicion.mjs en los dos
+ * dibujos desde C837, que antes tomaban contenido.libros[0]). Aun así se les da un JSON de
+ * UN solo libro: los tres convergen al mismo libro pase lo que pase.
+ * Rehace también la tarjeta y la imagen para compartir en inglés, como el horno (C837).
  *
  * USO:
  *   RECONSTRUIR="Tu momento es ahora | Victor Hugo Manzanilla" node scripts/reconstruir-edicion.mjs
@@ -251,7 +251,7 @@ function main() {
   console.log(`   Source:   ${sourcePath} (${data.libros.length} libros)`);
   console.log(`   Libro:    "${book.titulo}"${edNum} — ${book.autor || "?"}`);
   console.log(`   Slug:     ${slug}`);
-  console.log(`   Salida:   ${outBase}/${slug}/{index.html, tarjeta.png, og.png}`);
+  console.log(`   Salida:   ${outBase}/${slug}/{index.html, tarjeta.png, tarjeta_en.png, og.jpg, og_en.jpg}`);
   console.log(`   Portada:  ${portada ? (portadaSource || "url") : "(tipográfica / desde libro)"}`);
   console.log(`   Single:   ${SINGLE_PATH} (objetivo en [0])`);
   console.log("");
@@ -262,30 +262,36 @@ function main() {
     { label: "edición viva (index.html)", cmd: "python3", args: ["scripts/build-editions.py"] },
     { label: "tarjeta.png", cmd: "node", args: ["scripts/build-tarjeta-png.js"] },
     { label: "og.png", cmd: "node", args: ["scripts/build-og-image.js"] },
+    // 🌐 C837: las gemelas en inglés, como en el horno («|| echo omitida»): si el libro no trae inglés, solo se avisa
+    { label: "tarjeta_en.png", cmd: "node", args: ["scripts/build-tarjeta-png.js"], env: { TRIGGUI_LANG: "en" }, opcional: true },
+    { label: "og_en.jpg", cmd: "node", args: ["scripts/build-og-image.js"], env: { TRIGGUI_LANG: "en" }, opcional: true },
   ];
 
   if (process.env.DRY_RUN) {
     console.log("🧪 DRY_RUN — temp-files preparados. Comandos que se correrían (desde la raíz del repo):");
-    for (const s of steps) console.log(`   TRIGGUI_EDICION_JSON=${SINGLE_PATH} ${s.cmd} ${s.args.join(" ")}`);
+    for (const s of steps) console.log(`   ${s.env ? Object.entries(s.env).map(([k, v]) => `${k}=${v} `).join("") : ""}TRIGGUI_EDICION_JSON=${SINGLE_PATH} ${s.cmd} ${s.args.join(" ")}`);
     console.log("\n✅ DRY_RUN OK — resolución y preparación verificadas, sin generar imágenes.");
     return;
   }
 
   let failed = 0;
+  const obligatorios = steps.filter((s) => !s.opcional).length;
   for (const s of steps) {
     console.log(`▸ Generando ${s.label}…`);
-    const r = spawnSync(s.cmd, s.args, { cwd: process.cwd(), env: childEnv, stdio: "inherit" });
+    const r = spawnSync(s.cmd, s.args, { cwd: process.cwd(), env: { ...childEnv, ...(s.env || {}) }, stdio: "inherit" });
     if (r.status !== 0) {
+      const motivo = `exit ${r.status === null ? "señal/" + r.signal : r.status}`;
+      if (s.opcional) { console.warn(`⚠️  ${s.label} omitida (${motivo})`); continue; }
       failed++;
-      console.error(`❌ Falló: ${s.label} (exit ${r.status === null ? "señal/" + r.signal : r.status})`);
+      console.error(`❌ Falló: ${s.label} (${motivo})`);
     }
   }
 
   console.log("");
   if (failed === 0) {
-    console.log(`✅ Reconstrucción completa — 3/3 assets regenerados idénticos en ${outBase}/${slug}/`);
+    console.log(`✅ Reconstrucción completa — ${obligatorios}/${obligatorios} assets regenerados (y sus gemelas en inglés) en ${outBase}/${slug}/`);
   } else {
-    console.error(`❌ Reconstrucción incompleta: ${failed}/3 generadores fallaron. Revisa el log arriba.`);
+    console.error(`❌ Reconstrucción incompleta: ${failed}/${obligatorios} generadores fallaron. Revisa el log arriba.`);
     process.exit(1);
   }
 }

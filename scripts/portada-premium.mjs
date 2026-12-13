@@ -3,11 +3,17 @@
  * A: real ≥600 de ancho, aspecto 0.55–0.85, ≥30KB → transcodificada JPEG q90
  * B: real 300–599 → reescalado canvas alta calidad a 600w → JPEG q88 (una portada real reconocible vale más que una generada)
  * C: Colección Triggui — HTML/CSS renderizado (Fraunces + espiral SVG + paleta del libro) → JPEG q90
- * Escribe {outDir}/portada.jpg y devuelve { tier, source, dataURI }.
+ * V (C837, va primero): la portada VERIFICADA de la app (C292, public/portadas/), la misma que ve quien abre
+ *   la app; si el libro la trae, manda y no se busca nada más. Sin ella, la escalera de siempre, con Casa del
+ *   Libro por ISBN entre las candidatas, el gris de Google fuera por huella en cada descarga, y en Kids las
+ *   portadas cuadradas y apaisadas de los libros ilustrados (en adultos, solo verticales).
+ * Escribe {outDir}/portada.jpg y devuelve { tier, source, dataURI, w, h }.
  * Autónomo: lanza su propio chromium (playwright | playwright-core + PORTADA_CHROMIUM).
  */
 import fs from "node:fs/promises";
-const PLACEHOLDER_GOOGLE = new Set(["931a64e6d5d364b57b53f03228c3d8a6", "a64fa89d7ebc97075c1d363fc5fea71f"]);
+// Huellas MD5 de los gráficos fijos de Google «sin imagen». La tercera (C837, 13 dic 2026) es la de zoom=3: un gris
+// de 575×829 que Google sirve aunque en zoom=1 tenga la portada real; se descarta en CADA descarga, no solo en la miniatura.
+const PLACEHOLDER_GOOGLE = new Set(["931a64e6d5d364b57b53f03228c3d8a6", "a64fa89d7ebc97075c1d363fc5fea71f", "1fe98bd081e1f98c8193d52c74cf2ad2"]);
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { candidatasPorISBN, variantes } from "../experiments/nucleus/portada-real.mjs";
@@ -30,7 +36,7 @@ async function lanzar() {
   return pw.chromium.launch(exe ? { executablePath: exe, args: ["--no-sandbox"] } : { args: ["--no-sandbox"] });
 }
 
-function dimsDe(buf) {
+export function dimsDe(buf) {
   try {
     if (buf[0] === 0x89 && buf[1] === 0x50) // PNG
       return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), fmt: "png" };
@@ -44,8 +50,12 @@ function dimsDe(buf) {
         i += 2 + buf.readUInt16BE(i + 2);
       }
     }
-    if (buf.slice(0, 4).toString() === "RIFF" && buf.slice(8, 12).toString() === "WEBP")
-      return { w: 1 + buf.readUInt16LE(26), h: 1 + buf.readUInt16LE(28), fmt: "webp" }; // VP8 lossy aprox
+    if (buf.length >= 30 && buf.slice(0, 4).toString() === "RIFF" && buf.slice(8, 12).toString() === "WEBP") {
+      const tipo = buf.slice(12, 16).toString();   // C837: las tres variantes de WebP, medidas exactas
+      if (tipo === "VP8 ") return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff, fmt: "webp" };
+      if (tipo === "VP8L") { const b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >>> 14) & 0x3fff) + 1, fmt: "webp" }; }
+      if (tipo === "VP8X") return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3), fmt: "webp" };
+    }
   } catch {}
   return null;
 }
@@ -106,8 +116,57 @@ async function buscarITunes(meta) {
   return null;
 }
 
-function aspectoOk(d) { const a = d.w / d.h; return a >= 0.5 && a <= 0.9; }
+// 📐 Adultos: solo portadas verticales (0.5–0.9; una cuadrada suele ser la del audiolibro). Kids: los libros ilustrados
+// son también cuadrados («Orejas de mariposa») o apaisados («Donde viven los monstruos»): hasta 1.45.
+export function aspectoMaximo(catalogo) { return catalogo === "kids" ? 1.45 : 0.9; }
+function aspectoOk(d, max = 0.9) { const a = d.w / d.h; return a >= 0.5 && a <= max; }
 
+// 📚 ISBN-10 → ISBN-13 (978 + 9 dígitos + su dígito de control); un ISBN-13 válido pasa igual; lo demás, "".
+export function isbn13(isbn) {
+  const s = String(isbn || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+  const control13 = (d12) => { let t = 0; for (let k = 0; k < 12; k++) t += Number(d12[k]) * (k % 2 ? 3 : 1); return String((10 - (t % 10)) % 10); };
+  if (/^97[89][0-9]{10}$/.test(s)) return control13(s) === s[12] ? s : "";
+  if (/^[0-9]{9}[0-9X]$/.test(s)) { const d12 = "978" + s.slice(0, 9); return d12 + control13(d12); }
+  return "";
+}
+// 🏬 Casa del Libro sirve la portada de cada ISBN-13 en su servidor de imágenes (t0 ≈ 750 px, t7 ≈ 552 px). Es la
+// portada de ESA edición: identidad por ISBN exacto. Lo que no tiene da 404 o un gráfico de 2 KB que la escalera descarta.
+export function candidatasCasaDelLibro(isbn) {
+  const i = isbn13(isbn);
+  if (!i) return [];
+  return ["t0", "t7"].map((t) => `https://imagessl.casadellibro.com/a/l/${t}/${i.slice(-2)}/${i}.jpg`);
+}
+
+// 🖼️ C837 · La portada verificada de la app (`portada_app` de scripts/portada-app.py): sus archivos, del más grande al más
+// chico. Sin `src`, o con `estado` (p. ej. sin_portada), no hay: la escalera sigue como siempre.
+export function archivosPortadaApp(pa) {
+  if (!pa || typeof pa !== "object" || pa.estado || !pa.src) return [];
+  const lista = [];
+  for (const parte of String(pa.srcset || "").split(",")) {
+    const [u, w] = parte.trim().split(/\s+/);
+    if (u) lista.push({ u, w: parseInt(w, 10) || 0 });
+  }
+  if (!lista.some((x) => x.u === pa.src)) lista.push({ u: String(pa.src), w: 0 });
+  lista.sort((a, b) => b.w - a.w);
+  return [...new Set(lista.map((x) => x.u))];
+}
+// El archivo local de una portada de la app: public/portadas/<nombre>. Solo nombres planos (sin rutas ni «..»).
+export function rutaLocalPortadaApp(url) {
+  const nombre = String(url || "").split("?")[0].split("#")[0].split("/").pop() || "";
+  return /^[a-z0-9][a-z0-9._-]*\.(webp|jpe?g|png)$/i.test(nombre) && !nombre.includes("..") ? path.join("public", "portadas", nombre) : "";
+}
+async function leerPortadaApp(pa) {
+  for (const u of archivosPortadaApp(pa)) {
+    const local = rutaLocalPortadaApp(u);
+    if (local) {
+      try { const buf = await fs.readFile(local); const d = dimsDe(buf); if (d && d.w && d.h) return { buf, ...d, bytes: buf.length, url: u }; } catch { /* no está en este checkout */ }
+    }
+    if (/^https:\/\//.test(u)) { const d = await bajar(u); if (d) return d; }
+  }
+  return null;
+}
+
+// Devuelve { buf, w, h } del JPEG que sale.
 async function transcodificar(page, buf, fmt, targetW, calidad) {
   const dataIn = `data:image/${fmt};base64,${buf.toString("base64")}`;
   const out = await page.evaluate(async ({ dataIn, targetW, calidad }) => {
@@ -118,9 +177,9 @@ async function transcodificar(page, buf, fmt, targetW, calidad) {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
     x.drawImage(img, 0, 0, w, h);
-    return c.toDataURL("image/jpeg", calidad);
+    return { data: c.toDataURL("image/jpeg", calidad), w, h };
   }, { dataIn, targetW, calidad });
-  return Buffer.from(out.split(",")[1], "base64");
+  return { buf: Buffer.from(out.data.split(",")[1], "base64"), w: out.w, h: out.h };
 }
 
 function htmlColeccion(meta) {
@@ -162,11 +221,22 @@ export async function resolverPortadaPremium(meta, outDir) {
   try {
     const page = await browser.newPage({ viewport: { width: 600, height: 900 } });
     let mejor = null;
+    const maxAspecto = aspectoMaximo(meta.catalogo);
+    // 🖼️ V · la portada verificada de la app manda (C837): la tarjeta, la imagen para compartir y la página ven la misma que la app
+    const verificada = await leerPortadaApp(meta.portadaApp);
+    if (verificada) {
+      const t = await transcodificar(page, verificada.buf, verificada.fmt || "webp", 0, 0.92);
+      await fs.mkdir(outDir, { recursive: true });
+      await fs.writeFile(destino, t.buf);
+      console.log(`   🖼️ portada verificada de la app (V): ${verificada.url.split("/").pop()}`);
+      return { tier: "V", source: verificada.url, file: destino, dataURI: `data:image/jpeg;base64,${t.buf.toString("base64")}`, w: t.w, h: t.h };
+    }
     // 🖼️ v4: además de la URL del catálogo, las candidatas reales que guardó el catálogo y las exactas por ISBN
     let urls = [...new Set([
       ...candidatas(meta),
       ...((meta.portadaCandidatas || []).flatMap(variantes)),
       ...(await candidatasPorISBN(meta.isbn).catch(() => [])),
+      ...candidatasCasaDelLibro(meta.isbn),
     ])];
     // 🚫 Google sin portada: su miniatura es un gráfico fijo ("image not available"); si la huella coincide, todas sus variantes se descartan
     if (urls.some((u) => /books\.google/.test(u))) {
@@ -176,20 +246,21 @@ export async function resolverPortadaPremium(meta, outDir) {
     }
     for (const u of urls) {
       const d = await bajar(u);
-      if (!d || !aspectoOk(d) || d.bytes < 12000) continue;
+      if (!d || !aspectoOk(d, maxAspecto) || d.bytes < 12000) continue;
+      if (PLACEHOLDER_GOOGLE.has(createHash("md5").update(d.buf).digest("hex"))) { console.log("   🚫 Google «sin imagen» por huella, descartado: " + u.slice(0, 80)); continue; }
       if (esPlaceholder(d.buf)) { console.log("   🚫 placeholder por píxeles, descartado: " + u.slice(0, 80)); continue; }
       if (!mejor || d.w > mejor.w) mejor = d;
     }
     // 🔎 La búsqueda en Apple solo entra si el catálogo no dio imagen usable (≥380 de ancho); y solo si es el mismo libro
     if (!(mejor && mejor.w >= 300)) {
       const extra = await buscarITunes(meta);
-      if (extra) { const d = await bajar(extra); if (d && aspectoOk(d) && d.bytes >= 12000 && !esPlaceholder(d.buf) && (!mejor || d.w > mejor.w)) mejor = d; }
+      if (extra) { const d = await bajar(extra); if (d && aspectoOk(d, maxAspecto) && d.bytes >= 12000 && !esPlaceholder(d.buf) && (!mejor || d.w > mejor.w)) mejor = d; }
     }
-    let buf, tier, source;
+    let buf, tier, source, w = 600, h = 900;
     if (mejor && mejor.w >= 600 && mejor.bytes >= 30000) {
-      buf = await transcodificar(page, mejor.buf, mejor.fmt, 0, 0.9); tier = "A"; source = mejor.url;
+      ({ buf, w, h } = await transcodificar(page, mejor.buf, mejor.fmt, 0, 0.9)); tier = "A"; source = mejor.url;
     } else if (mejor && mejor.w >= 300) {
-      buf = await transcodificar(page, mejor.buf, mejor.fmt, 600, 0.88); tier = "B"; source = mejor.url;
+      ({ buf, w, h } = await transcodificar(page, mejor.buf, mejor.fmt, 600, 0.88)); tier = "B"; source = mejor.url;
     } else {
       await page.setContent(htmlColeccion(meta), { waitUntil: "networkidle" });
       await page.waitForTimeout(350);
@@ -198,6 +269,6 @@ export async function resolverPortadaPremium(meta, outDir) {
     }
     await fs.mkdir(outDir, { recursive: true });
     await fs.writeFile(destino, buf);
-    return { tier, source, file: destino, dataURI: `data:image/jpeg;base64,${buf.toString("base64")}` };
+    return { tier, source, file: destino, dataURI: `data:image/jpeg;base64,${buf.toString("base64")}`, w, h };
   } finally { await browser.close(); }
 }

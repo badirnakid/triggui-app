@@ -9,6 +9,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { libroOAbortar } from "./libro-de-la-edicion.mjs";
 
 /* ═══════════════════════════════════════════════════════════════
    CONFIG MAESTRA — APPS SCRIPT (Rational Orange)
@@ -884,12 +885,8 @@ if (!(await fileExists("/tmp/triggui-book.json"))) {
 
 const bookMeta = JSON.parse(await fs.readFile("/tmp/triggui-book.json", "utf8"));
 const contenido = JSON.parse(await fs.readFile(contenidoPath, "utf8"));
-const libro = contenido?.libros?.[0];
-
-if (!libro) {
-  console.error(`❌ No hay libro en ${contenidoPath}`);
-  process.exit(1);
-}
+// 🎯 C837: el libro de ESTA edición, con la regla de build-editions.py (find_libro_by_meta); nunca libros[0] por descarte
+const libro = libroOAbortar(contenido, bookMeta, contenidoPath, "la tarjeta");
 
 const slug = bookMeta.slug;
 if (!slug) {
@@ -912,7 +909,7 @@ let portadaURL = resolvePortadaURL(bookMeta, libro);
 // Fábrica cortes 2-3: escalera A/B/C — portada premium local + data-URI a la composición.
 let __premium = null;
 try { const { resolverPortadaPremium } = await import("./portada-premium.mjs");
-  __premium = await resolverPortadaPremium({ titulo: bookMeta.titulo || libro.titulo, autor: bookMeta.autor || libro.autor, isbn: libro.isbn || bookMeta.isbn || "", portadaCandidatas: libro.portada_candidatas || [], portadaURL, colores: libro?.colores }, outDir);
+  __premium = await resolverPortadaPremium({ titulo: bookMeta.titulo || libro.titulo, autor: bookMeta.autor || libro.autor, isbn: libro.isbn || bookMeta.isbn || "", portadaCandidatas: libro.portada_candidatas || [], portadaURL, colores: libro?.colores, portadaApp: libro.portada_app || null, catalogo: /(^|\/)kids(\/|$)/.test(String(outBase)) ? "kids" : "adultos" }, outDir);
 } catch (e) { console.log("   ⚠️ resolver portada:", e.message); }
 if (__premium?.dataURI) portadaURL = __premium.dataURI;
 const portadaSource = resolvePortadaSource(bookMeta, libro, portadaURL);
