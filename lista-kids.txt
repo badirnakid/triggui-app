@@ -20,13 +20,16 @@
 # 13 de diciembre de 2026: con «!» porque la puerta lo confundía con otro «Orejas de mariposa»
 # (de otro autor) y detuvo Kids el 3, el 7 y el 10 de diciembre.
 !Orejas de mariposa | Luisa Aguilar
-Platero y yo | Juan Ramón Jiménez
 El pájaro del alma | Mijal Snunit
-La edad de oro | José Martí
-El jardín secreto | Frances Hodgson Burnett
 
 # 🗳️ Propuesta del robot del 2026-11-18: entra con el Merge de Badir
 El príncipe feliz | Oscar Wilde
 El viento en los sauces | Kenneth Grahame
 El patito feo | Hans Christian Andersen
-Mafalda | Quino
+#
+# Para 9 a 12 años, guardados aquí para cuando exista esa división (13 de diciembre de 2026, con el go de Badir:
+# «pues sácalos»). Kids es de 3 a 8 años: el robot de propuestas deja fuera lo que su juez califica 9-12.
+# Platero y yo | Juan Ramón Jiménez
+# La edad de oro | José Martí
+# El jardín secreto | Frances Hodgson Burnett
+# Mafalda | Quino
