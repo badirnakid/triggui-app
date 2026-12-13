@@ -1,9 +1,11 @@
 # 🎬 LA LISTA DEL DIRECTOR · Triggui (adultos)
 # Una línea por libro, formato exacto:  Título | Autor
-# Cada lunes y cada jueves, a las 6am, el sistema toma el PRIMER título
-# de esta lista que se consiga en Casa del Libro o en Gandhi, lo publica
-# completo (edición viva + tarjeta + og; el correo del día lo lleva) y lo
-# borra de aquí solito. Los que ese día no se consiguen se saltan y se
+# La víspera de cada lunes y de cada jueves (domingo y miércoles, 17:17),
+# el sistema toma el PRIMER título de esta lista que se consiga en Casa del
+# Libro o en Gandhi, lo publica completo (edición viva + tarjeta + og; el
+# correo de las 7 del día siguiente lo lleva) y lo borra de aquí solito.
+# Una línea que empieza con «!» se publica tal cual, sin la puerta de
+# identidad (para cuando la confunde con otro libro del mismo título). Los que ese día no se consiguen se saltan y se
 # quedan. Si la lista está vacía, ese día no se publica nada. Las líneas
 # con # se ignoran. Las propuestas del robot (🗳️ Propuestas) llegan como
 # pull request: entran a esta lista cuando Badir les da «Merge».
