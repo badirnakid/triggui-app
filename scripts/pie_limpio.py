@@ -61,6 +61,7 @@ _RESERVA = re.compile(
     r"genéric[oa]s?|tangencial(?:es)?|ajen[oa]s?|lejos de|poc[oa] (?:eco|luz|energía|fuerza|brillo|chispa|"
     r"impulso|pulso)|sube poco|demasiad[oa]s?|(?<!sin )distra(?:e|en|er|iga|igan)|desvi(?:a|ar|an)|"
     r"repetitiv[oa]s?|se aleja|sustituye|distante de|" + _COMPARA + r"|anteriores|"
+    r"en lugar de|en vez de|puede contrastar|contrasta con|es tenue|instead of|is faint|"
     r"algo (?!de\b|más\b|que\b|así\b)" + _W + r"|un poco (?!el\b|la\b|los\b|las\b|de\b|más\b)" + _W + r"|"
     r"lacks?|lacking|not quite|not directly|not really|generic|far from|tangential|may not|might not|"
     r"(?:less|more) [a-z]+ than|with no (?:direct |real |clear )?(?:connection|link|relation)|"

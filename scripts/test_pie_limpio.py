@@ -82,6 +82,10 @@ class LoBuenoNoSeToca(unittest.TestCase):
         self.assertEqual(P.reserva("Un resumen de ideas del libro que puede despertar interés, pero no profundiza."), "pero")
         self.assertTrue(P.reserva("Raga Mishra Piloo con pulso rítmico en el gat; más vivo que la versión larga."))
         self.assertTrue(P.reserva("Martin Meadows recounts his experience in a prisoner camp, with no direct connection to self-discipline."))
+        # C866: las tres que el primer barrido no vio
+        self.assertTrue(P.reserva("La melancolía de esta pieza puede contrastar con el ánimo de conexión que busca el libro."))
+        self.assertTrue(P.reserva("Jazz vocal oscuro y melancólico; baja el pulso en lugar de elevar el ánimo de este libro de prosperidad."))
+        self.assertTrue(P.reserva("Amanecer de Peer Gynt: brillo sereno que despierta sin aturdir; el eco al cuento es tenue."))
 
 
 class ElHornoLoUsa(unittest.TestCase):
