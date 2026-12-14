@@ -20,7 +20,8 @@ def es_placeholder(datos):
         from PIL import Image
         im = Image.open(io.BytesIO(datos)).convert("RGB")
         im.thumbnail((128, 192))
-        px = list(im.getdata())
+        # getdata() desaparece en Pillow 14 (octubre de 2027) y el horno instala la última: se usa la nueva cuando existe.
+        px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
         n = len(px)
         if n < 50:
             return 0

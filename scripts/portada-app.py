@@ -7,7 +7,8 @@ propia y ligera, para que la app jamás enseñe un hueco, un texto o una portada
 Por cada libro del catálogo:
   · `portada_app` vigente (salió de la misma `portada` y sus archivos están en disco) → no se toca.
   · `portada` http(s) → baja la mejor versión de ESA MISMA imagen (Apple a 3000 px, el original de Open Library,
-    Google a 1600 px; una versión mayor solo se acepta si su huella coincide con la de la original), la verifica
+    Google a 1600 px; de una de Casa del Libro, su otra medida y la de Amazon por su ISBN-10, a resolución completa;
+    una versión mayor solo se acepta si su huella coincide con la de la original), la verifica
     (abre, no es placeholder, ≥ 280 px de ancho, proporción de libro) y escribe en public/portadas/ sus versiones
     WebP de 640 y 1280 px de ancho (nunca más anchas que el original; Lanczos, calidad 92, método 6, en sRGB).
     El nombre lleva el sello del contenido: un archivo jamás cambia, así que se guarda en caché para siempre.
@@ -95,7 +96,8 @@ def candidatas(u):
     """La misma imagen en versiones más grandes, de mayor a menor esperanza (sin la original)."""
     v = []
     if "mzstatic.com" in u:
-        v.append(re.sub(r"/\d+x\d+(bb|cc|-\d+)?\.(jpg|jpeg|png|webp)$", "/3000x3000bb.jpg", u, flags=re.I))
+        # «626x0w» (ancho fijo) también: 33 portadas de adultos se quedaban en 626 px (13 dic 2026).
+        v.append(re.sub(r"/\d+x\d+(bb|cc|w|-\d+)?\.(jpg|jpeg|png|webp)$", "/3000x3000bb.jpg", u, flags=re.I))
     if "covers.openlibrary.org" in u:
         v.append(re.sub(r"-(S|M|L)\.jpg$", ".jpg", u))
     if "images-amazon.com" in u or "media-amazon.com" in u:
@@ -103,6 +105,17 @@ def candidatas(u):
     if "books.google" in u:
         base = re.sub(r"&(zoom|fife|edge)=[^&]*", "", u)
         v += [base + "&zoom=0&fife=w1600", base + "&fife=w1600"]
+    m = re.match(r"^https?://imagessl\.casadellibro\.com/a/l/(t\d+)/\d\d/(97[89]\d{10})\.jpg$", u, re.I)
+    if m:
+        # C846 (13 dic 2026): la portada de la tienda de una edición mexicana puede medir 552 px («Principios»); la de
+        # Amazon de ese mismo ISBN (su ISBN-10, que solo tienen los 978) viene completa. Solo entra si su huella
+        # coincide, como las demás.
+        isbn = m.group(2)
+        v += ["https://imagessl.casadellibro.com/a/l/%s/%s/%s.jpg" % (t, isbn[-2:], isbn) for t in ("t0", "t7") if t != m.group(1).lower()]
+        if isbn.startswith("978"):
+            d9 = isbn[3:12]
+            c = (11 - sum((10 - k) * int(x) for k, x in enumerate(d9)) % 11) % 11
+            v.append("https://images-na.ssl-images-amazon.com/images/P/%s%s.01._SCRMZZZZZZ_.jpg" % (d9, "X" if c == 10 else c))
     out = []
     for x in v:
         if x != u and x not in out:
