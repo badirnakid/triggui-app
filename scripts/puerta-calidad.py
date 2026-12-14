@@ -8,6 +8,7 @@ DURO (rompe el run): activos base faltantes · portada placeholder o < 380 px ·
                      · adulto sin video (o sin su página/OG) · adulto sin gemelo EN
                      · sin portada de la app (portada_app), vieja o con archivos faltantes en public/portadas/ (C292).
 SUAVE (solo avisa):  melodías < 3 · videos < 3 · portada < 600 px · libro sin portada real (no aparece en la app)
+                     · pie de melodía o de video con la reserva del juez (C863: pie_limpio la corta antes; esto avisa si se coló)
                      · descarga de la portada fallida dos veces (marca del paso 🖼️) · todo lo de la portada de la app
                        con --reconstruir (🔁 solo rehace imágenes; la portada de la app la hace el horno).
 
@@ -35,6 +36,15 @@ def es_placeholder(ruta):
         return f(open(ruta, "rb").read()) == 1
     except Exception:
         return False
+
+def reserva(pie):
+    """🎧🎬 C863: la reserva del juez que se coló en un pie público ("" si no hay). pie_limpio ya la corta en el horno."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from pie_limpio import reserva as f
+        return f(pie)
+    except Exception:
+        return ""
 
 def ancho(ruta):
     try:
@@ -117,6 +127,12 @@ for o in libros:
             for i in range(1, min(nm, 3)):
                 if not (os.path.exists(os.path.join(d, "pieza", str(i), "index.html")) and os.path.exists(os.path.join(d, "pieza_og_%d.jpg" % i))):
                     S.append("melodía %d sin subpágina/OG" % i)
+        for tipo, clave in (("melodía", "_musica"), ("video", "_video")):
+            for cnd in ((b.get(clave) or {}).get("candidatos") or []):
+                for k in ("pie", "pie_en"):
+                    r = reserva(cnd.get(k) or "")
+                    if r:
+                        S.append("pie de %s con la reserva del juez («%s»): %s" % (tipo, r, (cnd.get(k) or "")[:100]))
         if not KIDS:
             nv = len([v for v in ((b.get("_video") or {}).get("candidatos") or []) if v.get("id")])
             if nv == 0:

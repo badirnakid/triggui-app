@@ -58,6 +58,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pie_limpio  # noqa: E402  🎧 C863: el pie es público; la reserva del juez nunca se publica
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
@@ -494,8 +497,10 @@ def candidatos_payload(cands):
              "canonica": bool(x.get("canon"))} for x in cands]
 
 
-def _pie(s):
-    return _s(s, 140).strip()
+def _pie(s, rol=""):
+    """🎧 C863: el pie dice lo que la pieza da. Si el juez coló su reserva, pie_limpio la corta; si el pie no se
+    salva, dice su rol («Despierta y da brío.»). Nunca se corta a media palabra (antes: a los 140 caracteres)."""
+    return pie_limpio.limpiar(s, pie_limpio.POR_ROL.get(rol, ""), pie_limpio.MAXIMO)
 
 
 def armonizar(b, cands, c, st):
@@ -506,7 +511,7 @@ def armonizar(b, cands, c, st):
     vered = {str(v.get("id")): v for v in (out.get("veredictos") or []) if isinstance(v, dict)}
     if not vered:
         raise Exception("respuesta del juez sin veredictos")
-    con, omitidos = [], 0
+    con, omitidos, limpiados = [], 0, 0
     for x in cands:
         v = vered.get(x["id"])
         if not v:
@@ -515,19 +520,27 @@ def armonizar(b, cands, c, st):
         y = dict(x)
         y["armonia"] = max(0, min(10, int(v.get("armonia") or 0)))
         y["rol"] = v.get("rol") if v.get("rol") in ("abrir", "profundizar", "aterrizar", "resonar") else "abrir"
-        y["pie"] = _pie(v.get("pie"))
+        crudo = re.sub(r"\s+", " ", v.get("pie") if isinstance(v.get("pie"), str) else "").strip()
+        y["pie"] = _pie(crudo, y["rol"])
+        if y["pie"] != crudo:
+            y["_pie_juez"] = crudo   # lo que escribió el juez; se queda fuera del catálogo (limpiar quita lo de «_»)
+            limpiados += 1
+        y["_reserva"] = _s(v.get("reserva"), 200)
         y["frase_eco"] = _s(v.get("frase_eco"), 200)
         y["_descartar"] = bool(v.get("descartar"))
         y["_cantada"] = (v.get("cantada") is True)
         y["_pelea"] = (v.get("pelea_lectura") is True)
+        y["_motivo"] = _s(v.get("motivo_descarte"), 90)
         if y["_pelea"] and not y.get("canon"):
             y["_descartar"] = True; y["_motivo"] = "pelea con la lectura"
-        y["_motivo"] = _s(v.get("motivo_descarte"), 90)
         con.append(y)
     if not con:
         raise Exception("el juez no devolvió ningún veredicto utilizable")
     if omitidos:
         print("      (el juez omitió %d de %d piezas; siguen las juzgadas)" % (omitidos, len(cands)))
+    if limpiados:
+        print("      (pie limpio: %d de %d pies traían la reserva del juez o pasaban de %d caracteres; se publican sin ella)"
+              % (limpiados, len(con), pie_limpio.MAXIMO))
     return con, _s(out.get("sinfonia"), 200)
 
 

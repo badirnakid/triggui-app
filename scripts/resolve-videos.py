@@ -54,6 +54,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pie_limpio  # noqa: E402  🎬 C863: el pie es público; la reserva del juez nunca se publica
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
@@ -391,11 +394,10 @@ def llm(prompt, esquema, user_json, _hay_llave=None):
 
 
 def _pie(s):
-    s = re.sub(r"\s+", " ", (s or "")).strip()
-    if len(s) <= PIE_MAX:
-        return s
-    corte = s[:PIE_MAX].rsplit(" ", 1)[0].rstrip(" ,;:")
-    return (corte or s[:PIE_MAX]).rstrip(".") + "…"
+    """🎬 C863: el pie dice lo que el video sí contiene. Si el juez coló su reserva («…, pero no invita a abrir el
+    libro»), pie_limpio la corta; si no se salva, queda vacío y la página usa la descripción de la edición.
+    Más de PIE_MAX: corta en la última pausa o, si no hay, en el último espacio con «…»."""
+    return pie_limpio.limpiar(s, "", PIE_MAX)
 
 
 def armonizar(b, cands, c, st):
@@ -429,7 +431,7 @@ def armonizar(b, cands, c, st):
         descartar = bool(v.get("descartar")) or (idioma == "otro" and not cand["_subtitulos"])
         res.append(dict(cand, armonia=arm, rol=rol, tipo=_s(v.get("tipo"), 20) or "otro", relacion=_s(v.get("relacion"), 12) or "acompana",
                         idioma=idioma, frase_eco=_s(v.get("frase_eco"), 200), pie=_pie(v.get("pie")),
-                        _descartar=descartar, _motivo=_s(v.get("motivo_descarte"), 120)))
+                        _descartar=descartar, _motivo=_s(v.get("motivo_descarte"), 120), _reserva=_s(v.get("reserva"), 200)))
     if not res:
         raise Exception("el juez no devolvió ningún veredicto utilizable")
     if omitidos:
