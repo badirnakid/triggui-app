@@ -981,7 +981,8 @@ const TG_COVER_SRC = "./portada.jpg";
       if(b){ var cs=getComputedStyle(b);
         if(cs.backgroundImage&&cs.backgroundImage!=='none'){ el.style.backgroundImage=cs.backgroundImage; el.style.backgroundSize='200% 200%'; return; } } }catch(e){}
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
-  function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=c.pie||'';
+  function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
+  function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
     if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
@@ -1020,7 +1021,8 @@ const TG_COVER_SRC = "./portada.jpg";
     if(au.paused){ play(); } else { apaga(false); } reagenda(); });
   el.addEventListener('click',function(){ if(!el.classList.contains('abierta')){ abre(); if(au.paused) play(); } else { reagenda(); } });
   var pill=document.getElementById('tgLangPill');
-  if(pill) pill.addEventListener('click',function(){ setTimeout(badgeLang,60); });
+  if(pill) pill.addEventListener('click',function(){ setTimeout(function(){ badgeLang(); if(cola[i]) pie.textContent=pieDe(cola[i]); },60); });
+  window.addEventListener('load',function(){ if(cola[i]) pie.textContent=pieDe(cola[i]); });
   pinta();
   function visible(e){ if(!e) return false; var cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return false;
     var r=e.getBoundingClientRect(); return r.width>2&&r.height>2; }
