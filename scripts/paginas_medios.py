@@ -62,7 +62,7 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
     c = cands[i]
     sufijo = "" if i == 0 else f"{i}/"          # ruta relativa dentro de /pieza/
     og_nombre = "pieza_og.jpg" if i == 0 else f"pieza_og_{i}.jpg"
-    CANDS = [{"cancion": x.get("cancion", ""), "artista": x.get("artista", ""), "pie": x.get("pie", ""), "preview": x.get("preview", ""),
+    CANDS = [{"cancion": x.get("cancion", ""), "artista": x.get("artista", ""), "pie": x.get("pie", ""), "pie_en": x.get("pie_en", ""), "preview": x.get("preview", ""),
               "art": (x.get("art") or "").replace("100x100bb", "600x600bb"), "link": x.get("link", "")} for x in cands]
     kids = "kids" in str(out_dir)
     ruta = f"{base_url}/kids/t/{slug}" if kids else f"{base_url}/t/{slug}"
@@ -150,7 +150,7 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
   var $=function(i){{return document.getElementById(i);}};
   if(en){{document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href={_J(ruta + "/en/?w=s")};if($('video')){{$('video').textContent=T.vd;}}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent=T.ed+" + _J(str(numero)) + ";") if numero else ""}}}
   var cur=C[idx]||C[0];
-  function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=cur.pie||'';$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){{var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){{ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{{localStorage.setItem('tg_rot_p_'+{_J(slug)},String(idx));}}catch(e){{}}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);}});d.appendChild(b);}});}}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

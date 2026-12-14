@@ -9,7 +9,8 @@ si una reserva se cuela en el pie, la corta antes de publicar.
 
 limpiar(pie, respaldo="", maximo=140) → el pie sin reserva y sin cortar palabras; si no se salva, `respaldo`.
 reserva(pie)                          → la primera reserva que encuentra, o "" (la puerta de calidad avisa con ella).
-POR_ROL[rol]                          → el pie de respaldo de cada rol de la melodía (el sentido del rol en el prompt).
+POR_ROL[rol] / POR_ROL_EN[rol]        → el pie de respaldo de cada rol de la melodía (el sentido del rol en el prompt), en español y en inglés.
+gemelo(pie_es, pie_en, rol)           → el pie en inglés que va con el español ya limpio (C866).
 
 Lo citado entre comillas no se toca: «menos pero mejor» es el lema de un libro, no una reserva.
 """
@@ -23,6 +24,14 @@ POR_ROL = {
     "aterrizar": "Asienta la lectura con luz.",
     "resonar": "Deja un eco luminoso.",
 }
+# C866: el gemelo en inglés del respaldo, para la página en inglés de la edición.
+POR_ROL_EN = {
+    "abrir": "Wakes you up with verve.",
+    "profundizar": "Holds the reading with warmth.",
+    "aterrizar": "Grounds the reading with light.",
+    "resonar": "Leaves a bright echo.",
+}
+MAXIMO_EN = 160   # el inglés no se recorta a la medida del español: una traducción fiel puede pasar de 140
 
 _CITA = re.compile(r"«[^»]*»|“[^”]*”|\"[^\"]*\"|‘[^’]*’|(?<!\w)'[^']*'(?!\w)")
 # «Una pieza que, aunque hermosa, no eleva…» → «Una pieza hermosa»
@@ -118,3 +127,13 @@ def limpiar(pie, respaldo="", maximo=MAXIMO):
         if len(cuerpo) < 12 or _COJO.search(cuerpo):
             return respaldo
     return s
+
+
+def gemelo(pie_es, pie_en, rol=""):
+    """🌐 C866: el pie en inglés que acompaña al español ya limpio. Si el español cayó al respaldo del rol, el inglés
+    también; si no, el inglés del juez pasa por el mismo filtro (sin reserva, sin cortar palabras). "" si no hay."""
+    if rol and pie_es and pie_es == POR_ROL.get(rol):
+        return POR_ROL_EN.get(rol, "")
+    if not pie_es:
+        return ""
+    return limpiar(pie_en, "", MAXIMO_EN)

@@ -10499,7 +10499,8 @@ bootTriggui();
   function lang(){ try{ return (window.TriggguiI18n&&TriggguiI18n.lang)||document.documentElement.lang||'es'; }catch(e){ return 'es'; } }
   function badgeLang(){ if(!bdg||!bdg.src) return; var l=(lang()==='en')?'en-us':'es-mx'; if(bdg.src.indexOf('/'+l)<0) bdg.src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/'+l; }
   function material(L){ var c=(L&&L.colores)||[]; if(c.length>=2){ el.style.backgroundImage='linear-gradient(135deg,'+c[0]+','+c[1]+')'; el.style.backgroundSize='200% 200%'; el.style.setProperty('--vin-accent',c[0]); try{ nuc.style.color=(typeof pickTextColor==='function')?pickTextColor(c[0]):'#fff'; }catch(e){ nuc.style.color='#fff'; } } }
-  function pinta(){ var c=cola[i]; if(!c) return; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=c.pie||'';
+  function pieDe(c){ return (lang()==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
+  function pinta(){ var c=cola[i]; if(!c) return; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
     if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; } el.style.setProperty('--vin-p','0%'); el.style.setProperty('--vin-a','0deg'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none'; el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?(lang()==='en'?'Pause':'Pausa'):(lang()==='en'?'Play 30 seconds':'Reproducir 30 segundos')); }
   function abre(){ el.classList.add('abierta'); reagenda(); }
@@ -10539,7 +10540,7 @@ bootTriggui();
   if(ov){ new MutationObserver(function(){ if(barraAbierta()){ el.classList.add('tapado'); } else { setTimeout(monta,260); } }).observe(ov,{attributes:true,attributeFilter:['class']}); }
   new MutationObserver(function(){ if(grid.querySelectorAll('.block').length>=4) setTimeout(monta,80); }).observe(grid,{childList:true});
   new MutationObserver(function(){ el.classList.toggle('fuera', getComputedStyle(cta).display!=='none'); }).observe(cta,{attributes:true,attributeFilter:['style','class']});
-  new MutationObserver(function(){ badgeLang(); icon(!au.paused); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(function(){ badgeLang(); icon(!au.paused); var c=cola[i]; if(c) pie.textContent=pieDe(c); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(grid.querySelectorAll('.block').length>=4) setTimeout(monta,80);
 })();
 </script>

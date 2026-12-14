@@ -1,4 +1,5 @@
-// gemelos-en.mjs — siembra authorial_voice_notes_en y pie_en (video) en contenido+manual
+// gemelos-en.mjs — siembra authorial_voice_notes_en y pie_en (video y melodía) en contenido, manual y Kids
+// C866 (14 de diciembre de 2026): el juez ya escribe el pie_en de la melodía y del video; esto es la red si faltó.
 // Todo-o-nada por archivo: si una traducción falla tras reintento, NO se escribe nada.
 import fs from "node:fs/promises";
 import IA from "../ia/ia.cjs";   // C278: un solo lugar para la IA (proveedor, papel y llave)
@@ -6,7 +7,7 @@ if (!IA.hayLlave()) { console.error(IA.proveedor() === "claude" ? "Sin ANTHROPIC
 async function traducirLote(textos) {
   const body = { model: "mini", temperature: 0.2, response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: "Traduce fielmente al ingles cada texto (son notas editoriales internas y pies de video). Conserva tono y sentido exactos. Responde SOLO JSON: {\"t\":[...traducciones en el mismo orden...]}" },
+      { role: "system", content: "Traduce fielmente al ingles cada texto (son notas editoriales internas y pies de video y de melodía). Conserva tono y sentido exactos. Responde SOLO JSON: {\"t\":[...traducciones en el mismo orden...]}" },
       { role: "user", content: JSON.stringify({ textos }) }
     ] };
   for (let intento = 0; intento < 2; intento++) {
@@ -29,6 +30,8 @@ async function procesar(archivo) {
       tareas.push({ texto: an.authorial_voice_notes, set: (v) => { an.authorial_voice_notes_en = v; } });
     for (const c of b?._video?.candidatos || [])
       if (c.pie && !c.pie_en) tareas.push({ texto: c.pie, set: (v) => { c.pie_en = v; } });
+    for (const c of b?._musica?.candidatos || [])
+      if (c.pie && !c.pie_en) tareas.push({ texto: c.pie, set: (v) => { c.pie_en = v; } });
   }
   console.log(`${archivo}: ${tareas.length} gemelos pendientes`);
   if (!tareas.length) return true;
@@ -45,4 +48,6 @@ async function procesar(archivo) {
 }
 const ok1 = await procesar("triggui-content/contenido.json");
 const ok2 = await procesar("triggui-content/contenido_manual.json");
-process.exit(ok1 && ok2 ? 0 : 1);
+let ok3 = true;
+try { await fs.access("triggui-content/contenido_kids.json"); ok3 = await procesar("triggui-content/contenido_kids.json"); } catch { /* sin catálogo Kids en esta corrida */ }
+process.exit(ok1 && ok2 && ok3 ? 0 : 1);

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Pruebas de pie_limpio.py (C863): el pie público nunca lleva la reserva del juez; lo que ya está bien no se toca.
+"""Pruebas de pie_limpio.py (C863 y C866): el pie público nunca lleva la reserva del juez, lo que ya está bien no se toca,
+y cada pie tiene su gemelo en inglés.
 Los casos son pies reales del catálogo del 14 de diciembre de 2026.  Uso: python3 scripts/test_pie_limpio.py"""
 import importlib.util
 import json
@@ -99,6 +100,25 @@ class ElHornoLoUsa(unittest.TestCase):
         self.assertEqual(rv._pie("  dos   espacios "), "dos espacios")
 
 
+class ElGemeloEnIngles(unittest.TestCase):
+    """C866: el pie en inglés acompaña al español ya limpio; si el español cayó al rol, el inglés también."""
+
+    def test_gemelo(self):
+        self.assertEqual(P.gemelo("Bach sereno y ordenado; acompaña la reflexión.", "Serene, orderly Bach; it keeps reflection company."),
+                         "Serene, orderly Bach; it keeps reflection company.")
+        self.assertEqual(P.gemelo("Una pieza que invita a la introspección.", "A piece that invites introspection, but it does not lift the mood."),
+                         "A piece that invites introspection.")
+        self.assertEqual(P.gemelo(P.POR_ROL["aterrizar"], "Whatever the judge said.", "aterrizar"), P.POR_ROL_EN["aterrizar"])
+        self.assertEqual(P.gemelo("", "Something."), "")
+        self.assertEqual(P.gemelo("Un pie limpio y suficiente.", None), "")
+
+    def test_el_horno_guarda_el_gemelo(self):
+        rm = _modulo("rm_gemelo", "resolve-musica.py")
+        self.assertTrue(callable(rm.pie_limpio.gemelo))
+        rv = _modulo("rv_gemelo", "resolve-videos.py")
+        self.assertTrue(callable(rv.pie_limpio.gemelo))
+
+
 class ElCatalogoVivo(unittest.TestCase):
     """Si triggui-content está al lado (local o en el horno), ningún pie publicado lleva reserva."""
 
@@ -107,7 +127,7 @@ class ElCatalogoVivo(unittest.TestCase):
                                  os.path.join(AQUI, "..", "triggui-content")) if b and os.path.exists(os.path.join(b, "contenido_publico.json"))), None)
         if not base:
             self.skipTest("triggui-content no está al lado")
-        malos = []
+        malos, sin_gemelo = [], []
         for f in ("contenido_publico.json", "contenido_kids_publico.json"):
             for b in json.load(open(os.path.join(base, f), encoding="utf-8")).get("libros") or []:
                 for clave in ("_musica", "_video"):
@@ -115,7 +135,10 @@ class ElCatalogoVivo(unittest.TestCase):
                         for k in ("pie", "pie_en"):
                             if P.reserva(c.get(k) or ""):
                                 malos.append("%s · %s · %s" % (f, b.get("titulo"), c.get(k)))
+                        if c.get("pie") and not c.get("pie_en"):   # C866: la página en inglés no cae al español
+                            sin_gemelo.append("%s · %s · %s" % (f, b.get("titulo"), c.get("pie")))
         self.assertEqual(malos, [], "\n".join(malos[:20]))
+        self.assertEqual(sin_gemelo, [], "\n".join(sin_gemelo[:20]))
 
 
 if __name__ == "__main__":

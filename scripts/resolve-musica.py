@@ -525,6 +525,11 @@ def armonizar(b, cands, c, st):
         if y["pie"] != crudo:
             y["_pie_juez"] = crudo   # lo que escribió el juez; se queda fuera del catálogo (limpiar quita lo de «_»)
             limpiados += 1
+        en = pie_limpio.gemelo(y["pie"], v.get("pie_en"), y["rol"])   # 🌐 C866: la página en inglés dice el pie en inglés
+        if en:
+            y["pie_en"] = en
+        else:
+            y.pop("pie_en", None)   # sin gemelo del juez: lo traduce gemelos-en.mjs al final de la corrida
         y["_reserva"] = _s(v.get("reserva"), 200)
         y["frase_eco"] = _s(v.get("frase_eco"), 200)
         y["_descartar"] = bool(v.get("descartar"))

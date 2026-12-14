@@ -33,7 +33,7 @@
 
   function tituloDe(b){ try{ if(window.pvTitulo) return window.pvTitulo(b)||b.titulo||''; }catch(e){} return (window.PV_LANG==='en'&&b.titulo_en)?b.titulo_en:(b.titulo||''); }
   function badgeLang(){ if(!bdg||!bdg.src) return; var l=(window.PV_LANG==='en')?'en-us':'es-mx'; if(bdg.src.indexOf('/'+l)<0) bdg.src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/'+l; }
-  function pinta(){ var p=cola[i]; if(!p) return; tit.textContent=p.c.cancion; art.textContent=p.c.artista+' \u00b7 \uD83D\uDCD8 '+tituloDe(p.b); if(pie) pie.textContent=p.c.pie||'';
+  function pinta(){ var p=cola[i]; if(!p) return; tit.textContent=p.c.cancion; art.textContent=p.c.artista+' \u00b7 \uD83D\uDCD8 '+tituloDe(p.b); if(pie) pie.textContent=((window.PV_LANG==='en')&&p.c.pie_en)?p.c.pie_en:(p.c.pie||'');
     if(lnk&&p.c.link) lnk.href=p.c.link; if(cov&&p.c.art){cov.src=p.c.art;cov.alt=tituloDe(p.b);}
     bar.style.setProperty('--vh-p','0%'); btn.style.setProperty('--vh-p','0%'); badgeLang(); }
   function icon(p){ if(ipP)ipP.style.display=p?'none':'block'; if(ipS)ipS.style.display=p?'block':'none'; if(hP)hP.style.display=p?'none':'block'; if(hS)hS.style.display=p?'block':'none'; btn.classList.toggle('sonando',p); if(bbtn) bbtn.setAttribute('aria-label',p?((window.PV_LANG==='en')?'Pause':'Pausa'):((window.PV_LANG==='en')?'Play':'Reproducir')); }

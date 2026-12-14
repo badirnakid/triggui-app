@@ -429,9 +429,15 @@ def armonizar(b, cands, c, st):
         rol = v.get("rol") if v.get("rol") in ROLES else "profundizar"
         idioma = v.get("idioma") if v.get("idioma") in ("es", "en", "otro") else "otro"
         descartar = bool(v.get("descartar")) or (idioma == "otro" and not cand["_subtitulos"])
-        res.append(dict(cand, armonia=arm, rol=rol, tipo=_s(v.get("tipo"), 20) or "otro", relacion=_s(v.get("relacion"), 12) or "acompana",
-                        idioma=idioma, frase_eco=_s(v.get("frase_eco"), 200), pie=_pie(v.get("pie")),
-                        _descartar=descartar, _motivo=_s(v.get("motivo_descarte"), 120), _reserva=_s(v.get("reserva"), 200)))
+        y = dict(cand, armonia=arm, rol=rol, tipo=_s(v.get("tipo"), 20) or "otro", relacion=_s(v.get("relacion"), 12) or "acompana",
+                 idioma=idioma, frase_eco=_s(v.get("frase_eco"), 200), pie=_pie(v.get("pie")),
+                 _descartar=descartar, _motivo=_s(v.get("motivo_descarte"), 120), _reserva=_s(v.get("reserva"), 200))
+        en = pie_limpio.gemelo(y["pie"], v.get("pie_en"))   # 🌐 C866: la página en inglés del video dice el pie en inglés
+        if en:
+            y["pie_en"] = en
+        else:
+            y.pop("pie_en", None)   # sin gemelo del juez: lo traduce gemelos-en.mjs al final de la corrida; nunca uno viejo
+        res.append(y)
     if not res:
         raise Exception("el juez no devolvió ningún veredicto utilizable")
     if omitidos:
