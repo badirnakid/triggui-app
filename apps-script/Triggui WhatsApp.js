@@ -99,16 +99,16 @@ const WA_BIENVENIDAS = [
 /* Las cuatro plantillas: la ÚNICA fuente de sus textos (waCrearPlantillas las manda a Meta así). */
 const WA_PLANTILLAS = [
   { nombre: WA_PLANTILLA_ADULTOS, idioma: "es", cat: "adultos",
-    cuerpo: "Tu libro de esta semana: *{{1}}*\n\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta, la melodía o el video.",
+    cuerpo: "Tu libro de esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta, la melodía o el video.",
     pie: "Responde BAJA si ya no quieres recibirlo", botones: ["La tarjeta", "La melodía", "El video"] },
   { nombre: WA_PLANTILLA_ADULTOS, idioma: "en", cat: "adultos",
-    cuerpo: "Your book this week: *{{1}}*\n\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card, the music or the video.",
+    cuerpo: "Your book this week: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card, the music or the video.",
     pie: "Reply STOP if you no longer want it", botones: ["The card", "The music", "The video"] },
   { nombre: WA_PLANTILLA_NINOS, idioma: "es", cat: "kids",
-    cuerpo: "Para leer con tus niños esta semana: *{{1}}*\n\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta o la melodía.",
+    cuerpo: "Para leer con tus niños esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta o la melodía.",
     pie: "Responde BAJA si ya no quieres recibirlo", botones: ["La tarjeta", "La melodía"] },
   { nombre: WA_PLANTILLA_NINOS, idioma: "en", cat: "kids",
-    cuerpo: "To read with your kids this week: *{{1}}*\n\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card or the music.",
+    cuerpo: "To read with your kids this week: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card or the music.",
     pie: "Reply STOP if you no longer want it", botones: ["The card", "The music"] }
 ];
 
