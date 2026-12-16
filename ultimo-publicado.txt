@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista del Director
-fecha:    2026-12-13 23:30 UTC
-libro:    Principios | Ray Dalio (de la lista aprobada)
+fecha:    2026-12-16 23:27 UTC
+libro:    Ansiedad | Augusto Cury (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   lo lleva el correo diario del cartero (Apps Script, de 7 a 8 de la mañana, hora de México)
