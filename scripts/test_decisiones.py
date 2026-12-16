@@ -222,8 +222,18 @@ class Archivos(unittest.TestCase):
         dos = de.poner_en_bitacora(uno + "{roto\n", {"pr": 2, "a": 2})
         tres = de.poner_en_bitacora(dos, {"pr": 1, "a": 3})
         lineas = tres.splitlines()
-        self.assertEqual(lineas[0], "{roto")
-        self.assertEqual([json.loads(l) for l in lineas[1:]], [{"pr": 2, "a": 2}, {"pr": 1, "a": 3}])
+        # La #1 se reemplaza en su mismo lugar (C908): no se mueve al final.
+        self.assertEqual([json.loads(lineas[0]), lineas[1], json.loads(lineas[2])], [{"pr": 1, "a": 3}, "{roto", {"pr": 2, "a": 2}])
+        self.assertEqual(len(lineas), 3)
+
+    def test_volver_a_anotar_lo_mismo_no_cambia_ni_un_byte(self):
+        # C908: la barrida del 16 de diciembre volvió a anotar la #4 y la #5 sin cambios y la bitácora cambió de orden.
+        texto = de.poner_en_bitacora(de.poner_en_bitacora(None, {"pr": 4, "a": 1}), {"pr": 5, "a": 2})
+        self.assertEqual(de.poner_en_bitacora(texto, {"pr": 4, "a": 1}), texto)
+        self.assertEqual(de.poner_en_bitacora(texto, {"pr": 5, "a": 2}), texto)
+        doble = texto + json.dumps({"pr": 4, "a": 9}) + "\n"   # una entrada repetida a mano: queda una, en su lugar
+        self.assertEqual([json.loads(l) for l in de.poner_en_bitacora(doble, {"pr": 4, "a": 1}).splitlines()],
+                         [{"pr": 4, "a": 1}, {"pr": 5, "a": 2}])
 
     def test_las_palomitas_en_una_propuesta_vieja(self):
         libros = list(enumerate(lineas_de_libros(), 1))
@@ -480,6 +490,24 @@ class ConGit(unittest.TestCase):
         self.assertIn("ya está cerrada", texto)
         self.assertEqual(self.commits("main"), antes + 1)
         self.assertEqual(len(self.gh.comentados), 1)
+
+    def test_la_barrida_no_reescribe_una_decision_que_no_es_la_ultima(self):
+        # C908: así pasó el 16 de diciembre con la #4 y la #5 (dos commits y dos respuestas sin nada que decir).
+        self.unir(cuerpo_nuevo())
+        de.cerrar(self.gh, self.repo, 1, AHORA)
+        git(self.trabajo, "fetch", "--quiet", "origin")
+        git(self.trabajo, "reset", "--quiet", "--hard", "origin/main")
+        ruta = os.path.join(self.trabajo, cu.DECISIONES)
+        with open(ruta, encoding="utf-8") as f:
+            texto = f.read()
+        self.escribir(self.trabajo, cu.DECISIONES, texto + json.dumps({"pr": 9, "lista": "kids", "libros": []}) + "\n")
+        git(self.trabajo, "commit", "--quiet", "-am", "otra propuesta cerrada después")
+        git(self.trabajo, "push", "--quiet", "origin", "HEAD:refs/heads/main")
+        antes, comentarios = self.commits("main"), len(self.gh.comentados)
+        texto = de.barrer(self.gh, self.repo, AHORA + datetime.timedelta(days=1))
+        self.assertIn("ya está cerrada", texto)
+        self.assertEqual(self.commits("main"), antes)
+        self.assertEqual(len(self.gh.comentados), comentarios)
 
     def test_la_barrida_trae_una_palomita_despues_del_merge(self):
         # GitHub no corre pull_request en una propuesta ya unida: la palomita llega con la barrida.

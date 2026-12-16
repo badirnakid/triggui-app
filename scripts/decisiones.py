@@ -255,18 +255,27 @@ def agregar_variables(texto, marcadas, hoy, pr):
 
 
 def poner_en_bitacora(texto, entrada):
-    """curaduria/decisiones.jsonl con la entrada de esa propuesta (la reemplaza si ya estaba: cerrar dos veces no duplica)."""
-    lineas = []
+    """curaduria/decisiones.jsonl con la entrada de esa propuesta. Si ya estaba, la reemplaza en su mismo lugar: cerrar dos
+    veces no la duplica ni la mueve, así que la barrida de cada mañana no reescribe lo que no cambió (C908: el 16 de
+    diciembre de 2026 la movía al final y cada barrida habría hecho un commit y una respuesta por propuesta). Si no estaba,
+    va al final, que es lo más nuevo para el juez."""
+    nueva = json.dumps(entrada, ensure_ascii=False, separators=(",", ":"))
+    lineas, puesta = [], False
     for l in (texto or "").splitlines():
         if not l.strip():
             continue
         try:
-            if json.loads(l).get("pr") == entrada["pr"]:
-                continue
+            es_esa = json.loads(l).get("pr") == entrada["pr"]
         except (ValueError, AttributeError):
-            pass   # una línea rota se conserva tal cual: la bitácora no borra
+            es_esa = False   # una línea rota se conserva tal cual: la bitácora no borra
+        if es_esa:
+            if not puesta:
+                lineas.append(nueva)
+                puesta = True
+            continue
         lineas.append(l)
-    lineas.append(json.dumps(entrada, ensure_ascii=False, separators=(",", ":")))
+    if not puesta:
+        lineas.append(nueva)
     return "\n".join(lineas) + "\n"
 
 
