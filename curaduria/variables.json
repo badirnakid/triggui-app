@@ -1,4 +1,38 @@
 {
   "_nota": "Las variables de la curaduría (C492). «a prueba»: el juez la califica de 0 a 1 en cada libro y la propuesta la muestra, sin mover el puntaje. «activa»: suma su peso, de 100, y lo demás se ajusta en proporción; las activas pesan juntas 30 como mucho. Una variable pasa a «a prueba» con la palomita de Badir en una propuesta, y a «activa» solo con su decisión, que una sesión anota aquí con su fecha.",
-  "variables": []
+  "variables": [
+    {
+      "id": "clima_y_luz_del_lugar",
+      "nombre": "Clima y luz del lugar",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "Si hace frío, lluvia o poca luz en el país del lector, lo cual influye en el ánimo y en la lectura.",
+      "de_donde": "API pública de clima como Open-Meteo, sin llave ni cuenta, consultada por país o ciudad principal.",
+      "como_cambia": "Con frío o días grises elegiría lecturas cálidas y acogedoras; con buen clima, lecturas más enérgicas que inviten a salir.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #4: palomita de Badir"
+    },
+    {
+      "id": "ritmo_de_la_semana_laboral",
+      "nombre": "Ritmo de la semana laboral",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "Si el día cae al arranque, a mitad o al final de la semana, y el cansancio que suele traer.",
+      "de_donde": "Se calcula del propio calendario de salida; no requiere cuenta, llave ni fuente externa.",
+      "como_cambia": "Los lunes iría por libros que den impulso y arranque; los jueves por lecturas que reconforten o inviten a desacelerar.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #4: palomita de Badir"
+    },
+    {
+      "id": "tono_economico_del_momento",
+      "nombre": "Tono económico del momento",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "La preocupación por dinero y costo de vida en el país, medida por el ánimo de las noticias económicas.",
+      "de_donde": "Titulares económicos de fuentes abiertas como GDELT, sin llave, más el tono que ya lee el Pulse.",
+      "como_cambia": "Con ansiedad económica alta priorizaría libros que den calma y claridad práctica; con tono relajado, libros más ligeros o aspiracionales.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #4: palomita de Badir"
+    }
+  ]
 }
