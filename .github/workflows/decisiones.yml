@@ -10,9 +10,15 @@
 # - A mano: «palomitas» les pone sus casillas a una propuesta abierta de antes de C492; «revisar» y «cerrar», para volver a
 #   correrlas.
 #
-# Seguridad: corre con pull_request_target para usar siempre el código de main (el de la propuesta nunca se ejecuta: sus
-# archivos solo se leen con git show). Solo atiende propuestas del robot (ramas «propuestas/…» de este mismo repositorio,
-# abiertas por github-actions) y lo que hace Badir.
+# Seguridad: el código que corre es siempre el de main (el paso de checkout trae main; los archivos de la propuesta nunca
+# se ejecutan: solo se leen con git show). Solo atiende propuestas del robot (ramas «propuestas/…» de este mismo
+# repositorio, abiertas por github-actions) y lo que hace Badir.
+#
+# Disparador (C908 · 16 de diciembre de 2026): pull_request, no pull_request_target. Desde el 2 de diciembre de 2026 GitHub
+# bloquea pull_request_target en los repositorios públicos («GitHub restricts pull_request_target on public repositories
+# by default»), y este lo es: las corridas del 13 y del 16 de diciembre no arrancaron (startup_failure) y las propuestas
+# #4 y #5 se unieron sin su cierre. Las propuestas son ramas de este mismo repositorio, y con pull_request el token tiene
+# los permisos de abajo; una propuesta desde un fork recibe un token de solo lectura y el «if» la salta.
 
 name: 🗳️ Decisiones
 
@@ -20,7 +26,7 @@ name: 🗳️ Decisiones
 run-name: "🗳️ Decisiones · #${{ github.event.pull_request.number || inputs.pr }} · ${{ inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}"
 
 on:
-  pull_request_target:
+  pull_request:
     types: [edited, closed]
   workflow_dispatch:
     inputs:

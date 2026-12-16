@@ -634,8 +634,12 @@ class Flujo(unittest.TestCase):
                          "${{ inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}")
 
     def test_cuando_corre(self):
-        self.assertEqual(self.on["pull_request_target"], {"types": ["edited", "closed"]})
-        self.assertNotIn("pull_request", self.on)
+        self.assertEqual(self.on["pull_request"], {"types": ["edited", "closed"]})
+        # GitHub bloquea pull_request_target en los repositorios públicos desde el 2 de diciembre de 2026: con él, las
+        # corridas del 13 y del 16 de diciembre no arrancaron (startup_failure) y las propuestas #4 y #5 se unieron sin
+        # su cierre (C908).
+        self.assertNotIn("pull_request_target", self.on)
+        self.assertNotIn("pull_request_target", self.texto.split("\non:")[1])
         entradas = self.on["workflow_dispatch"]["inputs"]
         self.assertEqual(entradas["accion"]["options"], ["palomitas", "revisar", "cerrar"])
         self.assertTrue(entradas["pr"]["required"])
