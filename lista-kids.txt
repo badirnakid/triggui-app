@@ -32,3 +32,9 @@ El patito feo | Hans Christian Andersen
 # La edad de oro | José Martí
 # El jardín secreto | Frances Hodgson Burnett
 # Mafalda | Quino
+
+# 🗳️ Propuesta del robot del 2026-12-15: entra con el Merge de Badir
+El Nuevo Traje del Emperador | Hans Christian Andersen
+El Mago de Oz | L Frank Baum
+Las aventuras de Pinocho | Carlo Collodi
+Los recreos del pequeño Nicolás | René Goscinny y Jean-Jacques Sempé
