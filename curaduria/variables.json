@@ -33,6 +33,39 @@
       "como_cambia": "Con ansiedad económica alta priorizaría libros que den calma y claridad práctica; con tono relajado, libros más ligeros o aspiracionales.",
       "desde": "2026-12-16",
       "fuente": "propuesta #4: palomita de Badir"
+    },
+    {
+      "id": "cansancio_de_pantallas_en_casa",
+      "nombre": "Cansancio de pantallas en casa",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "Qué tan saturadas de pantallas, videojuegos y ruido digital están las familias en vacaciones, y cuánta falta hace un descanso lector.",
+      "de_donde": "Tendencias de búsqueda públicas (Google Trends) y tono de notas de prensa sobre vacaciones y niños; sin cuenta ni llave.",
+      "como_cambia": "Con mucho cansancio digital subiría libros breves, ilustrados y de lectura en voz alta; con poco, admitiría aventuras más largas.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #5: palomita de Badir"
+    },
+    {
+      "id": "tono_familiar_de_la_temporada",
+      "nombre": "Tono familiar de la temporada",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "Si el ambiente del país es de fiesta y reunión, o de cansancio, ahorro y nostalgia tras las celebraciones.",
+      "de_donde": "Lectura del Pulse de Triggui por país: Wikipedia y tono de las noticias; datos públicos, sin llave.",
+      "como_cambia": "En clima de fiesta daría libros alegres para compartir en familia; en clima de cansancio, relatos serenos y de consuelo para leer a solas.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #5: palomita de Badir"
+    },
+    {
+      "id": "vacaciones_escolares_por_pais",
+      "nombre": "Vacaciones escolares por país",
+      "estado": "a prueba",
+      "peso": 0,
+      "que_mide": "Si en el país de quien lee los niños están de vacaciones o en clases, para saber cuánto tiempo libre tienen.",
+      "de_donde": "Calendarios escolares oficiales publicados por cada ministerio de educación; datos abiertos, sin cuenta ni llave.",
+      "como_cambia": "En vacaciones favorecería aventuras largas y por capítulos; en semana de clases, lecturas cortas para antes de dormir.",
+      "desde": "2026-12-16",
+      "fuente": "propuesta #5: palomita de Badir"
     }
   ]
 }
