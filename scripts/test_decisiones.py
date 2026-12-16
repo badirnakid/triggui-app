@@ -255,6 +255,10 @@ class GitHubFalso:
     def comentarios(self, n):
         return list(self.coms.get(n, []))
 
+    def propuestas_cerradas(self, desde):
+        return sorted(n for n, d in self.prs.items()
+                      if d["state"] != "OPEN" and de.instante(d.get("movida") or d["closedAt"]) >= desde)
+
     def editar_cuerpo(self, n, cuerpo):
         self.prs[n]["body"] = cuerpo
         self.cuerpos.append((n, cuerpo))
@@ -462,6 +466,47 @@ class ConGit(unittest.TestCase):
         self.assertEqual(self.en_origen("main", cu.DESCARTADOS["adultos"]), CABEZA_DESC)
         self.assertIn("Volví a poner «Open | Andre Agassi» en la lista, en su lugar.", texto)
 
+    def test_la_barrida_cierra_lo_que_no_corrio_y_calla_si_nada_cambio(self):
+        # C908: del 2 al 16 de diciembre de 2026 «cerrar» no arrancaba; la barrida de la mañana siguiente lo hace.
+        self.unir(cuerpo_nuevo())
+        antes = self.commits("main")
+        texto = de.barrer(self.gh, self.repo, AHORA)
+        self.assertTrue(texto.startswith("#1: "), texto)
+        self.assertEqual(self.commits("main"), antes + 1)
+        self.assertEqual(json.loads(self.en_origen("main", cu.DECISIONES))["pr"], 1)
+        self.assertEqual(len(self.gh.comentados), 1)
+        # Otra mañana, sin cambios: ni commit ni comentario.
+        texto = de.barrer(self.gh, self.repo, AHORA + datetime.timedelta(days=1))
+        self.assertIn("ya está cerrada", texto)
+        self.assertEqual(self.commits("main"), antes + 1)
+        self.assertEqual(len(self.gh.comentados), 1)
+
+    def test_la_barrida_trae_una_palomita_despues_del_merge(self):
+        # GitHub no corre pull_request en una propuesta ya unida: la palomita llega con la barrida.
+        self.unir(cuerpo_nuevo())
+        de.cerrar(self.gh, self.repo, 1, AHORA)
+        self.gh.prs[1]["body"] = desmarcar(cuerpo_nuevo(), 4)
+        self.gh.prs[1]["movida"] = "2026-11-19T12:00:00Z"
+        texto = de.barrer(self.gh, self.repo, AHORA + datetime.timedelta(days=1))
+        self.assertNotIn("Open | Andre Agassi", self.en_origen("main", cu.LISTAS["adultos"]))
+        self.assertIn("quitaste «Open | Andre Agassi»", texto)
+
+    def test_la_barrida_no_mira_lo_abierto_ni_lo_viejo(self):
+        self.assertIn("No hay propuestas cerradas", de.barrer(self.gh, self.repo, AHORA))   # la #1 sigue abierta
+        self.unir(cuerpo_nuevo())
+        lejos = AHORA + datetime.timedelta(days=de.DIAS_DE_BARRIDA + 1)
+        self.assertIn("No hay propuestas cerradas", de.barrer(self.gh, self.repo, lejos))
+        self.assertEqual(self.gh.comentados, [])
+
+    def test_si_una_falla_la_barrida_sigue_y_sale_en_rojo(self):
+        self.unir(cuerpo_nuevo())
+        self.gh.prs[2] = dict(self.gh.prs[1], number=2, headRefName="otra-rama")   # no es propuesta del robot
+        with self.assertRaises(de.Fallo) as e:
+            de.barrer(self.gh, self.repo, AHORA)
+        self.assertIn("#2: La #2 no es una propuesta del robot", str(e.exception))
+        self.assertIn("#1: ", str(e.exception))
+        self.assertEqual(json.loads(self.en_origen("main", cu.DECISIONES))["pr"], 1)   # la #1 sí se cerró
+
     def test_si_se_borran_todas_las_palomitas_no_se_adivina(self):
         self.gh.prs[1]["body"] = sin_entran(desmarcar(cuerpo_nuevo(), 2))
         antes = self.commits(RAMA)
@@ -595,6 +640,18 @@ class GitHubDeVerdad(unittest.TestCase):
         self.assertEqual(gh.pr(1)["state"], "OPEN")
         self.assertEqual(pedidos[0][0], ("api", f"repos/{REPO}/pulls/1"))
 
+    def test_las_propuestas_cerradas_por_su_api(self):
+        def pr(n, ref=RAMA, autor="github-actions[bot]", repo=REPO, base="main", movida="2026-11-18T03:30:00Z"):
+            return {"number": n, "updated_at": movida, "user": {"login": autor},
+                    "head": {"ref": ref, "repo": {"full_name": repo} if repo else None}, "base": {"ref": base}}
+        datos = [pr(7), pr(3, movida="2026-11-17T23:00:00Z"), pr(8, ref="whatsapp-suscribir-cuenta"),
+                 pr(9, autor="badirnakid"), pr(10, repo="alguien/triggui-app"), pr(11, repo=None), pr(12, base="otra"),
+                 pr(13, movida="2026-11-01T00:00:00Z")]
+        gh, pedidos = self.falso([json.dumps(datos)])
+        desde = AHORA - datetime.timedelta(days=14)
+        self.assertEqual(gh.propuestas_cerradas(desde), [3, 7])
+        self.assertEqual(pedidos[0][0], ("api", f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100"))
+
     def test_editar_y_comentar_por_su_api(self):
         gh, pedidos = self.falso([])
         gh.editar_cuerpo(1, "cuerpo «nuevo» -->")
@@ -603,6 +660,16 @@ class GitHubDeVerdad(unittest.TestCase):
         self.assertEqual(json.loads(pedidos[0][1]), {"body": "cuerpo «nuevo» -->"})
         self.assertEqual(pedidos[1][0], ("api", "-X", "POST", f"repos/{REPO}/issues/1/comments", "--input", "-"))
         self.assertEqual(json.loads(pedidos[1][1]), {"body": "hola"})
+
+
+class Argumentos(unittest.TestCase):
+    def test_barrer_va_sin_pr_y_lo_demas_con_pr(self):
+        import contextlib
+        import io
+        for argv in (["--accion", "barrer", "--pr", "4"], ["--accion", "cerrar"]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                de.main(argv)
+            self.assertEqual(e.exception.code, 2)
 
 
 class ComentariosDeGitHub(unittest.TestCase):
@@ -630,8 +697,11 @@ class Flujo(unittest.TestCase):
 
     def test_el_nombre_de_cada_corrida_no_se_corta(self):
         # Sin comillas, « #» empieza un comentario de YAML y la corrida se llamaba solo «🗳️ Decisiones ·» (17 de noviembre).
-        self.assertEqual(self.yml["run-name"], "🗳️ Decisiones · #${{ github.event.pull_request.number || inputs.pr }} · "
-                         "${{ inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}")
+        self.assertEqual(self.yml["run-name"],
+                         "${{ (github.event_name == 'schedule' || inputs.accion == 'barrer') && '🗳️ Decisiones · barrida' || "
+                         "format('🗳️ Decisiones · #{0} · {1}', github.event.pull_request.number || inputs.pr, inputs.accion || "
+                         "(github.event.action == 'closed' && 'cerrar' || 'revisar')) }}")
+        self.assertIn('run-name: "${{', self.texto)
 
     def test_cuando_corre(self):
         self.assertEqual(self.on["pull_request"], {"types": ["edited", "closed"]})
@@ -640,9 +710,11 @@ class Flujo(unittest.TestCase):
         # su cierre (C908).
         self.assertNotIn("pull_request_target", self.on)
         self.assertNotIn("pull_request_target", self.texto.split("\non:")[1])
+        # La barrida de cada mañana (C908): 12:43 UTC son las 6:43 en México.
+        self.assertEqual(self.on["schedule"], [{"cron": "43 12 * * *"}])
         entradas = self.on["workflow_dispatch"]["inputs"]
-        self.assertEqual(entradas["accion"]["options"], ["palomitas", "revisar", "cerrar"])
-        self.assertTrue(entradas["pr"]["required"])
+        self.assertEqual(entradas["accion"]["options"], ["palomitas", "revisar", "cerrar", "barrer"])
+        self.assertFalse(entradas["pr"]["required"])   # «barrer» va sin número
 
     def test_solo_propuestas_del_robot_y_lo_que_hace_badir(self):
         condicion = self.trabajo["if"]
@@ -650,7 +722,8 @@ class Flujo(unittest.TestCase):
                        "startsWith(github.event.pull_request.head.ref, 'propuestas/')",
                        "github.event.pull_request.user.login == 'github-actions[bot]'",
                        "github.event.sender.login == 'badirnakid'",
-                       "github.event.changes.body != null"):
+                       "github.event.changes.body != null",
+                       "github.event_name == 'schedule'"):
             self.assertIn(pedazo, condicion)
 
     def test_permisos_y_turnos(self):
@@ -671,6 +744,9 @@ class Flujo(unittest.TestCase):
         guion = pasos[-1]["run"]
         self.assertIn('[[ "$PR" =~ ^[0-9]+$ ]]', guion)
         self.assertIn("scripts/decisiones.py --pr \"$PR\" --accion \"$ACCION\"", guion)
+        self.assertIn("scripts/decisiones.py --accion barrer --raiz .", guion)
+        self.assertIn("github.event_name == 'schedule' && 'barrer'", pasos[-1]["env"]["ACCION"])
+        self.assertIn("'decisiones-barrida'", self.trabajo["concurrency"]["group"])
         self.assertIn('exit "$codigo"', guion)
         nombres = [p.get("name", "") for p in pasos]
         self.assertLess(nombres.index("🧪 Pruebas de las decisiones"), nombres.index("🗳️ Decidir"))

@@ -7,8 +7,10 @@
 #   propuesta como dicen las palomitas y le contesta.
 # - Cuando da Merge o la cierra: «cerrar» anota su decisión en curaduria/decisiones.jsonl, pone a prueba las variables que
 #   marcó y revisa en main la lista y los descartados; un solo commit a main.
-# - A mano: «palomitas» les pone sus casillas a una propuesta abierta de antes de C492; «revisar» y «cerrar», para volver a
-#   correrlas.
+# - Cada mañana (6:43 en México): «barrer» pasa otra vez por «cerrar» las propuestas cerradas que se movieron en los
+#   últimos 14 días, y solo escribe y contesta si algo cambió (C908).
+# - A mano: «palomitas» les pone sus casillas a una propuesta abierta de antes de C492; «revisar», «cerrar» y «barrer»,
+#   para volver a correrlas.
 #
 # Seguridad: el código que corre es siempre el de main (el paso de checkout trae main; los archivos de la propuesta nunca
 # se ejecutan: solo se leen con git show). Solo atiende propuestas del robot (ramas «propuestas/…» de este mismo
@@ -19,20 +21,25 @@
 # by default»), y este lo es: las corridas del 13 y del 16 de diciembre no arrancaron (startup_failure) y las propuestas
 # #4 y #5 se unieron sin su cierre. Las propuestas son ramas de este mismo repositorio, y con pull_request el token tiene
 # los permisos de abajo; una propuesta desde un fork recibe un token de solo lectura y el «if» la salta.
+# Lo que pull_request no trae, lo trae la barrida de cada mañana: una palomita en una propuesta ya unida (el 16 de
+# diciembre, una edición de la #4 ya unida no arrancó ninguna corrida) y un cierre que no corrió.
 
 name: 🗳️ Decisiones
 
 # Entre comillas: sin ellas, YAML lee « #» como el principio de un comentario y el nombre se corta.
-run-name: "🗳️ Decisiones · #${{ github.event.pull_request.number || inputs.pr }} · ${{ inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}"
+run-name: "${{ (github.event_name == 'schedule' || inputs.accion == 'barrer') && '🗳️ Decisiones · barrida' || format('🗳️ Decisiones · #{0} · {1}', github.event.pull_request.number || inputs.pr, inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar')) }}"
 
 on:
   pull_request:
     types: [edited, closed]
+  schedule:
+    - cron: '43 12 * * *'   # 6:43 en México: la barrida de cada mañana
   workflow_dispatch:
     inputs:
       pr:
-        description: 'Número de la propuesta'
-        required: true
+        description: 'Número de la propuesta (vacío para «barrer»)'
+        required: false
+        default: ''
         type: string
       accion:
         description: 'Qué hacer'
@@ -43,6 +50,7 @@ on:
           - 'palomitas'
           - 'revisar'
           - 'cerrar'
+          - 'barrer'
 
 permissions:
   contents: write
@@ -54,10 +62,10 @@ jobs:
     # Los turnos van en el trabajo y no en el flujo: así una corrida que se salta por su «if» (un cambio de título, una
     # propuesta ajena) no ocupa el turno ni cancela la que espera.
     concurrency:
-      group: decisiones-${{ github.event.pull_request.number || inputs.pr }}-${{ (github.event.action == 'closed' || inputs.accion == 'cerrar') && 'cerrar' || 'editar' }}
+      group: ${{ (github.event_name == 'schedule' || inputs.accion == 'barrer') && 'decisiones-barrida' || format('decisiones-{0}-{1}', github.event.pull_request.number || inputs.pr, (github.event.action == 'closed' || inputs.accion == 'cerrar') && 'cerrar' || 'editar') }}
       cancel-in-progress: false
     if: >-
-      github.event_name == 'workflow_dispatch' || (
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (
         github.event.pull_request.head.repo.full_name == github.repository &&
         startsWith(github.event.pull_request.head.ref, 'propuestas/') &&
         github.event.pull_request.user.login == 'github-actions[bot]' &&
@@ -87,16 +95,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
-          ACCION: ${{ inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}
+          ACCION: ${{ github.event_name == 'schedule' && 'barrer' || inputs.accion || (github.event.action == 'closed' && 'cerrar' || 'revisar') }}
         run: |
           set -euo pipefail
-          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then echo "::error::«$PR» no es un número de propuesta."; exit 1; fi
+          if [ "$ACCION" = "barrer" ]; then
+            titulo="### 🗳️ Barrida de las propuestas cerradas"
+          else
+            if ! [[ "$PR" =~ ^[0-9]+$ ]]; then echo "::error::«$PR» no es un número de propuesta."; exit 1; fi
+            titulo="### 🗳️ Propuesta #$PR · $ACCION"
+          fi
           git config user.name "Triggui Bot"
           git config user.email "bot@triggui.com"
           set +e
-          python -I -B scripts/decisiones.py --pr "$PR" --accion "$ACCION" --raiz . > /tmp/decision.txt 2>&1
+          if [ "$ACCION" = "barrer" ]; then
+            python -I -B scripts/decisiones.py --accion barrer --raiz . > /tmp/decision.txt 2>&1
+          else
+            python -I -B scripts/decisiones.py --pr "$PR" --accion "$ACCION" --raiz . > /tmp/decision.txt 2>&1
+          fi
           codigo=$?
           set -e
           cat /tmp/decision.txt
-          { echo "### 🗳️ Propuesta #$PR · $ACCION"; echo; cat /tmp/decision.txt; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "$titulo"; echo; cat /tmp/decision.txt; } >> "$GITHUB_STEP_SUMMARY"
           exit "$codigo"

@@ -10,7 +10,7 @@ sugerida («Probar»), sin marcar. Lo que tiene palomita entra; lo que no, no. S
 descripción, ese libro no entra, pero tampoco se descarta. Si desaparecen todas (se borró la sección), no se toca nada y se
 le avisa a Badir.
 
-Tres acciones:
+Cuatro acciones:
 - revisar: cada vez que Badir cambia la descripción de una propuesta abierta, deja su rama como dicen las palomitas. En
   lista-<lista>.txt, debajo de la línea «# 🗳️ Propuesta del robot del …», quedan los libros con palomita, en su orden. Los
   que no tienen palomita van a descartados-<lista>.txt, debajo de «# 🗳️ Quitados de la propuesta #N», para que el robot no
@@ -25,6 +25,11 @@ Tres acciones:
   Después le contesta. Una propuesta de antes de las palomitas (sin casillas ni registro) cuenta como si todas estuvieran
   marcadas. Si Badir cambia una palomita después de cerrar, «revisar» se lo pasa a «cerrar».
 - palomitas (a mano): les pone sus casillas y su registro a una propuesta abierta de antes de C492 (la #1).
+- barrer (cada mañana, C908): cada propuesta ya cerrada que se movió en los últimos 14 días pasa otra vez por «revisar»,
+  que en una cerrada es «cerrar» solo si algo cambió. Cubre lo que ningún evento trae: una palomita después del Merge
+  (con pull_request, una edición de la #4 ya unida no arrancó ninguna corrida el 16 de diciembre de 2026) y un cierre que
+  no corrió (del 2 al 16 de diciembre de 2026 GitHub no dejaba arrancar el flujo con pull_request_target). Si nada cambió,
+  no escribe ni contesta.
 
 Lo que lee de una propuesta (descripción, comentarios, archivos) es dato: nunca se ejecuta. Solo cuentan los comentarios de
 Badir (AUTOR). Los libros salen del registro escondido de la descripción (lo escribe scripts/curaduria.py); sin registro,
@@ -32,6 +37,7 @@ de las casillas, y solo si su línea ya es de la propuesta. Nunca toca una lista
 
 Uso:
   python3 -I -B scripts/decisiones.py --pr N --accion revisar|cerrar|palomitas [--repo dueño/nombre] [--raiz .]
+  python3 -I -B scripts/decisiones.py --accion barrer [--repo dueño/nombre] [--raiz .]
 Sale con 0 si terminó (aunque no hubiera nada que cambiar) y con 1 si algo falló (la corrida queda en rojo y GitHub le
 avisa a Badir por correo).
 """
@@ -61,6 +67,7 @@ MARCA_QUITADOS = "# 🗳️ Quitados de la propuesta #"
 ENTRAN = "### ¿Entran?"
 AFINAR = "### 🧭 Para afinar la curaduría"
 TOPE_COMENTARIO = 2000                  # caracteres que se guardan de cada comentario
+DIAS_DE_BARRIDA = 14                    # la barrida de cada mañana mira las propuestas cerradas que se movieron en estos días
 ESTADO_DE_NOMBRE = {v: k for k, v in cu.NOMBRE_ESTADO.items()}
 NOTA_VARIABLES = ("Las variables de la curaduría (C492). «a prueba»: el juez la califica de 0 a 1 en cada libro y la "
                   "propuesta la muestra, sin mover el puntaje. «activa»: suma su peso, de 100, y lo demás se ajusta en "
@@ -269,11 +276,16 @@ def _lista_de(lineas):
     return cu._y([f"«{l}»" for l in lineas])
 
 
+def instante(iso):
+    """El momento de un ISO de GitHub («2026-11-18T01:46:16Z»), con su zona."""
+    return datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+
+
 def fecha_mx(iso):
     """La fecha en México de un momento ISO de GitHub («2026-11-18T01:46:16Z»), o "" si no trae."""
     if not iso:
         return ""
-    return cu.fecha_de_mexico(datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))).isoformat()
+    return cu.fecha_de_mexico(instante(iso)).isoformat()
 
 
 # ─────────────────────────────── GitHub y git ───────────────────────────────
@@ -299,6 +311,20 @@ class GitHub:
                 "headRefName": cabeza.get("ref"), "baseRefName": base.get("ref"),
                 "repo_cabeza": (cabeza.get("repo") or {}).get("full_name"), "autor": (d.get("user") or {}).get("login"),
                 "mergedAt": d.get("merged_at"), "closedAt": d.get("closed_at")}
+
+    def propuestas_cerradas(self, desde):
+        """Los números de las propuestas del robot ya cerradas que se movieron desde `desde`, de la más vieja a la más
+        nueva (de los 100 pull requests cerrados que se movieron más recientemente)."""
+        datos = json.loads(self._gh("api", f"repos/{self.repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100"))
+        numeros = []
+        for d in datos:
+            cabeza, base, movida = d.get("head") or {}, d.get("base") or {}, d.get("updated_at")
+            if (RAMA_PROPUESTA.match(cabeza.get("ref") or "") and base.get("ref") == "main"
+                    and (d.get("user") or {}).get("login") == ROBOT
+                    and (cabeza.get("repo") or {}).get("full_name") == self.repo
+                    and movida and instante(movida) >= desde):
+                numeros.append(d["number"])
+        return sorted(numeros)
 
     def comentarios(self, n):
         """[(login, texto)] de los comentarios y de las reseñas con texto, en orden."""
@@ -658,18 +684,39 @@ def palomitas(gh, repo, n, ahora):
     return texto
 
 
+def barrer(gh, repo, ahora, dias=DIAS_DE_BARRIDA):
+    """La barrida de cada mañana (C908): cada propuesta del robot ya cerrada que se movió en los últimos `dias` días pasa
+    otra vez por «revisar», que en una cerrada es «cerrar» solo si algo cambió. Si una falla, sigue con las demás y al
+    final sale con Fallo (la corrida queda en rojo y GitHub le avisa a Badir por correo)."""
+    numeros = gh.propuestas_cerradas(ahora - datetime.timedelta(days=dias))
+    if not numeros:
+        return f"No hay propuestas cerradas que se hayan movido en los últimos {dias} días."
+    textos, fallas = [], []
+    for n in numeros:
+        try:
+            textos.append(f"#{n}: {revisar(gh, repo, n, ahora)}")
+        except Fallo as e:
+            fallas.append(f"#{n}: {e}")
+    if fallas:
+        raise Fallo("\n".join(fallas + textos))
+    return "\n".join(textos)
+
+
 ACCIONES = {"revisar": revisar, "cerrar": cerrar, "palomitas": palomitas}
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Las decisiones de Badir sobre las propuestas del robot.")
-    p.add_argument("--pr", type=int, required=True)
-    p.add_argument("--accion", choices=sorted(ACCIONES), required=True)
+    p.add_argument("--pr", type=int, help="el número de la propuesta (no va con «barrer»)")
+    p.add_argument("--accion", choices=sorted([*ACCIONES, "barrer"]), required=True)
     p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or "badirnakid/triggui-app")
     p.add_argument("--raiz", default=".")
     a = p.parse_args(argv)
+    if (a.accion == "barrer") != (a.pr is None):
+        p.error("«barrer» va sin --pr; revisar, cerrar y palomitas, con --pr")
     try:
-        texto = ACCIONES[a.accion](GitHub(a.repo), Repo(a.raiz), a.pr, datetime.datetime.now(datetime.timezone.utc))
+        gh, repo, ahora = GitHub(a.repo), Repo(a.raiz), datetime.datetime.now(datetime.timezone.utc)
+        texto = barrer(gh, repo, ahora) if a.accion == "barrer" else ACCIONES[a.accion](gh, repo, a.pr, ahora)
     except Fallo as e:
         print(f"🔴 {e}", file=sys.stderr)
         return 1
