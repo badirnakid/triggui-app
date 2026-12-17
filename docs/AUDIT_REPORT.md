@@ -1,15 +1,15 @@
 # 🔬 AUDIT_REPORT — Agente revisor Triggui
 
-**Fecha:** 2026-12-10 · **Modo:** solo sugerencias (nada se implementa solo) · **Hallazgos:** 🔴 2 · 🟠 1 · 🟡 3 · 🟢 21
+**Fecha:** 2026-12-17 · **Modo:** solo sugerencias (nada se implementa solo) · **Hallazgos:** 🔴 2 · 🟠 1 · 🟡 3 · 🟢 21
 
-**Inventario:** 186 libros adultos (51 ediciones) · 138 libros kids (21 ediciones) · cartero V24
+**Inventario:** 188 libros adultos (53 ediciones) · 69 libros kids (19 ediciones) · cartero V24
 
 
 ## Hallazgos
 
 ### 🔴 C0b · Consistencia semántica
-- **Dónde:** catálogos · 2 ediciones
-- **Impacto:** portada SVG generada: ninguna fuente encontró el libro — puede no existir (así vivieron #77 y #102 «Ok»): #77 «Ok» — Eric Jorgenson; #118 «A qué sabe la luna?» — Michael Grejniec
+- **Dónde:** catálogos · 1 ediciones
+- **Impacto:** portada SVG generada: ninguna fuente encontró el libro — puede no existir (así vivieron #77 y #102 «Ok»): #77 «Ok» — Eric Jorgenson
 - **Propuesta:** verificar identidad (título/autor reales); retirar o regenerar con el título correcto
 
 ### 🔴 P1·tiendas.yml · Robustez
@@ -23,12 +23,12 @@
 - **Propuesta:** re-hornear con build-editions.py + build-pieza-og.py (o `🔁 Reconstruir`)
 
 ### 🟡 C2b · Consistencia semántica
-- **Dónde:** contenido.json · 5 ediciones
-- **Impacto:** menos de 3 videos: «El gato que amaba los libr»=2, «Natural questions»=2, «101 reflexiones que cambia»=1, «Frida para apasionados»=1, «Ganbatte!»=2
+- **Dónde:** contenido.json · 6 ediciones
+- **Impacto:** menos de 3 videos: «Ansiedad»=1, «El gato que amaba los libr»=2, «Natural questions»=2, «101 reflexiones que cambia»=1, «Frida para apasionados»=1, «Ganbatte!»=2
 - **Propuesta:** resolver videos con `--completar` (mismo patrón que música)
 
 ### 🟡 C6c · UX del operador
-- **Dónde:** catálogos · 18 libros
+- **Dónde:** catálogos · 14 libros
 - **Impacto:** fuera de la app por no tener portada real: Evolución de la conciencia, Wu Wei. La vía del no actuar, Que Te Sobre El Dinero, Pinceladas de 100 lideres em, Max Your Brain: The complete, Ok, Awakening the Warrior Within, Superaprendizaje Transperson, el arte de la indiferencia, CEO Human …
 - **Propuesta:** conseguir su portada real (cambiar `portada`) o retirarlos
 
@@ -43,7 +43,7 @@
 - todas las ediciones adultas tienen ≥3 melodías con preview
 - jamás silencio: 0 ediciones mudas (adulto + kids)
 - ninguna edición viva con portada Google zoom=1
-- los 324 libros de ambos catálogos tienen su portada de la app verificada
+- los 257 libros de ambos catálogos tienen su portada de la app verificada
 - todas las ediciones traen 4 colores + 4 textColors
 - todas las ediciones adultas tienen tarjeta_en
 - 0 marcadores de contaminación LLM en frases y tarjetas
@@ -59,7 +59,7 @@
 - triggui.yml: caché de navegadores Playwright (E2 cerrado)
 - triggui.yml: run-name sin texto libre del usuario (S2 cerrado)
 - triggui.yml: el paso de música completa candidatas en cada corrida
-- producción responde 200 en app, kids, /mi, sitio, sala y la última edición (la-ciencia-del-exito)
+- producción responde 200 en app, kids, /mi, sitio, sala y la última edición (ansiedad)
 - cartero vivo (V24)
 
 ## Para el «va» de Badir
