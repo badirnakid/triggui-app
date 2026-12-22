@@ -1,4 +1,6 @@
-function doPost(e) {
+/* C469 (22 de diciembre de 2026): este captador viejo ya no se llama doPost. Atendía el de «Triggui Correos Semanales», pero con
+ * dos iguales el que manda depende del orden de los archivos: si este ganara, nadie recibiría su bienvenida. */
+function doPostViejo_(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var action = (e.parameter.action) ? e.parameter.action : "lead"; 
   var fecha = new Date();
