@@ -34,6 +34,40 @@
     "melodia": "How does a hug sound?",
     "video": "Show it to me up close"
    }
+  },
+  "open": {
+   "titulo": "Open",
+   "autor": "Andre Agassi",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "Open",
+    "tarjeta": "¿Qué piensa al sacar?",
+    "melodia": "¿A qué suena una pelota?",
+    "video": "Quiero ver esa cancha"
+   },
+   "en": {
+    "titulo": "Open",
+    "tarjeta": "What's on his mind?",
+    "melodia": "How does a racket sound?",
+    "video": "I want to see that court"
+   }
+  },
+  "nunca-pares": {
+   "titulo": "Nunca pares",
+   "autor": "Phil Knight",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "Nunca pares",
+    "tarjeta": "¿Qué me diría Phil?",
+    "melodia": "¿A qué suena una carrera?",
+    "video": "Quiero ver las zapatillas"
+   },
+   "en": {
+    "titulo": "Shoe Dog",
+    "tarjeta": "What would Phil tell me?",
+    "melodia": "How does a race sound?",
+    "video": "Show me those sneakers"
+   }
   }
  },
  "kids": {
@@ -65,6 +99,36 @@
     "titulo": "The Ugly Duckling",
     "tarjeta": "Where is the duckling?",
     "melodia": "How does a lake sound?"
+   }
+  },
+  "el-nuevo-traje-del-emperador": {
+   "titulo": "El Nuevo Traje del Emperador",
+   "autor": "Hans Christian Andersen",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "El nuevo traje del emperador",
+    "tarjeta": "¿Qué traje usa el rey?",
+    "melodia": "¿Cómo suena el desfile?"
+   },
+   "en": {
+    "titulo": "The Emperor's New Clothes",
+    "tarjeta": "What is the king wearing?",
+    "melodia": "How does a parade sound?"
+   }
+  },
+  "el-mago-de-oz": {
+   "titulo": "El Mago de Oz",
+   "autor": "L Frank Baum",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "El Mago de Oz",
+    "tarjeta": "¿Qué hay en Esmeralda?",
+    "melodia": "¿Cómo suena Oz?"
+   },
+   "en": {
+    "titulo": "The Wonderful Wizard of Oz",
+    "tarjeta": "What is in Emerald City?",
+    "melodia": "How does Oz sound?"
    }
   }
  }
