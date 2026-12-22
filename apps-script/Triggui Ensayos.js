@@ -88,7 +88,7 @@ function ensayoMuestras_(muestras) {
   const sv = [IDIOMA_ENVIO_ACTUAL, PERFIL_ENVIO_ACTUAL, EMAIL_ENVIO_ACTUAL], r = [];
   muestras.forEach(function (m) {
     try {
-      if (MailApp.getRemainingDailyQuota() < 25) throw new Error("poca cuota de correo hoy");
+      if (MailApp.getRemainingDailyQuota() < 12) throw new Error("poca cuota de correo hoy");   // deja lugar a las altas y a los pagos de hoy
       IDIOMA_ENVIO_ACTUAL = m.idioma; PERFIL_ENVIO_ACTUAL = m.perfil; EMAIL_ENVIO_ACTUAL = DIAG_EMAIL;
       const c = m.arma(), op = { htmlBody: c.html.replace(/\{\{[A-Z_]+\}\}/g, ""), name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO };
       if (c.imagenes) op.inlineImages = c.imagenes;
