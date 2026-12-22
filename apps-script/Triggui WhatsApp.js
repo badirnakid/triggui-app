@@ -117,25 +117,21 @@ const WA_POR_QUE_NO = {
  *     la de siempre (…_v2); si esa tampoco está, la de antes (WA_ANTES). El lunes no se detiene por una plantilla.
  *   · La prueba tiene la suya: dice que por aquí es una sola y que los demás libros llegan al correo.
  *   · Tres botones como mucho: con cuatro o más, Meta no deja ver el mensaje en la computadora (sus reglas del 22 de diciembre).
- *   · Reglas de Meta: botón, 25 letras y sin variables; pie, 60; texto, 1,024, sin empezar ni acabar en variable; dos
- *     plantillas con el mismo texto y el mismo pie se rechazan por duplicadas. */
+ *   · Reglas de Meta: botón, 25 letras y sin variables ni emojis (los rechazó el 22 de diciembre, a las 7:51: «Los botones no
+ *     pueden contener variables, nuevas líneas, emojis ni caracteres con formato»); pie, 60, tampoco con emojis; texto, 1,024,
+ *     sin empezar ni acabar en variable; dos plantillas con el mismo texto y el mismo pie se rechazan por duplicadas. Los
+ *     emojis van en los botones que manda triggui.com/api/wa después del primer toque: esos sí los aceptan. */
 const WA_SALIDA = {
   es: "¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.",
   en: "Changes or a break? Write SETTINGS. To stop these messages, write STOP."
 };
 const WA_PIES = {
-  adultos: { es: "Su tarjeta, su melodía o su video: toca y te llega 👇", en: "Its card, its melody or its video: tap and it's here 👇" },
-  kids: { es: "Su tarjeta o su melodía: toca y te llega 👇", en: "Its card or its melody: tap and it's here 👇" }
+  adultos: { es: "Su tarjeta, su melodía o su video: toca y te llega", en: "Its card, its melody or its video: tap and it's here" },
+  kids: { es: "Su tarjeta o su melodía: toca y te llega", en: "Its card or its melody: tap and it's here" }
 };
 const WA_TOQUES = {
-  adultos: {
-    es: [["✨", "Quiero la tarjeta"], ["🎧", "Quiero oír su melodía"], ["🎬", "Quiero ver el video"]],
-    en: [["✨", "I want the card"], ["🎧", "Play me the melody"], ["🎬", "Show me the video"]]
-  },
-  kids: {
-    es: [["✨", "Queremos la tarjeta"], ["🎧", "Queremos la melodía"]],
-    en: [["✨", "We want the card"], ["🎧", "Play us the melody"]]
-  }
+  adultos: { es: ["Quiero la tarjeta", "Quiero oír su melodía", "Quiero ver el video"], en: ["I want the card", "Play me the melody", "Show me the video"] },
+  kids: { es: ["Queremos la tarjeta", "Queremos la melodía"], en: ["We want the card", "Play us the melody"] }
 };
 const WA_PLANTILLAS = [
   { uso: "lunes", cat: "adultos", idioma: "es", nombre: "triggui_lunes_v2",
@@ -167,16 +163,16 @@ const WA_PLANTILLAS = [
      día ni hora (Badir, 16 de noviembre de 2026, 21:32). */
   { uso: "bienvenida", cat: "adultos", idioma: "es", nombre: "triggui_bienvenida_v2",
     cuerpo: "¡{{1}}! Ya estás en Triggui.\nTu primer libro te está esperando: *{{2}}*\n\nCada semana te llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA.es,
-    pie: "Una señal para mejorar tu ánimo", ligas: [["📖", "Abrir mi libro"], ["✨", "Conocer la app"]], app: WA_APP_EXPLORAR },
+    pie: "Una señal para mejorar tu ánimo", ligas: ["Abrir mi libro", "Conocer la app"], app: WA_APP_EXPLORAR },
   { uso: "bienvenida", cat: "adultos", idioma: "en", nombre: "triggui_bienvenida_v2",
     cuerpo: "All set, {{1}}! You're in Triggui.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
-    pie: "A signal to lift your mood", ligas: [["📖", "Open my book"], ["✨", "Meet the app"]], app: WA_APP_EXPLORAR },
+    pie: "A signal to lift your mood", ligas: ["Open my book", "Meet the app"], app: WA_APP_EXPLORAR },
   { uso: "bienvenida", cat: "kids", idioma: "es", nombre: "triggui_bienvenida_kids_v2",
     cuerpo: "¡{{1}}! Ya están en Triggui Kids.\nSu primer libro los está esperando: *{{2}}*\n\nCada semana les llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA.es,
-    pie: "Un cuento que abre un libro", ligas: [["📖", "Abrirlo juntos"], ["🧸", "La app de Kids"]], app: WA_APP_EXPLORAR_KIDS },
+    pie: "Un cuento que abre un libro", ligas: ["Abrirlo juntos", "La app de Kids"], app: WA_APP_EXPLORAR_KIDS },
   { uso: "bienvenida", cat: "kids", idioma: "en", nombre: "triggui_bienvenida_kids_v2",
     cuerpo: "All set, {{1}}! You're in Triggui Kids.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
-    pie: "A story that opens a book", ligas: [["📖", "Open it together"], ["🧸", "The Kids app"]], app: WA_APP_EXPLORAR_KIDS }
+    pie: "A story that opens a book", ligas: ["Open it together", "The Kids app"], app: WA_APP_EXPLORAR_KIDS }
 ];
 /* Las de antes, ya aprobadas: el respaldo mientras Meta revisa las nuevas o si pausa alguna. */
 const WA_ANTES = {
@@ -553,12 +549,9 @@ function waNombreDeLibro_(cat, slug) {
 /** Los botones de un libro valen si están todos, son distintos y caben en 25 letras sin nada que Meta rechace. */
 function waToquesDeLibro_(cat, idioma, ficha) {
   const f = (ficha && ficha[idioma]) || {};
-  const emojis = (ficha && ficha.emojis) || {};
-  const acciones = cat === "kids" ? WA_ACCIONES.slice(0, 2) : WA_ACCIONES;
-  const base = WA_TOQUES[cat][idioma];
-  const t = acciones.map(function (a, i) { return [String(emojis[a] || base[i][0]), waLimpia_(f[a], 60)]; });
-  const bien = t.every(function (x) { return x[1].length >= 3 && x[1].length <= 25 && !/[{}\n*_~`]|https?:|\p{Extended_Pictographic}/u.test(x[1]); });
-  const distintos = Object.keys(t.reduce(function (o, x) { o[x[1].toLowerCase()] = 1; return o; }, {})).length === t.length;
+  const t = (cat === "kids" ? WA_ACCIONES.slice(0, 2) : WA_ACCIONES).map(function (a) { return waLimpia_(f[a], 60); });
+  const bien = t.every(function (x) { return x.length >= 3 && x.length <= 25 && !/[{}*_~`]|https?:|\p{Extended_Pictographic}/u.test(x); });
+  const distintos = Object.keys(t.reduce(function (o, x) { o[x.toLowerCase()] = 1; return o; }, {})).length === t.length;
   return bien && distintos ? t : null;
 }
 
@@ -1284,8 +1277,31 @@ function waPrepararLibros() {
     });
     const r = defs.length ? waCrear_(defs) : [];
     if (raras.length) Logger.log("Fichas que no sirven: " + raras.join(" | "));
+    waQuitarLibrosViejos_(fichas);
     return r;
   } catch (e) { return waAviso_("Preparar los botones de los libros: " + e.message, false); }
+}
+
+/** Meta deja tener 250 plantillas a un negocio sin verificar, y cada libro usa dos o cuatro. Quita las de libros que ya no están
+ *  en el archivo de botones (el horno los conserva 60 días). Solo toca las que se llaman «triggui_libro_…», y solo si pudo leer
+ *  el archivo y Meta. */
+function waQuitarLibrosViejos_(fichas) {
+  const cfg = waConfig_();
+  const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
+  const vivas = {};
+  ["adultos", "kids"].forEach(function (cat) { Object.keys(fichas[cat] || {}).forEach(function (k) { vivas[waNombreDeLibro_(cat, k)] = true; }); });
+  if (!enMeta || !Object.keys(vivas).length) return [];
+  const viejas = Object.keys(Object.keys(enMeta).reduce(function (o, k) {
+    const nombre = k.split("|")[0];
+    if (/^triggui_libro_[ak]_[a-z0-9_]+$/.test(nombre) && !vivas[nombre]) o[nombre] = true;
+    return o;
+  }, {}));
+  viejas.slice(0, 20).forEach(function (nombre) {
+    UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates?name=" + nombre,
+      { method: "delete", muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token } });
+  });
+  if (viejas.length) Logger.log("Plantillas de libros que ya pasaron, quitadas: " + viejas.slice(0, 20).join(", "));
+  return viejas;
 }
 
 /** Una ficha se manda a Meta en los 30 días que siguen a su fecha: las viejas ya salieron. */
@@ -1314,8 +1330,7 @@ function waCrear_(defs) {
   return resultados;
 }
 
-/** Manda una plantilla a revisión. Primero con sus emojis en los botones; si Meta no los acepta ahí, sin ellos; y si tampoco los
- *  quiere en el pie, sin ninguno. conEmoji dice cómo quedó. */
+/** Manda una plantilla a revisión. */
 function waCrearUna_(cfg, def, libro, handles) {
   const base = { plantilla: def.nombre, idioma: cfg.idioma[def.idioma] };
   if (def.idioma === "en" && !waTieneEn_(libro)) {
@@ -1329,33 +1344,19 @@ function waCrearUna_(cfg, def, libro, handles) {
   if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
   const cuerpoMuestra = muestra.template.components[1].parameters.map(function (x) { return x.text; });
   const ligaMuestra = def.uso === "bienvenida" ? WA_APP_BASE + muestra.template.components[2].parameters[0].text : "";
-  const intentos = [];
-  const formas = [["botones y pie", true, true], ["solo en el pie", false, true], ["ninguno", false, false]];
-  for (let i = 0; i < formas.length; i++) {
-    const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true,
-      headers: { Authorization: "Bearer " + cfg.token },
-      payload: JSON.stringify(waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra, formas[i][1], formas[i][2])) });
-    let j = {};
-    try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
-    if (resp.getResponseCode() === 200 && j.id) {
-      return Object.assign(base, { http: 200, id: String(j.id), estado: j.status || "", error: "", conEmoji: formas[i][0], intentos: intentos });
-    }
-    const err = j.error || {};
-    intentos.push(waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || ("HTTP " + resp.getResponseCode())]
-      .filter(Boolean).join(" · "), 260));
-    if (Number(err.code) !== 100) break;   // solo lo que Meta no acepta del texto se corrige con otra forma; lo demás se dice
-  }
-  return Object.assign(base, { http: 0, id: "", estado: "", error: intentos[intentos.length - 1] || "", intentos: intentos });
+  const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra)) });
+  let j = {};
+  try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
+  const err = j.error || {};
+  return Object.assign(base, { http: resp.getResponseCode(), id: String(j.id || ""), estado: j.status || "",
+    error: j.id ? "" : waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || ("HTTP " + resp.getResponseCode())]
+      .filter(Boolean).join(" · "), 260) });
 }
 
-/** La plantilla como la pide Meta. emojiBotones y emojiPie: si lleva los emojis ahí. */
-function waDefinicion_(def, cfg, handle, cuerpoMuestra, ligaMuestra, emojiBotones, emojiPie) {
-  const texto = function (x) {
-    const con = x[0] + " " + x[1];
-    return emojiBotones && con.length <= 25 ? con : x[1];
-  };
-  const pie = emojiPie ? def.pie : def.pie.replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, "").trim();
+/** La plantilla como la pide Meta. */
+function waDefinicion_(def, cfg, handle, cuerpoMuestra, ligaMuestra) {
   return {
     name: def.nombre,
     language: cfg.idioma[def.idioma],
@@ -1363,10 +1364,10 @@ function waDefinicion_(def, cfg, handle, cuerpoMuestra, ligaMuestra, emojiBotone
     components: [
       { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
       { type: "BODY", text: def.cuerpo, example: { body_text: [cuerpoMuestra] } },
-      { type: "FOOTER", text: pie },
+      { type: "FOOTER", text: def.pie },
       { type: "BUTTONS", buttons: def.uso === "bienvenida"
-        ? [{ type: "URL", text: texto(def.ligas[0]), url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] }, { type: "URL", text: texto(def.ligas[1]), url: def.app }]
-        : def.toques.map(function (x) { return { type: "QUICK_REPLY", text: texto(x) }; }) }
+        ? [{ type: "URL", text: def.ligas[0], url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] }, { type: "URL", text: def.ligas[1], url: def.app }]
+        : def.toques.map(function (x) { return { type: "QUICK_REPLY", text: x }; }) }
     ]
   };
 }

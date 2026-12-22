@@ -161,6 +161,7 @@ function entorno(opciones) {
           if (opciones.enMeta === "sin red") throw new Error("sin red");
           return resp(200, JSON.stringify({ data: (opciones.enMeta || []).map(function (x) { return { name: x[0], language: x[1], status: x[2] }; }) }));
         }
+        if (/\/message_templates\?name=triggui_libro_[a-z0-9_]+$/.test(url) && o.method === "delete") return resp(200, JSON.stringify({ success: true }));
         if (/\/message_templates$/.test(url)) {
           const r = opciones.alta ? opciones.alta(JSON.parse(o.payload)) : { code: 200, body: { id: "tpl", status: "PENDING" } };
           return resp(r.code, JSON.stringify(r.body));
@@ -510,11 +511,11 @@ prueba("las doce plantillas a Meta: lunes, prueba y bienvenida, de adultos y de 
   assert.ok(/Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID/.test(sin.ctx.waCrearPlantillas().aviso));
   const E = entorno({ props: EN_CUENTA, libroK: KIDS_EN });
   const r = JSON.parse(JSON.stringify(E.ctx.waCrearPlantillas()));
-  assert.deepStrictEqual(r.map(function (x) { return [x.plantilla, x.idioma, x.http, x.estado, x.conEmoji]; }), [
+  assert.deepStrictEqual(r.map(function (x) { return [x.plantilla, x.idioma, x.http, x.estado, x.error]; }), [
     ["triggui_lunes_v2", "es_MX"], ["triggui_lunes_v2", "en_US"], ["triggui_lunes_kids_v2", "es_MX"], ["triggui_lunes_kids_v2", "en_US"],
     ["triggui_prueba_v2", "es_MX"], ["triggui_prueba_v2", "en_US"], ["triggui_prueba_kids_v2", "es_MX"], ["triggui_prueba_kids_v2", "en_US"],
     ["triggui_bienvenida_v2", "es_MX"], ["triggui_bienvenida_v2", "en_US"], ["triggui_bienvenida_kids_v2", "es_MX"], ["triggui_bienvenida_kids_v2", "en_US"]
-  ].map(function (x) { return x.concat([200, "PENDING", "botones y pie"]); }));
+  ].map(function (x) { return x.concat([200, "PENDING", ""]); }));
   const todas = altasEnMeta(E);
   assert.ok(todas.every(function (d) { return d.category === "MARKETING"; }));
   const lunes = todas[0], bienv = todas[8];
@@ -522,13 +523,13 @@ prueba("las doce plantillas a Meta: lunes, prueba y bienvenida, de adultos y de 
     { type: "HEADER", format: "IMAGE", example: { header_handle: ["HANDLE1"] } },
     { type: "BODY", text: "Tu libro de esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\n¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.",
       example: { body_text: [["Libro de prueba", "🗺 Primera frase.", "t/libro-de-prueba/?w=s&utm_content=lunes"]] } },
-    { type: "FOOTER", text: "Su tarjeta, su melodía o su video: toca y te llega 👇" },
-    { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "✨ Quiero la tarjeta" }, { type: "QUICK_REPLY", text: "🎧 Quiero oír su melodía" }, { type: "QUICK_REPLY", text: "🎬 Quiero ver el video" }] }]);
+    { type: "FOOTER", text: "Su tarjeta, su melodía o su video: toca y te llega" },
+    { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Quiero la tarjeta" }, { type: "QUICK_REPLY", text: "Quiero oír su melodía" }, { type: "QUICK_REPLY", text: "Quiero ver el video" }] }]);
   assert.strictEqual(todas[4].components[1].example.body_text[0][2], "t/libro-de-prueba/?w=s&utm_content=prueba");
   assert.deepStrictEqual(bienv.components[1].example, { body_text: [["Listo, Ana", "Libro de prueba"]] });
   assert.deepStrictEqual(bienv.components[3].buttons, [
-    { type: "URL", text: "📖 Abrir mi libro", url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/t/libro-de-prueba/?w=s&utm_content=bienvenida"] },
-    { type: "URL", text: "✨ Conocer la app", url: "https://app.triggui.com/?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar" }]);
+    { type: "URL", text: "Abrir mi libro", url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/t/libro-de-prueba/?w=s&utm_content=bienvenida"] },
+    { type: "URL", text: "Conocer la app", url: "https://app.triggui.com/?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar" }]);
   assert.strictEqual(todas[10].components[3].buttons[1].url, "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar");
   assert.ok(/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-prueba\//.test(todas[10].components[3].buttons[0].example[0]));
   assert.strictEqual(E.llamadas.filter(function (l) { return /\/uploads\?/.test(l.url); }).length, 4, "og y og_en de cada catálogo, una vez cada una");
@@ -554,25 +555,11 @@ prueba("crear plantillas: no repite las que Meta ya tiene, dice cuál no trae in
   assert.strictEqual(altasEnMeta(F).length, 0);
 });
 
-prueba("si Meta no acepta emojis en los botones, los manda sin ellos; si tampoco en el pie, sin ninguno; otro error no insiste", function () {
-  const conEmoji = /\p{Extended_Pictographic}/u;
-  const no = function (texto) { return { code: 400, body: { error: { code: 100, error_subcode: 2388060, message: "Invalid parameter", error_user_title: "Botón no válido", error_user_msg: texto } } }; };
-  const E = entorno({ props: EN_CUENTA, alta: function (d) {
-    const b = d.components[3].buttons.some(function (x) { return conEmoji.test(x.text); });
-    return b ? no("Los botones no aceptan emojis") : { code: 200, body: { id: "tpl", status: "PENDING" } }; } });
+prueba("si Meta no acepta una plantilla, se dice con su código y su razón", function () {
+  const E = entorno({ props: EN_CUENTA, alta: function () { return { code: 400, body: { error: { code: 100, error_subcode: 2388060, message: "Invalid parameter",
+    error_user_title: "Formato de botón incorrecto", error_user_msg: "Los botones no pueden contener emojis." } } }; } });
   const uno = JSON.parse(JSON.stringify(E.ctx.waCrearPlantillas()))[0];
-  assert.deepStrictEqual([uno.http, uno.conEmoji, uno.intentos.length], [200, "solo en el pie", 1]);
-  assert.ok(/Los botones no aceptan emojis/.test(uno.intentos[0]), uno.intentos[0]);
-  const ultima = altasEnMeta(E)[1];
-  assert.deepStrictEqual(ultima.components[3].buttons.map(function (b) { return b.text; }), ["Quiero la tarjeta", "Quiero oír su melodía", "Quiero ver el video"]);
-  assert.ok(/👇$/.test(ultima.components[2].text));
-  const F = entorno({ props: EN_CUENTA, alta: function (d) { return conEmoji.test(JSON.stringify(d.components.slice(2))) ? no("Sin emojis") : { code: 200, body: { id: "tpl", status: "PENDING" } }; } });
-  const dos = JSON.parse(JSON.stringify(F.ctx.waCrearPlantillas()))[0];
-  assert.deepStrictEqual([dos.http, dos.conEmoji, altasEnMeta(F)[2].components[2].text], [200, "ninguno", "Su tarjeta, su melodía o su video: toca y te llega"]);
-  const G = entorno({ props: EN_CUENTA, alta: function () { return { code: 400, body: { error: { code: 190, message: "Token vencido" } } }; } });
-  const tres = JSON.parse(JSON.stringify(G.ctx.waCrearPlantillas()))[0];
-  assert.deepStrictEqual([tres.http, tres.intentos.length], [0, 1]);
-  assert.ok(/190 · Token vencido/.test(tres.error), tres.error);
+  assert.deepStrictEqual([uno.http, uno.id, uno.error], [400, "", "100 · 2388060 · Formato de botón incorrecto · Los botones no pueden contener emojis."]);
 });
 
 const REGLAS_META = function (d, donde) {
@@ -582,8 +569,9 @@ const REGLAS_META = function (d, donde) {
   assert.ok(!/\}\}\s*\{\{/.test(d.cuerpo), donde + ": sin variables pegadas");
   assert.ok(d.cuerpo.length <= 1024 && d.pie.length <= 60, donde + ": largos");
   const botones = (d.toques || d.ligas);
-  assert.ok(botones.length <= 3 && botones.every(function (b) { return b[1].length <= 25 && (b[0] + " " + b[1]).length <= 25; }), donde + ": tres botones como mucho, de 25 letras con su emoji");
-  assert.strictEqual(new Set(botones.map(function (b) { return b[1]; })).size, botones.length, donde + ": botones distintos");
+  assert.ok(botones.length <= 3 && botones.every(function (b) { return b.length <= 25; }), donde + ": tres botones como mucho, de 25 letras");
+  assert.strictEqual(new Set(botones).size, botones.length, donde + ": botones distintos");
+  assert.ok(!/\p{Extended_Pictographic}/u.test(d.pie + botones.join("")), donde + ": sin emojis en el pie ni en los botones (los rechaza Meta)");
   assert.ok(!/[—–]/.test(d.cuerpo + d.pie + JSON.stringify(botones)), donde + ": sin rayas largas");
   assert.ok(!/BAJA|STOP/.test(d.pie), donde + ": la baja nunca va en el pie, arriba de los botones");
 };
@@ -624,7 +612,7 @@ prueba("cada libro con sus botones: se manda a Meta su plantilla, con el título
   const d = altasEnMeta(E)[0];
   assert.strictEqual(d.components[1].text, "Tu libro de esta semana: *Libro de prueba*\n{{1}}\n\nÁbrelo aquí: https://app.triggui.com/{{2}}\n\n¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.");
   assert.deepStrictEqual(d.components[1].example.body_text, [["🗺 Primera frase.", "t/libro-de-prueba/?w=s&utm_content=lunes"]]);
-  assert.deepStrictEqual(d.components[3].buttons.map(function (b) { return b.text; }), ["✨ ¿Qué nos acerca?", "🎧 ¿Cómo suena un abrazo?", "🎬 Quiero verla"]);
+  assert.deepStrictEqual(d.components[3].buttons.map(function (b) { return b.text; }), ["¿Qué nos acerca?", "¿Cómo suena un abrazo?", "Quiero verla"]);
   const ya = entorno({ props: EN_CUENTA, botones: BOTONES, enMeta: [LIBRO_A_META.concat("PENDING"), ["triggui_libro_a_libro_de_prueba", "en_US", "APPROVED"], LIBRO_K_META.concat("APPROVED")] });
   ya.ctx.waPrepararLibros();
   assert.strictEqual(altasEnMeta(ya).length, 0, "ya estaban: no se repiten");
@@ -635,6 +623,9 @@ prueba("cada libro con sus botones: se manda a Meta su plantilla, con el título
   const M = entorno({ props: EN_CUENTA, botones: malas });
   M.ctx.waPrepararLibros();
   assert.strictEqual(altasEnMeta(M).length, 0, "una ficha que no sirve no llega a Meta");
+  const V = entorno({ props: EN_CUENTA, botones: BOTONES, enMeta: [LIBRO_A_META.concat("APPROVED"), ["triggui_libro_a_un_libro_viejo", "es_MX", "APPROVED"], ["triggui_libro_a_un_libro_viejo", "en_US", "APPROVED"], ["triggui_lunes", "es_MX", "APPROVED"]] });
+  V.ctx.waPrepararLibros();
+  assert.deepStrictEqual(V.llamadas.filter(function (l) { return l.o.method === "delete"; }).map(function (l) { return l.url.split("?")[1]; }), ["name=triggui_libro_a_un_libro_viejo"], "quita solo las de libros que ya pasaron");
   const N = entorno({ props: EN_CUENTA });
   assert.ok(/salen los de siempre/.test(N.ctx.waPrepararLibros().aviso), "sin archivo no truena");
 });

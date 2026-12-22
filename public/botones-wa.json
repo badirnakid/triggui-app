@@ -1,5 +1,5 @@
 {
- "nota": "Los botones de WhatsApp de cada libro que viene. Los escribe scripts/botones-wa.mjs cuando un libro sale de la lista (los dos siguientes de cada una); los manda a Meta waPrepararLibros. 25 letras con su emoji, sin variables; hablan como la persona y sirven con cualquier tarjeta, melodia o video de ese libro, porque todavia no se escriben.",
+ "nota": "Los botones de WhatsApp de cada libro que viene. Los escribe scripts/botones-wa.mjs cuando un libro sale de su lista (los dos siguientes) y los conserva 60 días; los manda a Meta waPrepararLibros. 25 letras, sin emojis ni variables (regla de Meta). Hablan como la persona y sirven con cualquier tarjeta, melodía o video de ese libro, porque todavía no se escriben.",
  "adultos": {
   "el-alquimista": {
    "titulo": "El Alquimista",
@@ -8,13 +8,13 @@
    "es": {
     "titulo": "El Alquimista",
     "tarjeta": "Quiero mi señal",
-    "melodia": "Quiero oír el desierto",
+    "melodia": "¿A qué suena el desierto?",
     "video": "Quiero ver ese viaje"
    },
    "en": {
     "titulo": "The Alchemist",
     "tarjeta": "I want my sign",
-    "melodia": "Let me hear the desert",
+    "melodia": "How does a desert sound?",
     "video": "Show me that journey"
    }
   },
