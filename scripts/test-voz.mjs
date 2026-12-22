@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// La voz de Triggui, la misma en la app, la Espiral, la página del libro, los correos y WhatsApp (22 dic 2026, encargo de Badir de las
+// 7:23: máxima congruencia). Lo que se lee en pantalla no usa palabras que ya se retiraron. El documento: «La voz de Triggui», en el
+// Cerebro (temas/triggui/documentos/2026-12-22_la-voz-de-triggui.md). El sitio tiene la suya: triggui.com/scripts/prueba-sitio.mjs.
+// Correr: node scripts/test-voz.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ARCHIVOS = ["public/index.html", "public/mi/index.html", "public/espiral/index.html", "public/espiral/spiral.js", "public/radio.js", "scripts/build-editions.py", "scripts/paginas_medios.py", "scripts/templates/og-pieza.html", "scripts/templates/og-video.html",
+  "apps-script/Triggui Correos Semanales.js", "apps-script/Triggui WhatsApp.js", "apps-script/Triggui Ensayos.js"];
+const NO = [
+  [/\bchispas?\b|\bsparks?\b/i, "«chispa» se retiró: idea, señal o libro"], [/fricci[oó]n|\bfriction\b/i, "jerga: «fricción»"], [/micro-?h[aá]bito|micro-?habit/i, "jerga: «micro-hábito»"], [/\binsights?\b/i, "jerga: «insight»"],
+  [/\bsin tarjeta\b|\bno card\b/i, "es ambiguo: «sin datos de pago»"], [/\busted(es)?\b/i, "se habla de tú"], [/(^|[^\wáéíóúñ/])([Tt]u|[Mm]i|[Ll]a) espiral\b|\b([Yy]our|[Mm]y) spiral\b/, "«Tu Espiral» lleva mayúscula"],
+  [/\bracha acumulada\b/i, "es «Tu racha»"], [/suscr[ií]bete por \$|quiero suscribirme/i, "sin venta dentro de la app"], [/edici[oó]n viva|living edition/i, "para el cliente es «el libro»"], [/\bcombos?\b/i, "para el cliente son «los que te gustaron»"], [/ — /, "sin rayas largas"]
+];
+// Lo que no lee el cliente: comentarios, avisos de la consola, registros y nombres internos.
+const sinComentarios = (s, py) => s.replace(/<!--[\s\S]*?-->/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(py ? /(^|\n)[ \t]*#[^\n]*/g : /(^|[^:"'`\\])\/\/[^\n]*/g, "$1 ").replace(/"""[\s\S]{0,4000}?"""/g, (d) => (/<(html|div|style|script|p|span|button)\b/i.test(d) ? d : " "))
+  .replace(/(console\.\w+|Logger\.log|print|track|gtag|errores\.push|log)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, " ");
+const texto = (t) => t.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&([aeiou])acute;/gi, (_, v) => ({ a: "á", e: "é", i: "í", o: "ó", u: "ú" })[v.toLowerCase()]).replace(/&ntilde;/g, "ñ");
+const DE_ADENTRO = [/^\/_vercel\//, /^Triggui Email · Espejo de la Edición Viva$/];   // una dirección y el nombre interno del estilo del correo
+let malas = 0, vistos = 0;
+for (const f of ARCHIVOS) {
+  const s = sinComentarios(fs.readFileSync(path.join(RAIZ, f), "utf8"), f.endsWith(".py")), trozos = [];
+  for (const m of s.matchAll(/'((?:[^'\\\n]|\\.){4,600})'|"((?:[^"\\\n]|\\.){4,600})"|`((?:[^`\\]|\\.){4,2000})`|>([^<>{}\n]{4,400})</g)) { const t = texto(m[1] || m[2] || m[3] || m[4]); if (/[a-záéíóúñ]{2,}[ .,]+[a-záéíóúñ]{1,}/i.test(t) && !/^[\w-]+(\s[\w-]+)*$/.test(t.replace(/[áéíóúñ]/gi, "")) || />|<|[áéíóúñ¿¡]/.test(t)) if (!DE_ADENTRO.some((r) => r.test(t))) trozos.push(t); }
+  vistos += trozos.length;
+  for (const t of trozos) for (const [re, por] of NO) { const m = re.exec(t); if (m) { malas++; console.log(`✘ ${f}: ${por}\n    «${t.slice(Math.max(0, m.index - 40), m.index + 70).replace(/\s+/g, " ")}»`); } }
+}
+if (malas) { console.log(`🔴 ${malas} frases fuera de la voz`); process.exit(1); }
+console.log(`🟢 la voz de Triggui, en ${ARCHIVOS.length} archivos y ${vistos} textos`);

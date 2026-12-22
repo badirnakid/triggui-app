@@ -829,7 +829,7 @@ def build_og_description(edicion):
         if cleaned and not phrase_is_weak(cleaned):
             return truncate_text(cleaned, 180)
 
-    return "Abre esta edición viva de Triggui."
+    return "Un libro para tu ánimo. Ábrelo aquí."
 
 
 def normalize_highlight_syntax(text):
@@ -1013,7 +1013,7 @@ def _og_descripcion_en(edicion):
         limpio = re.sub(r"\[/?H\]", "", str(limpio or "")).strip()
         if limpio:
             return truncate_text(limpio, 180)
-    return "Open this living edition of Triggui."
+    return "A book for your mood. Open it here."
 
 
 def _titulo_pagina_en(edicion):
