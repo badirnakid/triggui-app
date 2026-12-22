@@ -46,7 +46,7 @@ prueba("lo publicado está completo, en la voz de Triggui, y cada archivo existe
         for (const t of textos) { assert.ok(t && t.length > 1, de + "un texto vacío"); assert.ok(!/undefined|\[\/?H\]|\s{2}/.test(t), de + t); }
         for (const t of Object.values(x.botones)) assert.ok(t.length <= 25, de + t);
         for (const t of [x.tarjeta.uno, x.tarjeta.dos]) { assert.strictEqual((t.match(/\[\[/g) || []).length, (t.match(/\]\]/g) || []).length, de + "resaltes"); assert.ok(!/\]\][.,;:]/.test(t), de + "un punto fuera del resalte"); }
-        if (i === "es") for (const t of textos) assert.ok(!/\b(usted|ustedes|vosotros|pregúntese|respire|permítase)\b/i.test(t), de + "de usted: " + t);
+        if (i === "es") for (const t of [...x.frases, x.tarjeta.pregunta, ...Object.values(x.botones)]) assert.ok(!/\b(usted|ustedes|vosotros|pregúntese|respire|permítase)\b/i.test(t), de + "de usted: " + t);
       }
     }
   }

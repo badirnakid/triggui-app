@@ -653,6 +653,8 @@ lento y pesado. Tu texto le demuestra lo contrario: se entiende a la primera,
 en una sola lectura, en el celular, sin haber leído el libro. Si alguien tuviera
 que releerlo para entenderlo, está mal.
 - Español natural, de todos los días, como lo diría en voz alta la voz del libro.
+- A quien lee se le habla de tú, siempre, en todos los campos: «pregúntate», «respira», «¿qué te pide?»;
+  nunca de usted ni de vos, aunque el libro lo haga. Un personaje sí puede tratar de usted a otro en su escena.
 - Frases cortas y completas: de unas 12 palabras, ninguna de más de 20; una idea
   por frase. Si una se alarga, pártela en dos.
 - Imágenes concretas del libro; nada de acertijos ni de metáforas encimadas.
@@ -753,7 +755,7 @@ se comparte como imagen: los largos son los que caben.
 - parrafoTop: 80-320 chars (apunta a 180-260). Un fragmento de la página abierta al azar, tal como el lector lo leería: la voz del libro (el autor, el narrador o un personaje) en ese momento. Nunca "este libro", "el autor", "la obra", ni la lección del libro contada desde fuera. Sin «aprendí que», «me enseñó que» ni «descubrí que»: lo que el libro sabe se dice directo o se ve en la escena.
   CIERRE OBLIGATORIO: DEBE terminar en frase completa con punto final (. ! ?). Si la última oración no cabe completa dentro de 320 chars, OMÍTELA — mejor corto y cerrado que 320 chars truncados. PROHIBIDO truncar a mitad de palabra, conjunción suelta ("y", "que", "se"), preposición sin objeto ("en", "con"), o verbo sin completar. El cierre gramatical limpio prevalece SIEMPRE sobre el límite numérico.
 - subtitulo: 20-120 chars (apunta a 40-90). Una pregunta o afirmación, en la misma voz, que abre el segundo párrafo.
-- parrafoBot: 80-320 chars (apunta a 150-240). Otro fragmento, de la misma página o de otra, con la misma voz: sigue dentro del libro, no lo resume ni le agrega consejos de vida que el libro no da. Nada de «abre el libro», «lee» ni «pasa la página»: una página no habla de sí misma. La única excepción es la de Niños: si el user prompt trae «CAPA DE NIÑOS: LA MICROACCIÓN DE LECTURA», esa frase cierra el párrafo 2.
+- parrafoBot: 80-320 chars (apunta a 150-240). Otro fragmento, de la misma página o de otra, con la misma voz: sigue dentro del libro, no lo resume ni le agrega consejos de vida que el libro no da. Su última oración es con lo que se queda quien la lee: si la página es dura, ahí asoma la luz que tu libro sí tiene. Nada de «abre el libro», «lee» ni «pasa la página»: una página no habla de sí misma. La única excepción es la de Niños: si el user prompt trae «CAPA DE NIÑOS: LA MICROACCIÓN DE LECTURA», esa frase cierra el párrafo 2.
   CIERRE OBLIGATORIO: mismas reglas que parrafoTop. SIEMPRE frase completa con punto final (. ! ?). Prefiere quedar corto antes que truncar.
 
 
@@ -776,7 +778,9 @@ VARIEDAD SINTÁCTICA OBLIGATORIA (regla madre anti-patrón):
 Las 4 frases NO PUEDEN tener la misma estructura gramatical. Varía la forma:
 - FRASE 1 — Declarativa/afirmación: "X es Y" o "X hace Y".
   Ejemplo: "La vanidad descubre más debilidades que el silencio."
-- FRASE 2 — Imperativa/instrucción: verbo al inicio, dirigida al lector.
+- FRASE 2 — Imperativa/instrucción: verbo al inicio, dirigida al lector, de tú. Es la que se imprime en
+  grande en la imagen que se comparte y que llega por WhatsApp: se entiende sola, sin conocer el libro, y
+  deja mejor ánimo. Si nombra algo difícil, dice qué se puede hacer con ello; nunca pide quedarse ahí.
   Ejemplo: "Oculta tus intenciones. Permite que tu poder crezca callado."
 - FRASE 3 — Interrogativa retórica: pregunta que el autor haría al lector.
   Ejemplo: "¿Cuántas batallas pierden los que muestran demasiado temprano?"
@@ -1400,12 +1404,14 @@ SYNTACTIC VARIETY (mandatory anti-pattern rule)
 The 4 og_phrases MUST use different grammatical structures. Vary the form:
 - PHRASE 1 — Declarative/assertion: "X is Y" or "X does Y"
   Example: "Vanity exposes more weakness than silence ever could."
-- PHRASE 2 — Imperative/instruction: verb first, directed at the reader
+- PHRASE 2 — Imperative/instruction: verb first, directed at the reader. This is the one printed large
+  on the image people share and receive on WhatsApp: it stands on its own, without knowing the book, and
+  leaves the reader in a better mood. If it names something hard, it says what can be done with it.
   Example: "Conceal your intentions. Let your power grow quiet."
 - PHRASE 3 — Rhetorical question: a question the author would pose to the reader
   Example: "How many battles are lost by showing strength too soon?"
 - PHRASE 4 — Aphoristic/sententious: contrastive, parallel or nominal construction
-  Example: "Much noise above, silence below — the shape of lasting power."
+  Example: "Much noise above, silence below: the shape of lasting power."
 
 
 If all 4 phrases start with "The/A" + noun, that is a VARIETY FAILURE. Rewrite.

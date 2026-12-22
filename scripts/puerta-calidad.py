@@ -78,6 +78,7 @@ try:
 except Exception as e:
     print("🔴 puerta: no pude leer %s: %s" % (CAT, e)); sys.exit(1)
 
+DE_USTED = r"\b(ustedes|usted|pregúntese|permítase|deténgase|siéntese|atrévase|imagínese|dese cuenta|dígase)\b"
 duros, suaves, ok = [], [], []
 for o in libros:
     tit = o["titulo"]; slug = o.get("slug") or sg(tit)
@@ -148,6 +149,12 @@ for o in libros:
                 D.append("sin 4 colores/textColors (bloques, correo)")
     if D:
         duros.append((tit, slug, D))
+    # 🗣️ La voz (22 dic 2026): a quien lee se le habla de tú. Solo avisa: un personaje sí puede tratar de usted a otro.
+    if b:
+        T_ = b.get("tarjeta") or {}
+        voz = [x for x in list(b.get("frases") or []) + list(b.get("frases_og") or []) + [T_.get("subtitulo") or ""] if isinstance(x, str) and re.search(DE_USTED, x, re.I)]
+        if voz:
+            S.append("habla de usted: «%s»" % re.sub(r"\s+", " ", voz[0]).strip()[:90])
     if S:
         suaves.append((tit, slug, S))
     if not D:
