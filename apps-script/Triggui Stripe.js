@@ -8,7 +8,12 @@
  *               semana. Si ya existía, recibe el correo «Ya eres miembro». Si dio permiso de WhatsApp
  *               («sí» en la columna WhatsApp), también la bienvenida por WhatsApp (una vez por número).
  *               El Completo y el Anual incluyen WhatsApp: su liga de pago pide el número con el texto del permiso,
- *               y con él se escribe el «sí» como con la casilla del formulario (C823, stripeWa_).
+ *               y con él se escribe el «sí» y sale la bienvenida (C823, stripeWa_). Ese número manda sobre el de la fila.
+ *               Quien paga desde la página de Kids (o desde un correo Kids) entra en Kids, y desde la de adultos, en
+ *               adultos: la liga de pago lleva su marca («kids-es», «adultos-en») en client_reference_id, y esa marca
+ *               solo viene en el aviso de la sesión de pago. Por eso decide la sesión: si la factura del mismo pago llega
+ *               antes, espera («en espera» en la hoja). Si la sesión no llega en 15 minutos (una suscripción hecha a mano
+ *               en Stripe), la atiende stripeEnEspera_, con el siguiente aviso o con el envío de la mañana.
  *   renovacion  la factura del mes (o de un cambio de plan) pagada: se guarda el cliente de Stripe en la fila
  *               (así se encuentra cuando cancele); si cambió de plan, se corrige su tope; si no estaba como
  *               miembro, vuelve a serlo. Una baja del correo (UNSUBSCRIBED) no se toca: se le avisa a Badir.
@@ -31,7 +36,7 @@
  * Propiedad del script: STRIPE_PUENTE_CLAVE (la misma que en Vercel; 32 caracteres o más).
  * Usa del cartero: SHEET_NAME, UNSUBSCRIBE_COL, DIAG_EMAIL, REMITENTE_DISPLAY_NAME, REMITENTE_REPLY_TO,
  * parseEmailsFromCell, isRowUnsubscribed, enviarTrigguiAUno, recordSend, leerIdiomaFila y sanitizarNombre.
- * Y del módulo de WhatsApp: waHoja_, waColumna_, waLeerPermiso_, waBienvenida_ y waIguales_.
+ * Y del módulo de WhatsApp: waHoja_, waColumna_, waLeerPermiso_, waPermisoPago_, waBienvenida_, waClaveTel_ y waIguales_.
  * 🌀 C843: al pagar, la clave de la Espiral (espiralAsegurarClave_ y espiralCorreo_ del cartero) va en «Ya eres miembro»,
  * también para quien no estaba en la hoja; al renovar, quien aún no tenía clave la recibe una vez.
  * ══════════════════════════════════════════════════════════════════════════════════════════ */
@@ -41,6 +46,8 @@ const STRIPE_ENC_EVENTOS = ["Fecha", "Evento", "Tipo", "Cliente", "Suscripción"
 const STRIPE_COL = "STRIPE";
 const STRIPE_TIPOS = ["alta", "renovacion", "baja", "fallo", "ajeno"];
 const STRIPE_MOTIVOS_BAJA = { cancelada: "canceló en Stripe", sin_pago: "quedó sin pagar en Stripe", pausada: "pausó en Stripe" };
+const STRIPE_ESPERA = "en espera";
+const STRIPE_ESPERA_MS = 15 * 60 * 1000;   // lo que se espera a la sesión de pago antes de atender el alta por su factura
 const STRIPE_PLANES_CON_WHATSAPP = { "149": true };   // C823: el Completo y el Anual (los dos llegan como «149»); el de $129 no
 
 /** doPost(action=stripe_puente). Devuelve { ok, error?, detalle? } para triggui.com/api/stripe. */
@@ -64,7 +71,10 @@ function stripePuente_(p) {
     monto: String(p.monto || "").replace(/[^\d.]/g, "").slice(0, 12),
     moneda: String(p.moneda || "").replace(/[^a-z]/gi, "").toUpperCase().slice(0, 3),
     intento: String(p.intento || "").replace(/\D/g, "").slice(0, 3),
-    siguiente: String(p.siguiente || "").replace(/[^\d-]/g, "").slice(0, 10)
+    siguiente: String(p.siguiente || "").replace(/[^\d-]/g, "").slice(0, 10),
+    origen: String(p.origen || "") === "factura" ? "factura" : "sesion",
+    perfil: perfilNormal_(p.perfil),                       // «kids», «adultos» o "" (sin marca)
+    idioma: p.idioma === "en" || p.idioma === "es" ? p.idioma : ""
   };
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) d.email = "";
   let bitacora, r;
@@ -72,7 +82,8 @@ function stripePuente_(p) {
     bitacora = waHoja_(STRIPE_HOJA_EVENTOS, STRIPE_ENC_EVENTOS);
     const previos = bitacora.getDataRange().getValues().slice(1);
     if (previos.some(function (f) { return String(f[1]) === evento; })) return { ok: true, repetido: true };
-    if (tipo === "alta") r = stripeAlta_(d, previos);
+    if (tipo === "alta" && d.origen === "factura" && d.suscripcion && !stripeAltaAnotada_(previos, d.suscripcion)) r = stripeEsperar_(d);
+    else if (tipo === "alta") r = stripeAlta_(d, previos);
     else if (tipo === "renovacion") r = stripeRenovacion_(d);
     else if (tipo === "baja") r = stripeBaja_(d);
     else if (tipo === "fallo") r = stripeFallo_(d);
@@ -82,9 +93,50 @@ function stripePuente_(p) {
     return { ok: false, error: "" };   // sin nombre de error: triggui.com lo toma como pasajero y Stripe lo repite
   }
   try {
-    bitacora.appendRow([new Date(), evento, tipo, d.cliente, d.suscripcion, d.email, r.ok ? "ok" : r.error, String(r.detalle || "").slice(0, 300)]);
+    bitacora.appendRow([new Date(), evento, tipo, d.cliente, d.suscripcion, d.email, r.espera ? STRIPE_ESPERA : (r.ok ? "ok" : r.error), String(r.detalle || "").slice(0, 300)]);
   } catch (e) { Logger.log("Stripe: no pude anotar " + evento + ": " + (e && e.message)); }
+  if (r.espera) return { ok: true, detalle: "en espera de la sesión de pago" };
+  try { stripeEnEspera_(); } catch (e) { Logger.log("Stripe, altas en espera: " + (e && e.message)); }
   return r;
+}
+
+/* ─────────────────────────────── la factura que llega antes que la sesión ─────────────────────────────── */
+
+function stripeAltaAnotada_(previos, suscripcion) {
+  return !!suscripcion && previos.some(function (f) {
+    return String(f[2]) === "alta" && String(f[4]) === suscripcion && String(f[6]) === "ok";
+  });
+}
+
+/** No hace nada todavía: deja en la hoja lo que hace falta para atender el alta después, si la sesión de pago no llega. */
+function stripeEsperar_(d) {
+  return { ok: true, espera: true, detalle: JSON.stringify({ plan: d.plan, monto: d.monto, moneda: d.moneda, nombre: d.nombre.slice(0, 60), tel: d.tel }) };
+}
+
+/** Las altas por factura que ya esperaron de más. La llaman el siguiente aviso de Stripe y el envío de la mañana
+ *  (enviarTrigguiLunes): no hace falta otro activador. Si su sesión ya llegó, solo se anota. Devuelve cuántas atendió. */
+function stripeEnEspera_(ahora) {
+  const bitacora = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(STRIPE_HOJA_EVENTOS);
+  if (!bitacora) return 0;
+  const datos = bitacora.getDataRange().getValues();
+  const t = (ahora || new Date()).getTime();
+  let n = 0;
+  for (let i = 1; i < datos.length; i++) {
+    const f = datos[i];
+    if (String(f[2]) !== "alta" || String(f[6]) !== STRIPE_ESPERA) continue;
+    if (stripeAltaAnotada_(datos.slice(1), String(f[4]))) { bitacora.getRange(i + 1, 7, 1, 2).setValues([["ok, por su sesión", ""]]); continue; }
+    if (f[0] instanceof Date && t - f[0].getTime() < STRIPE_ESPERA_MS) continue;
+    let x = {};
+    try { x = JSON.parse(String(f[7] || "{}")); } catch (e) {}
+    const d = { tipo: "alta", evento: String(f[1]), email: String(f[5] || "").trim().toLowerCase(), cliente: String(f[3] || ""), suscripcion: String(f[4] || ""),
+      nombre: String(x.nombre || ""), tel: String(x.tel || ""), plan: ["149", "129"].indexOf(String(x.plan)) !== -1 ? String(x.plan) : "otro",
+      monto: String(x.monto || ""), moneda: String(x.moneda || ""), origen: "factura", perfil: "", idioma: "" };
+    const r = stripeAlta_(d, datos.slice(1));
+    bitacora.getRange(i + 1, 7, 1, 2).setValues([[r.ok ? "ok" : r.error, ("por su factura; " + String(r.detalle || "")).slice(0, 300)]]);
+    datos[i][6] = r.ok ? "ok" : r.error;
+    n++;
+  }
+  return n;
 }
 
 /* ─────────────────────────────── los avisos ─────────────────────────────── */
@@ -96,7 +148,7 @@ function stripeAlta_(d, previos) {
   const data = sheet.getDataRange().getValues();
   const colS = stripeColumna_(sheet, data[0] || []);
   const estado = d.plan === "129" ? "SUBSCRIBED_MEMBER_129" : "SUBSCRIBED_MEMBER";
-  const etiqueta = d.plan === "129" ? "$129" : "$149";
+  const etiqueta = (d.plan === "129" ? "$129" : (d.monto === "1490.00" ? "$1,490 al año" : "$149")) + (d.perfil === "kids" ? ", Kids" : "");
   const marca = stripeMarca_(d);
   const fila = stripeFilaPorCorreo_(data, d.email);
   const otro = d.plan === "otro" ? " El monto (" + d.monto + " " + d.moneda + ") no es de $149 ni de $129: la marqué como miembro de $149; revísalo." : "";
@@ -107,58 +159,70 @@ function stripeAlta_(d, previos) {
       "", "", "", "", "", "", "", "", estado + " " + stripeHoy_() + " (pagó en Stripe)", ""]);
     const nueva = sheet.getLastRow();
     if (marca) sheet.getRange(nueva, colS).setValue(marca);
+    const lang = d.idioma === "en" ? "en" : "es", kids = d.perfil === "kids";
+    // Su idioma y su perfil van antes que la bienvenida: así el libro, el correo y el WhatsApp ya salen en el suyo.
+    if (lang === "en") sheet.getRange(nueva, colIdioma(sheet)).setValue("en");
+    if (kids) sheet.getRange(nueva, colPerfil_(sheet, true)).setValue("kids");
+    const mismoTel = stripeFilaPorTel_(data, d.tel);
     const envio = enviarTrigguiAUno(d.email, nueva, partes[0] || "");
     const salio = !!(envio && envio.ok);
     if (salio) recordSend(sheet, nueva);
     const motivo = (envio && envio.reason) || "sin motivo";
-    const waNueva = stripeWa_(sheet, nueva, d.tel, d, "es");
-    const espNueva = stripeMiembroConEspiral_(sheet, nueva, d.email, partes[0] || "", "es", false);
+    const waNueva = stripeWa_(sheet, nueva, d.tel, d, lang);
+    const espNueva = stripeMiembroConEspiral_(sheet, nueva, d.email, partes[0] || "", lang, kids);
     return stripeAvisar_({ ok: true, detalle: "nueva fila " + nueva + (salio ? "; bienvenida" : "; sin bienvenida: " + motivo) + (waNueva ? "; " + waNueva : "") + "; " + espNueva.detalle },
       "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + ". No estaba en la hoja: quedó en la fila " + nueva +
       (salio ? " y le mandé la bienvenida con el libro de la semana." : ". No pude mandarle la bienvenida con el libro de la semana (" +
-        motivo + "); le llega con el envío del lunes.") + otro + (waNueva ? " " + waNueva + "." : "") + " " + espNueva.aviso);
+        motivo + "); le llega con el envío de la mañana.") + otro + (waNueva ? " " + waNueva + "." : "") + " " + espNueva.aviso +
+      (mismoTel ? " Ese teléfono ya estaba en la fila " + mismoTel + " con otro correo: si es la misma persona, quita la fila que sobre." : ""));
   }
 
   const previo = String(data[fila - 1][UNSUBSCRIBE_COL - 1] || "").trim();
   const yaTieneEstado = stripeEsEstado_(previo, estado);
-  const altaAnotada = !!d.suscripcion && previos.some(function (f) {
-    return String(f[2]) === "alta" && String(f[4]) === d.suscripcion && String(f[6]) === "ok";
-  });
+  const altaAnotada = stripeAltaAnotada_(previos, d.suscripcion);
+  // La página donde pagó decide su perfil (la marca de su liga); sin marca, se queda el que tenía.
+  const kidsAntes = perfilDeFila_(data[fila - 1], data[0] || []) === "kids";
+  const kidsFila = d.perfil ? d.perfil === "kids" : kidsAntes;
+  // Si cambia, su semana empieza de nuevo: lo que ya le llegó era del otro perfil y no le quita los de este.
+  if (kidsFila !== kidsAntes) {
+    sheet.getRange(fila, colPerfil_(sheet, true)).setValue(kidsFila ? "kids" : "adultos");
+    sheet.getRange(fila, SENDS_WEEK_COL).setValue("");
+  }
   if (yaTieneEstado && (altaAnotada || !d.suscripcion)) {
     if (marca && String(data[fila - 1][colS - 1] || "") !== marca) sheet.getRange(fila, colS).setValue(marca);
-    return { ok: true, detalle: "ya era miembro" };   // el mismo pago avisado dos veces (sesión y factura)
+    return { ok: true, detalle: "ya era miembro" + (kidsFila !== kidsAntes ? "; pasó a " + (kidsFila ? "Kids" : "adultos") : "") };   // el mismo pago avisado dos veces (sesión y factura)
   }
   // Si ya tiene el estado (un intento anterior lo escribió y falló después), no se reescribe: se termina lo que faltó.
   if (!yaTieneEstado) sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(estado + " " + stripeHoy_() + " (pagó en Stripe; era " + previo.slice(0, 60) + ")");
   if (marca) sheet.getRange(fila, colS).setValue(marca);
   let lang = "es";
   try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
-  const kidsFila = perfilDeFila_(data[fila - 1], data[0] || []) === "kids";
   const esp = stripeMiembroConEspiral_(sheet, fila, d.email, String(data[fila - 1][0] || ""), lang, kidsFila);
   const correo = esp.correo;
   const waPago = stripeWa_(sheet, fila, data[fila - 1][3], d, lang);
   let whatsapp = waPago || "sin permiso de WhatsApp";
   if (!waPago) {
     const colWa = waColumna_(data[0] || [], WA_COL_PERMISO);
-    if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], perfilDeFila_(data[fila - 1], data[0] || [])).motivo;
+    if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], kidsFila ? "kids" : "adultos").motivo;
   }
-  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp + "; " + esp.detalle },
+  const paso = kidsFila !== kidsAntes ? (kidsFila ? "Pasó a Kids: pagó desde Kids" : "Pasó a adultos: pagó desde la página de adultos") : "";
+  return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp + "; " + esp.detalle + (paso ? "; " + paso : "") },
     "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + " (fila " + fila + ", antes «" + (previo || "sin estado") + "»)." + otro +
+    (paso ? " " + paso + "." : "") +
     (correo ? "" : " No había cuota de correo para su «Ya eres miembro».") + (waPago ? " " + waPago + "." : "") + " " + esp.aviso);
 }
 
 /** C823 (13 de diciembre de 2026, go de Badir de las 08:23): el Completo ($149) y el Anual ($1,490) incluyen WhatsApp, y su liga de
- *  pago pide el número con el texto del permiso: «Te mandamos tus tarjetas de Triggui por WhatsApp a este número. Para dejarlas,
- *  escribe BAJA.». Con ese número el «sí» se escribe igual que con la casilla del formulario (waPermisoFormulario_): si la fila no
- *  tenía teléfono, se guarda el de Stripe; si tenía otro, no se toca y el aviso lo dice. El de $129 no incluye WhatsApp.
+ *  pago pide el número con el texto del permiso. Con ese número el «sí» queda escrito y sale la bienvenida (waPermisoPago_).
+ *  21 de diciembre, 22:56 («que cuando paguen ya tengamos su whatsapp y con el sí»): el número que pone al pagar manda; si la
+ *  fila tenía otro, se cambia y el aviso lo dice. El de $129 no incluye WhatsApp.
  *  Devuelve null cuando no aplica (otro plan, o Stripe no trajo número), para que el alta siga como antes. */
 function stripeWa_(sheet, fila, telFila, d, lang) {
   if (!STRIPE_PLANES_CON_WHATSAPP[d.plan] || !d.tel) return null;
-  const w = waPermisoFormulario_(sheet, fila, telFila, d.tel, lang, true);
-  if (!w.permiso) return w.motivo === "otro_tel"
-    ? "Su WhatsApp de Stripe no es el teléfono de su fila: no le puse «sí» (si el de Stripe es el bueno, cámbialo en la fila y escribe «sí»)"
-    : "WhatsApp: sin permiso (" + w.motivo + ")";
-  return "WhatsApp: «sí» " + (w.motivo === "nuevo" ? "nuevo, por su pago" : "que ya tenía") + "; bienvenida " + ((w.bienvenida && w.bienvenida.motivo) || "sin dato");
+  const w = waPermisoPago_(sheet, fila, telFila, d.tel, lang);
+  if (!w.permiso) return "WhatsApp: sin permiso (" + w.motivo + ")";
+  return "WhatsApp: «sí» " + (w.motivo === "nuevo" ? "nuevo, por su pago" : "que ya tenía") +
+    (w.telAntes ? ", con el número que puso al pagar (antes " + w.telAntes + ")" : "") + "; bienvenida " + ((w.bienvenida && w.bienvenida.motivo) || "sin dato");
 }
 
 function stripeRenovacion_(d) {
@@ -264,6 +328,14 @@ function stripeFilaPorCorreo_(data, email) {
   for (let i = 1; i < data.length; i++) {
     if (parseEmailsFromCell(data[i][2]).some(function (e) { return String(e).toLowerCase() === email; })) return i + 1;
   }
+  return 0;
+}
+
+/** La primera fila con ese teléfono (0 si ninguna): para avisar cuando alguien paga con otro correo. */
+function stripeFilaPorTel_(data, tel) {
+  const clave = waClaveTel_(tel);
+  if (!clave) return 0;
+  for (let i = 1; i < data.length; i++) if (waClaveTel_(data[i][3]) === clave) return i + 1;
   return 0;
 }
 

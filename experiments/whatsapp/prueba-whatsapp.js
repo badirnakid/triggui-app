@@ -426,7 +426,7 @@ prueba("un error de token detiene el envío", function () {
 prueba("si todos los que tienen «sí» están en la prueba, el aviso lo dice así", function () {
   const filas = [ENC.slice(), fila("Pia", "5512121212", "SUBSCRIBED_TRIAL 2026-11-10 09:00", "es", "sí")];
   const r = entorno({ filas: filas, props: PROPS_OK }).ctx.waEnviarLunes();
-  assert.ok(/los que lo tienen están en la prueba \(1\), que solo recibe la bienvenida/.test(r.aviso), r.aviso);
+  assert.ok(/los que lo tienen están en la prueba \(1\), que solo recibe un mensaje, al registrarse/.test(r.aviso), r.aviso);
 });
 
 prueba("los parámetros salen sin saltos de línea ni espacios de más, y con tope de largo", function () {
@@ -476,7 +476,7 @@ prueba("el resumen de la noche junta envíos, estados, botones y bajas de hoy", 
   E.ctx.waPuente_({ clave: C, tipo: "baja", tel: "525522222222" });
   const r = JSON.parse(JSON.stringify(E.ctx.waResumenDelLunes()));
   assert.deepStrictEqual(r, { enviados: 3, entregados: 2, leidos: 1, fallidos: 0, sinNoticia: 1,
-    botones: { tarjeta: 1, melodia: 0, video: 0 }, bajas: 1, bajasMenu: 0, bienvenidas: 0,
+    botones: { tarjeta: 1, melodia: 0, video: 0 }, bajas: 1, bajasMenu: 0, bienvenidas: 0, pruebas: 0,
     calidad: "verde · conectado · Meta: AVAILABLE" });
   assert.ok(/Calidad del número ahora: verde · conectado · Meta: AVAILABLE\n/.test(E.correos[E.correos.length - 1].texto));
   assert.ok(!/Atención/.test(E.correos[E.correos.length - 1].texto));
@@ -620,26 +620,35 @@ prueba("el permiso del formulario: columna nueva, «sí kids» se respeta, vuelv
     return JSON.parse(JSON.stringify(E.ctx.waPermisoFormulario_(h, fila, telFila, telForm, lang, recibe)));
   };
   const r1 = P(2, "'+525511111111", "+525511111111", "es", true);
-  assert.deepStrictEqual([r1.permiso, r1.motivo, r1.bienvenida.motivo], [true, "nuevo", "mandada"]);
+  assert.deepStrictEqual([r1.permiso, r1.motivo, r1.mensaje.motivo], [true, "nuevo", "mandada"]);
   assert.strictEqual(h.filas[0][4], "WhatsApp", "nace en la primera columna libre");
-  assert.strictEqual(h.filas[1][4], "sí " + HOY);
+  assert.strictEqual(h.filas[1][4], "sí prueba " + HOY, "pidió uno solo: no es permiso de los lunes");
   const r2 = P(3, "", "+15125550101", "en", true);
-  assert.deepStrictEqual([r2.permiso, r2.bienvenida.motivo], [true, "mandada"]);
+  assert.deepStrictEqual([r2.permiso, r2.mensaje.motivo], [true, "mandada"]);
   assert.strictEqual(h.filas[2][3], "'+15125550101", "sin teléfono en la fila, se escribe el del formulario");
   const r3 = P(4, "'+525533333333", "+525544444444", "es", true);
   assert.deepStrictEqual([r3.permiso, r3.motivo], [false, "otro_tel"]);
   assert.ok(!h.filas[3][4], "con otro número no se escribe nada");
   h.filas[1][4] = "sí kids";
   const r4 = P(2, "'+525511111111", "+5215511111111", "es", true);
-  assert.deepStrictEqual([r4.motivo, r4.bienvenida.motivo], ["ya_tenia", "ya_la_tenia"]);
+  assert.deepStrictEqual([r4.motivo, r4.mensaje.motivo], ["ya_tenia", "ya_la_tenia"]);
   assert.strictEqual(h.filas[1][4], "sí kids");
+  assert.deepStrictEqual(P(2, "'+525511111111", "+525511111111", "es", false), { permiso: false, motivo: "no_recibe" }, "si hoy no recibe, no se escribe ni se manda");
+  assert.deepStrictEqual(mensajes(E).map(function (m) { return JSON.parse(m.o.payload).template.name; }), ["triggui_lunes", "triggui_lunes"], "la plantilla de los lunes, que no promete más");
   h.filas[3][3] = "'+525544444444"; h.filas[3][4] = "baja 2026-11-01";
-  const r5 = P(4, "'+525544444444", "+525544444444", "es", false);
-  assert.deepStrictEqual([r5.permiso, r5.motivo, r5.bienvenida.motivo], [true, "nuevo", "no_recibe_los_lunes"]);
-  assert.strictEqual(h.filas[3][4], "sí " + HOY, "marcar la casilla es permiso nuevo");
+  const r5 = P(4, "'+525544444444", "+525544444444", "es", true);
+  assert.deepStrictEqual([r5.permiso, r5.motivo, r5.mensaje.motivo], [true, "nuevo", "mandada"]);
+  assert.strictEqual(h.filas[3][4], "sí prueba " + HOY, "marcar la casilla es permiso nuevo");
   assert.strictEqual(P(2, "", "12", "es", true).motivo, "tel");
-  assert.deepStrictEqual(mensajes(E).map(function (l) { const c = JSON.parse(l.o.payload); return [c.to, c.template.language.code, c.template.components[1].parameters[0].text]; }),
-    [["525511111111", "es_MX", "Listo, Ana"], ["15125550101", "en_US", "Bob"]], "el saludo lleva el nombre de la fila");
+  assert.deepStrictEqual(mensajes(E).map(function (l) { const c = JSON.parse(l.o.payload); return [c.to, c.template.language.code]; }),
+    [["525511111111", "es_MX"], ["15125550101", "en_US"], ["525544444444", "es_MX"]]);
+  // El pago: su número manda, también sobre otro que hubiera, y su «sí» es el de los lunes.
+  const G = function (fila, telFila, tel, lang) { return JSON.parse(JSON.stringify(E.ctx.waPermisoPago_(h, fila, telFila, tel, lang))); };
+  const p1 = G(4, "'+525544444444", "+525500001234", "es");
+  assert.deepStrictEqual([p1.permiso, p1.motivo, p1.telAntes, p1.bienvenida.motivo, h.filas[3][3], h.filas[3][4]], [true, "nuevo", "52…44", "mandada", "'+525500001234", "sí " + HOY]);
+  h.filas[1][4] = "sí kids 2026-11-15";
+  assert.deepStrictEqual([G(2, "'+525511111111", "+525511111111", "es").motivo, h.filas[1][4]], ["ya_tenia", "sí kids 2026-11-15"]);
+  assert.deepStrictEqual([G(2, "'+525511111111", "+525500005678", "es").motivo, h.filas[1][4]], ["nuevo", "sí kids " + HOY], "cambia de número y sigue en Kids");
 });
 
 prueba("el límite de Meta: el campo de hoy en el nodo del número, los escalones y, si no se puede leer, 250", function () {
@@ -709,7 +718,7 @@ prueba("el resumen de la noche no cuenta las bienvenidas como envío del lunes",
   E.ctx.waEnviarLunes();
   const r = JSON.parse(JSON.stringify(E.ctx.waResumenDelLunes()));
   assert.deepStrictEqual([r.enviados, r.bienvenidas], [3, 1]);
-  assert.ok(/Bienvenidas del formulario, hoy: 1/.test(E.correos[E.correos.length - 1].texto));
+  assert.ok(/Al momento, hoy: bienvenidas de pago 1 · mensajes de prueba 0/.test(E.correos[E.correos.length - 1].texto));
 });
 
 prueba("quitar los activadores también quita la continuación", function () {
@@ -997,7 +1006,7 @@ prueba("el puente, message_template_status_update: correo si Meta pausa, desacti
   F.ctx.waPuente_(aviso);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(F.ctx.waPuente_(aviso))), { ok: true, repetido: true });
   assert.strictEqual(F.correos.length, 1, "el aviso repetido no manda otro correo");
-  assert.ok(/\n\nMientras esté así, la bienvenida del formulario no sale: queda como error en «WA envíos»\. Revísala/.test(F.correos[0].texto), F.correos[0].texto);
+  assert.ok(/\n\nMientras esté así, la bienvenida de quien paga no sale: queda como error en «WA envíos»\. Revísala/.test(F.correos[0].texto), F.correos[0].texto);
   F.ctx.waPuente_({ clave: C, tipo: "plantilla", nombre: "triggui_lunes_ninos", idioma: "es_MX", evento: "FLAGGED" });
   assert.ok(/\n\nSu calidad bajó: si no mejora, Meta puede pausarla\. Revísala/.test(F.correos[1].texto), F.correos[1].texto);
   F.ctx.waPuente_({ clave: C, tipo: "plantilla", nombre: "triggui_lunes", idioma: "es_MX", evento: "LOCKED" });
@@ -1089,9 +1098,98 @@ prueba("C477, la bienvenida A sigue al perfil: con Kids, la edición Kids, su im
   const filas = [["Nombre", "Apellido", "Email", "Teléfono", "PERFIL"], ["Kim", "", "k@x.com", "'+525522220000", "kids"]];
   const F = entorno({ props: Object.assign({}, PROPS_OK, { WA_BIENVENIDA: "si" }), filas: filas });
   const r = JSON.parse(JSON.stringify(F.ctx.waPermisoFormulario_(F.hojas["Triggui Emails Prueba"], 2, "'+525522220000", "+525522220000", "es", true)));
-  assert.strictEqual(r.bienvenida.motivo, "mandada");
+  assert.strictEqual(r.mensaje.motivo, "mandada");
+  assert.strictEqual(JSON.parse(mensajes(F)[0].o.payload).template.name, "triggui_lunes_ninos");
   assert.strictEqual(JSON.parse(mensajes(F)[0].o.payload).template.components[0].parameters[0].image.link,
     "https://app.triggui.com/kids/t/cuento-de-prueba/og.jpg");
+});
+
+/* ─────────────── lo que sale al momento: el pago y la prueba (21 de diciembre de 2026) ─────────────── */
+
+const AL_MOMENTO = Object.assign({}, PROPS_OK, { WA_BIENVENIDA: "si" });
+const plantillas = function (E) { return mensajes(E).map(function (m) { const t = JSON.parse(m.o.payload).template; return t.name; }); };
+const soloKidsSinAprobar = function (cuerpo) {
+  return cuerpo.template.name === "triggui_bienvenida_kids" ? { code: 404, body: { error: { code: 132001, message: "Template name does not exist in the translation" } } }
+    : { code: 200, body: { messages: [{ id: "wamid.K1" }] } };
+};
+
+prueba("«sí prueba» no es permiso de los lunes: no recibe el envío y se cuenta con la prueba", function () {
+  const filas = [ENC.slice(), fila("Ana", "5511111111", "SUBSCRIBED_MEMBER", "es", "sí prueba 2026-12-21"), fila("Bob", "5522222222", "SUBSCRIBED_MEMBER", "es", "sí 2026-12-21")];
+  const E = entorno({ filas: filas, props: PROPS_OK });
+  const L = JSON.parse(JSON.stringify(E.ctx.waPersonas_()));
+  assert.deepStrictEqual([L.personas.map(function (p) { return p.nombre; }), L.resumen.prueba, L.resumen.conSi, L.resumen.siSinEntender], [["Bob"], 1, 1, 0]);
+  const lee = function (v) { return JSON.parse(JSON.stringify(E.ctx.waLeerPermiso_(v))); };
+  assert.deepStrictEqual(lee("Sí, prueba 21/12/2026"), { si: false, baja: false, kids: false, prueba: true });
+  assert.strictEqual(lee("sí prueba si contesta").raro, true, "lo que no se entiende no cuenta");
+});
+
+prueba("Kids que paga: su bienvenida; si Meta no la ha aprobado, la de los lunes de Kids; otro error no intenta la otra", function () {
+  const E = entorno({ props: AL_MOMENTO, meta: soloKidsSinAprobar });
+  assert.strictEqual(E.ctx.waBienvenida_("5599990000", "es", "Ana", "kids").motivo, "mandada");
+  assert.deepStrictEqual(plantillas(E), ["triggui_bienvenida_kids", "triggui_lunes_ninos"]);
+  const filas = E.hojas["WA envíos"].filas; assert.deepStrictEqual([filas.length, filas[1][1], filas[1][5], filas[1][7], filas[1][8]], [2, "bienvenida", "bienvenida kids", "aceptado", "cuento-de-prueba"]);
+  const F = entorno({ props: AL_MOMENTO, meta: function () { return { code: 400, body: { error: { code: 131026, message: "Message undeliverable" } } }; } });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(F.ctx.waBienvenida_("5599990000", "es", "Ana", "kids"))), { ok: false, motivo: "meta", codigo: 131026 });
+  assert.strictEqual(mensajes(F).length, 1);
+});
+
+prueba("nadie recibe el mismo libro dos veces: quien lo recibió al momento no lo recibe el lunes; quien ya lo tiene no lo recibe con su prueba", function () {
+  const E = entorno({ props: AL_MOMENTO });
+  assert.strictEqual(E.ctx.waBienvenida_("525511111111", "es", "Ana", "adultos").motivo, "mandada");
+  const r = JSON.parse(JSON.stringify(E.ctx.waEnviarLunes()));
+  assert.deepStrictEqual([r.personas, r.aceptados, r.yaTenian], [3, 2, 1], "pagó el domingo por la noche: el lunes ya lo tiene");
+  assert.strictEqual(E.ctx.waPrueba_("15125550101", "en", "Bob", "adultos").motivo, "ya_la_tenia");
+  assert.strictEqual(E.ctx.waPrueba_("525522222222", "es", "Carla", "kids").motivo, "ya_la_tenia");
+  assert.strictEqual(E.ctx.waPrueba_("525599998888", "es", "Zoe", "adultos").motivo, "mandada");
+  assert.strictEqual(E.ctx.waPrueba_("5215599998888", "es", "Zoe", "adultos").motivo, "ya_la_tenia", "la prueba es un solo mensaje por número");
+  assert.strictEqual(E.ctx.waBienvenida_("525599998888", "es", "Zoe", "adultos").motivo, "mandada", "si después paga, sí recibe su bienvenida");
+});
+
+prueba("si no llegó la bienvenida de un pago o el mensaje de una prueba, Badir sabe a quién y por qué; los del lunes van en el resumen", function () {
+  const E = entorno({ props: AL_MOMENTO }), C = "k".repeat(40);
+  E.ctx.waBienvenida_("525511111111", "es", "Ana", "adultos"); E.ctx.waPrueba_("525599998888", "es", "Zoe", "adultos");
+  const falla = function (wamid, codigo) { return E.ctx.waPuente_({ clave: C, tipo: "estado", wamid: wamid, estado: "failed", tel: "525511111111", codigo: codigo, detalle: "Message undeliverable" }); };
+  falla("wamid.T1", "131026"); falla("wamid.T1", "131026");
+  assert.strictEqual(E.correos.length, 1, "Meta repite el aviso: un solo correo");
+  assert.ok(/no llegó la bienvenida de un pago/.test(E.correos[0].asunto) && /ese número no tiene WhatsApp o no acepta mensajes de empresas/.test(E.correos[0].texto) && /pídele el número bueno/.test(E.correos[0].texto), E.correos[0].texto);
+  falla("wamid.T2", "131049");
+  assert.ok(/el mensaje de una prueba/.test(E.correos[1].asunto) && /Su prueba sigue por correo/.test(E.correos[1].texto), E.correos[1].texto);
+  E.ctx.waEnviarLunes(); const antes = E.correos.length;
+  falla("wamid.T3", "131026"); assert.strictEqual(E.correos.length, antes, "uno del lunes no manda correo suelto");
+  E.ctx.waResumenDelLunes(); const texto = E.correos[E.correos.length - 1].texto;
+  assert.ok(/Fallidos: 1\n  · .+ \(termina en \d{4}\): ese número no tiene WhatsApp/.test(texto), texto);
+  assert.ok(/bienvenidas de pago 1 · mensajes de prueba 1/.test(texto), texto);
+});
+
+prueba("C894, el resumen cuenta los botones de a quienes les salió hoy, después de que les salió: una prueba de la mañana no cuenta", function () {
+  const E = entorno({ props: PROPS_OK }), C = "k".repeat(40), toca = function (tel) { E.ctx.waPuente_({ clave: C, tipo: "boton", accion: "tarjeta", tel: tel, wamid: "wamid.X" }); };
+  toca("525511111111");   // antes del envío
+  const evs = E.hojas["WA eventos"].filas; evs[1][0] = E.run("new Date(Date.now() - 3600000)");
+  E.ctx.waEnviarLunes();
+  toca("5215511111111"); toca("525577778888");   // Ana, con el «1» de antes; y alguien que no está en el envío
+  assert.strictEqual(JSON.parse(JSON.stringify(E.ctx.waResumenDelLunes())).botones.tarjeta, 1);
+});
+
+prueba("waEstado dice cómo está todo sin enseñar ninguna clave; prender y apagar lo que sale al momento", function () {
+  const E = entorno({ props: PROPS_OK });
+  const r = JSON.parse(JSON.stringify(E.ctx.waEstado()));
+  assert.deepStrictEqual([r.WA_ACTIVO, r.WA_BIENVENIDA, r.puestas.WA_TOKEN, r.puestas.WA_ADMIN_CLAVE], ["si", "(vacía)", true, false]);
+  assert.ok(!/TOKEN-DE-PRUEBA|kkkk/.test(JSON.stringify(r) + E.logs.join("")), "ninguna clave en el registro");
+  assert.strictEqual(E.ctx.waPrenderAlMomento().WA_BIENVENIDA, "si"); assert.strictEqual(E.ctx.waConfig_().bienvenida, true);
+  assert.strictEqual(E.ctx.waApagarAlMomento().WA_BIENVENIDA, "no"); assert.strictEqual(E.ctx.waConfig_().bienvenida, false);
+});
+
+prueba("las dos plantillas de la bienvenida de Kids a Meta: su texto, su muestra de Kids y su segundo botón a la app de Kids", function () {
+  const E = entorno({ props: Object.assign({}, PROPS_OK, { WA_WABA_ID: "999", WA_APP_ID: "777" }) });
+  const conIngles = Object.assign({}, JSON.parse(JSON.stringify(E.ctx.waEdiciones_(true).kids)), { titulo_en: "Story", tarjeta_en: { titulo: "x" }, frases_en: ["K1"] });
+  E.ctx.waEdiciones_ = function () { return { adultos: null, kids: conIngles }; };
+  assert.strictEqual(E.ctx.waCrearBienvenidaKids().length, 2);
+  const d = E.llamadas.filter(function (l) { return /\/message_templates$/.test(l.url); }).map(function (l) { return JSON.parse(l.o.payload); });
+  assert.deepStrictEqual(d.map(function (x) { return [x.name, x.language, x.category]; }), [["triggui_bienvenida_kids", "es_MX", "MARKETING"], ["triggui_bienvenida_kids", "en_US", "MARKETING"]]);
+  assert.strictEqual(d[0].components[1].text, "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llega ya: *{{2}}*. Cada semana, otro aquí.");
+  assert.deepStrictEqual(d[0].components[1].example.body_text, [["Listo, Ana", "Cuento"]]);
+  assert.deepStrictEqual(d[0].components[3].buttons.map(function (b) { return [b.text, b.url]; }), [["Abrir el cuento", "https://app.triggui.com/{{1}}"], ["La app de Kids", "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar"]]);
+  assert.ok(/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-prueba\//.test(d[0].components[3].buttons[0].example[0]));
 });
 
 /* ─────────────── los avisos de una cuenta nueva (C462, 12 de diciembre de 2026) ─────────────── */

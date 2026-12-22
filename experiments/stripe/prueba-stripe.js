@@ -44,6 +44,7 @@ function hojaFalsa(filas, opciones) {
       return {
         getValue: function () { const v = (h.filas[r - 1] || [])[c - 1]; return v === undefined ? "" : v; },
         setValue: function (v) { while (h.filas.length < r) h.filas.push([]); h.filas[r - 1][c - 1] = v; },
+        setValues: function (m) { m.forEach(function (x, i) { while (h.filas.length < r + i) h.filas.push([]); x.forEach(function (v, j) { h.filas[r - 1 + i][c - 1 + j] = v; }); }); },
         setNumberFormat: function (f) { h.formatos = h.formatos || {}; h.formatos[r + ":" + c] = f; return this; },
         getValues: function () {
           const out = [];
@@ -107,7 +108,14 @@ function entorno(opciones) {
     UrlFetchApp: {
       fetch: function (url, o) {
         llamadas.push({ url: url, o: o || {} });
-        if (/\/messages$/.test(url)) { n++; return resp(200, JSON.stringify({ messages: [{ id: "wamid.B" + n }] })); }
+        if (/\/messages$/.test(url)) {
+          const plantilla = JSON.parse((o && o.payload) || "{}").template.name;
+          if (plantilla === "triggui_bienvenida_kids" && !opciones.kidsAprobada) return resp(404, JSON.stringify({ error: { code: 132001, message: "Template name does not exist in the translation" } }));
+          n++; return resp(200, JSON.stringify({ messages: [{ id: "wamid.B" + n }] }));
+        }
+        if (/\/contenido_kids\.json$/.test(url)) return resp(200, JSON.stringify({ libros: [{ _slug: "cuento-de-la-semana", titulo: "Cuento de la semana",
+          titulo_en: "Story of the week", frases: ["Un cuento."], frases_en: ["A story."], tarjeta_en: { titulo: "x" }, _edicion_numero: 114 }] }));
+        if (/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-la-semana\/og(_en)?\.jpg$/.test(url)) return resp(200, "");
         // La bienvenida A (C484) lleva la edición de esta semana y mira que su imagen exista.
         if (/\/contenido_manual\.json$/.test(url)) return resp(200, JSON.stringify({ libros: [{ _slug: "libro-de-la-semana", titulo: "Libro de la semana",
           titulo_en: "Book of the week", frases: ["Una frase."], frases_en: ["A phrase."], tarjeta_en: { titulo: "x" }, _edicion_numero: 113 }] }));
@@ -359,7 +367,7 @@ prueba("fila nueva cuyo libro de bienvenida no salió: el aviso a Badir lo dice,
   const E = entorno({ libroFalla: true });
   puente(E, { tipo: "alta", email: "nueva@x.com", nombre: "Zoe Rojas", cliente: "cus_NUEVA1", suscripcion: "sub_NUEVA1", plan: "149" });
   const aviso = avisosABadir(E)[0].texto;
-  assert.ok(/No pude mandarle la bienvenida con el libro de la semana \(Sin quota Gmail \(restantes: 2\)\); le llega con el envío del lunes\./.test(aviso), aviso);
+  assert.ok(/No pude mandarle la bienvenida con el libro de la semana \(Sin quota Gmail \(restantes: 2\)\); le llega con el envío de la mañana\./.test(aviso), aviso);
   assert.ok(!/le mandé la bienvenida/.test(aviso));
   assert.ok(!E.principal.filas[6][15], "sin envío no se registra en la columna P");
 });
@@ -378,50 +386,108 @@ prueba("doPost: action=stripe_puente pasa por el puente con su clave", function 
   assert.strictEqual(doPost(E, { action: "stripe_puente", clave: CLAVE, evento: ev(), tipo: "fallo", email: "b@x.com" }).ok, true);
 });
 
-prueba("formulario nuevo con la casilla y en inglés: fila en inglés, «sí» con fecha y bienvenida en en_US", function () {
+const EN_LA_HOJA = function (E, i) { const f = E.principal.filas[i]; return { estado: f[14], idioma: f[16] || "", wa: f[17] || "", perfil: (E.principal.filas[0].indexOf("PERFIL") < 0 ? "" : f[E.principal.filas[0].indexOf("PERFIL")]) || "" }; };
+const deQue = function (E) { return mensajes(E).map(function (m) { return [m.to, m.template.name, m.template.language.code]; }); };
+
+prueba("prueba nueva con la casilla y en inglés: fila en inglés, «sí prueba» y UN mensaje al momento, la plantilla de los lunes", function () {
   const E = entorno();
-  const r = doPost(E, formulario({ wa_ok: "1", lang: "en" }));
-  assert.strictEqual(r.result, "new");
+  const r = doPost(E, formulario({ wa_ok: "1", lang: "en", perfil: "adultos" }));
+  assert.deepStrictEqual(r, { first_name: "Zoe", result: "new", correo: true, wa: true, perfil: "adultos" });
   const f = E.principal.filas[6];
-  assert.deepStrictEqual([f[2], f[3], f[14].indexOf("SUBSCRIBED_TRIAL"), f[16], f[17]], ["z@x.com", "'+525599998888", 0, "en", "sí " + HOY]);
+  assert.deepStrictEqual([f[2], f[3], f[14].indexOf("SUBSCRIBED_TRIAL"), f[16], f[17]], ["z@x.com", "'+525599998888", 0, "en", "sí prueba " + HOY]);
   assert.deepStrictEqual(E.librosMandados, [["z@x.com", 7, "Zoe"]]);
-  assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.name, m.template.language.code]; }), [["525599998888", "triggui_bienvenida_libro", "en_US"]]);
+  assert.deepStrictEqual(deQue(E), [["525599998888", "triggui_lunes", "en_US"]], "no la bienvenida, que promete uno cada semana");
+  assert.ok(/utm_content=prueba$/.test(mensajes(E)[0].template.components[1].parameters[2].text), "con su propia marca para medir");
+  assert.deepStrictEqual(J(E.hojas["WA envíos"].filas[1].slice(1, 2).concat(E.hojas["WA envíos"].filas[1].slice(5, 9))), ["prueba", "prueba", "wamid.B1", "aceptado", "libro-de-la-semana"]);
 });
 
-prueba("formulario nuevo sin la casilla: solo correo, y en español", function () {
+prueba("prueba nueva desde Kids con la casilla: perfil Kids antes de la bienvenida, y su mensaje es el de Kids", function () {
   const E = entorno();
-  assert.strictEqual(doPost(E, formulario()).result, "new");
+  const r = doPost(E, formulario({ wa_ok: "1", perfil: "kids", source: "triggui_kids_form" }));
+  assert.deepStrictEqual([r.result, r.wa, r.perfil], ["new", true, "kids"]);
+  assert.deepStrictEqual(EN_LA_HOJA(E, 6), { estado: "SUBSCRIBED_TRIAL " + HOY, idioma: "", wa: "sí prueba " + HOY, perfil: "kids" });
+  assert.deepStrictEqual(deQue(E), [["525599998888", "triggui_lunes_ninos", "es_MX"]]);
+});
+
+prueba("formulario nuevo sin la casilla: solo correo, y en español; si el correo no sale, lo dice", function () {
+  const E = entorno();
+  assert.deepStrictEqual(doPost(E, formulario()), { first_name: "Zoe", result: "new", correo: true, wa: false, perfil: "adultos" });
   const f = E.principal.filas[6];
   assert.deepStrictEqual([f[16] || "", f[17] || ""], ["", ""]);
   assert.strictEqual(mensajes(E).length, 0);
+  assert.strictEqual(doPost(entorno({ libroFalla: true }), formulario()).correo, false);
 });
 
-prueba("formulario de alguien que ya estaba: mismo número, «sí» y bienvenida; prueba vencida, permiso sin bienvenida; otro número, nada", function () {
-  const E = entorno({ props: { WA_ACTIVO: "si" } });
-  const filas = E.principal.filas;
-  filas[2][17] = "";
-  assert.strictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+15125550101", wa_ok: "1" })).result, "already_active");
-  assert.strictEqual(filas[2][17], "sí " + HOY);
-  assert.strictEqual(doPost(E, formulario({ email: "d@x.com", phone: "+525544444444", wa_ok: "1" })).result, "already_active");
-  assert.strictEqual(filas[4][17], "sí", "ya tenía permiso: se respeta");
-  assert.strictEqual(doPost(E, formulario({ email: "e@x.com", phone: "+525500000000", wa_ok: "1" })).result, "already_active");
-  assert.strictEqual(filas[5][17], "", "con otro número no se toca");
-  assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.language.code]; }), [["15125550101", "en_US"]],
-    "solo Bob: Di tiene la prueba vencida y no recibe los lunes");
+prueba("con el WhatsApp apagado la prueba entra igual y no dice que le llegó", function () {
+  const E = entorno({ props: { WA_BIENVENIDA: "" } });
+  const r = doPost(E, formulario({ wa_ok: "1" }));
+  assert.deepStrictEqual([r.result, r.wa, E.principal.filas[6][17]], ["new", false, "sí prueba " + HOY]);
 });
 
-prueba("formulario de quien se había dado de baja: vuelve (RESUSCRITO) con bienvenida si su prueba sigue; si ya venció, permiso sin bienvenida", function () {
+prueba("ya recibe y llena el formulario: un solo mensaje si marcó la casilla; con otro número no se toca; su «sí» de siempre se queda", function () {
   const E = entorno();
-  E.principal.filas[3][14] = "UNSUBSCRIBED " + HOY + " 12:00 (era SUBSCRIBED_TRIAL " + HOY + " 09:00)";
-  const r = doPost(E, formulario({ email: "c@x.com", phone: "+525533333333", wa_ok: "1" }));
-  assert.strictEqual(r.result, "reactivated");
-  assert.ok(E.principal.filas[3][14].indexOf("RESUSCRITO") === 0);
-  assert.deepStrictEqual([E.principal.filas[3][3], E.principal.filas[3][17]], ["'+525533333333", "sí " + HOY]);
-  assert.strictEqual(mensajes(E).length, 1);
-  const F = entorno();   // se dio de baja el 1 de octubre: su prueba ya venció y vuelve sin envío esta semana
-  assert.strictEqual(doPost(F, formulario({ email: "c@x.com", phone: "+525533333333", wa_ok: "1" })).result, "reactivated_capped");
-  assert.strictEqual(F.principal.filas[3][17], "sí " + HOY, "el permiso se guarda");
-  assert.strictEqual(mensajes(F).length, 0, "pero no hay bienvenida: no recibe los lunes");
+  const filas = E.principal.filas;
+  assert.deepStrictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+15125550101", wa_ok: "1", perfil: "adultos" })), { first_name: "Zoe", result: "already_active", correo: false, wa: true, perfil: "adultos" });
+  assert.strictEqual(filas[2][17], "sí prueba " + HOY);
+  assert.strictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+15125550101", wa_ok: "1" })).wa, false, "es uno solo: la segunda vez no sale otro");
+  const eve = doPost(E, formulario({ email: "e@x.com", phone: "+525500000000", wa_ok: "1" }));
+  assert.deepStrictEqual([eve.result, eve.wa, filas[5][3], filas[5][17]], ["already_active", false, "'+525555555555", ""], "con otro número no se toca");
+  assert.deepStrictEqual([doPost(E, formulario({ email: "a@x.com", phone: "+525511111111", wa_ok: "1" })).wa, filas[1][17]], [true, "sí 2026-11-10"], "un «sí» de antes es más amplio y se queda");
+  assert.deepStrictEqual(deQue(E), [["15125550101", "triggui_lunes", "en_US"], ["525511111111", "triggui_lunes", "es_MX"]]);
+  assert.strictEqual(E.librosMandados.length, 0, "ya recibe: no se le manda otro correo");
+});
+
+prueba("su prueba ya terminó: lo dice, no manda nada y la hoja no cambia", function () {
+  const E = entorno();
+  const antes = J(E.principal.filas);
+  assert.deepStrictEqual(doPost(E, formulario({ email: "d@x.com", phone: "+525544444444", wa_ok: "1" })), { first_name: "Zoe", result: "trial_ended", correo: false, wa: false, perfil: "adultos" });
+  E.principal.filas[1][14] = "SUBSCRIBED_TRIAL 2026-06-01 10:00"; antes[1][14] = "SUBSCRIBED_TRIAL 2026-06-01 10:00";   // vencida y sin marcar todavía
+  assert.strictEqual(doPost(E, formulario({ email: "a@x.com", phone: "+525511111111", wa_ok: "1" })).result, "trial_ended");
+  assert.deepStrictEqual(J(E.principal.filas), antes);
+  assert.deepStrictEqual([mensajes(E).length, E.librosMandados.length], [0, 0]);
+});
+
+prueba("de la base vieja o de una baja de esos correos: empieza su prueba hoy, con los datos, el idioma y el perfil que acaba de dar", function () {
+  const E = entorno({ filas: filasBase().concat([fila("Viejo", "v@x.com", "'+525500001111", "", "", "")]) });
+  const r = doPost(E, formulario({ email: "v@x.com", phone: "+525533334444", wa_ok: "1", lang: "en", perfil: "kids" }));
+  assert.deepStrictEqual([r.result, r.correo, r.wa, r.perfil], ["new", true, true, "kids"]);
+  assert.deepStrictEqual([E.principal.filas[6][0], E.principal.filas[6][1], E.principal.filas[6][3]], ["Zoe", "Rojas", "'+525533334444"]);
+  assert.deepStrictEqual(EN_LA_HOJA(E, 6), { estado: "SUBSCRIBED_TRIAL " + HOY + " (ya estaba en la base)", idioma: "en", wa: "sí prueba " + HOY, perfil: "kids" });
+  const c = doPost(E, formulario({ email: "c@x.com", phone: "+525533333333", wa_ok: "1" }));   // de baja desde octubre, sin origen: nunca tuvo prueba
+  assert.deepStrictEqual([c.result, c.correo, c.wa], ["reactivated", true, true]);
+  assert.strictEqual(E.principal.filas[3][14], "SUBSCRIBED_TRIAL " + HOY + " (volvió " + HOY + "; era UNSUBSCRIBED 2026-10-01)");
+  assert.strictEqual(E.run('getCapSemanal(' + JSON.stringify(J(E.principal.filas[3])) + ')'), 2, "dos por semana, como promete la página");
+});
+
+prueba("de baja, pero vino del formulario: su prueba sigue con su fecha si no han pasado 28 días; si ya pasaron, a los planes", function () {
+  const hace = function (dias) { return new Date(Date.now() - dias * 86400000); };
+  const E = entorno();
+  const cy = E.principal.filas[3]; cy[4] = "triggui_god_v18k_form"; cy[5] = hace(10); cy[14] = "UNSUBSCRIBED " + HOY;
+  E.ctx.__f = cy[5]; cy[5] = E.run("new Date(__f.getTime())");   // una fecha del mismo mundo que el guion, como en Google
+  assert.strictEqual(doPost(E, formulario({ email: "c@x.com", phone: "+525533333333" })).result, "reactivated");
+  assert.ok(cy[14].indexOf("SUBSCRIBED_TRIAL " + hace(10).toISOString().slice(0, 10) + " (volvió ") === 0, cy[14]);
+  const F = entorno(); const c2 = F.principal.filas[3]; c2[4] = "triggui_god_v18k_form"; F.ctx.__f = hace(40); c2[5] = F.run("new Date(__f.getTime())"); c2[14] = "UNSUBSCRIBED 2026-11-20";
+  assert.strictEqual(doPost(F, formulario({ email: "c@x.com" })).result, "trial_ended"); assert.strictEqual(c2[14], "UNSUBSCRIBED 2026-11-20", "su baja se queda");
+  const G = entorno(); const c3 = G.principal.filas[3]; c3[15] = new Date().toISOString();   // esta semana ya le llegó
+  assert.strictEqual(doPost(G, formulario({ email: "c@x.com" })).result, "reactivated_capped"); assert.strictEqual(G.librosMandados.length, 0);
+});
+
+prueba("ya recibe adultos y se apunta en Kids (o al revés): su perfil cambia y le llega la de hoy, sin contar en su semana", function () {
+  const E = entorno();
+  const r = doPost(E, formulario({ email: "e2@x.com", phone: "+525555555555", perfil: "kids", wa_ok: "1" }));
+  assert.deepStrictEqual([r.result, r.correo, r.wa, r.perfil], ["cambio", true, true, "kids"]);
+  assert.strictEqual(EN_LA_HOJA(E, 5).perfil, "kids"); assert.ok(!E.principal.filas[5][15], "no cuenta en su semana: el jueves le sigue tocando");
+  assert.strictEqual(E.principal.filas[5][14], "SUBSCRIBED_MEMBER_129 2026-10-01", "su plan no cambia");
+  assert.deepStrictEqual(deQue(E), [["525555555555", "triggui_lunes_ninos", "es_MX"]]);
+  assert.strictEqual(doPost(E, formulario({ email: "e2@x.com", phone: "+525555555555", perfil: "kids" })).result, "already_active");
+  assert.deepStrictEqual([doPost(E, formulario({ email: "e2@x.com", perfil: "adultos" })).result, EN_LA_HOJA(E, 5).perfil], ["cambio", "adultos"]);
+  assert.strictEqual(doPost(E, formulario({ email: "e2@x.com" })).result, "already_active", "una página vieja, sin perfil, no cambia nada");
+});
+
+prueba("si el alta truena, la página lo sabe y a Badir le llega quién fue; un puente que truena no manda ese aviso", function () {
+  const E = entorno({ truena: true });
+  assert.deepStrictEqual(doPost(E, formulario()), { result: "error" });
+  const a = avisosABadir(E); assert.strictEqual(a.length, 1); assert.ok(/no se pudo guardar/.test(a[0].asunto) && /z@x\.com/.test(a[0].texto) && /tiempo agotado/.test(a[0].texto));
 });
 
 prueba("el portón antibot no escribe nada aunque venga la casilla", function () {
@@ -461,7 +527,7 @@ prueba("C823, el Anual ($1,490 llega como «149») también; sin número de Stri
   assert.deepStrictEqual(mensajes(E).map(function (m) { return m.to; }), ["525588887777"]);
 });
 
-prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin teléfono, se guarda el de Stripe; con otro número, no se toca y el aviso lo dice", function () {
+prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin teléfono o con otro, queda el que puso al pagar, y el aviso lo dice", function () {
   const E = entorno();
   const filas = E.principal.filas;
   // Bob ya era miembro de $149 sin «sí»; paga otra suscripción con su mismo número.
@@ -472,13 +538,13 @@ prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin t
   const rc = puente(E, { tipo: "alta", email: "c@x.com", tel: "+525533332222", cliente: "cus_CY2222", suscripcion: "sub_CY2222", plan: "149" });
   assert.deepStrictEqual([filas[3][3], filas[3][17]], ["'+525533332222", "sí " + HOY]);
   assert.ok(/bienvenida mandada/.test(rc.detalle), rc.detalle);
-  // Eve tiene otro número en su fila: no se toca, y a Badir se le dice.
+  // Eve tenía otro número en su fila: el que pone al pagar, con el texto del permiso, es el bueno.
   const re = puente(E, { tipo: "alta", email: "e2@x.com", tel: "+525500000000", cliente: "cus_EVE222", suscripcion: "sub_EVE222", plan: "149" });
-  assert.deepStrictEqual([filas[5][3], filas[5][17]], ["'+525555555555", ""]);
-  assert.ok(/Su WhatsApp de Stripe no es el teléfono de su fila: no le puse «sí»/.test(re.detalle), re.detalle);
-  assert.ok(avisosABadir(E).some(function (c) { return /e2@x\.com[\s\S]*no le puse «sí»/.test(c.texto); }));
+  assert.deepStrictEqual([filas[5][3], filas[5][17]], ["'+525500000000", "sí " + HOY]);
+  assert.ok(/con el número que puso al pagar \(antes 52…55\); bienvenida mandada/.test(re.detalle), re.detalle);
+  assert.ok(avisosABadir(E).some(function (c) { return /e2@x\.com[\s\S]*antes 52…55/.test(c.texto); }));
   assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.language.code]; }),
-    [["15125550101", "en_US"], ["525533332222", "es_MX"]], "Bob en inglés por su IDIOMA; Cy en español; Eve nada");
+    [["15125550101", "en_US"], ["525533332222", "es_MX"], ["525500000000", "es_MX"]], "Bob en inglés por su IDIOMA; Cy y Eve en español");
 });
 
 prueba("C823, quien ya tenía «sí» paga el Completo: no se reescribe ni se repite la bienvenida; una baja de WhatsApp no la tumba un pago sin número", function () {
@@ -500,6 +566,69 @@ prueba("C823, con la bienvenida apagada el «sí» se escribe igual y el aviso d
   assert.strictEqual(E.principal.filas[6][17], "sí " + HOY);
   assert.strictEqual(mensajes(E).length, 0);
   assert.ok(/bienvenida apagada; Espiral: clave nueva en «Ya eres miembro»$/.test(r.detalle), r.detalle);
+});
+
+/* ─────────────── 21 de diciembre de 2026: «si fue desde kids pues le llega kids» ─────────────── */
+
+prueba("paga nuevo desde Kids: la fila nace en Kids antes de su bienvenida; correo, clave y WhatsApp de Kids", function () {
+  const E = entorno();
+  let perfilAlMandar = ""; const real = E.ctx.enviarTrigguiAUno;
+  E.ctx.enviarTrigguiAUno = function (email, rowIdx, nombre) { perfilAlMandar = E.ctx.leerPerfilFila_(E.principal, rowIdx); return real(email, rowIdx, nombre); };
+  const r = puente(E, { tipo: "alta", origen: "sesion", perfil: "kids", idioma: "es", email: "mama@x.com", nombre: "Zoe Rojas", tel: "+525599998888", cliente: "cus_KIDS01", suscripcion: "sub_KIDS01", plan: "149", monto: "149.00", moneda: "mxn" });
+  assert.strictEqual(r.ok, true); assert.strictEqual(perfilAlMandar, "kids", "el perfil va antes que el libro");
+  assert.deepStrictEqual(EN_LA_HOJA(E, 6), { estado: "SUBSCRIBED_MEMBER " + HOY + " (pagó en Stripe)", idioma: "", wa: "sí " + HOY, perfil: "kids" });
+  assert.ok(/cuentos de Triggui Kids/.test(alClient(E, "mama@x.com")[0].texto), "su «Ya eres miembro» habla de Kids");
+  assert.deepStrictEqual(deQue(E), [["525599998888", "triggui_bienvenida_kids", "es_MX"], ["525599998888", "triggui_lunes_ninos", "es_MX"]], "sin aprobar la suya, sale la de los lunes de Kids");
+  assert.ok(/utm_content=bienvenida$/.test(mensajes(E)[1].template.components[1].parameters[2].text));
+  assert.strictEqual(E.hojas["WA envíos"].filas.length, 2, "un solo renglón: le llegó uno");
+  assert.ok(/Nuevo miembro de Triggui \(\$149, Kids\)/.test(avisosABadir(E)[0].texto));
+  const F = entorno({ kidsAprobada: true });
+  puente(F, { tipo: "alta", perfil: "kids", idioma: "en", email: "mom@x.com", nombre: "Zoe", tel: "+15125550199", cliente: "cus_KIDS02", suscripcion: "sub_KIDS02", plan: "149", monto: "1490.00", moneda: "mxn" });
+  assert.deepStrictEqual(deQue(F), [["15125550199", "triggui_bienvenida_kids", "en_US"]], "aprobada, sale sola; y en inglés, porque pagó desde la página en inglés");
+  assert.deepStrictEqual([EN_LA_HOJA(F, 6).idioma, EN_LA_HOJA(F, 6).perfil], ["en", "kids"]); assert.ok(/\$1,490 al año, Kids/.test(avisosABadir(F)[0].texto));
+});
+
+prueba("quien ya estaba: la página donde paga decide; sin marca, se queda el suyo", function () {
+  const E = entorno(); E.principal.filas[1][15] = new Date().toISOString() + "," + new Date().toISOString();   // ya recibió dos de adultos esta semana
+  const r = puente(E, { tipo: "alta", perfil: "kids", idioma: "es", email: "a@x.com", tel: "+525511111111", cliente: "cus_ANA777", suscripcion: "sub_ANA777", plan: "149" });
+  assert.strictEqual(E.principal.filas[1][15], "", "su semana de Kids empieza de nuevo: mañana temprano le llega el suyo");
+  assert.strictEqual(EN_LA_HOJA(E, 1).perfil, "kids"); assert.ok(/Pasó a Kids: pagó desde Kids/.test(r.detalle), r.detalle);
+  assert.ok(/Espiral de tu familia/.test(alClient(E, "a@x.com")[0].texto));
+  puente(E, { tipo: "alta", email: "a@x.com", tel: "", cliente: "cus_ANA778", suscripcion: "sub_ANA778", plan: "129" });
+  assert.strictEqual(EN_LA_HOJA(E, 1).perfil, "kids", "sin marca, no cambia");
+  puente(E, { tipo: "alta", perfil: "adultos", email: "a@x.com", tel: "", cliente: "cus_ANA779", suscripcion: "sub_ANA779", plan: "149" });
+  assert.strictEqual(EN_LA_HOJA(E, 1).perfil, "adultos");
+});
+
+prueba("la factura llega antes que la sesión: espera; la sesión da de alta en Kids una sola vez y la factura queda resuelta", function () {
+  const E = entorno();
+  const pago = { email: "mama@x.com", nombre: "Zoe Rojas", tel: "+525599998888", cliente: "cus_CARR01", suscripcion: "sub_CARR01", plan: "149", monto: "149.00", moneda: "mxn" };
+  const f = puente(E, Object.assign({ tipo: "alta", origen: "factura" }, pago));
+  assert.deepStrictEqual(f, { ok: true, detalle: "en espera de la sesión de pago" }, "y no cuenta de más hacia afuera");
+  assert.strictEqual(E.principal.filas.length, 6, "todavía nada en la hoja"); assert.strictEqual(E.correos.length + mensajes(E).length, 0);
+  puente(E, Object.assign({ tipo: "alta", origen: "sesion", perfil: "kids", idioma: "es" }, pago));
+  assert.deepStrictEqual([E.principal.filas.length, EN_LA_HOJA(E, 6).perfil, alClient(E, "mama@x.com").length, E.librosMandados.length], [7, "kids", 1, 1]);
+  assert.deepStrictEqual(E.hojas["Stripe eventos"].filas.slice(1).map(function (x) { return x[6]; }), ["ok, por su sesión", "ok"]);
+  E.run("stripeEnEspera_(new Date(Date.now() + 86400000))");
+  assert.deepStrictEqual([E.principal.filas.length, E.librosMandados.length], [7, 1], "sin repetir nada");
+});
+
+prueba("la sesión nunca llega (una suscripción hecha a mano): pasados 15 minutos entra por su factura, con todo", function () {
+  const E = entorno();
+  puente(E, { tipo: "alta", origen: "factura", email: "mano@x.com", nombre: "Mano Rojas", tel: "+525566667777", cliente: "cus_MANO01", suscripcion: "sub_MANO01", plan: "149", monto: "149.00", moneda: "mxn" });
+  assert.strictEqual(E.run("stripeEnEspera_()"), 0, "recién llegada, todavía espera"); assert.strictEqual(E.principal.filas.length, 6);
+  assert.strictEqual(E.run("stripeEnEspera_(new Date(Date.now() + 16 * 60000))"), 1);
+  assert.deepStrictEqual([E.principal.filas[6][2], E.principal.filas[6][3], E.principal.filas[6][17]], ["mano@x.com", "'+525566667777", "sí " + HOY]);
+  const b = E.hojas["Stripe eventos"].filas[1]; assert.strictEqual(b[6], "ok"); assert.ok(/^por su factura; nueva fila 7; bienvenida/.test(b[7]), b[7]);
+  assert.strictEqual(E.run("stripeEnEspera_(new Date(Date.now() + 90 * 60000))"), 0, "una sola vez");
+  const tarde = puente(E, { tipo: "alta", origen: "sesion", perfil: "kids", email: "mano@x.com", tel: "+525566667777", cliente: "cus_MANO01", suscripcion: "sub_MANO01", plan: "149" });
+  assert.strictEqual(tarde.detalle, "ya era miembro; pasó a Kids", "si la sesión llega tarde, solo corrige su perfil"); assert.strictEqual(EN_LA_HOJA(E, 6).perfil, "kids");
+});
+
+prueba("paga con otro correo y el mismo teléfono de una fila: entra, y a Badir se le dice en qué fila ya estaba", function () {
+  const E = entorno();
+  puente(E, { tipo: "alta", email: "otro@x.com", nombre: "Ana", tel: "+52 1 55 1111 1111", cliente: "cus_DOBLE1", suscripcion: "sub_DOBLE1", plan: "149" });
+  assert.ok(/Ese teléfono ya estaba en la fila 2 con otro correo/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
 });
 
 // ═════════════════════════ 🌀 C843 · la Espiral de cada miembro ═════════════════════════

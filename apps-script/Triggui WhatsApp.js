@@ -7,14 +7,15 @@
  * Solo a quien dijo que sí, con la MISMA elegibilidad del correo del lunes (listaWhatsApp_):
  *   columna «WhatsApp» de la hoja (encabezado exacto; la agrega Badir en la primera columna libre)
  *     «sí» (con o sin fecha) → plantilla de adultos  ·  «sí kids» → la de Niños  ·  «baja …» → nada
+ *     «sí prueba AAAA-MM-DD» → pidió UN solo mensaje, el de su prueba (salió al registrarse): no recibe los lunes
  *   triggui.com/api/wa escribe «baja AAAA-MM-DD» cuando alguien responde BAJA o STOP.
  *
  * Candados:
  *   · Nada sale si la propiedad WA_ACTIVO no dice «si». Primero waEnsayo(): cuenta y arma, no manda.
  *   · Primero los que pagan. Si los elegibles pasan de WA_TOPE (60 si falta), salen los primeros WA_TOPE en ese orden
  *     y el aviso dice cuántos quedaron fuera (C481).
- *   · La prueba de 28 días (SUBSCRIBED_TRIAL) no recibe el WhatsApp de los lunes: solo la bienvenida al registrarse
- *     y después correo (Badir, 16 de noviembre de 2026, 18:54).
+ *   · La prueba de 28 días (SUBSCRIBED_TRIAL) no recibe el WhatsApp de los lunes: un solo mensaje, en el momento de
+ *     registrarse, y después correo (Badir, 16 de noviembre de 2026, 18:54, y 21 de diciembre, 22:56).
  *   · Nunca dos veces la misma edición al mismo número (hoja «WA envíos»).
  *   · Un error de cuenta, de token, de plantilla o de cobro detiene el envío; uno de una persona, no.
  *   · El límite de Meta (personas distintas a las que el negocio escribe primero en 24 horas, del portafolio):
@@ -30,12 +31,15 @@
  *     Si lo vuelve a aceptar, se anota y su columna no cambia: volver a mandarle es decisión de Badir.
  *   · message_template_status_update: Meta pausó, desactivó, marcó o rechazó una plantilla nuestra → correo a Badir.
  *
- * La bienvenida A (C484, plantilla de marketing «triggui_bienvenida_libro»): cuando alguien marca la casilla de
- * WhatsApp en el formulario de triggui.com (o paga en Stripe con permiso de WhatsApp), el alta escribe «sí AAAA-MM-DD»
- * en la columna y le manda, una sola vez por número, la imagen de la edición de la semana, «¡Listo, (nombre)! Ya estás
- * en Triggui. Tu primer libro llega ya: (título). Cada semana, otro aquí.», el pie de BAJA y dos botones de liga:
- * «Abrir mi libro» (la edición) y «Explorar la app». Sin «lunes» ni hora (Badir, 16 de noviembre de 2026, 21:32).
- * Sale solo si además WA_BIENVENIDA dice «si» (cuando Meta la aprobó). La crea en Meta waCrearBienvenida() (con go).
+ * LO QUE SALE AL MOMENTO (waAlMomento_), una sola vez por número y motivo, con la edición de la semana de su perfil:
+ *   · «pago»: pagó el Completo o el Anual y dejó su número con el texto del permiso. El alta escribe «sí AAAA-MM-DD» y sale
+ *     la bienvenida: «¡Listo, (nombre)! Ya estás en Triggui. Tu primer libro llega ya: (título). Cada semana, otro aquí.»
+ *     (C484, plantilla «triggui_bienvenida_libro»), con «Abrir mi libro» y «Explorar la app». En Kids, la suya
+ *     («triggui_bienvenida_kids»); mientras Meta no la apruebe, la plantilla de los lunes de Kids.
+ *   · «prueba»: marcó la casilla del formulario («Es uno solo y llega ahora»). El alta escribe «sí prueba AAAA-MM-DD» y sale
+ *     la plantilla de los lunes de su perfil, que no promete nada más que el libro de esta semana.
+ * Salen solo si además WA_BIENVENIDA dice «si». Las plantillas de bienvenida las crea en Meta waCrearBienvenida() (con go).
+ * Si Meta avisa que uno de estos no llegó (el número no tiene WhatsApp, por ejemplo), le llega un correo a Badir.
  *
  * Propiedades del script (Configuración del proyecto › Propiedades del script; nunca en el código):
  *   WA_TOKEN        token del usuario del sistema con whatsapp_business_messaging
@@ -44,7 +48,7 @@
  *   WA_TOPE         máximo de personas por lunes (60 si falta)
  *   WA_PRUEBA_TEL   tu número con lada (52…), para waProbarConmigo()
  *   WA_PUENTE_CLAVE la misma clave que tiene triggui.com/api/wa en Vercel (32 caracteres o más)
- *   WA_BIENVENIDA   «si» para mandar la bienvenida del formulario (después de que Meta apruebe la plantilla)
+ *   WA_BIENVENIDA   «si» para mandar lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba
  *   Para waCrearPlantillas() y waCrearBienvenida(): WA_WABA_ID y WA_APP_ID.
  *   Para waRegistrarNumero(): WA_PIN, los seis dígitos de la verificación en dos pasos del número (los pone Badir).
  *   Opcionales: WA_VERSION (v26.0) · WA_IDIOMA_ES (es_MX) · WA_IDIOMA_EN (en_US) · WA_HORA (9)
@@ -68,7 +72,9 @@ const WA_ENC_EVENTOS = ["Fecha", "Tipo", "wamid", "Teléfono", "Valor", "Detalle
 const WA_PLANTILLA_ADULTOS = "triggui_lunes";
 const WA_PLANTILLA_NINOS = "triggui_lunes_ninos";
 const WA_PLANTILLA_BIENVENIDA = "triggui_bienvenida_libro";   // C484; la de utilidad «triggui_bienvenida» quedó atrás
-const WA_EDICION_BIENVENIDA = "bienvenida";        // así se anota en «WA envíos» (columna Edición)
+const WA_PLANTILLA_BIENVENIDA_KIDS = "triggui_bienvenida_kids";
+const WA_EDICION_BIENVENIDA = "bienvenida";        // así se anota en «WA envíos» (columna Edición); su slug, en Detalle
+const WA_EDICION_PRUEBA = "prueba";                // el único mensaje de la prueba
 const WA_USO_DEL_LIMITE = 0.9;                     // del límite diario de Meta se usa el 90 %: el resto, para bienvenidas
 const WA_DIAS_DE_CONTINUACION = 6;                 // lo que no cupo sigue al día siguiente, hasta 6 días después
 const WA_CAMPO_LIMITE = "whatsapp_business_manager_messaging_limit";   // el de hoy; messaging_limit_tier quedó retirado
@@ -85,8 +91,10 @@ const WA_EVENTOS_DE_ALERTA = { PAUSED: "pausada por Meta", DISABLED: "desactivad
    de sus textos). {{1}} es el saludo: en español «Listo, Ana» o «Listo» si no hay nombre (un parámetro no puede ir vacío);
    en inglés, el nombre o «friend». {{2}} es el título. El primer botón lleva la ruta de la edición; el segundo es fijo. */
 const WA_MARCA_BIENVENIDA = "?w=s&utm_content=bienvenida";   // la página de la edición la vuelve utm_source=whatsapp · utm_medium=sala
+const WA_MARCA_PRUEBA = "?w=s&utm_content=prueba";
 const WA_MARCA_PERFIL = "?w=s&utm_content=perfil";           // C477: la liga que confirma un cambio de perfil
 const WA_APP_EXPLORAR = "https://app.triggui.com/?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar";
+const WA_APP_EXPLORAR_KIDS = "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar";
 const WA_BIENVENIDAS = [
   { nombre: WA_PLANTILLA_BIENVENIDA, idioma: "es",
     cuerpo: "¡{{1}}! Ya estás en Triggui. Tu primer libro llega ya: *{{2}}*. Cada semana, otro aquí.",
@@ -95,6 +103,23 @@ const WA_BIENVENIDAS = [
     cuerpo: "All set, {{1}}! You're in Triggui. Your first book is here: *{{2}}*. A new one here every week.",
     pie: "Reply STOP if you no longer want it", botones: ["Open my book", "Explore the app"] }
 ];
+const WA_BIENVENIDAS_KIDS = [
+  { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "es",
+    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llega ya: *{{2}}*. Cada semana, otro aquí.",
+    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["Abrir el cuento", "La app de Kids"] },
+  { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "en",
+    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first story is here: *{{2}}*. A new one here every week.",
+    pie: "Reply STOP if you no longer want it", botones: ["Open the story", "The Kids app"] }
+];
+/* Lo que contesta Meta cuando una plantilla todavía no se puede usar (no existe, sin aprobar, pausada o desactivada). */
+const WA_SIN_PLANTILLA = [132001, 132015, 132016];
+/* Por qué no llegó un mensaje, dicho para una persona. Lo demás se dice con el código y el texto de Meta. */
+const WA_POR_QUE_NO = {
+  "131026": "ese número no tiene WhatsApp o no acepta mensajes de empresas",
+  "131049": "Meta no lo entregó para no saturar a esa persona de mensajes de marketing",
+  "131050": "esa persona dejó de aceptar marketing desde el menú de WhatsApp",
+  "130472": "Meta tiene a ese número en una prueba suya y no le entrega marketing"
+};
 
 /* Las cuatro plantillas: la ÚNICA fuente de sus textos (waCrearPlantillas las manda a Meta así). */
 const WA_PLANTILLAS = [
@@ -129,6 +154,22 @@ function waEnviarLunes() { return waCorrer_(false); }
 function waProbarConmigo() { return waProbar_("es", "adultos"); }
 function waProbarConmigoEnIngles() { return waProbar_("en", "adultos"); }
 function waProbarConmigoNinos() { return waProbar_("es", "kids"); }
+
+/** Cómo está todo, sin enseñar ninguna clave: las banderas, qué claves están puestas (sí o no) y los activadores. Solo lee. */
+function waEstado() {
+  const p = PropertiesService.getScriptProperties();
+  const hay = function (k) { return !!String(p.getProperty(k) || "").trim(); };
+  const r = { WA_ACTIVO: waProp_("WA_ACTIVO", "(vacía)"), WA_BIENVENIDA: waProp_("WA_BIENVENIDA", "(vacía)"), WA_TOPE: waProp_("WA_TOPE", "(vacía)"),
+    WA_HORA: waProp_("WA_HORA", "(vacía)"), PERFIL_ACTIVO: waProp_("PERFIL_ACTIVO", "(vacía)"), puestas: {},
+    activadores: ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }) };
+  ["WA_TOKEN", "WA_NUMERO_ID", "WA_WABA_ID", "WA_APP_ID", "WA_PUENTE_CLAVE", "WA_ADMIN_CLAVE", "STRIPE_PUENTE_CLAVE", "BAJAS_SECRETO"].forEach(function (k) { r.puestas[k] = hay(k); });
+  Logger.log(JSON.stringify(r, null, 1));
+  return r;
+}
+
+/** Prende o apaga lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba. Pide el go de Badir. */
+function waPrenderAlMomento() { PropertiesService.getScriptProperties().setProperty("WA_BIENVENIDA", "si"); return waEstado(); }
+function waApagarAlMomento() { PropertiesService.getScriptProperties().setProperty("WA_BIENVENIDA", "no"); return waEstado(); }
 
 /** Los activadores: el envío los lunes a WA_HORA (9) y el resumen a las 21. Es una tarea programada: pide el go de Badir. */
 function waInstalarLunes() {
@@ -190,7 +231,7 @@ function waCorrer_(ensayo, continuacion) {
       personas.splice(cfg.tope);
     }
     if (!personas.length) return waAviso_(L.resumen.prueba
-      ? "Nadie con «sí» recibe este lunes: los que lo tienen están en la prueba (" + L.resumen.prueba + "), que solo recibe la bienvenida."
+      ? "Nadie con «sí» recibe este lunes: los que lo tienen están en la prueba (" + L.resumen.prueba + "), que solo recibe un mensaje, al registrarse."
       : "Nadie tiene «sí» en la columna WhatsApp: no hay a quién mandar.", !ensayo);
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
     const armados = personas.map(function (p) {
@@ -313,6 +354,7 @@ function waPersonas_() {
   for (let i = 1; i < data.length; i++) {
     const permiso = waLeerPermiso_(data[i][col - 1]);
     if (permiso.baja) { r.baja++; continue; }
+    if (permiso.prueba) { r.prueba++; continue; }   // pidió uno solo y ya salió, al registrarse
     if (permiso.raro) { r.siSinEntender++; continue; }
     if (!permiso.si) continue;
     r.conSi++;
@@ -340,8 +382,8 @@ function waPersonas_() {
   return { personas: personas, resumen: r };
 }
 
-/** La plantilla de una persona. _lang es solo para el resumen: se quita antes de mandar. */
-function waPayload_(persona, libro, cfg) {
+/** La plantilla de una persona. _lang es solo para el resumen: se quita antes de mandar. marca: la de medir (la de los lunes si falta). */
+function waPayload_(persona, libro, cfg, marca) {
   const en = persona.lang === "en" && waTieneEn_(libro);
   const lang = en ? "en" : "es";
   const kids = persona.cat === "kids";
@@ -372,7 +414,7 @@ function waPayload_(persona, libro, cfg) {
         { type: "body", parameters: [
           { type: "text", text: titulo },
           { type: "text", text: frase },
-          { type: "text", text: ruta + (en ? "en/" : "") + WA_MARCA }
+          { type: "text", text: ruta + (en ? "en/" : "") + (marca || WA_MARCA) }
         ] }
       ].concat(botones)
     },
@@ -404,7 +446,10 @@ function waEsFatal_(r) {
 
 /* ─────────────────────────────── el resumen de la noche ─────────────────────────────── */
 
-/** Entregados, leídos, fallidos, botones y bajas de lo que salió hoy. Lo llama el activador de las 21. */
+/** Entregados, leídos, fallidos, botones y bajas del envío de hoy. Lo llama el activador de las 21.
+ *  C894: los botones cuentan solo si los tocó alguien a quien le salió el envío de hoy y después de que le salió (se ve por
+ *  su número: el toque trae el identificador del mensaje, pero no se confía solo en él). Una prueba de la mañana no cuenta.
+ *  Lo que salió al momento (bienvenidas de pago y mensajes de la prueba) se cuenta aparte. */
 function waResumenDelLunes() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const envios = ss.getSheetByName(WA_HOJA_ENVIOS);
@@ -412,12 +457,16 @@ function waResumenDelLunes() {
   const tz = Session.getScriptTimeZone();
   const hoy = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   const deHoy = function (f) { return f instanceof Date && Utilities.formatDate(f, tz, "yyyy-MM-dd") === hoy; };
-  const wamids = {};
-  let enviados = 0, bienvenidas = 0;
+  const wamids = {}, salioA = {}, quien = {}, porque = {};
+  let enviados = 0, bienvenidas = 0, pruebas = 0;
   envios.getDataRange().getValues().slice(1).forEach(function (f) {
     if (!deHoy(f[0]) || String(f[7]) !== "aceptado" || !f[6]) return;
-    if (String(f[1]) === WA_EDICION_BIENVENIDA) { bienvenidas++; return; }   // las del formulario no son el envío del lunes
-    wamids[String(f[6])] = "aceptado"; enviados++;
+    if (String(f[1]) === WA_EDICION_BIENVENIDA) { bienvenidas++; return; }   // lo que sale al momento no es el envío del lunes
+    if (String(f[1]) === WA_EDICION_PRUEBA) { pruebas++; return; }
+    const w = String(f[6]), clave = waClaveTel_(f[2]);
+    wamids[w] = "aceptado"; enviados++;
+    if (!salioA[clave] || f[0].getTime() < salioA[clave]) salioA[clave] = f[0].getTime();
+    quien[w] = (waLimpia_(f[3], 40) || "Sin nombre") + " (termina en " + String(f[2]).replace(/\D/g, "").slice(-4) + ")";
   });
   const orden = { aceptado: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
   const botones = { tarjeta: 0, melodia: 0, video: 0 };
@@ -429,24 +478,31 @@ function waResumenDelLunes() {
     if (tipo === "estado" && wamids[String(f[2])] !== undefined) {
       const actual = wamids[String(f[2])], nuevo = String(f[4]);
       if ((orden[nuevo] || 0) > (orden[actual] || 0)) wamids[String(f[2])] = nuevo;
-    } else if (tipo === "boton" && botones[String(f[4])] !== undefined) botones[String(f[4])]++;
+      if (nuevo === "failed") { const d = /^(\d+)?(?: · )?(.*)$/.exec(String(f[5] || "")); porque[String(f[2])] = waPorQueNo_(d && d[1], d && d[2]); }
+    } else if (tipo === "boton" && botones[String(f[4])] !== undefined) {
+      const salio = salioA[waClaveTel_(f[3])];
+      if (salio && f[0].getTime() >= salio) botones[String(f[4])]++;
+    }
     else if (tipo === "baja") bajas++;
     else if (tipo === "preferencia" && String(f[4]) === "stop" && parseInt(String(f[5]), 10) > 0) bajasMenu++;   // solo quien estaba en la hoja
   });
   const cuenta = { aceptado: 0, sent: 0, delivered: 0, read: 0, failed: 0 };
   Object.keys(wamids).forEach(function (k) { cuenta[wamids[k]]++; });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
-    sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, bienvenidas: bienvenidas };
+    sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, bienvenidas: bienvenidas, pruebas: pruebas };
+  const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
+    .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué"); });
   if (!enviados) { Logger.log("Hoy no salió nada: no mando resumen."); return r; }
   const cfg = waConfig_();
   const calidad = (cfg.token && cfg.numeroId) ? waCalidad_(cfg) : null;   // C485: cómo quedó el número después del envío
   r.calidad = calidad ? waCalidadTexto_(calidad) : "no la leí: faltan WA_TOKEN o WA_NUMERO_ID";
   waCorreo_("Triggui WhatsApp: el resumen del lunes",
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
-    " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + "\nSin noticia todavía: " + r.sinNoticia +
+    " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
+    "\nSin noticia todavía: " + r.sinNoticia +
     "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video +
     "\nBajas: " + bajas + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
-    "\nBienvenidas del formulario, hoy: " + bienvenidas +
+    "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
     "\n\nCalidad del número ahora: " + r.calidad +
     (calidad && !calidad.puede ? "\nAtención: " + calidad.motivo + ". Si sigue así a la hora del próximo envío, no sale nada y te aviso." : "") +
     "\n\nLas visitas a la edición se ven en Analytics: fuente whatsapp, contenido lunes.");
@@ -481,6 +537,7 @@ function waPuente_(p) {
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "estado", wamid, tel ? "'" + tel : "", estado,
       (codigo ? codigo + " · " : "") + String(p.detalle || "").slice(0, 200)]);
     if (estado === "failed" && codigo === "131050" && tel) waMarcarBaja_(waClaveTel_(tel), "dejó de recibir marketing");
+    if (estado === "failed") waAvisarFalla_(wamid, codigo, p.detalle);
     return { ok: true };
   }
   if (tipo === "boton") {
@@ -589,7 +646,8 @@ function waCambiarPerfil_(clave, perfil) {
 function waConsecuenciaPlantilla_(evento, nombre) {
   if (evento === "PAUSED" || evento === "DISABLED") {
     if (nombre === WA_PLANTILLA_ADULTOS || nombre === WA_PLANTILLA_NINOS) return "Mientras esté así, el envío del lunes se detiene en el primer mensaje y te avisa. ";
-    if (nombre === WA_PLANTILLA_BIENVENIDA) return "Mientras esté así, la bienvenida del formulario no sale: queda como error en «" + WA_HOJA_ENVIOS + "». ";
+    if (nombre === WA_PLANTILLA_BIENVENIDA) return "Mientras esté así, la bienvenida de quien paga no sale: queda como error en «" + WA_HOJA_ENVIOS + "». ";
+    if (nombre === WA_PLANTILLA_BIENVENIDA_KIDS) return "Mientras esté así, a quien paga en Kids le llega la plantilla de los lunes de Kids. ";
     return "Mientras esté así, no se puede mandar. ";
   }
   if (evento === "FLAGGED") return "Su calidad bajó: si no mejora, Meta puede pausarla. ";
@@ -626,41 +684,78 @@ function waMarcarBaja_(clave, motivo) {
   return n;
 }
 
-/* ─────────────────────────────── la bienvenida del formulario ─────────────────────────────── */
+/* ─────────────────────────────── el permiso y lo que sale al momento ─────────────────────────────── */
 
-/** El alta del formulario con la casilla de WhatsApp marcada. La llama doPost con el candado puesto.
- *  telFila: el teléfono que ya tiene la fila (vacío si no tiene). telForm: el que escribió la persona.
- *  Si los dos son el mismo número (o la fila no tenía), escribe «sí AAAA-MM-DD» en la columna WhatsApp
- *  (la crea en la primera columna libre si falta; un «sí kids» se respeta) y manda la bienvenida.
- *  Con otro número en la fila no cambia nada: el formulario no reemplaza el teléfono de nadie.
- *  recibe: si la fila recibe los lunes (sin baja del correo ni prueba vencida); si no, se guarda el permiso
- *  pero no se manda la bienvenida, que promete el libro de cada lunes. Nunca truena. */
+/** La casilla del formulario: «Sí, Triggui: mándame también mi primer libro por WhatsApp. Es uno solo y llega ahora.»
+ *  La llama doPost con el candado puesto. telFila: el teléfono que ya tiene la fila (vacío si no tiene); telForm: el que
+ *  escribió la persona. Escribe «sí prueba AAAA-MM-DD» en la columna WhatsApp (la crea en la primera columna libre si falta;
+ *  un «sí» que ya estaba es más amplio y se queda) y manda ese único mensaje.
+ *  Con otro número en la fila no cambia ni manda nada: el formulario no reemplaza el teléfono de nadie.
+ *  recibe: si la fila recibe hoy (sin baja ni prueba vencida); si no, tampoco hay mensaje. Nunca truena. */
 function waPermisoFormulario_(sheet, rowIdx, telFila, telForm, lang, recibe) {
   try {
     const tel = waTel_(telForm);
     if (!tel) return { permiso: false, motivo: "tel" };
+    if (!recibe) return { permiso: false, motivo: "no_recibe" };
     const crudoFila = String(telFila == null ? "" : telFila).replace(/\D/g, "");
     if (crudoFila && waClaveTel_(telFila) !== waClaveTel_(tel)) return { permiso: false, motivo: "otro_tel" };
     if (!crudoFila) sheet.getRange(rowIdx, 4).setValue("'" + String(telForm).trim());
-    const ultima = Math.max(1, sheet.getLastColumn());
-    let col = waColumna_(sheet.getRange(1, 1, 1, ultima).getValues()[0], WA_COL_PERMISO);
-    if (!col) { col = ultima + 1; sheet.getRange(1, col).setValue("WhatsApp"); }
+    const col = waColumnaPermiso_(sheet);
     const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue());
-    if (!actual.si) sheet.getRange(rowIdx, col).setValue("sí " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+    if (!actual.si) sheet.getRange(rowIdx, col).setValue("sí prueba " + waHoy_());
     return { permiso: true, motivo: actual.si ? "ya_tenia" : "nuevo",
-      bienvenida: recibe ? waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) : { ok: false, motivo: "no_recibe_los_lunes" } };
+      mensaje: waPrueba_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
   } catch (e) {
     Logger.log("Permiso de WhatsApp del formulario: " + e.message);
     return { permiso: false, motivo: "error" };
   }
 }
 
-/** La bienvenida A por WhatsApp (C484), una sola vez por número, con la edición de esta semana de su perfil (C477:
- *  la de Kids si su perfil es Kids; si no, la de adultos). Solo si WA_ACTIVO y WA_BIENVENIDA dicen «si».
- *  nombre: el de la columna Nombre de la fila (puede faltar). perfil: «kids» o «adultos» (de entrada, adultos).
+/** El pago del Completo o del Anual: la liga de pago pide el número con el texto del permiso («Te mandamos tus tarjetas de
+ *  Triggui por WhatsApp al teléfono que pongas aquí. Para dejarlas, escribe BAJA.»). Ese número manda: si la fila tenía
+ *  otro, se cambia (telAntes dice cuál era, tapado). Escribe «sí AAAA-MM-DD», también encima de «sí prueba» o de una baja
+ *  vieja, porque acaba de pedirlo, y manda la bienvenida. Nunca truena. */
+function waPermisoPago_(sheet, rowIdx, telFila, telPago, lang) {
+  try {
+    const tel = waTel_(telPago);
+    if (!tel) return { permiso: false, motivo: "tel" };
+    const habia = String(telFila == null ? "" : telFila).replace(/\D/g, "");
+    const otro = !!habia && waClaveTel_(telFila) !== waClaveTel_(tel);
+    if (!habia || otro) sheet.getRange(rowIdx, 4).setValue("'" + String(telPago).trim());
+    const col = waColumnaPermiso_(sheet);
+    const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue());
+    if (!actual.si || otro) sheet.getRange(rowIdx, col).setValue("sí " + (actual.kids ? "kids " : "") + waHoy_());
+    return { permiso: true, motivo: actual.si && !otro ? "ya_tenia" : "nuevo", telAntes: otro ? (waTapa_(waTel_(telFila) || habia)) : "",
+      bienvenida: waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
+  } catch (e) {
+    Logger.log("Permiso de WhatsApp del pago: " + e.message);
+    return { permiso: false, motivo: "error" };
+  }
+}
+
+/** La columna «WhatsApp»; si no existe, nace en la primera columna libre. */
+function waColumnaPermiso_(sheet) {
+  const ultima = Math.max(1, sheet.getLastColumn());
+  const col = waColumna_(sheet.getRange(1, 1, 1, ultima).getValues()[0], WA_COL_PERMISO);
+  if (col) return col;
+  sheet.getRange(1, ultima + 1).setValue("WhatsApp");
+  return ultima + 1;
+}
+
+function waHoy_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"); }
+
+/** La bienvenida de quien pagó, y el único mensaje de la prueba. nombre: el de su fila (puede faltar); perfil: «kids» o «adultos». */
+function waBienvenida_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_BIENVENIDA, telefono, lang, nombre, perfil); }
+function waPrueba_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_PRUEBA, telefono, lang, nombre, perfil); }
+
+/** Manda, una sola vez por número y motivo, lo que sale al momento del alta, con la edición de esta semana de su perfil
+ *  (C477: la de Kids si su perfil es Kids; si no, la de adultos). Solo si WA_ACTIVO y WA_BIENVENIDA dicen «si».
+ *    bienvenida · la plantilla de bienvenida de su perfil. Si la de Kids todavía no está aprobada en Meta, la de los lunes
+ *                 de Kids (salvo que ese número ya tenga esta edición).
+ *    prueba     · la plantilla de los lunes de su perfil. Si ese número ya tiene esta edición, no se repite.
  *  Si la imagen de la edición no está, no sale (queda «error sin imagen» y un alta posterior la vuelve a intentar).
- *  Se anota en «WA envíos» con la edición «bienvenida». Nunca truena. */
-function waBienvenida_(telefono, lang, nombre, perfil) {
+ *  Se anota en «WA envíos» con su motivo en Edición y el slug en Detalle. Nunca truena. */
+function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
   try {
     const cfg = waConfig_();
     if (!cfg.activo || !cfg.bienvenida) return { ok: false, motivo: "apagada" };
@@ -669,30 +764,80 @@ function waBienvenida_(telefono, lang, nombre, perfil) {
     if (!tel) return { ok: false, motivo: "tel" };
     const clave = waClaveTel_(tel);
     const hoja = waHoja_(WA_HOJA_ENVIOS, WA_ENC_ENVIOS);
-    if (waYaEnviados_(hoja, WA_EDICION_BIENVENIDA)[clave]) return { ok: true, motivo: "ya_la_tenia" };
-    const cat = (perfil === "kids") ? "kids" : "adultos";
-    const libro = waEdiciones_(cat === "kids")[cat];
-    const cuerpo = waPayloadBienvenida_({ tel: tel, lang: lang === "en" ? "en" : "es", nombre: nombre, cat: cat }, libro, cfg);
-    const idioma = cuerpo._lang, nombreHoja = cuerpo._nombre;
-    delete cuerpo._lang; delete cuerpo._nombre;
-    const imagen = cuerpo.template.components[0].parameters[0].image.link;
+    if (waYaEnviados_(hoja, motivo)[clave]) return { ok: true, motivo: "ya_la_tenia" };
+    const esPrueba = motivo === WA_EDICION_PRUEBA;
+    const kids = perfil === "kids", cat = kids ? "kids" : "adultos";
+    const libro = waEdiciones_(kids)[cat];
+    const tieneLaEdicion = !!waYaEnviados_(hoja, libro._slug)[clave];
+    if (esPrueba && tieneLaEdicion) return { ok: true, motivo: "ya_la_tenia" };
+    const persona = { tel: tel, clave: clave, lang: lang === "en" ? "en" : "es", nombre: nombre, cat: cat };
+    const deLosLunes = function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA); };
+    const formas = esPrueba ? [deLosLunes]
+      : [function () { return waPayloadBienvenida_(persona, libro, cfg); }].concat(kids && !tieneLaEdicion ? [deLosLunes] : []);
+    let nombreHoja = "";
+    try { nombreHoja = sanitizarNombre(nombre) || ""; } catch (e) {}
+    const idioma = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es";
+    const anota = function (wamid, resultado, detalle) {
+      hoja.appendRow([new Date(), motivo, "'" + tel, nombreHoja, idioma, motivo + (kids ? " kids" : ""), wamid, resultado, detalle]);
+    };
+    const imagen = WA_APP_BASE + waRuta_(libro, cat) + (idioma === "en" ? "og_en.jpg" : "og.jpg");
     let hay = false;
     try { hay = UrlFetchApp.fetch(imagen, { muteHttpExceptions: true }).getResponseCode() === 200; } catch (e) {}
-    if (!hay) {
-      hoja.appendRow([new Date(), WA_EDICION_BIENVENIDA, "'" + tel, nombreHoja, idioma, WA_EDICION_BIENVENIDA, "", "error sin imagen", imagen]);
-      return { ok: false, motivo: "sin_imagen" };
+    if (!hay) { anota("", "error sin imagen", imagen); return { ok: false, motivo: "sin_imagen" }; }
+    let r = null;
+    for (let i = 0; i < formas.length; i++) {
+      const cuerpo = formas[i]();
+      delete cuerpo._lang; delete cuerpo._nombre;
+      r = waMandar_(cfg, cuerpo);
+      if (r.ok || WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) === -1) break;   // solo si esa plantilla no se puede usar se prueba la otra
     }
-    const r = waMandar_(cfg, cuerpo);
-    hoja.appendRow([new Date(), WA_EDICION_BIENVENIDA, "'" + tel, nombreHoja, idioma, cat === "kids" ? "bienvenida kids" : WA_EDICION_BIENVENIDA,
-      r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? libro._slug : r.detalle]);
+    anota(r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? libro._slug : r.detalle);
     return r.ok ? { ok: true, motivo: "mandada" } : { ok: false, motivo: "meta", codigo: r.codigo };
   } catch (e) {
-    Logger.log("Bienvenida por WhatsApp: " + e.message);
+    Logger.log("WhatsApp al momento (" + motivo + "): " + e.message);
     return { ok: false, motivo: "error" };
   }
 }
 
-/** La plantilla de la bienvenida A para una persona. _lang y _nombre son para la hoja: se quitan antes de mandar.
+/** Uno de los que salen al momento no llegó: Badir se entera de quién fue y por qué, para poder escribirle. Los del lunes van
+ *  en el resumen de la noche. Meta puede repetir el aviso: se atiende una vez en 6 horas. Nunca truena. */
+function waAvisarFalla_(wamid, codigo, detalle) {
+  try {
+    const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WA_HOJA_ENVIOS);
+    const f = hoja ? hoja.getDataRange().getValues().slice(1).filter(function (x) { return String(x[6]) === wamid; })[0] : null;
+    if (!f || [WA_EDICION_BIENVENIDA, WA_EDICION_PRUEBA].indexOf(String(f[1])) === -1) return;
+    const visto = waYaVisto_("fa|" + wamid);
+    if (visto.antes) return;
+    const pago = String(f[1]) === WA_EDICION_BIENVENIDA;
+    const q = waQuienEs_(waClaveTel_(f[2]));
+    const quien = (q.nombre || String(f[3] || "") || "Una persona") + (q.fila ? " (" + (q.correo ? q.correo + ", " : "") + "fila " + q.fila + ")" : "");
+    waCorreo_("Triggui WhatsApp: no llegó " + (pago ? "la bienvenida de un pago" : "el mensaje de una prueba"),
+      quien + ": no le llegó " + (pago ? "la bienvenida por WhatsApp de su pago" : "por WhatsApp el libro de su prueba") + ", porque " +
+      waPorQueNo_(codigo, detalle) + ".\n\n" +
+      (pago && codigo === "131026" ? "Su plan incluye WhatsApp: escríbele a su correo y pídele el número bueno. Cuando te lo dé, ponlo en su fila (columna D) y el lunes ya le llega."
+        : pago ? "El lunes se intenta otra vez con la edición nueva." : "Su prueba sigue por correo: no hay nada que hacer."));
+    visto.marcar();
+  } catch (e) { Logger.log("Aviso de un mensaje que no llegó: " + e.message); }
+}
+
+function waPorQueNo_(codigo, detalle) {
+  const c = String(codigo || "").replace(/\D/g, "");
+  return WA_POR_QUE_NO[c] || ("Meta dijo " + (c || "que no") + (detalle ? " (" + waLimpia_(detalle, 160) + ")" : ""));
+}
+
+/** De quién es un número, en la hoja de suscriptores: su fila, su nombre y su primer correo. */
+function waQuienEs_(clave) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet && clave ? sheet.getDataRange().getValues() : [];
+  for (let i = 1; i < data.length; i++) {
+    if (waClaveTel_(data[i][3]) === clave) {
+      return { fila: i + 1, nombre: waLimpia_(data[i][0], 40), correo: String(data[i][2] || "").split(/[,;\s]+/)[0] || "" };
+    }
+  }
+  return { fila: 0, nombre: "", correo: "" };
+}
+
+/** La plantilla de bienvenida de una persona (la A, o la de Kids). _lang y _nombre: se quitan antes de mandar.
  *  El nombre pasa por sanitizarNombre del cartero (el mismo del correo: primera palabra, con mayúscula). */
 function waPayloadBienvenida_(persona, libro, cfg) {
   const en = persona.lang === "en" && waTieneEn_(libro);
@@ -708,7 +853,7 @@ function waPayloadBienvenida_(persona, libro, cfg) {
     to: persona.tel,
     type: "template",
     template: {
-      name: WA_PLANTILLA_BIENVENIDA,
+      name: persona.cat === "kids" ? WA_PLANTILLA_BIENVENIDA_KIDS : WA_PLANTILLA_BIENVENIDA,
       language: { code: cfg.idioma[lang] },
       components: [
         { type: "header", parameters: [{ type: "image", image: { link: WA_APP_BASE + ruta + (en ? "og_en.jpg" : "og.jpg") } }] },
@@ -881,15 +1026,24 @@ function waCrearBienvenida() {
   return resultados;
 }
 
-/** Manda a revisión las dos plantillas de la bienvenida A, con la muestra armada por waPayloadBienvenida_ (Ana).
+/** Solo las dos de la bienvenida de Kids. Es un envío de formulario a Meta: pide el go de Badir. */
+function waCrearBienvenidaKids() {
+  const cfg = waConfig_();
+  if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
+  const resultados = waMandarBienvenidas_(cfg, waEdiciones_(true).kids, {}, true);
+  Logger.log("Bienvenida de Kids: " + JSON.stringify(resultados));
+  return resultados;
+}
+
+/** Manda a revisión las dos plantillas de una bienvenida (la A o la de Kids), con la muestra armada por waPayloadBienvenida_ (Ana).
  *  Si la edición no trae inglés, la de inglés no se manda y se dice: su muestra saldría en español. */
-function waMandarBienvenidas_(cfg, libro, handles) {
-  return WA_BIENVENIDAS.map(function (def) {
+function waMandarBienvenidas_(cfg, libro, handles, kids) {
+  return (kids ? WA_BIENVENIDAS_KIDS : WA_BIENVENIDAS).map(function (def) {
     if (def.idioma === "en" && !waTieneEn_(libro)) {
       return { plantilla: def.nombre, idioma: cfg.idioma.en, http: 0, id: "", estado: "",
         error: "La edición de esta semana no trae inglés: no mandé la de inglés (su muestra saldría en español). Córrelo con una edición en inglés." };
     }
-    const muestra = waPayloadBienvenida_({ tel: "520000000000", lang: def.idioma, nombre: "Ana" }, libro, cfg);
+    const muestra = waPayloadBienvenida_({ tel: "520000000000", lang: def.idioma, nombre: "Ana", cat: kids ? "kids" : "adultos" }, libro, cfg);
     const og = muestra.template.components[0].parameters[0].image.link;
     if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
     const def2 = waDefinicionBienvenida_(def, cfg, handles[og],
@@ -916,7 +1070,7 @@ function waDefinicionBienvenida_(def, cfg, handle, cuerpoMuestra, ligaMuestra) {
       { type: "FOOTER", text: def.pie },
       { type: "BUTTONS", buttons: [
         { type: "URL", text: def.botones[0], url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] },
-        { type: "URL", text: def.botones[1], url: WA_APP_EXPLORAR }
+        { type: "URL", text: def.botones[1], url: def.nombre === WA_PLANTILLA_BIENVENIDA_KIDS ? WA_APP_EXPLORAR_KIDS : WA_APP_EXPLORAR }
       ] }
     ]
   };
@@ -1077,8 +1231,9 @@ function waConfig_() {
 
 function waSinAcentos_(s) { return String(s == null ? "" : s).normalize("NFD").replace(/\p{M}/gu, ""); }
 
-/** «sí», «sí 2026-11-15», «sí 15/11», «Sí, kids» → recibe; «baja …» → no. Después del «sí» solo se aceptan
- *  fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso. Vacío o cualquier otra cosa → no. */
+/** «sí», «sí 2026-11-15», «sí 15/11», «Sí, kids» → recibe; «sí prueba 2026-12-21» → pidió un solo mensaje, no los lunes;
+ *  «baja …» → no. Después del «sí» solo se aceptan fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso.
+ *  Vacío o cualquier otra cosa → no. */
 function waLeerPermiso_(valor) {
   const nada = { si: false, baja: false, kids: false };
   const t = waSinAcentos_(valor).toLowerCase().trim();
@@ -1087,9 +1242,9 @@ function waLeerPermiso_(valor) {
   if (!m) return nada;
   const resto = m[1].replace(/[,;.]/g, " ").trim();
   const piezas = resto ? resto.split(/\s+/) : [];
-  const valen = piezas.every(function (x) {
-    return x === "kids" || x === "ninos" || /^\d{4}-\d{2}-\d{2}$/.test(x) || /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(x);
-  });
+  const esFecha = function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x) || /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(x); };
+  if (piezas[0] === "prueba" && piezas.slice(1).every(esFecha)) return { si: false, baja: false, kids: false, prueba: true };
+  const valen = piezas.every(function (x) { return x === "kids" || x === "ninos" || esFecha(x); });
   if (!valen) return { si: false, baja: false, kids: false, raro: true };   // empieza con «sí» pero no se entiende: no cuenta y se cuenta
   return { si: true, baja: false, kids: piezas.indexOf("kids") !== -1 || piezas.indexOf("ninos") !== -1 };
 }
@@ -1166,10 +1321,14 @@ function waHoja_(nombre, encabezados) {
   return h;
 }
 
+/** Los números que ya tienen esa edición, también si les llegó al momento (bienvenida o prueba, con el slug en Detalle):
+ *  quien se apunta el domingo por la noche no recibe el mismo libro el lunes. Con «bienvenida» o «prueba», quién ya la tuvo. */
 function waYaEnviados_(hoja, slug) {
   const s = {};
   hoja.getDataRange().getValues().slice(1).forEach(function (f) {
-    if (String(f[1]) === slug && String(f[7]) === "aceptado") s[waClaveTel_(f[2])] = true;
+    if (String(f[7]) !== "aceptado") return;
+    const ed = String(f[1]);
+    if (ed === slug || ((ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA) && String(f[8]) === slug)) s[waClaveTel_(f[2])] = true;
   });
   return s;
 }

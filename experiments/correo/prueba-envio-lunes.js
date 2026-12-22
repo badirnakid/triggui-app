@@ -257,4 +257,64 @@ prueba('a quien ya recibe el WhatsApp de los lunes no se le ofrece; a la prueba 
   assert.ok(m.ctx.generarWhatsAppPromoTopHTML(600, conWa('SUBSCRIBED_FREE 2026-11-01', ''), enc).includes(L149));
 });
 
+// ── 21 de diciembre de 2026: la semana va de lunes a domingo, y la liga de pago dice de quién y de qué página es ──
+/** El guion cree que ahora es «iso» (en la prueba, la zona es UTC). */
+function enElMomento(m, iso) {
+  vm.runInContext('if (!globalThis.__FechaReal) globalThis.__FechaReal = Date;', m.ctx);
+  vm.runInContext('Date = class extends __FechaReal { constructor(...a) { if (a.length) super(...a); else super(' + JSON.stringify(iso) + '); } static now() { return new __FechaReal(' + JSON.stringify(iso) + ').getTime(); } };', m.ctx);
+}
+
+prueba('quien entra cualquier día recibe después los lunes y los jueves (el de $129, los lunes), no se le recorre la semana', () => {
+  const dia = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  for (const [estado, tocan] of [['SUBSCRIBED_MEMBER 2026-11-01', ['lun', 'jue']], ['SUBSCRIBED_MEMBER_129 2026-11-01', ['lun']], ['SUBSCRIBED_TRIAL', ['lun', 'jue']]]) {
+    for (let alta = 0; alta < 7; alta++) {   // del lunes 4 al domingo 10 de enero de 2027
+      const m = nuevoMundo(), entro = new Date(Date.UTC(2027, 0, 4 + alta, 15)), f = fila('Sol', 'sol@ejemplo.com', estado === 'SUBSCRIBED_TRIAL' ? estado + ' ' + entro.toISOString().slice(0, 10) + ' 15:00' : estado);
+      const edicion = d => { const x = new Date(d); while (x.getUTCDay() !== 1 && x.getUTCDay() !== 4) x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };   // la del lunes o la del jueves
+      const envios = [entro.toISOString()], tiene = new Set([edicion(entro)]), dias = {};
+      for (let k = 1; k <= 27 - alta; k++) {   // el envío de cada mañana a las 7, hasta el domingo 31
+        const hoy = new Date(Date.UTC(2027, 0, 4 + alta + k, 7)); f[15] = envios.slice(-2).join(',');
+        enElMomento(m, hoy.toISOString());
+        if (tiene.has(edicion(hoy)) || m.ctx.hasReachedWeeklyLimit(f)) continue;
+        tiene.add(edicion(hoy)); envios.push(hoy.toISOString()); const n = dia[hoy.getUTCDay()]; dias[n] = (dias[n] || 0) + 1;
+      }
+      assert.deepStrictEqual(Object.keys(dias).sort(), tocan.slice().sort(), estado + ', entró en ' + dia[entro.getUTCDay()] + ': ' + JSON.stringify(dias));
+      assert.strictEqual(dias.lun, 3, estado + ', entró en ' + dia[entro.getUTCDay()] + ': los tres lunes que siguen');
+    }
+  }
+});
+
+prueba('la base sin sello sigue con siete días corridos: nunca dos correos en menos de una semana', () => {
+  const m = nuevoMundo(); enElMomento(m, '2027-01-11T07:00:00Z');   // lunes
+  const f = fila('Ana', 'ana@ejemplo.com', ''); f[15] = '2027-01-09T07:00:00.000Z';   // el sábado
+  assert.strictEqual(m.ctx.hasReachedWeeklyLimit(f), true);
+  f[15] = '2027-01-04T07:00:00.000Z'; assert.strictEqual(m.ctx.hasReachedWeeklyLimit(f), false);
+  f[14] = 'SUBSCRIBED_FREE'; f[15] = '2027-01-07T07:00:00.000Z';   // uno de los gratis de siempre, que iba en jueves
+  assert.strictEqual(m.ctx.hasReachedWeeklyLimit(f), false, 'el lunes ya le toca: se le endereza la semana');
+});
+
+prueba('cada quien ve su propia liga de pago: su correo ya escrito, su perfil y su idioma; nunca la de otra persona', () => {
+  const m = nuevoMundo({ azar: 0.1, filas: [fila('Pia', 'pia@ejemplo.com', PRUEBA, 'Libro viejo', 10), fila('Tom', 'tom+x@ejemplo.com', PRUEBA, 'Libro viejo', 10)] });
+  m.datos[2][16] = 'en';
+  m.ctx.enviarTrigguiLunes();
+  const ligas = e => [...(e.html + ' ' + e.texto).matchAll(/https:\/\/buy\.stripe\.com\/[^"\s<]+/g)].map(x => new URL(x[0].replace(/&amp;/g, '&')));
+  const de = para => ligas(m.enviados.find(e => e.para === para));
+  for (const [para, marca, idioma] of [['pia@ejemplo.com', 'adultos-es', 'es-419'], ['tom+x@ejemplo.com', 'adultos-en', 'en']]) {
+    assert.ok(de(para).length >= 2, para);
+    for (const u of de(para)) assert.deepStrictEqual([u.searchParams.get('prefilled_email'), u.searchParams.get('client_reference_id'), u.searchParams.get('utm_content'), u.searchParams.get('locale')], [para, marca, marca, idioma]);
+  }
+  assert.ok(!m.enviados[0].html.includes('ejemplo.com') || !/pia%40/.test(m.enviados.find(e => e.para !== 'pia@ejemplo.com').html));
+  m.ctx.__poner = p => {}; vm.runInContext('PERFIL_ENVIO_ACTUAL = "kids"; IDIOMA_ENVIO_ACTUAL = "es"; EMAIL_ENVIO_ACTUAL = "a@x.com, b@x.com";', m.ctx);
+  const u = new URL(vm.runInContext('ligaPago_(STRIPE_LINK_BASICO_129, true)', m.ctx));
+  assert.deepStrictEqual([u.searchParams.get('client_reference_id'), u.searchParams.get('prefilled_email')], ['kids-es', null], 'el correo Kids marca Kids; con varios correos no escribe ninguno');
+});
+
+prueba('los pagos que esperaban a su sesión entran antes de repartir, y el correo base no se queda con el idioma ni el perfil de nadie', () => {
+  const m = nuevoMundo({ filas: [fila('Sol', 'sol@ejemplo.com', 'SUBSCRIBED_MEMBER 2026-11-01', 'Libro viejo', 7)] });
+  let visto = null;
+  m.ctx.stripeEnEspera_ = function () { vm.runInContext('PERFIL_ENVIO_ACTUAL = "kids"; IDIOMA_ENVIO_ACTUAL = "en"; EMAIL_ENVIO_ACTUAL = "z@x.com";', m.ctx); };
+  const real = m.ctx.prepararEmailParaEnvio; m.ctx.prepararEmailParaEnvio = function () { if (!visto) visto = vm.runInContext('[PERFIL_ENVIO_ACTUAL, IDIOMA_ENVIO_ACTUAL, EMAIL_ENVIO_ACTUAL].join("|")', m.ctx); return real(); };
+  m.ctx.enviarTrigguiLunes();
+  assert.strictEqual(visto, 'adultos|es|'); assert.strictEqual(m.enviados.length, 1);
+});
+
 console.log(pruebas + ' pruebas en verde');

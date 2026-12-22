@@ -529,7 +529,7 @@ function generarWhatsAppPromoTopHTML(cardWidth, rowData, encabezados) {
   if (rowData && isRowSubscribedMember(rowData) && !isRowSubscribedMember129(rowData)) return "";
   if (yaRecibeWhatsApp_(rowData, encabezados)) return "";   // ya lo recibe: no se le ofrece
   const boton = (rowData && !isRowBulkLegacy(rowData))
-    ? `<div style="margin:14px 0 0 0;"><a href="${STRIPE_LINK_PREMIUM_149}" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:#B8740F;text-decoration:underline;">Recíbelo en tu WhatsApp por $149 al mes</a></div>`
+    ? `<div style="margin:14px 0 0 0;"><a href="${ligaPago_(STRIPE_LINK_PREMIUM_149)}" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:#B8740F;text-decoration:underline;">Recíbelo en tu WhatsApp por $149 al mes</a></div>`
     : "";
   return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:10px 12px 14px 12px;">
@@ -570,7 +570,7 @@ function whatsappPromoTopPlain_(rowData, encabezados) {
   if (yaRecibeWhatsApp_(rowData, encabezados)) return "";
   if (!rowData || isRowBulkLegacy(rowData)) return WHATSAPP_PROMO_TOP_PLAIN;
   return "\n────────────────────────────\nRECIBE TAMBIÉN TRIGGUI EN TU WHATSAPP\n\nUna tarjeta como esta en el momento exacto que mejore un poco tu ánimo.\n"
-    + "Recíbelo en tu WhatsApp por $149 al mes: " + STRIPE_LINK_PREMIUM_149 + "\n────────────────────────────\n";
+    + "Recíbelo en tu WhatsApp por $149 al mes: " + ligaPago_(STRIPE_LINK_PREMIUM_149, true) + "\n────────────────────────────\n";
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -2594,6 +2594,19 @@ function isRowBulkLegacy(rowData) {
 // V19 — Constantes para Stripe links (centralizadas)
 const STRIPE_LINK_BASICO_129 = "https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007";
 const STRIPE_LINK_PREMIUM_149 = "https://buy.stripe.com/8x2dRb4Zw6YkcuIbzf24003";
+
+/** La liga de pago de ESTE correo: con la marca de su perfil y su idioma (client_reference_id, que triggui.com/api/stripe
+ *  lee: quien paga desde un correo Kids entra en Kids), la misma marca para la página de gracias (utm_content), Stripe en su
+ *  idioma y su correo ya escrito, para que pague con el mismo y su prueba se vuelva su plan en la misma fila.
+ *  plano: true para el texto plano; en HTML los «&» van escapados. */
+function ligaPago_(base, plano) {
+  const en = IDIOMA_ENVIO_ACTUAL === "en";
+  const marca = (PERFIL_ENVIO_ACTUAL === "kids" ? "kids" : "adultos") + "-" + (en ? "en" : "es");
+  const correo = String(EMAIL_ENVIO_ACTUAL || "").trim();
+  const u = base + "?client_reference_id=" + marca + "&utm_content=" + marca + "&locale=" + (en ? "en" : "es-419") +
+    (/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(correo) ? "&prefilled_email=" + encodeURIComponent(correo) : "");
+  return plano ? u : u.replace(/&/g, "&amp;");
+}
 const URL_APP_IOS = "https://apps.apple.com/mx/app/triggui/id6752839016";
 const URL_APP_ANDROID = "https://play.google.com/store/apps/details?id=com.triggui.app";
 
@@ -2843,8 +2856,8 @@ function generarTrialBannerTopHTML(rowData, configFont, configBg, cardWidth) {
   const esBulk    = isRowBulkLegacy(rowData);
   if (!esTrial && !esFree && !esExpired && !esBulk) return "";
 
-  const L149 = STRIPE_LINK_PREMIUM_149;
-  const L129 = STRIPE_LINK_BASICO_129;
+  const L149 = ligaPago_(STRIPE_LINK_PREMIUM_149);
+  const L129 = ligaPago_(STRIPE_LINK_BASICO_129);
   const apps = `<a href="${URL_APP_IOS}" style="color:#B8740F;text-decoration:underline;font-weight:700;">iPhone</a> &nbsp;·&nbsp; <a href="${URL_APP_ANDROID}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Android</a>`;
 
   const box = (inner, gold) => aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${configBg};">
@@ -2859,7 +2872,7 @@ function generarTrialBannerTopHTML(rowData, configFont, configBg, cardWidth) {
   if (esExpired) {
     return box(`<strong style="color:#7A4F0A;">Tu periodo gratis terminó, pero la barra mágica sigue gratis.</strong><br>
             <span style="color:#6B7280;display:inline-block;margin-top:4px;">Descárgala:</span>&nbsp;${apps}
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana — <a href="${L129}" style="color:#B8740F;text-decoration:underline;">suscríbete desde $129/mes</a></span>`, true);
+            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana: <a href="${L129}" style="color:#B8740F;text-decoration:underline;">suscríbete desde $129/mes</a></span>`, true);
   }
 
   // BULK (base sin consentimiento): solo app gratis, sin venta
@@ -2875,19 +2888,19 @@ function generarTrialBannerTopHTML(rowData, configFont, configBg, cardWidth) {
   if (esFree) {
     return box(`<strong style="color:#17171C;">¿Aún no quieres suscribirte? La barra mágica está en la app, gratis.</strong><br>
             <span style="color:#6B7280;display:inline-block;margin-top:4px;">Descárgala:</span>&nbsp;${apps}
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana — <a href="${L129}" style="color:#6B7280;text-decoration:underline;">desde $129/mes</a></span>`, false);
+            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">desde $129/mes</a></span>`, false);
   }
 
   // TRIAL: heroe $149 (conserva tus 2/semana) + $129 ligero
   if (dias <= 4) {
     return box(`<strong style="color:#7A4F0A;">Te quedan ${dias} días de tus dos libros a la semana.</strong><br>
             <a href="${L149}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Continúa por $149/mes</a>
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera, uno a la semana — <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, true);
+            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera, uno a la semana: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, true);
   }
   if (dias <= 7) {
     return box(`Quedan <strong style="color:#17171C;">${dias} días</strong> de tus dos libros a la semana.<br>
             <a href="${L149}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Continúa por $149/mes</a>
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera — <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, false);
+            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, false);
   }
 
   // 8-28 dias: countdown discreto (respeta el trial, sin venta dura)
@@ -2914,8 +2927,8 @@ function generarTrialBannerTopPlain(rowData) {
   const esBulk    = isRowBulkLegacy(rowData);
   if (!esTrial && !esFree && !esExpired && !esBulk) return "";
 
-  const L149 = STRIPE_LINK_PREMIUM_149;
-  const L129 = STRIPE_LINK_BASICO_129;
+  const L149 = ligaPago_(STRIPE_LINK_PREMIUM_149, true);
+  const L129 = ligaPago_(STRIPE_LINK_BASICO_129, true);
   const apps = `iPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
 
   if (esExpired) {
@@ -3023,8 +3036,11 @@ function daysSinceLocal(timestamp) {
  * Lógica:
  *   1. Si cap es 0 (UNSUBSCRIBED) → siempre TRUE (no recibe nunca)
  *   2. Si tiene menos timestamps que cap → FALSE (puede recibir)
- *   3. Toma el (cap)-ésimo más reciente. Si fue hace < 7 días calendario → cap activo
- *   4. Si fue hace >= 7 días calendario → cap liberado automáticamente
+ *   3. Quien se apuntó o paga: su semana va de LUNES a domingo. Con «cap» envíos desde este lunes → cap activo.
+ *      Contar siete días corridos (como antes) desfasaba para siempre a quien entraba a media semana: su bienvenida
+ *      del miércoles le tapaba el lunes, y desde entonces recibía los miércoles y los jueves, no los lunes. El 21 de
+ *      diciembre de 2026 había tres personas así en la hoja.
+ *   4. La base sin sello: siete días corridos desde su último envío, como siempre.
  */
 function hasReachedWeeklyLimit(rowData) {
   const cap = getCapSemanal(rowData);
@@ -3032,6 +3048,11 @@ function hasReachedWeeklyLimit(rowData) {
 
   const sends = parseTimestamps(rowData[SENDS_WEEK_COL - 1]);
   if (sends.length < cap) return false;
+
+  if (!isRowBulkLegacy(rowData)) {
+    const lunes = lunesDe_(diaLocal_(new Date()));
+    return sends.filter(function (s) { return diaLocal_(new Date(s)) >= lunes; }).length >= cap;
+  }
 
   // El más antiguo de los últimos `cap` envíos
   const oldest = sends.slice(-cap)[0];
@@ -3202,7 +3223,7 @@ function generarTrialBannerHTML(rowData) {
     return `<div style="${base}">¿Aún sin suscribirte? La barra mágica es gratis en la app: <a href="${URL_APP_IOS}" style="${aGold}">iPhone</a> · <a href="${URL_APP_ANDROID}" style="${aGold}">Android</a></div>`;
   }
 
-  return `<div style="${base}">Continúa con tus dos libros a la semana: <a href="${STRIPE_LINK_PREMIUM_149}" style="${aGold}">$149/mes</a> <span style="color:#C5C5C5;">· o más ligero <a href="${STRIPE_LINK_BASICO_129}" style="color:#9CA3AF;text-decoration:underline;">$129</a></span></div>`;
+  return `<div style="${base}">Continúa con tus dos libros a la semana: <a href="${ligaPago_(STRIPE_LINK_PREMIUM_149)}" style="${aGold}">$149/mes</a> <span style="color:#C5C5C5;">· o más ligero <a href="${ligaPago_(STRIPE_LINK_BASICO_129)}" style="color:#9CA3AF;text-decoration:underline;">$129</a></span></div>`;
 }
 
 /**
@@ -3231,7 +3252,7 @@ function generarTrialBannerPlain(rowData) {
   if (esFree) {
     return `\n\n¿Aún sin suscribirte? La barra mágica es gratis en la app:\niPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
   }
-  return `\n\nContinúa con tus dos libros a la semana por $149/mes: ${STRIPE_LINK_PREMIUM_149}\nO más ligero (1/semana) por $129/mes: ${STRIPE_LINK_BASICO_129}`;
+  return `\n\nContinúa con tus dos libros a la semana por $149/mes: ${ligaPago_(STRIPE_LINK_PREMIUM_149, true)}\nO más ligero (1/semana) por $129/mes: ${ligaPago_(STRIPE_LINK_BASICO_129, true)}`;
 }
 
 /**
@@ -3576,6 +3597,125 @@ function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
 }
 
 
+/* ═══════════════════════ EL ALTA DEL FORMULARIO (21 de diciembre de 2026) ════════════════════
+ * Lo que se contesta (result) es lo que pasó de verdad, y la página lo dice tal cual (sitio.js de triggui.com):
+ *   new                 empieza su prueba de 28 días; también quien estaba en la base vieja, sin sello, y ahora la pide
+ *   already_active      ya recibe y pidió lo mismo
+ *   cambio              ya recibe y la pidió desde la otra página: su perfil cambia (Kids o adultos) y le llega la de hoy
+ *   reactivated         se había dado de baja y vuelve · reactivated_capped: el de esta semana ya le había llegado
+ *   trial_ended         su prueba ya terminó: la página lo lleva a los planes y la hoja no cambia
+ *   invalid_email · lock_timeout · error   la página pide intentarlo otra vez, con sus datos puestos
+ * correo: si salió el de hoy (si no, por la cuota de Google, le llega con el envío de la mañana). wa: si salió su mensaje de
+ * WhatsApp (solo con la casilla marcada: uno solo, en ese momento). perfil: el que le quedó. */
+
+/** El único WhatsApp de la prueba, si marcó la casilla. Se llama al final, con la fila ya como queda. true si salió. */
+function altaWhatsApp_(sheet, fila, telFila, params, lang) {
+  if (params.wa_ok !== "1") return false;
+  try {
+    const w = waPermisoFormulario_(sheet, fila, telFila, params.phone || "", lang, true);
+    Logger.log(`💬 doPost lead: WhatsApp en fila ${fila}: ${JSON.stringify(w)}`);
+    return !!(w.mensaje && w.mensaje.ok && w.mensaje.motivo === "mandada");
+  } catch (e) { Logger.log("⚠️ doPost lead: WhatsApp: " + e.message); return false; }
+}
+
+/** Alguien que no estaba en la hoja: fila nueva con su prueba, su idioma y su perfil antes de la bienvenida. */
+function altaNueva_(sheet, email, perfilPedido, params) {
+  const fechaStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
+  const lang = params.lang === "en" ? "en" : "es", nombre = params.first_name || "";
+  sheet.appendRow([
+    nombre,
+    params.last_name || "",
+    email,
+    "'" + (params.phone || ""),      // prefijo apóstrofe (preserva formato +52...)
+    params.source || "desconocido",
+    new Date(),
+    params.utm_source || "",
+    params.utm_medium || "",
+    params.utm_campaign || "",
+    "",                              // J Libro (lo llena enviarTrigguiAUno)
+    "",                              // K Autor
+    "",                              // L Frases
+    "",                              // M Fecha envío
+    "",                              // N Edición
+    `SUBSCRIBED_TRIAL ${fechaStr}`,  // O Status — V19 trial 28 días
+    ""                               // P Envíos semana (V18l, vacía = nunca recibió)
+  ]);
+  const fila = sheet.getLastRow();   // 1-based
+  // 🌐 La página en inglés manda lang=en y la de Kids perfil=kids: la bienvenida, los lunes y el WhatsApp ya salen así.
+  if (lang === "en") {
+    try { sheet.getRange(fila, colIdioma(sheet)).setValue("en"); } catch (e) { Logger.log("⚠️ doPost lead: no pude marcar inglés: " + e.message); }
+  }
+  if (perfilPedido === "kids") {
+    try { sheet.getRange(fila, colPerfil_(sheet, true)).setValue("kids"); } catch (e) { Logger.log("⚠️ doPost lead: no pude marcar el perfil Kids: " + e.message); }
+  }
+  const envio = enviarTrigguiAUno(email, fila, nombre);
+  if (envio.ok) recordSend(sheet, fila);   // V18l: cuenta en su semana
+  else Logger.log(`⚠️ doPost lead: bienvenida NO enviada — ${envio.reason}`);   // le llega con el envío de la mañana
+  return { result: "new", correo: !!envio.ok, wa: altaWhatsApp_(sheet, fila, params.phone || "", params, lang), perfil: perfilPedido === "kids" ? "kids" : "adultos" };
+}
+
+/** Alguien que ya estaba en la hoja (fila i de data, desde 0). Llenar el formulario es pedirlo de nuevo.
+ *  La prueba es una por persona: 28 días desde que se apuntó en el formulario. Quien venía de la base vieja nunca la tuvo
+ *  (esas filas no traen origen en la columna E), así que la empieza hoy, también si se había dado de baja de esos correos. */
+function altaDeConocido_(sheet, data, i, email, perfilPedido, params) {
+  const fila = i + 1, f = data[i], status = String(f[UNSUBSCRIBE_COL - 1] || "").trim(), nombre = params.first_name || "";
+  const perfilAntes = perfilDeFila_(f, data[0] || []), perfil = perfilPedido || perfilAntes, cambia = perfil !== perfilAntes;
+  let lang = "es", telFila = f[3];
+  try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
+  const manda = function (cuenta) {
+    const envio = enviarTrigguiAUno(email, fila, nombre);
+    if (envio.ok && cuenta) recordSend(sheet, fila);
+    if (!envio.ok) Logger.log(`⚠️ doPost lead: el de hoy NO salió en fila ${fila} — ${envio.reason}`);
+    return !!envio.ok;
+  };
+  const dice = function (result, correo) {
+    return { result: result, correo: correo, wa: altaWhatsApp_(sheet, fila, telFila, params, lang), perfil: perfil };
+  };
+  const seTermino = { result: "trial_ended", correo: false, wa: false, perfil: perfilAntes };   // la hoja no cambia: la página lo lleva a los planes
+  if (isRowSubscribedExpired(f) || debeMarcarseExpired(f)) return seTermino;
+
+  // Se había dado de baja, o estaba en la base vieja sin sello: empieza (o sigue) su prueba, con los datos que acaba de escribir.
+  const deBaja = isRowUnsubscribed(f);
+  if (deBaja || isRowBulkLegacy(f)) {
+    const tuvoPrueba = !!String(f[4] || "").trim() || /SUBSCRIBED_(TRIAL|MEMBER|EXPIRED|FREE)/i.test(status.replace(/^UNSUBSCRIBED/i, ""));
+    const seApunto = tuvoPrueba ? fechaDeAlta_(f) : null;
+    if (seApunto && daysSinceLocal(seApunto) >= 28) return seTermino;
+    const ahora = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
+    sheet.getRange(fila, UNSUBSCRIBE_COL).setValue("SUBSCRIBED_TRIAL " + (seApunto ? diaLocal_(seApunto) : ahora) +
+      " (" + (deBaja ? "volvió " + ahora : "ya estaba en la base") + (status ? "; era " + status.slice(0, 60) : "") + ")");
+    if (nombre) sheet.getRange(fila, 1).setValue(nombre);
+    if (params.last_name) sheet.getRange(fila, 2).setValue(params.last_name);
+    if (params.phone) { telFila = params.phone; sheet.getRange(fila, 4).setValue("'" + params.phone); }
+    const pide = params.lang === "en" ? "en" : "es";
+    if (pide !== lang) { lang = pide; sheet.getRange(fila, colIdioma(sheet)).setValue(pide); }
+    if (cambia) sheet.getRange(fila, colPerfil_(sheet, true)).setValue(perfil);
+    if (!deBaja) return dice("new", manda(true));
+    const lunes = lunesDe_(diaLocal_(new Date()));
+    const yaLeLlego = parseTimestamps(f[SENDS_WEEK_COL - 1]).some(function (s) { return diaLocal_(new Date(s)) >= lunes; });
+    if (yaLeLlego && !cambia) return dice("reactivated_capped", false);   // el de esta semana ya lo tiene
+    sheet.getRange(fila, 10).setValue("");   // la columna J vacía: recibe el de hoy como nuevo
+    return dice("reactivated", manda(true));
+  }
+
+  // Ya recibe. Si la pidió desde la otra página, su perfil cambia y le llega la de hoy (sin contar en su semana).
+  if (!cambia) return dice("already_active", false);
+  sheet.getRange(fila, colPerfil_(sheet, true)).setValue(perfil);
+  return dice("cambio", manda(false));
+}
+
+/** Un alta que tronó: a Badir le llega quién fue y qué pasó. Nunca truena. */
+function avisarAltaFallida_(p, err) {
+  try {
+    if (p.action || !p.email || MailApp.getRemainingDailyQuota() < 1) return;   // solo el formulario; los puentes avisan por su cuenta
+    const v = function (x) { return String(x || "").replace(/\s+/g, " ").trim().slice(0, 80); };
+    MailApp.sendEmail(DIAG_EMAIL, "Triggui: un alta no se pudo guardar",
+      "Alguien llenó el formulario y algo falló; la página le pidió intentarlo otra vez. Si no aparece en la hoja en unos minutos, agrégalo tú.\n\n" +
+      "Nombre: " + v(p.first_name) + " " + v(p.last_name) + "\nCorreo: " + v(p.email) + "\nTeléfono: " + v(p.phone) +
+      "\nPágina: " + (v(p.perfil) || "adultos") + ", " + (v(p.lang) || "es") + "\nQué falló: " + v(err && err.message));
+  } catch (e) { Logger.log("⚠️ No pude avisar del alta fallida: " + e.message); }
+}
+
+
 /* ═══════════════════════ doPost — ENTRY POINT WEB APP ════════════════════
  *
  * V18g NIVEL DIOS CUÁNTICO-QUARK: recibe los formularios de triggui.com y la
@@ -3585,15 +3725,12 @@ function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
  *   action=like  → escribe en sheet "Likes" (sagrado, intacto de captación viejo)
  *   default (lead) → escribe en "Triggui Emails Prueba" + envía bienvenida
  *
- * Comportamiento para duplicados:
- *   SILENCIOSO: si el email YA existe, NO appendRow, NO envía email, NO error
- *   pero SÍ loguea para tu trazabilidad.
+ * Quien ya estaba en la hoja: altaDeConocido_, arriba (nunca una fila de más).
  *
  * Defensas:
  *   - LockService previene race conditions de 2 forms simultáneos
  *   - Validación de email antes de cualquier acción
- *   - Try/catch global → siempre retorna JSON success al frontend
- *     (para no exponer errores internos)
+ *   - Try/catch global → contesta «error»: la página pide intentarlo otra vez y a Badir le llega quién fue
  *
  * Configuración para deploy:
  *   Apps Script → Deploy → New deployment
@@ -3672,8 +3809,7 @@ function doPost(e) {
     if (hpWeb || !t0Bot || muyRapido) {
       Logger.log("🚪 PORTON: rechazo silencioso — hp:" + (hpWeb ? "1" : "0") + " t0:" + t0Bot + " dt:" + (dtBot >= 0 ? dtBot : "no"));
       return ContentService.createTextOutput(JSON.stringify({
-        result: "new",
-        first_name: sanitizarNombre(params.first_name) || ""
+        first_name: sanitizarNombre(params.first_name) || "", result: "new", correo: true, wa: false, perfil: perfilNormal_(params.perfil) || "adultos"
       })).setMimeType(ContentService.MimeType.JSON);
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -3696,174 +3832,25 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // V18i Opción A: REACTIVACIÓN AUTOMÁTICA SILENCIOSA
-    //
-    // Lógica cuántico-quark axiomática matemática:
-    //   - Email existe + ACTIVO (col O vacía o no-UNSUBSCRIBED) → silencioso (duplicado)
-    //   - Email existe + UNSUBSCRIBED → REACTIVAR:
-    //     * Col O = "RESUSCRITO [fecha] (era [status previo])"
-    //     * Col J = vacía (recibirá libro actual como nuevo)
-    //     * Dispara enviarTrigguiAUno
-    //   - Email NO existe → flujo normal (appendRow + enviarTrigguiAUno)
-    //
-    // Razonamiento: llenar el form de triggui.com es un acto explícito que
-    // implica consentimiento renovado. El histórico se preserva en col O
-    // para trazabilidad y futura detección de abuso de ciclos.
-    const data = sheetLeads.getDataRange().getValues();
-    // 💬 La casilla «Quiero recibirlo también por WhatsApp» (sin marcar por defecto): permiso explícito para esta fila.
-    const quiereWa = params.wa_ok === "1";
-    const langForm = params.lang === "en" ? "en" : "es";
-    // Se aplica al final de cada camino, con el estado ya escrito: la bienvenida sale si la fila recibe correo (sin baja
-    // y sin prueba vencida). La prueba sí la recibe, aunque el WhatsApp de los lunes ya no le llega (Badir, 16 de
-    // noviembre de 2026, 18:54; waPersonas_). El permiso se guarda siempre.
-    const aplicarWa = function (fila, telFila, langFila) {
-      if (!quiereWa) return;
-      try {
-        const ahora = sheetLeads.getRange(fila, 1, 1, SENDS_WEEK_COL).getValues()[0];
-        const estado = String(ahora[UNSUBSCRIBE_COL - 1] || "").trim();
-        const recibe = !isRowUnsubscribed(ahora) && !estado.startsWith("SUBSCRIBED_EXPIRED") && !debeMarcarseExpired(ahora);
-        const w = waPermisoFormulario_(sheetLeads, fila, telFila, params.phone || "", langFila, recibe);
-        Logger.log(`💬 doPost lead: WhatsApp en fila ${fila}: ${JSON.stringify(w)}`);
-      } catch (e) { Logger.log("⚠️ doPost lead: WhatsApp: " + e.message); }
-    };
-    for (let i = 1; i < data.length; i++) {
-      const emailsInRow = parseEmailsFromCell(data[i][2]);
-      if (emailsInRow.some(e => e.toLowerCase() === email)) {
-        const rowIdx1Based = i + 1;
-        let langFila = "es";
-        try { langFila = leerIdiomaFila(sheetLeads, rowIdx1Based) || "es"; } catch (e) {}
-
-        if (isRowUnsubscribed(data[i])) {
-          // ─── REACTIVACIÓN AUTOMÁTICA ─────────────────────────────────
-          const fechaStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
-          const statusPrevio = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
-
-          // Marcar col O como RESUSCRITO conservando histórico
-          sheetLeads.getRange(rowIdx1Based, UNSUBSCRIBE_COL)
-            .setValue(`RESUSCRITO ${fechaStr} (era ${statusPrevio})`);
-
-          Logger.log(`♻️ doPost lead: REACTIVACIÓN — "${email}" en fila ${rowIdx1Based} (era ${statusPrevio})`);
-
-          // V18l-3: re-leer la fila para evaluar cap semanal con status nuevo
-          // ANTES de limpiar col J (consistencia semántica cuántico-quark)
-          const rowDataActualizado = sheetLeads.getRange(rowIdx1Based, 1, 1, SENDS_WEEK_COL).getValues()[0];
-
-          if (hasReachedWeeklyLimit(rowDataActualizado)) {
-            // Cap activo: el usuario recibió hace <7 días. No re-enviar todavía.
-            // Col J/M/N permanecen con el envío original (consistente: "ya recibió esa semana")
-            Logger.log(`🛑 doPost lead: reactivación CAPPED — "${email}" recibió hace <7d, próximo envío diferido`);
-            aplicarWa(rowIdx1Based, data[i][3], langFila);
-            return ContentService.createTextOutput(JSON.stringify({
-              result: "reactivated_capped",
-              first_name: sanitizarNombre(params.first_name) || ""
-            })).setMimeType(ContentService.MimeType.JSON);
-          }
-
-          // Cap libre: AHORA SÍ limpiar col J para que reciba libro actual como nuevo
-          sheetLeads.getRange(rowIdx1Based, 10).setValue("");
-
-          // Disparar envío del libro actual con personalización
-          const reEnvio = enviarTrigguiAUno(email, rowIdx1Based, params.first_name || "");
-          if (reEnvio.ok) {
-            Logger.log(`📧 doPost lead: bienvenida (reactivación) enviada — "${reEnvio.libro}" #${reEnvio.edicion}`);
-            // V18l: registrar el envío en col P
-            recordSend(sheetLeads, rowIdx1Based);
-          } else {
-            Logger.log(`⚠️ doPost lead: bienvenida (reactivación) NO enviada — ${reEnvio.reason}`);
-          }
-
-          // V18j: código específico "reactivated" para frontend
-          aplicarWa(rowIdx1Based, data[i][3], langFila);
-          return ContentService.createTextOutput(JSON.stringify({
-            result: "reactivated",
-            first_name: sanitizarNombre(params.first_name) || ""
-          })).setMimeType(ContentService.MimeType.JSON);
-        }
-
-        // ─── Duplicado regular (activo): silencioso ─────────────────────
-        Logger.log(`🔇 doPost lead: duplicado SILENCIOSO — "${email}" ya en fila ${rowIdx1Based}`);
-        aplicarWa(rowIdx1Based, data[i][3], langFila);
-        // V18j: código específico "already_active" para frontend
-        return ContentService.createTextOutput(JSON.stringify({
-          result: "already_active",
-          first_name: sanitizarNombre(params.first_name) || ""
-        })).setMimeType(ContentService.MimeType.JSON);
-      }
-    }
-
-    // Email nuevo → appendRow + enviar bienvenida + MARCAR SUBSCRIBED
-    const nombre   = params.first_name || "";
-    const apellido = params.last_name || "";
-    const phone    = params.phone || "";
-    const source   = params.source || "desconocido";
-    const fecha    = new Date();
-    const fechaStrSub = Utilities.formatDate(fecha, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
-
-    sheetLeads.appendRow([
-      nombre,
-      apellido,
-      email,
-      "'" + phone,                  // prefijo apóstrofe (preserva formato +52...)
-      source,
-      fecha,
-      params.utm_source || "",
-      params.utm_medium || "",
-      params.utm_campaign || "",
-      "",                              // J Libro (lo llena enviarTrigguiAUno)
-      "",                              // K Autor
-      "",                              // L Frases
-      "",                              // M Fecha envío
-      "",                              // N Edición
-      `SUBSCRIBED_TRIAL ${fechaStrSub}`, // O Status — V19 trial 28 días
-      ""                               // P Envíos semana (V18l, vacía = nunca recibió)
-    ]);
-
-    const rowIdx = sheetLeads.getLastRow();  // 1-based
-
-    Logger.log(`✅ doPost lead: nuevo SUBSCRIBED_TRIAL en fila ${rowIdx} — ${email}`);
-
-    // 🌐 La página en inglés manda lang=en: la fila nace en inglés (la bienvenida, los lunes y el WhatsApp).
-    if (langForm === "en") {
-      try { sheetLeads.getRange(rowIdx, colIdioma(sheetLeads)).setValue("en"); }
-      catch (e) { Logger.log("⚠️ doPost lead: no pude marcar inglés: " + e.message); }
-    }
-
-    // 👧 C477: quien llega por Kids empieza en «Kids» (perfil=kids, o «kids» en sus utm), con la bienvenida Kids;
-    // los demás, en «Adultos», que es el de entrada y no se escribe. El formulario no suma preguntas.
-    const perfilAlta = perfilNormal_(params.perfil) ||
+    // Qué página lo pide: «kids» (perfil=kids, o «kids» en sus utm), «adultos» (la portada) o "" (una página vieja en caché).
+    const perfilPedido = perfilNormal_(params.perfil) ||
       (/(^|[^a-z])kids([^a-z]|$)/i.test([params.utm_source, params.utm_medium, params.utm_campaign].join(" ")) ? "kids" : "");
-    if (perfilAlta === "kids") {
-      try { sheetLeads.getRange(rowIdx, colPerfil_(sheetLeads, true)).setValue("kids"); }
-      catch (e) { Logger.log("⚠️ doPost lead: no pude marcar el perfil Kids: " + e.message); }
+    const data = sheetLeads.getDataRange().getValues();
+    let r = null;
+    for (let i = 1; i < data.length && !r; i++) {
+      if (parseEmailsFromCell(data[i][2]).some(e => e.toLowerCase() === email)) r = altaDeConocido_(sheetLeads, data, i, email, perfilPedido, params);
     }
-
-    // V18h: pasar nombre para personalización del email
-    const envioResult = enviarTrigguiAUno(email, rowIdx, nombre);
-
-    if (envioResult.ok) {
-      Logger.log(`📧 doPost lead: bienvenida enviada — "${envioResult.libro}" #${envioResult.edicion}`);
-      // V18l: registrar el envío en col P para respetar cap semanal en futuros runs
-      recordSend(sheetLeads, rowIdx);
-    } else {
-      Logger.log(`⚠️ doPost lead: bienvenida NO enviada — ${envioResult.reason}`);
-      // No es crítico: el usuario quedó suscrito, el masivo lo cubrirá después
-    }
-
-    aplicarWa(rowIdx, phone, langForm);
-
-    // V18j: código específico "new" para frontend
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "new",
-      first_name: sanitizarNombre(nombre) || ""
-    })).setMimeType(ContentService.MimeType.JSON);
+    if (!r) r = altaNueva_(sheetLeads, email, perfilPedido, params);
+    Logger.log(`📝 doPost lead: ${r.result} · correo ${r.correo} · WhatsApp ${r.wa} · ${r.perfil}`);
+    return ContentService.createTextOutput(JSON.stringify(Object.assign({ first_name: sanitizarNombre(params.first_name) || "" }, r)))
+      .setMimeType(ContentService.MimeType.JSON);
 
   } catch (err) {
     Logger.log("❌ doPost ERROR GLOBAL: " + err.message + " | stack: " + err.stack);
-    // V18j: error retorna "new" para no exponer fallos (el usuario ve success)
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "new",
-      first_name: ""
-    })).setMimeType(ContentService.MimeType.JSON);
+    // Antes contestaba «new» y la persona veía «Listo» sin haber quedado. Ahora la página le pide intentarlo otra vez con sus
+    // datos puestos, y a Badir le llega quién fue, para no perderlo.
+    avisarAltaFallida_((e && e.parameter) || {}, err);
+    return ContentService.createTextOutput(JSON.stringify({ result: "error" })).setMimeType(ContentService.MimeType.JSON);
 
   } finally {
     try { lock.releaseLock(); } catch (e) {}
@@ -4355,6 +4342,14 @@ function enviarTrigguiLunes() {
   if (!sheet) { Logger.log("❌ No existe la hoja: " + SHEET_NAME); avisarCorreoNoSalio_("No existe la hoja «" + SHEET_NAME + "»."); return; }
 
   if (sheet.getLastRow() < 2) { Logger.log("❌ No hay destinatarios."); return; }
+
+  // 💳 Un pago cuya sesión de Stripe no llegó (solo su factura) entra como miembro antes de repartir el correo de hoy.
+  // Con el mismo candado que doPost: nunca al mismo tiempo que un aviso de Stripe.
+  try {
+    const candado = LockService.getScriptLock();
+    if (typeof stripeEnEspera_ === "function" && candado.tryLock(10000)) { try { stripeEnEspera_(); } finally { candado.releaseLock(); } }
+  } catch (e) { Logger.log("⚠️ Altas en espera de Stripe: " + e.message); }
+  PERFIL_ENVIO_ACTUAL = "adultos"; IDIOMA_ENVIO_ACTUAL = "es"; EMAIL_ENVIO_ACTUAL = "";   // el correo base no es de nadie
 
   // ════════════════════════════════════════════════════════════════════════
   // V18g: usar prepararEmailParaEnvio (DRY — compartido con enviarTrigguiAUno)
@@ -5650,11 +5645,11 @@ const DIC_CASCARA_EN = [
   ["¿Aún no quieres suscribirte? La barra mágica está en la app, gratis.", "Not ready to subscribe? The magic bar is in the app, free."],
   ["La barra mágica está en la app, gratis.", "The magic bar is in the app, free."],
   ["Descárgala:", "Download it:"],
-  ["o recibe tu libro cada semana — ", "or receive your book every week — "],
+  ["o recibe tu libro cada semana: ", "or receive your book every week: "],
   ["suscríbete desde $129/mes", "subscribe from MXN $129/month (about USD $" + USD_APROX_129 + ")"],
   ["Continúa por $149/mes", "Continue for MXN $149/month (about USD $" + USD_APROX_149 + ")"],
-  ["o una versión más ligera, uno a la semana — ", "or a lighter version, one a week — "],
-  ["o una versión más ligera — ", "or a lighter version — "],
+  ["o una versión más ligera, uno a la semana: ", "or a lighter version, one a week: "],
+  ["o una versión más ligera: ", "or a lighter version: "],
   ["desde $129/mes", "from MXN $129/month (about USD $" + USD_APROX_129 + ")"],
   ["$149/mes", "MXN $149/month"],
   ["$129/mes", "MXN $129/month"],
