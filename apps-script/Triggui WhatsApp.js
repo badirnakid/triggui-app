@@ -105,11 +105,11 @@ const WA_BIENVENIDAS = [
 ];
 const WA_BIENVENIDAS_KIDS = [
   { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "es",
-    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llega ya: *{{2}}*. Cada semana, otro aquí.",
-    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["Abrir el cuento", "La app de Kids"] },
+    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer libro llega ya: *{{2}}*. Cada semana, otro aquí.",
+    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["Abrir el libro", "La app de Kids"] },
   { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "en",
-    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first story is here: *{{2}}*. A new one here every week.",
-    pie: "Reply STOP if you no longer want it", botones: ["Open the story", "The Kids app"] }
+    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first book is here: *{{2}}*. A new one here every week.",
+    pie: "Reply STOP if you no longer want it", botones: ["Open the book", "The Kids app"] }
 ];
 /* Lo que contesta Meta cuando una plantilla todavía no se puede usar (no existe, sin aprobar, pausada o desactivada). */
 const WA_SIN_PLANTILLA = [132001, 132015, 132016];

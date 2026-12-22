@@ -1186,9 +1186,9 @@ prueba("las dos plantillas de la bienvenida de Kids a Meta: su texto, su muestra
   assert.strictEqual(E.ctx.waCrearBienvenidaKids().length, 2);
   const d = E.llamadas.filter(function (l) { return /\/message_templates$/.test(l.url); }).map(function (l) { return JSON.parse(l.o.payload); });
   assert.deepStrictEqual(d.map(function (x) { return [x.name, x.language, x.category]; }), [["triggui_bienvenida_kids", "es_MX", "MARKETING"], ["triggui_bienvenida_kids", "en_US", "MARKETING"]]);
-  assert.strictEqual(d[0].components[1].text, "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llega ya: *{{2}}*. Cada semana, otro aquí.");
+  assert.strictEqual(d[0].components[1].text, "¡{{1}}! Ya están en Triggui Kids. Su primer libro llega ya: *{{2}}*. Cada semana, otro aquí.");
   assert.deepStrictEqual(d[0].components[1].example.body_text, [["Listo, Ana", "Cuento"]]);
-  assert.deepStrictEqual(d[0].components[3].buttons.map(function (b) { return [b.text, b.url]; }), [["Abrir el cuento", "https://app.triggui.com/{{1}}"], ["La app de Kids", "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar"]]);
+  assert.deepStrictEqual(d[0].components[3].buttons.map(function (b) { return [b.text, b.url]; }), [["Abrir el libro", "https://app.triggui.com/{{1}}"], ["La app de Kids", "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar"]]);
   assert.ok(/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-prueba\//.test(d[0].components[3].buttons[0].example[0]));
 });
 
