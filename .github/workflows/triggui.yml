@@ -1093,6 +1093,21 @@ jobs:
           python3 scripts/portada-tienda.py --catalogo="$CATALOGO" \
             || echo "::warning::🖼️ No se pudo buscar la portada de la tienda: la edición sale con la portada que traía"
 
+      # 🎨 El color del libro es el de su portada (22 de diciembre de 2026, encargo de Badir de las 7:23). Va después de la
+      # portada definitiva y antes de la edición viva, la tarjeta y las imágenes, para que todo se vista igual: la app, el
+      # correo, el mensaje de WhatsApp y triggui.com. No toca una palabra y nunca detiene la corrida.
+      - name: 🎨 El color del libro, el de su portada
+        if: ${{ !inputs.modo_prueba && steps.modo.outputs.modo_tecnico != 'shadow_batch' }}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CATALOGO: ${{ (inputs.catalogo || needs.lista.outputs.catalogo) == 'kids' && 'contenido_kids.json' || 'contenido.json' }}
+        run: |
+          set -uo pipefail
+          if [ ! -f "$CATALOGO" ]; then echo "ℹ️  $CATALOGO no está en el workspace: nada que pintar"; exit 0; fi
+          node scripts/color-de-portada.mjs --catalogo="$CATALOGO" \
+            || echo "::warning::🎨 No se pudo leer el color de la portada: la edición sale con el color que traía"
+
       - name: 🌐 Generar edición viva HTML
         if: ${{ (inputs.generar_imagenes || github.event_name == 'schedule') && (steps.modo.outputs.modo_tecnico == 'single_book' || steps.modo.outputs.modo_tecnico == 'trigger_constrained' || steps.modo.outputs.modo_tecnico == 'trigger_discover' || steps.modo.outputs.modo_tecnico == 'production_batch') }}
         env:

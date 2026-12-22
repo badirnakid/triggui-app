@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Why We Sleep · Triggui</title>
-<meta name="description" content="🚶 El descanso reparador es la clave para un despertar renovado" />
+<meta name="description" content="🚶 El descanso reparador es la clave para un despertar renovado." />
 <link rel="canonical" href="https://app.triggui.com/t/why-we-sleep/" />
 
 <meta property="og:title" content="claridad · renovación · vitalidad · conciencia" />
-<meta property="og:description" content="🚶 El descanso reparador es la clave para un despertar renovado" />
+<meta property="og:description" content="🚶 El descanso reparador es la clave para un despertar renovado." />
 <meta property="og:image" content="https://app.triggui.com/t/why-we-sleep/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="claridad · renovación · vitalidad · conciencia" />
-<meta name="twitter:description" content="🚶 El descanso reparador es la clave para un despertar renovado" />
+<meta name="twitter:description" content="🚶 El descanso reparador es la clave para un despertar renovado." />
 <meta name="twitter:image" content="https://app.triggui.com/t/why-we-sleep/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -759,11 +759,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-cta button{width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,3.5vw,2rem);cursor:pointer;background-size:200% 200%;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1);touch-action:manipulation}
 .tg-cta button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.45)}
 .tg-cta button:active{transform:translateY(0) scale(0.95);transition:transform .1s ease}
-#tgDado{background:linear-gradient(135deg,#7E85F1,#5a5fad);color:#FFFFFF}
-#tgEsp{background:linear-gradient(135deg,#E8DE30,#a79f22);color:#000000}
-#tgLupa{background:linear-gradient(135deg,#3213AE,#240d7d);color:#FFFFFF}
-#tgLibro{background:linear-gradient(135deg,#53650B,#3b4807);color:#FFFFFF}
-#tgLike{background:linear-gradient(135deg,#7E85F1,#5a5fad);color:#FFFFFF}
+#tgDado{background:linear-gradient(135deg,#7EB5F1,#5a82ad);color:#000000}
+#tgEsp{background:linear-gradient(135deg,#30B9E8,#2285a7);color:#FFFFFF}
+#tgLupa{background:linear-gradient(135deg,#1334AE,#0d257d);color:#FFFFFF}
+#tgLibro{background:linear-gradient(135deg,#0B6365,#074748);color:#FFFFFF}
+#tgLike{background:linear-gradient(135deg,#7EB5F1,#5a82ad);color:#000000}
 
 
 #tgModal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);opacity:0;transition:opacity .3s ease}
@@ -819,6 +819,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -844,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#121EE2;--marker:#121EE230;--chip-bg:#121EE214;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#1276E2;--accent-tinta:#1064BF;--marker:#1276E230;--chip-bg:#1276E214;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
@@ -881,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         <div class="ed-flow" id="editorialFlowTop">
           
           <div class="ed-cover-wrap" id="coverCTA">
-            <img src="https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/3000x3000bb.jpg" alt="Why We Sleep" />
+            <img src="./portada.jpg" alt="Why We Sleep" />
             <span class="cover-hint">Toca el libro</span>
           </div>
           <div class="ed-title" id="editorialTitle">El sueño: pilar de la salud</div>
@@ -892,7 +893,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Qué ocurre cuando ignoramos nuestras necesidades de sueño?</div>
-        <div class="ed-para" id="editorialBottomPara">La falta de sueño no solo afecta nuestra energía y concentración, sino que también contribuye a enfermedades graves como la diabetes y el Alzheimer. <span class="tg-hl">Adoptar estrategias prácticas para mejorar la calidad del sueño puede ser transformador</span>, permitiéndonos vivir con más claridad, creatividad y salud.</div>
+        <div class="ed-para" id="editorialBottomPara">La falta de sueño no solo afecta nuestra energía y concentración, sino que también contribuye a enfermedades graves como la diabetes y el Alzheimer. <span class="tg-hl">Adoptar estrategias prácticas para mejorar la calidad del sueño puede ser transformador,</span> permitiéndonos vivir con más claridad, creatividad y salud, y así optimizar nuestra salud mental y física.</div>
       </div>
 
       <div class="edicion-eyebrow" aria-hidden="true">EDICIÓN<span class="edicion-eyebrow-sep">·</span><span class="edicion-eyebrow-num">#107</span></div>
@@ -937,7 +938,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
   </div>
 
   <div class="silence-screen" id="silenceScreen">
-    <img class="sil-cover" id="silCover" src="https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/3000x3000bb.jpg" alt="Why We Sleep" />
+    <img class="sil-cover" id="silCover" src="./portada.jpg" alt="Why We Sleep" />
     <div class="sil-title">Why We Sleep</div>
     <div class="sil-call">Queremos que te den ganas<br>de abrir un libro.</div>
     <div class="sil-sub">Eso es Triggui.</div>
@@ -949,8 +950,8 @@ body.tg-tarjeta .tg-cta{display:none !important}
 </div>
 
 <script>
-const state = {"id": "why-we-sleep", "titulo": "Why We Sleep", "autor": "Matthew Walker", "palabra": "El sueño: pilar de la salud", "descripcion": "El sueño es un componente esencial de nuestra salud, no un lujo. La ciencia del sueño revela que su ausencia afecta cada aspecto de nuestro bienestar: desde nuestro sistema inmunológico hasta la regulación de emociones. El sueño no es solo una fase de descanso, es un proceso activo que repara, reorganiza y rejuvenece.", "palabras": ["claridad", "renovación", "vitalidad", "conciencia"], "frases": ["🏛 ¿Cuánto tiempo le dedicas a descansar realmente?", "🕰 Establece una hora fija para dormir y despierta a la misma hora todos los días.", "🌅 Imagina un espacio oscuro y fresco, ideal para dormir, donde la mente se aquieta.", "🚶 El descanso reparador es la clave para un despertar renovado."], "colores": ["#7E85F1", "#E8DE30", "#3213AE", "#53650B"], "textColors": ["#FFFFFF", "#000000", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/why-we-sleep/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🌬 As the day winds down, crafting a calming nighttime routine can soothe both mind and body, paving the way for restorative sleep.", "🕰 What would happen if you prioritized sleep like your life depended on it?", "🌅 Picture your mind cleared and your body energized after a full night’s sleep.", "🏛 Sleep is the silent architect of health, shaping who we become each day."], "palabras_en": ["clarity", "transformation", "well-being", "creativity"], "i18nEn": {"cardTitle": "The Pillar of Sleep", "top": "Sleep is not a luxury; it is an essential pillar of our health. The science of sleep reveals that its absence undermines every facet of our well-being, impacting our immune system and emotional regulation. <span class=\"tg-hl\">Sleep is an active process that repairs, reorganizes, and rejuvenates our minds and bodies.</span>", "sub": "What happens when we ignore our sleep needs?", "bot": "Lack of sleep affects our energy and concentration but also contributes to serious diseases like diabetes and Alzheimer’s. <span class=\"tg-hl\">Implementing practical strategies to enhance sleep quality can be transformative</span>, allowing us to live with greater clarity, creativity, and health."}, "bocadoEcoPool": [{"phrase": "🏛 ¿Cuánto tiempo le dedicas a descansar realmente?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🕰 Establece una hora fija para dormir y despierta a la misma hora todos los días.", "rol": "aterrizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🌅 Imagina un espacio oscuro y fresco, ideal para dormir, donde la mente se aquieta.", "rol": "profundizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🚶 El descanso reparador es la clave para un despertar renovado.", "rol": "resonar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🧭 Cuando nos privamos del sueño, nuestro sistema inmunológico se debilita, dejándonos vulnerables a enfermedades y complicaciones.", "rol": "aterrizar", "animo": 0.2, "origin": "og_phrase_es"}, {"phrase": "🔍 ¿Qué decisiones tomas hoy que impactan tu sueño mañana?", "rol": "abrir", "animo": 0.3, "origin": "og_phrase_es"}, {"phrase": "💠 El sueño REM es donde la creatividad florece y se nutre.", "rol": "profundizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "✨ Cuanto más ignoramos el sueño, más se convierte en un enemigo silencioso que afecta nuestra salud mental y física.", "rol": "resonar", "animo": 0.4, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🌬 As the day winds down, crafting a calming nighttime routine can soothe both mind and body, paving the way for restorative sleep.", "🕰 What would happen if you prioritized sleep like your life depended on it?", "🌅 Picture your mind cleared and your body energized after a full night’s sleep.", "🏛 Sleep is the silent architect of health, shaping who we become each day."], "musica": [{"id": "893959800", "cancion": "around the world", "artista": "m.o.v.e", "album": "頭文字D Final Best Collection", "genero": "J-pop", "dur": 306, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/0e/5d/4f0e5da4-7d3e-f01f-5597-9e9c54f40a1d/mzaf_18190256001125454623.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/around-the-world/893959767?i=893959800&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/6d/f8/986df8c3-3268-992f-c4cc-6cd4db1353fe/ANTCD-12065.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.", "pie_en": "An energetic rhythm that invites reflection on our daily choices.", "frase_eco": "🔍 ¿Qué decisiones tomas hoy que impactan tu sueño mañana?"}, {"id": "1796820322", "cancion": "Love Nat King Cole", "artista": "ELLENAIT & OLEH IVONCHYK", "album": "Timeless Echoes", "genero": "Jazz", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/50/77/f2507743-0505-e499-d667-a2570b1a8012/mzaf_1487158201357997868.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/love-nat-king-cole/1796820319?i=1796820322&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/85/07/d9850710-2553-9f0e-9ad7-948b1131bd97/859791953626_cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía suave que evoca la calidez del amor, ideal para reflexionar sobre el bienestar.", "pie_en": "A soft melody that evokes the warmth of love, ideal for reflecting on well-being.", "frase_eco": ""}], "titulo_en": "Why We Sleep"};
-const TG_COVER_SRC = "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/3000x3000bb.jpg";
+const state = {"id": "why-we-sleep", "titulo": "Why We Sleep", "autor": "Matthew Walker", "palabra": "El sueño: pilar de la salud", "descripcion": "El sueño es un componente esencial de nuestra salud, no un lujo. La ciencia del sueño revela que su ausencia afecta cada aspecto de nuestro bienestar: desde nuestro sistema inmunológico hasta la regulación de emociones. El sueño no es solo una fase de descanso, es un proceso activo que repara, reorganiza y rejuvenece.", "palabras": ["claridad", "renovación", "vitalidad", "conciencia"], "frases": ["🏛 ¿Cuánto tiempo le dedicas a descansar realmente?", "🕰 Establece una hora fija para dormir y despierta a la misma hora todos los días.", "🌅 Imagina un espacio oscuro y fresco, ideal para dormir, donde la mente se aquieta.", "🚶 El descanso reparador es la clave para un despertar renovado."], "colores": ["#7EB5F1", "#30B9E8", "#1334AE", "#0B6365"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/why-we-sleep/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🌬 As the day winds down, crafting a calming nighttime routine can soothe both mind and body, paving the way for restorative sleep.", "🕰 What would happen if you prioritized sleep like your life depended on it?", "🌅 Picture your mind cleared and your body energized after a full night’s sleep.", "🏛 Sleep is the silent architect of health, shaping who we become each day."], "palabras_en": ["clarity", "transformation", "well-being", "creativity"], "i18nEn": {"cardTitle": "The Pillar of Sleep", "top": "Sleep is not a luxury; it is an essential pillar of our health. The science of sleep reveals that its absence undermines every facet of our well-being, impacting our immune system and emotional regulation. <span class=\"tg-hl\">Sleep is an active process that repairs, reorganizes, and rejuvenates our minds and bodies.</span>", "sub": "What happens when we ignore our sleep needs?", "bot": "Lack of sleep affects our energy and concentration but also contributes to serious diseases like diabetes and Alzheimer’s. <span class=\"tg-hl\">Implementing practical strategies to enhance sleep quality can be transformative,</span> allowing us to live with greater clarity, creativity, and health."}, "bocadoEcoPool": [{"phrase": "🏛 ¿Cuánto tiempo le dedicas a descansar realmente?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🕰 Establece una hora fija para dormir y despierta a la misma hora todos los días.", "rol": "aterrizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🌅 Imagina un espacio oscuro y fresco, ideal para dormir, donde la mente se aquieta.", "rol": "profundizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🚶 El descanso reparador es la clave para un despertar renovado.", "rol": "resonar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🧭 Cuando nos privamos del sueño, nuestro sistema inmunológico se debilita, dejándonos vulnerables a enfermedades y complicaciones.", "rol": "aterrizar", "animo": 0.2, "origin": "og_phrase_es"}, {"phrase": "🔍 ¿Qué decisiones tomas hoy que impactan tu sueño mañana?", "rol": "abrir", "animo": 0.3, "origin": "og_phrase_es"}, {"phrase": "💠 El sueño REM es donde la creatividad florece y se nutre.", "rol": "profundizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "✨ Cuanto más ignoramos el sueño, más se convierte en un enemigo silencioso que afecta nuestra salud mental y física.", "rol": "resonar", "animo": 0.4, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🌬 As the day winds down, crafting a calming nighttime routine can soothe both mind and body, paving the way for restorative sleep.", "🕰 What would happen if you prioritized sleep like your life depended on it?", "🌅 Picture your mind cleared and your body energized after a full night’s sleep.", "🏛 Sleep is the silent architect of health, shaping who we become each day."], "musica": [{"id": "893959800", "cancion": "around the world", "artista": "m.o.v.e", "album": "頭文字D Final Best Collection", "genero": "J-pop", "dur": 306, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/0e/5d/4f0e5da4-7d3e-f01f-5597-9e9c54f40a1d/mzaf_18190256001125454623.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/around-the-world/893959767?i=893959800&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/6d/f8/986df8c3-3268-992f-c4cc-6cd4db1353fe/ANTCD-12065.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.", "pie_en": "An energetic rhythm that invites reflection on our daily choices.", "frase_eco": "🔍 ¿Qué decisiones tomas hoy que impactan tu sueño mañana?"}, {"id": "1796820322", "cancion": "Love Nat King Cole", "artista": "ELLENAIT & OLEH IVONCHYK", "album": "Timeless Echoes", "genero": "Jazz", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/50/77/f2507743-0505-e499-d667-a2570b1a8012/mzaf_1487158201357997868.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/love-nat-king-cole/1796820319?i=1796820322&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/85/07/d9850710-2553-9f0e-9ad7-948b1131bd97/859791953626_cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía suave que evoca la calidez del amor, ideal para reflexionar sobre el bienestar.", "pie_en": "A soft melody that evokes the warmth of love, ideal for reflecting on well-being.", "frase_eco": ""}, {"id": "1629189247", "cancion": "Kita Kaira", "artista": "Toumani Diabaté & Ballaké Sissoko", "album": "New Ancient Strings", "genero": "Músicas del mundo", "dur": 543, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/fd/db/ddfddb3a-5330-7283-07cc-f22fff71ccca/mzaf_7840159458344413321.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/kita-kaira/1629188794?i=1629189247&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9e/13/08/9e130864-87c8-bb61-dc09-d01aa2c4eff7/0031257142861.png/600x600bb.jpg", "armonia": 8, "rol": "resonar", "pie": "Dos kores en diálogo, claro y vital; deja un eco luminoso que sube el ánimo sin oscurecer el tema del libro.", "pie_en": "Two koras in dialogue, clear and vital; they leave a bright echo that lifts the mood without darkening the book's theme.", "frase_eco": "✨ Cuanto más ignoramos el sueño, más se convierte en un enemigo silencioso que afecta nuestra salud mental y física."}, {"id": "1629109827", "cancion": "Jarabi", "artista": "Toumani Diabaté", "album": "Kaira", "genero": "Músicas del mundo", "dur": 305, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/ba/7b/7e/ba7b7ebc-8651-4786-9ec5-114cafc6e76c/mzaf_7501954644331996893.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/jarabi/1629109825?i=1629109827&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b4/fc/70/b4fc7007-f541-1a49-8ff5-dbcff4c0b556/0031257133869.png/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Kora luminosa y pulsante, despierta curiosidad como la pregunta del libro sobre decisiones y descanso.", "pie_en": "Bright, pulsing kora that wakes curiosity, like the book's question about decisions and rest.", "frase_eco": "🔍 ¿Qué decisiones tomas hoy que impactan tu sueño mañana?"}, {"id": "1439863255", "cancion": "Kaira", "artista": "Toumani Diabaté, Edgard Scandurra & Arnaldo Antunes", "album": "A Curva da Cintura", "genero": "Músicas del mundo", "dur": 266, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/61/9e/90619e0f-3e66-2b7a-a6f1-80024c799b14/mzaf_16257624097788292229.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/kaira/1439863097?i=1439863255&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/57/d6/69/57d6699c-9a62-a9c5-b50e-abc1b1205d31/8429006298785.jpg/600x600bb.jpg", "armonia": 7, "rol": "aterrizar", "pie": "Kora cálida con voz suave en portugués; acompaña la lectura sin exigir atención y asienta con luz.", "pie_en": "Warm kora with a soft voice in Portuguese; it keeps the reading company without demanding attention and grounds it with light.", "frase_eco": "🧭 Cuando nos privamos del sueño, nuestro sistema inmunológico se debilita, dejándonos vulnerables a enfermedades y complicaciones."}], "titulo_en": "Why We Sleep"};
+const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
    Estados: reposo → (tap = play+abierta) → 4s → sonando colapsado con anillo → 28s despedida → rotación.

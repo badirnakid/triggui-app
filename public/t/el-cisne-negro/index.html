@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>El cisne negro · Triggui</title>
-<meta name="description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo" />
+<meta name="description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo." />
 <link rel="canonical" href="https://app.triggui.com/t/el-cisne-negro/" />
 
 <meta property="og:title" content="incertidumbre · sorpresa · certeza · planes" />
-<meta property="og:description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo" />
+<meta property="og:description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo." />
 <meta property="og:image" content="https://app.triggui.com/t/el-cisne-negro/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="incertidumbre · sorpresa · certeza · planes" />
-<meta name="twitter:description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo" />
+<meta name="twitter:description" content="🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo." />
 <meta name="twitter:image" content="https://app.triggui.com/t/el-cisne-negro/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -759,11 +759,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-cta button{width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,3.5vw,2rem);cursor:pointer;background-size:200% 200%;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1);touch-action:manipulation}
 .tg-cta button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.45)}
 .tg-cta button:active{transform:translateY(0) scale(0.95);transition:transform .1s ease}
-#tgDado{background:linear-gradient(135deg,#0D1C73,#091452);color:#FFFFFF}
-#tgEsp{background:linear-gradient(135deg,#B8A014,#84730e);color:#FFFFFF}
-#tgLupa{background:linear-gradient(135deg,#5847EB,#3f33a9);color:#FFFFFF}
-#tgLibro{background:linear-gradient(135deg,#EAF49A,#a8af6e);color:#000000}
-#tgLike{background:linear-gradient(135deg,#0D1C73,#091452);color:#FFFFFF}
+#tgDado{background:linear-gradient(135deg,#631D1E,#471415);color:#FFFFFF}
+#tgEsp{background:linear-gradient(135deg,#9E2E4E,#712138);color:#FFFFFF}
+#tgLupa{background:linear-gradient(135deg,#D17D61,#965a45);color:#000000}
+#tgLibro{background:linear-gradient(135deg,#E6A8C8,#a57890);color:#FFFFFF}
+#tgLike{background:linear-gradient(135deg,#631D1E,#471415);color:#FFFFFF}
 
 
 #tgModal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);opacity:0;transition:opacity .3s ease}
@@ -819,6 +819,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -844,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#4C64F0;--marker:#4C64F030;--chip-bg:#4C64F014;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#E75558;--accent-tinta:#B44245;--marker:#E7555830;--chip-bg:#E7555814;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
@@ -881,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         <div class="ed-flow" id="editorialFlowTop">
           
           <div class="ed-cover-wrap" id="coverCTA">
-            <img src="https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/bf/05/29/bf052975-7092-ce71-db39-5660f32a0282/9788449328176.jpg/3000x3000bb.jpg" alt="El cisne negro" />
+            <img src="./portada.jpg" alt="El cisne negro" />
             <span class="cover-hint">Toca el libro</span>
           </div>
           <div class="ed-title" id="editorialTitle">Lo que nadie predijo es lo que cambia el mundo</div>
@@ -937,7 +938,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
   </div>
 
   <div class="silence-screen" id="silenceScreen">
-    <img class="sil-cover" id="silCover" src="https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/bf/05/29/bf052975-7092-ce71-db39-5660f32a0282/9788449328176.jpg/3000x3000bb.jpg" alt="El cisne negro" />
+    <img class="sil-cover" id="silCover" src="./portada.jpg" alt="El cisne negro" />
     <div class="sil-title">El cisne negro</div>
     <div class="sil-call">Queremos que te den ganas<br>de abrir un libro.</div>
     <div class="sil-sub">Eso es Triggui.</div>
@@ -949,8 +950,8 @@ body.tg-tarjeta .tg-cta{display:none !important}
 </div>
 
 <script>
-const state = {"id": "el-cisne-negro", "titulo": "El cisne negro", "autor": "Nassim Nicholas Taleb", "palabra": "Lo que nadie predijo es lo que cambia el mundo", "descripcion": "Nos creemos listos porque explicamos lo que ya pasó. Cuando algo grande llega, lo inventamos después: una causa, un plan, una historia que encaja. Pero el mundo no avisa. Lo que mueve la historia casi nunca es lo que vimos venir.", "palabras": ["incertidumbre", "sorpresa", "certeza", "planes"], "frases": ["🗺 ¿Y si lo que más importa es lo que nadie vio venir?", "🌅 Un cisne negro aparece sin aviso y el paisaje ya no es el mismo.", "🌬 La certeza es casi siempre una ilusión de saber disfrazada.", "🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo."], "colores": ["#0D1C73", "#B8A014", "#5847EB", "#EAF49A"], "textColors": ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#000000"], "ogImage": "https://app.triggui.com/t/el-cisne-negro/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/bf/05/29/bf052975-7092-ce71-db39-5660f32a0282/9788449328176.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🕰 Isn't it strange that what matters most is what nobody saw coming?", "🌅 A black swan appears without warning, and the landscape is never the same again.", "🌬 Certainty is almost always an illusion of knowing, dressed up as wisdom.", "🗺 Leave one hour of today's agenda empty and watch what arrives on its own."], "palabras_en": ["uncertainty", "surprise", "certainty", "plans"], "i18nEn": {"cardTitle": "What nobody predicted is what changes the world", "top": "<span class=\"tg-hl\">We feel clever because we explain what already happened.</span> When something big arrives, we invent its cause afterward. A plan, a story that fits. The world gives no warning. What moves history is rarely what we saw coming.", "sub": "How many of your certainties are just late explanations?", "bot": "<span class=\"tg-hl\">Explanations that fit everything make me suspicious.</span> A perfect model for the past is rarely useful for the next surprise. Better to leave room for what we do not know, and to use what arrives without warning."}, "bocadoEcoPool": [{"phrase": "🗺 ¿Y si lo que más importa es lo que nadie vio venir?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🌅 Un cisne negro aparece sin aviso y el paisaje ya no es el mismo.", "rol": "profundizar", "animo": 0.3, "origin": "edition_block_es"}, {"phrase": "🌬 La certeza es casi siempre una ilusión de saber disfrazada.", "rol": "aterrizar", "animo": 0.3, "origin": "edition_block_es"}, {"phrase": "🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo.", "rol": "resonar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌱 La explicación perfecta llega siempre después del hecho.", "rol": "aterrizar", "animo": 0.3, "origin": "og_phrase_es"}, {"phrase": "🔮 Deja hueco en tu día para lo que no planeaste.", "rol": "abrir", "animo": 0.6, "origin": "og_phrase_es"}, {"phrase": "🕊 ¿Cuánto de lo que llamas seguro es solo una historia?", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "📖 Mucho ruido sobre lo previsible; silencio ante lo que sacude.", "rol": "resonar", "animo": 0.5, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🕰 Isn't it strange that what matters most is what nobody saw coming?", "🌅 A black swan appears without warning, and the landscape is never the same again.", "🌬 Certainty is almost always an illusion of knowing, dressed up as wisdom.", "🗺 Leave one hour of today's agenda empty and watch what arrives on its own."], "musica": [{"id": "1440761410", "cancion": "Moten Swing", "artista": "Oscar Peterson Trio", "album": "Night Train", "genero": "Jazz", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/85/53/a38553c2-3ced-a2c7-946f-73de3b66527a/mzaf_8189344392213372756.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/moten-swing/1440761118?i=1440761410&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/c4/fc/abc4fc25-9e4e-810b-d438-45722722c3b5/06UMGIM09109.rgb.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "Swing vivo y ágil que despierta el hueco para lo imprevisto, sin pedir atención.", "pie_en": "Lively, nimble swing that opens room for the unexpected, without asking for attention.", "frase_eco": "🔮 Deja hueco en tu día para lo que no planeaste."}, {"id": "638569669", "cancion": "Desafinado", "artista": "Charlie Byrd & Stan Getz", "album": "La Mejor Experiencia de Jazz Latino", "genero": "Jazz", "dur": 347, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/f7/4f/18/f74f1896-8475-06a2-9b36-af412852f5a7/mzaf_12880964595419625359.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/desafinado/638568916?i=638569669&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/cc/d7/d4/ccd7d4ac-f38e-7322-5ee6-562ef6d9b648/888002138781.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Un bossa nova de improvisación suave: aire ligero para dejar espacio a lo imprevisto.", "pie_en": "A softly improvised bossa nova: light air that leaves room for the unexpected.", "frase_eco": "🔮 Deja hueco en tu día para lo que no planeaste."}, {"id": "1558927274", "cancion": "Georgia on My Mind", "artista": "Chloe x Halle", "album": "Georgia on My Mind - Single", "genero": "R&B/Soul", "dur": 198, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview114/v4/5c/3e/a3/5c3ea319-b004-c16c-6983-cfb0fbba5fb6/mzaf_2164225246757131528.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/georgia-on-my-mind/1558927043?i=1558927274&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/23/ee/f3/23eef39d-f605-8581-1889-af707ddd4943/886449168514.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una versión cálida y moderna de un clásico: sube el ánimo.", "pie_en": "A warm, modern version of a classic: it lifts the mood.", "frase_eco": ""}], "titulo_en": "The Black Swan"};
-const TG_COVER_SRC = "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/bf/05/29/bf052975-7092-ce71-db39-5660f32a0282/9788449328176.jpg/3000x3000bb.jpg";
+const state = {"id": "el-cisne-negro", "titulo": "El cisne negro", "autor": "Nassim Nicholas Taleb", "palabra": "Lo que nadie predijo es lo que cambia el mundo", "descripcion": "Nos creemos listos porque explicamos lo que ya pasó. Cuando algo grande llega, lo inventamos después: una causa, un plan, una historia que encaja. Pero el mundo no avisa. Lo que mueve la historia casi nunca es lo que vimos venir.", "palabras": ["incertidumbre", "sorpresa", "certeza", "planes"], "frases": ["🗺 ¿Y si lo que más importa es lo que nadie vio venir?", "🌅 Un cisne negro aparece sin aviso y el paisaje ya no es el mismo.", "🌬 La certeza es casi siempre una ilusión de saber disfrazada.", "🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo."], "colores": ["#631D1E", "#9E2E4E", "#D17D61", "#E6A8C8"], "textColors": ["#FFFFFF", "#FFFFFF", "#000000", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/el-cisne-negro/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/bf/05/29/bf052975-7092-ce71-db39-5660f32a0282/9788449328176.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🕰 Isn't it strange that what matters most is what nobody saw coming?", "🌅 A black swan appears without warning, and the landscape is never the same again.", "🌬 Certainty is almost always an illusion of knowing, dressed up as wisdom.", "🗺 Leave one hour of today's agenda empty and watch what arrives on its own."], "palabras_en": ["uncertainty", "surprise", "certainty", "plans"], "i18nEn": {"cardTitle": "What nobody predicted is what changes the world", "top": "<span class=\"tg-hl\">We feel clever because we explain what already happened.</span> When something big arrives, we invent its cause afterward. A plan, a story that fits. The world gives no warning. What moves history is rarely what we saw coming.", "sub": "How many of your certainties are just late explanations?", "bot": "<span class=\"tg-hl\">Explanations that fit everything make me suspicious.</span> A perfect model for the past is rarely useful for the next surprise. Better to leave room for what we do not know, and to use what arrives without warning."}, "bocadoEcoPool": [{"phrase": "🗺 ¿Y si lo que más importa es lo que nadie vio venir?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🌅 Un cisne negro aparece sin aviso y el paisaje ya no es el mismo.", "rol": "profundizar", "animo": 0.3, "origin": "edition_block_es"}, {"phrase": "🌬 La certeza es casi siempre una ilusión de saber disfrazada.", "rol": "aterrizar", "animo": 0.3, "origin": "edition_block_es"}, {"phrase": "🌊 Deja un hueco libre en tu agenda de hoy y mira qué llega solo.", "rol": "resonar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌱 La explicación perfecta llega siempre después del hecho.", "rol": "aterrizar", "animo": 0.3, "origin": "og_phrase_es"}, {"phrase": "🔮 Deja hueco en tu día para lo que no planeaste.", "rol": "abrir", "animo": 0.6, "origin": "og_phrase_es"}, {"phrase": "🕊 ¿Cuánto de lo que llamas seguro es solo una historia?", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "📖 Mucho ruido sobre lo previsible; silencio ante lo que sacude.", "rol": "resonar", "animo": 0.5, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🕰 Isn't it strange that what matters most is what nobody saw coming?", "🌅 A black swan appears without warning, and the landscape is never the same again.", "🌬 Certainty is almost always an illusion of knowing, dressed up as wisdom.", "🗺 Leave one hour of today's agenda empty and watch what arrives on its own."], "musica": [{"id": "1440761410", "cancion": "Moten Swing", "artista": "Oscar Peterson Trio", "album": "Night Train", "genero": "Jazz", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/85/53/a38553c2-3ced-a2c7-946f-73de3b66527a/mzaf_8189344392213372756.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/moten-swing/1440761118?i=1440761410&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/c4/fc/abc4fc25-9e4e-810b-d438-45722722c3b5/06UMGIM09109.rgb.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "Swing vivo y ágil que despierta el hueco para lo imprevisto, sin pedir atención.", "pie_en": "Lively, nimble swing that opens room for the unexpected, without asking for attention.", "frase_eco": "🔮 Deja hueco en tu día para lo que no planeaste."}, {"id": "638569669", "cancion": "Desafinado", "artista": "Charlie Byrd & Stan Getz", "album": "La Mejor Experiencia de Jazz Latino", "genero": "Jazz", "dur": 347, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/f7/4f/18/f74f1896-8475-06a2-9b36-af412852f5a7/mzaf_12880964595419625359.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/desafinado/638568916?i=638569669&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/cc/d7/d4/ccd7d4ac-f38e-7322-5ee6-562ef6d9b648/888002138781.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Un bossa nova de improvisación suave: aire ligero para dejar espacio a lo imprevisto.", "pie_en": "A softly improvised bossa nova: light air that leaves room for the unexpected.", "frase_eco": "🔮 Deja hueco en tu día para lo que no planeaste."}, {"id": "1558927274", "cancion": "Georgia on My Mind", "artista": "Chloe x Halle", "album": "Georgia on My Mind - Single", "genero": "R&B/Soul", "dur": 198, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview114/v4/5c/3e/a3/5c3ea319-b004-c16c-6983-cfb0fbba5fb6/mzaf_2164225246757131528.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/georgia-on-my-mind/1558927043?i=1558927274&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/23/ee/f3/23eef39d-f605-8581-1889-af707ddd4943/886449168514.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una versión cálida y moderna de un clásico: sube el ánimo.", "pie_en": "A warm, modern version of a classic: it lifts the mood.", "frase_eco": ""}], "titulo_en": "The Black Swan"};
+const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
    Estados: reposo → (tap = play+abierta) → 4s → sonando colapsado con anillo → 28s despedida → rotación.

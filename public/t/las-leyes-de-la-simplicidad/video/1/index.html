@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
 <meta property="og:title" content="Camino a la simplicidad — designaholic ep:86 —  The Laws of Simplicity">
-<meta property="og:description" content="designaholic · 18 min · El video de esta edición, dentro de Triggui">
+<meta property="og:description" content="Una conversación sobre cómo aplicar las leyes de la simplicidad en el diseño y la vida diaria.">
 <meta property="og:image" content="https://app.triggui.com/t/las-leyes-de-la-simplicidad/video_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/las-leyes-de-la-simplicidad/video_og_1.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#F17EE8}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#F17EE8}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -52,8 +52,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   <div class="fac" id="fac">
     <iframe id="yt" src="https://www.youtube-nocookie.com/embed/q1Er5U1r4yw?playsinline=1&rel=0&modestbranding=1&enablejsapi=1" title="Camino a la simplicidad — designaholic ep:86 —  The Laws of Simplicity" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
-  <div class="dots" id="dots" aria-label="Otros videos de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎬 El video de la edición · 18 min</div>
+  <div class="dots" id="dots" aria-label="Otros videos de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎬 Su video · 18 min</div>
   <h1 class="tit">Camino a la simplicidad — designaholic ep:86 —  The Laws of Simplicity</h1>
   <p class="sub">designaholic</p>
   <div class="hint" id="hint">Toca ▶ para verlo aquí mismo</div>
@@ -61,7 +61,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué este video</div>
     <p id="pie">Una conversación sobre cómo aplicar las leyes de la simplicidad en el diseño y la vida diaria.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/las-leyes-de-la-simplicidad/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/las-leyes-de-la-simplicidad/?w=s">Abrir el libro →</a>
       <a class='pill g' id='pieza' href='https://app.triggui.com/t/las-leyes-de-la-simplicidad/pieza/?w=s'>🎧 Su melodía</a>
     </div>
   </div>
@@ -71,11 +71,11 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
   var $=function(i){return document.getElementById(i);};
-  if(en){document.documentElement.lang='en';$('kicker').textContent='🎬 The edition\'s video'+" · 18 min";$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent="A conversation about how to apply the laws of simplicity in design and daily life.";$('abrir').textContent='Open the edition →';$('abrir').href="https://app.triggui.com/t/las-leyes-de-la-simplicidad/en/?w=s";if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent="The Laws of Simplicity";$('hudSem').textContent='EDITION · #'+"93";}
+  if(en){document.documentElement.lang='en';$('kicker').textContent='🎬 Its video'+" · 18 min";$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent="A conversation about how to apply the laws of simplicity in design and daily life.";$('abrir').textContent='Open the book →';$('abrir').href="https://app.triggui.com/t/las-leyes-de-la-simplicidad/en/?w=s";if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent="The Laws of Simplicity";$('hudSem').textContent='EDITION · #'+"93";}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */
   var FIJA=1,V=[{"id": "g8HFgyPKR8s", "titulo": "Espora Digital - Episodio 01 - Simplicidad", "canal": "Espora Digital Mexico", "dur": 2038, "pie": "Un análisis profundo de las leyes de la simplicidad que invita a reflexionar sobre su aplicación.", "pie_en": "A deep analysis of the laws of simplicity that invites reflection on their application."}, {"id": "q1Er5U1r4yw", "titulo": "Camino a la simplicidad — designaholic ep:86 —  The Laws of Simplicity", "canal": "designaholic", "dur": 1061, "pie": "Una conversación sobre cómo aplicar las leyes de la simplicidad en el diseño y la vida diaria.", "pie_en": "A conversation about how to apply the laws of simplicity in design and daily life."}, {"id": "BkOlrKqLwMg", "titulo": "V. Completa. Tecnología y diseño para un futuro humanista. John Maeda, diseñador y educado", "canal": "AprendemosJuntos", "dur": 1796, "pie": "Maeda comparte su visión sobre la intersección entre tecnología y diseño, tocando la simplicidad.", "pie_en": "Maeda shares his vision on the intersection of technology and design, touching on simplicity."}],vi=FIJA;try{var qv=parseInt(new URLSearchParams(location.search).get('v')||'',10);var vk='tg_rot_v_'+"las-leyes-de-la-simplicidad";if(!isNaN(qv)&&qv>=0&&qv<V.length){vi=qv;}else if(FIJA>0){vi=FIJA;}else{var pv=parseInt(localStorage.getItem(vk)||'-1',10);vi=((isNaN(pv)?-1:pv)+1)%V.length;}localStorage.setItem(vk,String(vi));}catch(e){vi=FIJA;}
   var vcur=V[vi]||V[0];
-  function pintaV(){var m=vcur.dur?Math.round(vcur.dur/60)+' min':'';$('kicker').textContent=(en?'🎬 The edition’s video':'🎬 El video de la edición')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
+  function pintaV(){var m=vcur.dur?Math.round(vcur.dur/60)+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
     var f=$('yt');var src='https://www.youtube-nocookie.com/embed/'+vcur.id+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1';if(f.getAttribute('src')!==src){f.setAttribute('src',src);f.setAttribute('title',vcur.titulo);}
     var d=$('dots');d.innerHTML='';V.forEach(function(x,i){var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{localStorage.setItem('tg_rot_v_'+"las-leyes-de-la-simplicidad",String(vi));}catch(e){}pintaV();engancha();});d.appendChild(b);});}
   var visto=false;

@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"poder");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Orchestral Suite No. 3 in D Major, BWV 1068: II. Air — Joshua Bell &amp; Academy of St Martin in the Fields · 30 segundos · Triggui</title>
+<title>Orchestral Suite No. 3 in D Major, BWV 1068: II. Air, de Joshua Bell &amp; Academy of St Martin in the Fields · Triggui</title>
 <meta name="description" content="Una pieza clásica que aporta serenidad.">
 <link rel="canonical" href="https://app.triggui.com/t/poder/pieza/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Orchestral Suite No. 3 in D Major, BWV 1068: II. Air — Joshua Bell &amp; Academy of St Martin in the Fields">
+<meta property="og:title" content="Orchestral Suite No. 3 in D Major, BWV 1068: II. Air, de Joshua Bell &amp; Academy of St Martin in the Fields">
 <meta property="og:description" content="Una pieza clásica que aporta serenidad.">
 <meta property="og:image" content="https://app.triggui.com/t/poder/pieza_og.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/poder/pieza_og.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#F1BE7E}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#F1BE7E}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Orchestral Suite No. 3 in D Major, BWV 1068: II. Air</h1>
   <p class="sub">Joshua Bell &amp; Academy of St Martin in the Fields</p>
   <div class="hint" id="hint"></div>
@@ -76,7 +76,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Una pieza clásica que aporta serenidad.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/poder/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/poder/?w=s">Abrir el libro →</a>
       <a class='pill g' id='video' href='https://app.triggui.com/t/poder/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/orchestral-suite-no-3-in-d-major-bwv-1068-ii-air/911848633?i=911848760&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=0,C=[{"cancion": "Orchestral Suite No. 3 in D Major, BWV 1068: II. Air", "artista": "Joshua Bell & Academy of St Martin in the Fields", "pie": "Una pieza clásica que aporta serenidad.", "pie_en": "A classical piece that brings serenity.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/5e/b2/57/5eb257cc-b4db-6741-101e-47b5b0b61d8a/mzaf_10340641162223779498.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/73/6c/9f/736c9f79-5bac-95ba-e47e-76c1eccdc148/886444645034.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/orchestral-suite-no-3-in-d-major-bwv-1068-ii-air/911848633?i=911848760&uo=4"}, {"cancion": "Morning Mood", "artista": "Jørn Skauge", "pie": "Una melodía clásica que evoca un nuevo día.", "pie_en": "A classical melody that evokes a new day.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/27/24/19/272419dd-b16c-db2e-a9bd-3e32b4b05fae/mzaf_16680147696504393300.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/83/e1/7b/83e17b00-2294-e083-1d80-90df90dab52f/cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/us/album/morning-mood/1246833863?i=1246833866&uo=4"}, {"cancion": "Suite No.3 in D Major (1986 Remastered Version): Air from Suite No.3 in D 'Air on the G st", "artista": "Academy of St Martin in the Fields & Sir Neville Marriner", "pie": "Música clásica que relaja.", "pie_en": "Classical music that relaxes.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/1b/76/90/1b7690fb-142f-eb0e-9d58-288c428b32d7/mzaf_3723480400864073218.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/b5/6d/cc/b56dccce-a259-148c-df38-89f284c49351/724358699852.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/suite-no-3-in-d-major-1986-remastered-version-air-from/696373439?i=696374839&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"poder";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/poder/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="The Power of Now";$('hudSem').textContent=T.ed+"75";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"poder",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

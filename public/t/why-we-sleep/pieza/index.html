@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"why-we-sleep");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>around the world — m.o.v.e · 30 segundos · Triggui</title>
+<title>around the world, de m.o.v.e · Triggui</title>
 <meta name="description" content="Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.">
 <link rel="canonical" href="https://app.triggui.com/t/why-we-sleep/pieza/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="around the world — m.o.v.e">
+<meta property="og:title" content="around the world, de m.o.v.e">
 <meta property="og:description" content="Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.">
 <meta property="og:image" content="https://app.triggui.com/t/why-we-sleep/pieza_og.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/why-we-sleep/pieza_og.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#7E85F1}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#7EB5F1}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">around the world</h1>
   <p class="sub">m.o.v.e</p>
   <div class="hint" id="hint"></div>
@@ -76,8 +76,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/why-we-sleep/?w=s">Ver la edición →</a>
-      
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/why-we-sleep/?w=s">Abrir el libro →</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/why-we-sleep/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/around-the-world/893959767?i=893959800&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
-  var FIJA=0,C=[{"cancion": "around the world", "artista": "m.o.v.e", "pie": "Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.", "pie_en": "An energetic rhythm that invites reflection on our daily choices.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/0e/5d/4f0e5da4-7d3e-f01f-5597-9e9c54f40a1d/mzaf_18190256001125454623.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/6d/f8/986df8c3-3268-992f-c4cc-6cd4db1353fe/ANTCD-12065.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/around-the-world/893959767?i=893959800&uo=4"}, {"cancion": "Love Nat King Cole", "artista": "ELLENAIT & OLEH IVONCHYK", "pie": "Una melodía suave que evoca la calidez del amor, ideal para reflexionar sobre el bienestar.", "pie_en": "A soft melody that evokes the warmth of love, ideal for reflecting on well-being.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/50/77/f2507743-0505-e499-d667-a2570b1a8012/mzaf_1487158201357997868.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/85/07/d9850710-2553-9f0e-9ad7-948b1131bd97/859791953626_cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/love-nat-king-cole/1796820319?i=1796820322&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"why-we-sleep";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
+  var FIJA=0,C=[{"cancion": "around the world", "artista": "m.o.v.e", "pie": "Un ritmo energético que invita a la reflexión sobre nuestras elecciones diarias.", "pie_en": "An energetic rhythm that invites reflection on our daily choices.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/0e/5d/4f0e5da4-7d3e-f01f-5597-9e9c54f40a1d/mzaf_18190256001125454623.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/6d/f8/986df8c3-3268-992f-c4cc-6cd4db1353fe/ANTCD-12065.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/around-the-world/893959767?i=893959800&uo=4"}, {"cancion": "Love Nat King Cole", "artista": "ELLENAIT & OLEH IVONCHYK", "pie": "Una melodía suave que evoca la calidez del amor, ideal para reflexionar sobre el bienestar.", "pie_en": "A soft melody that evokes the warmth of love, ideal for reflecting on well-being.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/50/77/f2507743-0505-e499-d667-a2570b1a8012/mzaf_1487158201357997868.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/85/07/d9850710-2553-9f0e-9ad7-948b1131bd97/859791953626_cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/love-nat-king-cole/1796820319?i=1796820322&uo=4"}, {"cancion": "Kita Kaira", "artista": "Toumani Diabaté & Ballaké Sissoko", "pie": "Dos kores en diálogo, claro y vital; deja un eco luminoso que sube el ánimo sin oscurecer el tema del libro.", "pie_en": "Two koras in dialogue, clear and vital; they leave a bright echo that lifts the mood without darkening the book's theme.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/fd/db/ddfddb3a-5330-7283-07cc-f22fff71ccca/mzaf_7840159458344413321.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9e/13/08/9e130864-87c8-bb61-dc09-d01aa2c4eff7/0031257142861.png/600x600bb.jpg", "link": "https://music.apple.com/mx/album/kita-kaira/1629188794?i=1629189247&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"why-we-sleep";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/why-we-sleep/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Why We Sleep";$('hudSem').textContent=T.ed+"107";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"why-we-sleep",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Cuentos de la selva · Triggui</title>
-<meta name="description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve" />
+<meta name="description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve." />
 <link rel="canonical" href="https://app.triggui.com/kids/t/cuentos-de-la-selva/" />
 
 <meta property="og:title" content="miedo · cuidado · compañía · paciencia" />
-<meta property="og:description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve" />
+<meta property="og:description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve." />
 <meta property="og:image" content="https://app.triggui.com/kids/t/cuentos-de-la-selva/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="miedo · cuidado · compañía · paciencia" />
-<meta name="twitter:description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve" />
+<meta name="twitter:description" content="🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve." />
 <meta name="twitter:image" content="https://app.triggui.com/kids/t/cuentos-de-la-selva/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -759,11 +759,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-cta button{width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,3.5vw,2rem);cursor:pointer;background-size:200% 200%;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1);touch-action:manipulation}
 .tg-cta button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.45)}
 .tg-cta button:active{transform:translateY(0) scale(0.95);transition:transform .1s ease}
-#tgDado{background:linear-gradient(135deg,#DFCD90,#a09367);color:#000000}
-#tgEsp{background:linear-gradient(135deg,#C8CB4D,#909237);color:#000000}
-#tgLupa{background:linear-gradient(135deg,#5E962C,#436c1f);color:#FFFFFF}
-#tgLibro{background:linear-gradient(135deg,#275719,#1c3e12);color:#FFFFFF}
-#tgLike{background:linear-gradient(135deg,#DFCD90,#a09367);color:#000000}
+#tgDado{background:linear-gradient(135deg,#A2A6CD,#747793);color:#000000}
+#tgEsp{background:linear-gradient(135deg,#6A82AF,#4c5d7e);color:#FFFFFF}
+#tgLupa{background:linear-gradient(135deg,#4F447E,#38305a);color:#FFFFFF}
+#tgLibro{background:linear-gradient(135deg,#273B49,#1c2a34);color:#FFFFFF}
+#tgLike{background:linear-gradient(135deg,#A2A6CD,#747793);color:#000000}
 
 
 #tgModal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);opacity:0;transition:opacity .3s ease}
@@ -819,6 +819,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -844,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#A4D61F;--marker:#A4D61F30;--chip-bg:#A4D61F14;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#3D47B8;--accent-tinta:#3D47B8;--marker:#3D47B830;--chip-bg:#3D47B814;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
@@ -881,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         <div class="ed-flow" id="editorialFlowTop">
           
           <div class="ed-cover-wrap" id="coverCTA">
-            <img src="https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/d5/8f/c5/d58fc568-8a8a-a91f-ac7a-9f911e92837e/Cultura0334A.jpg/3000x3000bb.jpg" alt="Cuentos de la selva" />
+            <img src="./portada.jpg" alt="Cuentos de la selva" />
             <span class="cover-hint">Toca el libro</span>
           </div>
           <div class="ed-title" id="editorialTitle">Lo que enseña el monte a los pequeños</div>
@@ -937,7 +938,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
   </div>
 
   <div class="silence-screen" id="silenceScreen">
-    <img class="sil-cover" id="silCover" src="https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/d5/8f/c5/d58fc568-8a8a-a91f-ac7a-9f911e92837e/Cultura0334A.jpg/3000x3000bb.jpg" alt="Cuentos de la selva" />
+    <img class="sil-cover" id="silCover" src="./portada.jpg" alt="Cuentos de la selva" />
     <div class="sil-title">Cuentos de la selva</div>
     <div class="sil-call">Queremos que te den ganas<br>de abrir un libro.</div>
     <div class="sil-sub">Eso es Triggui.</div>
@@ -949,8 +950,8 @@ body.tg-tarjeta .tg-cta{display:none !important}
 </div>
 
 <script>
-const state = {"id": "cuentos-de-la-selva", "titulo": "Cuentos de la selva", "autor": "Horacio Quiroga", "palabra": "Lo que enseña el monte a los pequeños", "descripcion": "La selva no perdona los descuidos. Los cachorros lo saben desde que abren los ojos. Cada ruido tiene dueño, y cada sombra, un hambre. Quien aprende a escuchar antes de correr llega a viejo. El yacaré vigila el río, y el río no avisa.", "palabras": ["miedo", "cuidado", "compañía", "paciencia"], "frases": ["🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve.", "🎧 Cierra los ojos un rato. Escucha el monte: algo cruje, algo respira.", "🕰 ¿Quién te enseñó a esperar antes de dar el primer paso?", "🌌 Lo que no se puede dominar se aprende a mirar. Es la manera de no perderlo."], "colores": ["#DFCD90", "#C8CB4D", "#5E962C", "#275719"], "textColors": ["#000000", "#000000", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/cuentos-de-la-selva/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/d5/8f/c5/d58fc568-8a8a-a91f-ac7a-9f911e92837e/Cultura0334A.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🌅 The caiman opens one eye in the still water. It looks, and it does not move.", "🎧 Close your eyes for a moment. Listen to the jungle: something cracks, something breathes.", "🌊 Who taught you to wait before taking the first step?", "🌓 What you cannot control, you learn to watch. That is how you keep it."], "palabras_en": ["fear", "caution", "company", "patience"], "i18nEn": {"cardTitle": "What the jungle teaches its young", "top": "The jungle does not forgive carelessness. The young ones know this from the day they open their eyes. Every noise has an owner, and every shadow has a hunger. <span class=\"tg-hl\">Whoever learns to listen before running grows old.</span> The caiman watches the river, and the river never warns you.", "sub": "What does the smallest one do when the whole jungle is watching?", "bot": "It walks slowly, presses its belly to the ground, and waits. Friends of other species warn each other with a low whistle, and that help is worth more than a claw. <span class=\"tg-hl\">Open the book at any page, now.</span>"}, "bocadoEcoPool": [{"phrase": "🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🎧 Cierra los ojos un rato. Escucha el monte: algo cruje, algo respira.", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🕰 ¿Quién te enseñó a esperar antes de dar el primer paso?", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌌 Lo que no se puede dominar se aprende a mirar. Es la manera de no perderlo.", "rol": "resonar", "animo": 0.7, "origin": "edition_block_es"}, {"phrase": "🌱 El monte enseña bajito a quien sabe oír.", "rol": "abrir", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🔮 Pega la panza al suelo. Escucha antes de correr.", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "🕊 ¿Cuántos peligros se evitan con solo esperar?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "📖 Poca garra, buen oído: así se llega a viejo.", "rol": "resonar", "animo": 0.6, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🌅 The caiman opens one eye in the still water. It looks, and it does not move.", "🎧 Close your eyes for a moment. Listen to the jungle: something cracks, something breathes.", "🌊 Who taught you to wait before taking the first step?", "🌓 What you cannot control, you learn to watch. That is how you keep it."], "musica": [{"id": "632453125", "cancion": "Busca Lo Mas Vital (De \"El Libro de la Selva\")", "artista": "Grupo Musical Ginesitos", "album": "Canciones Infantiles \"El Cine de los Niños\"", "genero": "Música para niños", "dur": 264, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/82/c4/4e/82c44eca-2497-e05d-bcbf-ebdc342fa83d/mzaf_17570868116324840640.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/busca-lo-mas-vital-de-el-libro-de-la-selva/632452025?i=632453125&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/2c/bb/df/2cbbdf3e-0236-6a51-b357-c3a549489dc4/887845977748.jpg/600x600bb.jpg", "canon": true, "armonia": 8, "rol": "abrir", "pie": "La canción del libro de la selva que busca lo vital: los cachorros alegres, el espíritu de la historia de Kipling en tono de juego.", "pie_en": "The Jungle Book song about the bare necessities: cheerful cubs, the spirit of Kipling's story in a playful key.", "frase_eco": "El monte enseña bajito a quien sabe oír."}, {"id": "337926171", "cancion": "En La Cueva Del Rey De La Montaña (Allá Marcia E Molto Marcato)", "artista": "Royal Danish Symphony Orchestra & Menudt Nortram", "album": "Grieg: Peer Gynt Suites nº1 y nº2", "genero": "Clásica", "dur": 161, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/00/5e/6c/005e6c5f-307b-7e25-69ff-8a6264efd4d0/mzaf_17610535271956024868.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/en-la-cueva-del-rey-de-la-monta%C3%B1a-all%C3%A1-marcia-e-molto-marcato/337926050?i=337926171&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Marcha de Grieg, bonita y misteriosa; sirve al pulso de la selva.", "pie_en": "A march by Grieg, lovely and mysterious; it serves the pulse of the jungle.", "frase_eco": ""}, {"id": "1462174099", "cancion": "Guillermo Tell: Obertura", "artista": "Orquesta Sinfónica Chamartín & Cesar Belda", "album": "Varios Compositores: Disco XXV Aniversario (Vol.2)", "genero": "Clásica", "dur": 227, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/a6/fa/46a6fa95-098e-6eda-5e2e-c7f4aedf8caf/mzaf_5739453178550291866.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/guillermo-tell-obertura/1462174079?i=1462174099&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/2b/44/732b44da-910c-7c15-04de-492d269d14e0/8429006370986.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Obertura de Rossini, la paleta de la caricatura: brío y travesura que despiertan al niño sin aturdir al adulto.", "pie_en": "A Rossini overture, the cartoon palette: verve and mischief that wake the child without overwhelming the adult.", "frase_eco": ""}], "titulo_en": "Cuentos de la selva"};
-const TG_COVER_SRC = "https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/d5/8f/c5/d58fc568-8a8a-a91f-ac7a-9f911e92837e/Cultura0334A.jpg/3000x3000bb.jpg";
+const state = {"id": "cuentos-de-la-selva", "titulo": "Cuentos de la selva", "autor": "Horacio Quiroga", "palabra": "Lo que enseña el monte a los pequeños", "descripcion": "La selva no perdona los descuidos. Los cachorros lo saben desde que abren los ojos. Cada ruido tiene dueño, y cada sombra, un hambre. Quien aprende a escuchar antes de correr llega a viejo. El yacaré vigila el río, y el río no avisa.", "palabras": ["miedo", "cuidado", "compañía", "paciencia"], "frases": ["🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve.", "🎧 Cierra los ojos un rato. Escucha el monte: algo cruje, algo respira.", "🕰 ¿Quién te enseñó a esperar antes de dar el primer paso?", "🌌 Lo que no se puede dominar se aprende a mirar. Es la manera de no perderlo."], "colores": ["#A2A6CD", "#6A82AF", "#4F447E", "#273B49"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/cuentos-de-la-selva/og.jpg", "portada": "https://books.google.com/books/content?id=d9DiCgAAQBAJ&printsec=frontcover&img=1&zoom=0&source=gbs_api&fife=w1200", "tagline": "", "frases_en": ["🌅 The caiman opens one eye in the still water. It looks, and it does not move.", "🎧 Close your eyes for a moment. Listen to the jungle: something cracks, something breathes.", "🌊 Who taught you to wait before taking the first step?", "🌓 What you cannot control, you learn to watch. That is how you keep it."], "palabras_en": ["fear", "caution", "company", "patience"], "i18nEn": {"cardTitle": "What the jungle teaches its young", "top": "The jungle does not forgive carelessness. The young ones know this from the day they open their eyes. Every noise has an owner, and every shadow has a hunger. <span class=\"tg-hl\">Whoever learns to listen before running grows old.</span> The caiman watches the river, and the river never warns you.", "sub": "What does the smallest one do when the whole jungle is watching?", "bot": "It walks slowly, presses its belly to the ground, and waits. Friends of other species warn each other with a low whistle, and that help is worth more than a claw. <span class=\"tg-hl\">Open the book at any page, now.</span>"}, "bocadoEcoPool": [{"phrase": "🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🎧 Cierra los ojos un rato. Escucha el monte: algo cruje, algo respira.", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🕰 ¿Quién te enseñó a esperar antes de dar el primer paso?", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌌 Lo que no se puede dominar se aprende a mirar. Es la manera de no perderlo.", "rol": "resonar", "animo": 0.7, "origin": "edition_block_es"}, {"phrase": "🌱 El monte enseña bajito a quien sabe oír.", "rol": "abrir", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🔮 Pega la panza al suelo. Escucha antes de correr.", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "🕊 ¿Cuántos peligros se evitan con solo esperar?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "📖 Poca garra, buen oído: así se llega a viejo.", "rol": "resonar", "animo": 0.6, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🌅 The caiman opens one eye in the still water. It looks, and it does not move.", "🎧 Close your eyes for a moment. Listen to the jungle: something cracks, something breathes.", "🌊 Who taught you to wait before taking the first step?", "🌓 What you cannot control, you learn to watch. That is how you keep it."], "musica": [{"id": "632453125", "cancion": "Busca Lo Mas Vital (De \"El Libro de la Selva\")", "artista": "Grupo Musical Ginesitos", "album": "Canciones Infantiles \"El Cine de los Niños\"", "genero": "Música para niños", "dur": 264, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/82/c4/4e/82c44eca-2497-e05d-bcbf-ebdc342fa83d/mzaf_17570868116324840640.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/busca-lo-mas-vital-de-el-libro-de-la-selva/632452025?i=632453125&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/2c/bb/df/2cbbdf3e-0236-6a51-b357-c3a549489dc4/887845977748.jpg/600x600bb.jpg", "canon": true, "armonia": 8, "rol": "abrir", "pie": "La canción del libro de la selva que busca lo vital: los cachorros alegres, el espíritu de la historia de Kipling en tono de juego.", "pie_en": "The Jungle Book song about the bare necessities: cheerful cubs, the spirit of Kipling's story in a playful key.", "frase_eco": "El monte enseña bajito a quien sabe oír."}, {"id": "337926171", "cancion": "En La Cueva Del Rey De La Montaña (Allá Marcia E Molto Marcato)", "artista": "Royal Danish Symphony Orchestra & Menudt Nortram", "album": "Grieg: Peer Gynt Suites nº1 y nº2", "genero": "Clásica", "dur": 161, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/00/5e/6c/005e6c5f-307b-7e25-69ff-8a6264efd4d0/mzaf_17610535271956024868.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/en-la-cueva-del-rey-de-la-monta%C3%B1a-all%C3%A1-marcia-e-molto-marcato/337926050?i=337926171&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Marcha de Grieg, bonita y misteriosa; sirve al pulso de la selva.", "pie_en": "A march by Grieg, lovely and mysterious; it serves the pulse of the jungle.", "frase_eco": ""}, {"id": "1462174099", "cancion": "Guillermo Tell: Obertura", "artista": "Orquesta Sinfónica Chamartín & Cesar Belda", "album": "Varios Compositores: Disco XXV Aniversario (Vol.2)", "genero": "Clásica", "dur": 227, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/a6/fa/46a6fa95-098e-6eda-5e2e-c7f4aedf8caf/mzaf_5739453178550291866.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/guillermo-tell-obertura/1462174079?i=1462174099&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/2b/44/732b44da-910c-7c15-04de-492d269d14e0/8429006370986.jpg/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Obertura de Rossini, la paleta de la caricatura: brío y travesura que despiertan al niño sin aturdir al adulto.", "pie_en": "A Rossini overture, the cartoon palette: verve and mischief that wake the child without overwhelming the adult.", "frase_eco": ""}], "titulo_en": "Cuentos de la selva"};
+const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
    Estados: reposo → (tap = play+abierta) → 4s → sonando colapsado con anillo → 28s despedida → rotación.

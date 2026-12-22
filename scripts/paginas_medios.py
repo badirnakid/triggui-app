@@ -44,7 +44,7 @@ def legible(hexa, fondo="#0B0F1A", minimo=4.5):
 def _base_css(acc):
     acc = legible(acc)
     return f"""
-:root{{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:{_E(acc)}}}
+:root{{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:{_E(acc)}}}
 *{{box-sizing:border-box}}html,body{{margin:0;min-height:100%;background:var(--bg)}}
 body{{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}}
 .hud{{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}}.hud img{{height:16px;display:block;opacity:.95}}
@@ -98,12 +98,12 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
 {_expansor(slug)}
 {_ga()}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{_E(cancion)} — {_E(artista)} · 30 segundos · Triggui</title>
+<title>{_E(cancion)}, de {_E(artista)} · Triggui</title>
 <meta name="description" content="{_E(pie)}">
 <link rel="canonical" href="{propia}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="{_E(cancion)} — {_E(artista)}">
+<meta property="og:title" content="{_E(cancion)}, de {_E(artista)}">
 <meta property="og:description" content="{_E(pie)}">
 <meta property="og:image" content="{ruta}/{og_nombre}">
 <meta property="og:image:secure_url" content="{ruta}/{og_nombre}">
@@ -142,8 +142,8 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">{_E(cancion)}</h1>
   <p class="sub">{_E(artista)}</p>
   <div class="hint" id="hint"></div>
@@ -151,7 +151,7 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">{_E(pie)}</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="{ruta}/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el libro →</a>
       {"<a class='pill g' id='video' href='" + ruta + "/video/?w=s'>🎬 Su video</a>" if hay_video else ""}
       <a class="badge" id="badge" href="{_E(c.get('link', ''))}" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
@@ -161,13 +161,13 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
 <script>
 (function(){{
   var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return ((navigator.language||'es').slice(0,2)==='en');}})();
-  var T=en?{{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}}:{{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'}};
+  var T=en?{{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}}:{{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'}};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA={_J(i)},C={_J(CANDS)},idx=FIJA;try{{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+{_J(slug)};if(!isNaN(qm)&&qm>=0&&qm<C.length){{idx=qm;}}else if(FIJA>0){{idx=FIJA;}}else{{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}}localStorage.setItem(kk,String(idx));}}catch(e){{idx=FIJA;}}
   var $=function(i){{return document.getElementById(i);}};
   if(en){{document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href={_J(ruta + "/en/?w=s")};if($('video')){{$('video').textContent=T.vd;}}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent=T.ed+" + _J(str(numero)) + ";") if numero else ""}}}
   var cur=C[idx]||C[0];
-  function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){{var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){{ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{{localStorage.setItem('tg_rot_p_'+{_J(slug)},String(idx));}}catch(e){{}}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);}});d.appendChild(b);}});}}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();
@@ -226,7 +226,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
     pie = v.get("pie") or ""; pie_en = v.get("pie_en") or pie
     mins = f"{round(dur / 60)} min" if dur else ""
     hay_pieza = bool((libro.get("_musica") or {}).get("candidatos"))
-    desc = (f"{canal} · {mins} · " if canal or mins else "") + "El video de esta edición, dentro de Triggui"
+    desc = pie or " · ".join(x for x in (canal, mins) if x) or "Su video, dentro de Triggui"
     page = f"""<!doctype html>
 <html lang="es">
 <head>
@@ -263,8 +263,8 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
   <div class="fac" id="fac">
     <iframe id="yt" src="https://www.youtube-nocookie.com/embed/{_E(vid)}?playsinline=1&rel=0&modestbranding=1&enablejsapi=1" title="{_E(vtit)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
-  <div class="dots" id="dots" aria-label="Otros videos de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎬 El video de la edición{(" · " + mins) if mins else ""}</div>
+  <div class="dots" id="dots" aria-label="Otros videos de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎬 Su video{(" · " + mins) if mins else ""}</div>
   <h1 class="tit">{_E(vtit)}</h1>
   <p class="sub">{_E(canal)}</p>
   <div class="hint" id="hint">Toca ▶ para verlo aquí mismo</div>
@@ -272,7 +272,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
     <div class="sem" id="porque">Por qué este video</div>
     <p id="pie">{_E(pie)}</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="{ruta}/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el libro →</a>
       {"<a class='pill g' id='pieza' href='" + ruta + "/pieza/?w=s'>🎧 Su melodía</a>" if hay_pieza else ""}
     </div>
   </div>
@@ -282,11 +282,11 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
 (function(){{
   var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return ((navigator.language||'es').slice(0,2)==='en');}})();
   var $=function(i){{return document.getElementById(i);}};
-  if(en){{document.documentElement.lang='en';$('kicker').textContent='🎬 The edition\\'s video'+{_J((" · " + mins) if mins else "")};$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent={_J(pie_en)};$('abrir').textContent='Open the edition →';$('abrir').href={_J(ruta + "/en/?w=s")};if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent='EDITION · #'+" + _J(str(numero)) + ";") if numero else ""}}}
+  if(en){{document.documentElement.lang='en';$('kicker').textContent='🎬 Its video'+{_J((" · " + mins) if mins else "")};$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent={_J(pie_en)};$('abrir').textContent='Open the book →';$('abrir').href={_J(ruta + "/en/?w=s")};if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent='EDITION · #'+" + _J(str(numero)) + ";") if numero else ""}}}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */
   var FIJA={_J(i)},V={_J(VCANDS)},vi=FIJA;try{{var qv=parseInt(new URLSearchParams(location.search).get('v')||'',10);var vk='tg_rot_v_'+{_J(slug)};if(!isNaN(qv)&&qv>=0&&qv<V.length){{vi=qv;}}else if(FIJA>0){{vi=FIJA;}}else{{var pv=parseInt(localStorage.getItem(vk)||'-1',10);vi=((isNaN(pv)?-1:pv)+1)%V.length;}}localStorage.setItem(vk,String(vi));}}catch(e){{vi=FIJA;}}
   var vcur=V[vi]||V[0];
-  function pintaV(){{var m=vcur.dur?Math.round(vcur.dur/60)+' min':'';$('kicker').textContent=(en?'🎬 The edition’s video':'🎬 El video de la edición')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
+  function pintaV(){{var m=vcur.dur?Math.round(vcur.dur/60)+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
     var f=$('yt');var src='https://www.youtube-nocookie.com/embed/'+vcur.id+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1';if(f.getAttribute('src')!==src){{f.setAttribute('src',src);f.setAttribute('title',vcur.titulo);}}
     var d=$('dots');d.innerHTML='';V.forEach(function(x,i){{var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){{if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{{localStorage.setItem('tg_rot_v_'+{_J(slug)},String(vi));}}catch(e){{}}pintaV();engancha();}});d.appendChild(b);}});}}
   var visto=false;

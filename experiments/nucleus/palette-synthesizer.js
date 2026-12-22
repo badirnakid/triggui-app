@@ -87,6 +87,9 @@ function strategyHues(hue, strategy) {
     case "triadic":
       // 3 hues equidistantes (120° apart) + 1 extra cerca del primario
       return [h, h + 120, h + 240, h + 30];
+    case "portada":
+      // El color de la portada y sus vecinos, sin salirse de ella (scripts/color-de-portada.mjs)
+      return [h, h - 16, h + 16, h - 30];
     case "split_complementary":
       // Hue base + dos hues cerca del complementario (150°, 210°)
       return [h, h + 150, h + 210, h + 30];
@@ -105,7 +108,8 @@ export function synthesizePalette(visualIntent = {}) {
     saturation = "balanced",
     lightness_paper = "light",
     temperature_shift = 0,
-    palette_strategy = "analogous"
+    palette_strategy = "analogous",
+    hue_secondary = null      // el segundo color de la portada (scripts/color-de-portada.mjs): si lo hay, manda sobre la estrategia
   } = visualIntent;
 
   // Aplicar temperature_shift al hue primario
@@ -114,7 +118,9 @@ export function synthesizePalette(visualIntent = {}) {
   const paperL = paperLightnessFor(lightness_paper);
 
   // Generar 4 hues armónicos según estrategia
-  const hues = strategyHues(adjustedHue, palette_strategy);
+  const hues = typeof hue_secondary === "number"
+    ? [adjustedHue, hue_secondary, adjustedHue + 12, hue_secondary + 12]
+    : strategyHues(adjustedHue, palette_strategy);
 
   // Lightness variable por cada color de la paleta — distribución armónica
   // Queremos 4 colores con contraste entre sí pero armónicos
@@ -161,7 +167,8 @@ export function synthesizePalette(visualIntent = {}) {
       lightness_paper,
       paper_lightness_value: paperL,
       temperature_shift,
-      palette_strategy
+      palette_strategy,
+      ...(typeof hue_secondary === "number" ? { hue_secondary } : {})
     }
   };
 }

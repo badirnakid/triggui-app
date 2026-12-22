@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"el-gato-que-amaba-los-libros");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kiki&#x27;s Delivery Service — NDR Radiophilharmonie &amp; Michael England · 30 segundos · Triggui</title>
+<title>Kiki&#x27;s Delivery Service, de NDR Radiophilharmonie &amp; Michael England · Triggui</title>
 <meta name="description" content="Orquesta amplia y cálida; acompaña la lectura.">
 <link rel="canonical" href="https://app.triggui.com/t/el-gato-que-amaba-los-libros/pieza/2/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Kiki&#x27;s Delivery Service — NDR Radiophilharmonie &amp; Michael England">
+<meta property="og:title" content="Kiki&#x27;s Delivery Service, de NDR Radiophilharmonie &amp; Michael England">
 <meta property="og:description" content="Orquesta amplia y cálida; acompaña la lectura.">
 <meta property="og:image" content="https://app.triggui.com/t/el-gato-que-amaba-los-libros/pieza_og_2.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/el-gato-que-amaba-los-libros/pieza_og_2.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#90A1DF}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#7ED1F1}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Kiki&#x27;s Delivery Service</h1>
   <p class="sub">NDR Radiophilharmonie &amp; Michael England</p>
   <div class="hint" id="hint"></div>
@@ -76,8 +76,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Orquesta amplia y cálida; acompaña la lectura.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/el-gato-que-amaba-los-libros/?w=s">Ver la edición →</a>
-      
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/el-gato-que-amaba-los-libros/?w=s">Abrir el libro →</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/el-gato-que-amaba-los-libros/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/kikis-delivery-service/1869312074?i=1869312747&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=2,C=[{"cancion": "Cu-Cu-Ru-Cu-Cu Paloma (iTunes Session)", "artista": "Caetano Veloso", "pie": "Versión íntima y ligera; acompaña la lectura.", "pie_en": "An intimate, light version; it keeps the reading company.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/0a/cd/02/0acd0250-eddb-319e-4dfb-f4e7014f0ebb/mzaf_10498441208024044739.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/bf/9b/d3/bf9bd33c-1904-334f-d447-acaae96bfddd/00602537719464.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/cu-cu-ru-cu-cu-paloma-itunes-session/1443126677?i=1443127451&uo=4"}, {"cancion": "Kiki’s Delivery Service - On a Clear Day", "artista": "Vitamin String Quartet", "pie": "Cuerdas claras y ligeras que despiertan el día; el aire limpio de Kiki sube el ánimo sin robar la lectura.", "pie_en": "Clear, light strings that wake the day; Kiki's fresh air lifts the mood without stealing the reading.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/a5/83/f1a583c0-f5ae-eef9-1af1-bf6fac8dcb95/mzaf_14536744061417059824.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0d/a4/73/0da47381-a6bd-1151-05be-de4e92f14de0/1165_3000x3000.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/kikis-delivery-service-on-a-clear-day/1288179310?i=1288179886&uo=4"}, {"cancion": "Kiki's Delivery Service", "artista": "NDR Radiophilharmonie & Michael England", "pie": "Orquesta amplia y cálida; acompaña la lectura.", "pie_en": "A broad, warm orchestra; it keeps the reading company.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/7b/70/d17b7070-2930-d177-391f-7bb1b5fcbd12/mzaf_249884277016332416.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/c4/02/d9c402f6-6d41-8487-04f0-ee5d00ba576b/196873084213.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/kikis-delivery-service/1869312074?i=1869312747&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"el-gato-que-amaba-los-libros";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
-  if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/el-gato-que-amaba-los-libros/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Neko Shojo Tora (The Cat Who Loved Books)";$('hudSem').textContent=T.ed+"117";}
+  if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/el-gato-que-amaba-los-libros/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="The Cat Who Saved Books";$('hudSem').textContent=T.ed+"117";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"el-gato-que-amaba-los-libros",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

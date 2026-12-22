@@ -1,0 +1,52 @@
+# 🪟 La vitrina de triggui.com (22 de diciembre de 2026, encargo de Badir de las 7:23: máxima congruencia).
+# Cada vez que el horno termina bien (domingos y miércoles, Kids y adultos), prepara lo que el sitio enseña: el libro más nuevo con
+# su mensaje de WhatsApp, su tarjeta, su melodía y su video, los que ya llegaron y la Espiral (scripts/vitrina.mjs →
+# public/vitrina.json). triggui.com la lee al abrir, así el sitio nunca se queda atrás. También se corre a mano: «Run workflow».
+name: 🪟 Vitrina de triggui.com
+on:
+  workflow_run:
+    workflows: ["🌒 Triggui — Generar contenido"]
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vitrina
+  cancel-in-progress: false
+
+jobs:
+  vitrina:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 📦 El catálogo recién horneado (del repositorio, no de la dirección con caché)
+        uses: actions/checkout@v4
+        with:
+          repository: badirnakid/triggui-content
+          path: triggui-content
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 🪟 Preparar la vitrina
+        run: node scripts/vitrina.mjs --contenido triggui-content
+      - name: 🔎 Completa y con la voz de Triggui
+        run: node scripts/test-vitrina.mjs
+      - name: 💾 Guardar
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- public/vitrina.json; then echo "🟡 sin cambios"; exit 0; fi
+          git config user.name "Triggui Bot"
+          git config user.email "bot@triggui.com"
+          git add public/vitrina.json
+          git commit -m "🪟 la vitrina de triggui.com"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep 4
+          done
+          echo "🔴 No se pudo guardar"; exit 1

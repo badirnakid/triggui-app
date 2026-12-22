@@ -6,6 +6,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { fondoParaLetraClara } from "./color-legible.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png";
 async function thumb(id) {
@@ -25,7 +26,7 @@ try {
   if (!vc.length) { console.log("ℹ️  sin video"); process.exit(0); }
   const outBase = process.env.TRIGGUI_OUT_BASE || "public/t";
   const outDir = path.join(outBase, meta.slug); await fs.mkdir(outDir, { recursive: true });
-  const cols = Array.isArray(libro.colores) ? libro.colores : []; const A = cols[0] || "#E8A838", B = cols[1] || A;
+  const cols = Array.isArray(libro.colores) ? libro.colores : []; const A = fondoParaLetraClara(cols[0] || "#E8A838"), B = fondoParaLetraClara(cols[1] || cols[0] || "#E8A838");
   const tpl = await fs.readFile("scripts/templates/og-video.html", "utf8");
   const browser = await chromium.launch({ headless: true }); const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (let i = 0; i < vc.length; i++) {

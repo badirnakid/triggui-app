@@ -11,6 +11,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { libroOAbortar } from "./libro-de-la-edicion.mjs";
 
+import { tintaEnPapel } from "./color-legible.mjs";
 /* ═══════════════════════════════════════════════════════════════
    CONFIG MAESTRA — APPS SCRIPT (Rational Orange)
 ═══════════════════════════════════════════════════════════════ */
@@ -306,8 +307,11 @@ function normalizeHighlightSyntax(input) {
   // Aplicado DESPUÉS del balanceo de [H] para no romper highlights legítimos
   text = removePseudoHtmlPairs(text);
 
+  // El punto va adentro del resalte: afuera, el aire del resalte lo separa de su palabra y puede abrir renglón solo.
   return text
     .replace(/\[H\]\s*\[\/H\]/g, "")
+    .replace(/([.!?…])\s*\[\/H\]\s*\./g, "$1[/H]")
+    .replace(/\[\/H\]([.,;:!?…]+)/g, "$1[/H]")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
@@ -609,7 +613,8 @@ function buildHTML({
     `--highlight-bg:${highlight.bg}`,
     `--highlight-ink:${highlight.ink}`,
     `--highlight-shadow:${highlight.shadow}`,
-    `--accent:${accent}`
+    `--accent:${accent}`,
+    `--accent-tinta:${accentTinta}`
   ].join(";");
 
   return `<!doctype html>
@@ -773,7 +778,7 @@ function buildHTML({
     font-style: italic;
     letter-spacing: 0;
     font-size: 37px;
-    color: var(--accent, #1a1a1a);
+    color: var(--accent-tinta, #1a1a1a);
     text-transform: none;
     vertical-align: baseline;
     margin-left: 6px;
@@ -928,7 +933,9 @@ const accent = style.accent || APP.border;
 // V15: derivar del accent del libro para consistencia cromática perfecta
 // entre los 3 renders (viva + PNG + cualquier futuro).
 const chipBg = style.authorChipBg || withAlpha(accent, "14") || APP.authorChipBg;
-const chipColor = style.authorChipColor || accent || APP.authorChipColor;
+// El nombre del autor y el número, legibles: un amarillo de portada no se leía sobre blanco (22 de diciembre de 2026).
+const accentTinta = tintaEnPapel(accent);
+const chipColor = style.authorChipColor || accentTinta;
 // V15: border del card también deriva del accent (con alpha bajo, sutil)
 const cardBorder = style.border || withAlpha(accent, "20") || APP.border;
 const highlight = buildLiveAccentHighlightStyle(accent, paragraphColor);

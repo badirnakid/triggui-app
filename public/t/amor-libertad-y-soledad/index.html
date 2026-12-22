@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Amor libertad y soledad · Triggui</title>
-<meta name="description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible" />
+<meta name="description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible." />
 <link rel="canonical" href="https://app.triggui.com/t/amor-libertad-y-soledad/" />
 
 <meta property="og:title" content="libertad · conexión · intimidad · plenitud" />
-<meta property="og:description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible" />
+<meta property="og:description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible." />
 <meta property="og:image" content="https://app.triggui.com/t/amor-libertad-y-soledad/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="libertad · conexión · intimidad · plenitud" />
-<meta name="twitter:description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible" />
+<meta name="twitter:description" content="🌊 Amor y libertad son dos alas de un mismo pájaro: sin una, el vuelo es imposible." />
 <meta name="twitter:image" content="https://app.triggui.com/t/amor-libertad-y-soledad/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -819,6 +819,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -844,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#3AE212;--marker:#3AE21230;--chip-bg:#3AE21214;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#3AE212;--accent-tinta:#207E0B;--marker:#3AE21230;--chip-bg:#3AE21214;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>

@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"the-importance-of-being-little");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dream A Little Dream Of Me — Ella Fitzgerald &amp; Louis Armstrong · 30 segundos · Triggui</title>
+<title>Dream A Little Dream Of Me, de Ella Fitzgerald &amp; Louis Armstrong · Triggui</title>
 <meta name="description" content="Una melodía suave que invita a reflexionar sobre la importancia del juego en la infancia.">
 <link rel="canonical" href="https://app.triggui.com/t/the-importance-of-being-little/pieza/1/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Dream A Little Dream Of Me — Ella Fitzgerald &amp; Louis Armstrong">
+<meta property="og:title" content="Dream A Little Dream Of Me, de Ella Fitzgerald &amp; Louis Armstrong">
 <meta property="og:description" content="Una melodía suave que invita a reflexionar sobre la importancia del juego en la infancia.">
 <meta property="og:image" content="https://app.triggui.com/t/the-importance-of-being-little/pieza_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/the-importance-of-being-little/pieza_og_1.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#7ED3F1}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#F1A47E}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Dream A Little Dream Of Me</h1>
   <p class="sub">Ella Fitzgerald &amp; Louis Armstrong</p>
   <div class="hint" id="hint"></div>
@@ -76,8 +76,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Una melodía suave que invita a reflexionar sobre la importancia del juego en la infancia.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/the-importance-of-being-little/?w=s">Ver la edición →</a>
-      
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/the-importance-of-being-little/?w=s">Abrir el libro →</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/the-importance-of-being-little/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/dream-a-little-dream-of-me/1427138251?i=1427138826&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
-  var FIJA=1,C=[{"cancion": "Morning Mood (From Peer Gynt, Op. 23) [Arr. Allhoff for Jazz Ensemble]", "artista": "Lucienne Renaudin Vary, Quatuor Hanson, Thomas Bramerie, Franck Agulho", "pie": "La pieza evoca la claridad y la necesidad de un enfoque lúdico en la educación.", "pie_en": "The piece evokes clarity and the need for a playful approach to education.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/0d/39/750d3922-be2f-1ad6-a964-882462e86af9/mzaf_16241041894132859358.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c5/25/c2/c525c27c-f376-c616-a668-ba04c7bc5d67/5026854597041.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/morning-mood-from-peer-gynt-op-23-arr-allhoff-for-jazz/6803842832?i=6803843078&uo=4"}, {"cancion": "Dream A Little Dream Of Me", "artista": "Ella Fitzgerald & Louis Armstrong", "pie": "Una melodía suave que invita a reflexionar sobre la importancia del juego en la infancia.", "pie_en": "A soft melody that invites reflection on the importance of play in childhood.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/5d/ef/ae5defd4-dfaa-ec10-eb6e-b4796f615e34/mzaf_9892642675634066924.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/55/ed/7e/55ed7ebe-e899-8a95-6b2a-ea8785bdb37d/06UMGIM18875.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/dream-a-little-dream-of-me/1427138251?i=1427138826&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"the-importance-of-being-little";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
+  var FIJA=1,C=[{"cancion": "Morning Mood (From Peer Gynt, Op. 23) [Arr. Allhoff for Jazz Ensemble]", "artista": "Lucienne Renaudin Vary, Quatuor Hanson, Thomas Bramerie, Franck Agulho", "pie": "La pieza evoca la claridad y la necesidad de un enfoque lúdico en la educación.", "pie_en": "The piece evokes clarity and the need for a playful approach to education.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/0d/39/750d3922-be2f-1ad6-a964-882462e86af9/mzaf_16241041894132859358.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c5/25/c2/c525c27c-f376-c616-a668-ba04c7bc5d67/5026854597041.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/morning-mood-from-peer-gynt-op-23-arr-allhoff-for-jazz/6803842832?i=6803843078&uo=4"}, {"cancion": "Dream A Little Dream Of Me", "artista": "Ella Fitzgerald & Louis Armstrong", "pie": "Una melodía suave que invita a reflexionar sobre la importancia del juego en la infancia.", "pie_en": "A soft melody that invites reflection on the importance of play in childhood.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/5d/ef/ae5defd4-dfaa-ec10-eb6e-b4796f615e34/mzaf_9892642675634066924.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/55/ed/7e/55ed7ebe-e899-8a95-6b2a-ea8785bdb37d/06UMGIM18875.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/dream-a-little-dream-of-me/1427138251?i=1427138826&uo=4"}, {"cancion": "Unforgettable", "artista": "Nat \"King\" Cole", "pie": "Un jazz cálido y luminoso que despierta la curiosidad sin pesar, ideal para abrir el libro con brío.", "pie_en": "Warm, bright jazz that wakes curiosity lightly, ideal for opening the book with verve.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3e/69/48/3e69488c-4cf9-5b76-96f6-b7231eee7009/mzaf_14120255381820785253.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e3/be/4e/e3be4e3c-f351-f1ff-66a8-5f322b1660cd/cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/unforgettable/539446930?i=539446938&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"the-importance-of-being-little";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/the-importance-of-being-little/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="The Importance of Being Little";$('hudSem').textContent=T.ed+"103";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"the-importance-of-being-little",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"carta-desde-japon");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Asturiana — Beau Bledsoe &amp; Gregory Sandomirsky · 30 segundos · Triggui</title>
+<title>Asturiana, de Beau Bledsoe &amp; Gregory Sandomirsky · Triggui</title>
 <meta name="description" content="Suena como un abrazo sonoro que asienta la serenidad del momento.">
 <link rel="canonical" href="https://app.triggui.com/t/carta-desde-japon/pieza/1/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Asturiana — Beau Bledsoe &amp; Gregory Sandomirsky">
+<meta property="og:title" content="Asturiana, de Beau Bledsoe &amp; Gregory Sandomirsky">
 <meta property="og:description" content="Suena como un abrazo sonoro que asienta la serenidad del momento.">
 <meta property="og:image" content="https://app.triggui.com/t/carta-desde-japon/pieza_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/carta-desde-japon/pieza_og_1.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#8C7EF1}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#F1DF7E}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Asturiana</h1>
   <p class="sub">Beau Bledsoe &amp; Gregory Sandomirsky</p>
   <div class="hint" id="hint"></div>
@@ -76,8 +76,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Suena como un abrazo sonoro que asienta la serenidad del momento.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/carta-desde-japon/?w=s">Ver la edición →</a>
-      
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/carta-desde-japon/?w=s">Abrir el libro →</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/carta-desde-japon/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/asturiana/165041056?i=165041572&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=1,C=[{"cancion": "冬の桜", "artista": "Yoshida Brothers", "pie": "La melodía evoca la calma y la dedicación a los rituales cotidianos.", "pie_en": "The melody evokes the calm and devotion of everyday rituals.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/fc/24/ee/fc24ee64-6999-76f6-b92f-d27edcc9b2f2/mzaf_11601230290994233203.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/94/7c/7a/947c7a1e-2321-b07a-97c8-d0820e5815bd/jacket_SRCL06526B00Z_550.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/%E5%86%AC%E3%81%AE%E6%A1%9C/1537392089?i=1537392090&uo=4"}, {"cancion": "Asturiana", "artista": "Beau Bledsoe & Gregory Sandomirsky", "pie": "Suena como un abrazo sonoro que asienta la serenidad del momento.", "pie_en": "It sounds like a hug in music that settles the serenity of the moment.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music1/v4/b9/a4/c9/b9a4c9c0-5fdf-6061-ceb7-a3a01baf8184/mzaf_7038980079644444955.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/2d/ec/34/mzi.fpvfmlhi.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/asturiana/165041056?i=165041572&uo=4"}, {"cancion": "Histoire du Tango (Café 1930)", "artista": "Beau Bledsoe", "pie": "La música evoca la calma y la dedicación de los rituales cotidianos.", "pie_en": "The music evokes the calm and devotion of everyday rituals.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ad/69/e0/ad69e03f-4c73-4c6e-1e59-1227326e1781/mzaf_13008923566963526188.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/ba/d5/1e/mzi.qpthxipq.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/histoire-du-tango-caf%C3%A9-1930/256432412?i=256433329&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"carta-desde-japon";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/carta-desde-japon/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Letter from Japan";$('hudSem').textContent=T.ed+"109";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"carta-desde-japon",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

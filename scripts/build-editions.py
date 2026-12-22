@@ -72,6 +72,26 @@ def tg_darken_hex(h, f=0.72):
         return "#333333"
 
 
+def tinta_en_papel(h, fondo="#FFFFFF", minimo=4.5):
+    """El color del libro, oscurecido lo justo para leerse como texto en la tarjeta blanca: un amarillo de portada no se leía
+    en el nombre del autor (22 de diciembre de 2026). La misma cuenta que tintaLegible_ del correo."""
+    def canal(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    def luz(x):
+        r, g, b = (int(x[i:i+2], 16) for i in (1, 3, 5))
+        return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+    c = str(h or "").strip()
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+        return "#1A1A1A"
+    for _ in range(30):
+        x, y = sorted((luz(c), luz(fondo)), reverse=True)
+        if (x + 0.05) / (y + 0.05) >= minimo:
+            return c
+        c = "#%02X%02X%02X" % tuple(round(int(c[i:i+2], 16) * 0.92) for i in (1, 3, 5))
+    return "#1A1A1A"
+
+
 def ensure_text_closure(text):
     if not text:
         return text
@@ -771,14 +791,26 @@ def build_og_title(edicion):
     return "triggui"
 
 
+def con_su_cierre(texto, edicion):
+    """La frase con el signo con que termina en el libro: strip_explicit_book_refs se lo quita, y una pregunta sin «?» se ve
+    rota en la vista previa de WhatsApp y en Google (22 de diciembre de 2026)."""
+    for original in list(edicion.get("frases") or []) + list(edicion.get("frases_en") or []):
+        entera = normalize_text(strip_highlight_tags(original))
+        if texto and entera.startswith(texto) and re.fullmatch(r"[.?!…]+", entera[len(texto):]):
+            return entera
+    if not texto or re.search(r"[.?!…»”\"]$", texto):
+        return texto
+    return texto + ("?" if "¿" in texto and "?" not in texto else ".")
+
+
 def build_og_description(edicion):
     headline, secondary = pick_og_phrases(edicion)
 
     if secondary:
-        return truncate_text(secondary, 180)
+        return truncate_text(con_su_cierre(secondary, edicion), 180)
 
     if headline:
-        return truncate_text(headline, 180)
+        return truncate_text(con_su_cierre(headline, edicion), 180)
 
     tarjeta = edicion.get("tarjeta", {}) or {}
     candidates = [
@@ -925,6 +957,9 @@ def render_highlight_html(text):
     if not normalized:
         return ""
 
+    # El punto va adentro del resalte: afuera, el aire del resalte lo separa de su palabra y puede abrir renglón solo.
+    normalized = re.sub(r"([.!?…])\s*\[/H\]\s*\.", r"\1[/H]", normalized)
+    normalized = re.sub(r"\[/H\]([.,;:!?…]+)", r"\1[/H]", normalized)
     pattern = re.compile(r"\[H\](.*?)\[/H\]", flags=re.IGNORECASE | re.DOTALL)
     parts = []
     last = 0
@@ -1181,6 +1216,7 @@ def render_edicion(edicion, mode="lab"):
 
     body_style = (
         f"--accent:{esc(accent)};"
+        f"--accent-tinta:{esc(tinta_en_papel(accent, '#EFEFEF'))};"
         f"--marker:{esc(marker)};"
         f"--chip-bg:{esc(chip_bg)};"
         f"--card-paper:{esc(card_paper)};"
@@ -1491,7 +1527,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -1523,7 +1559,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -1571,7 +1607,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -1992,6 +2028,7 @@ __BTN_CSS__
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}

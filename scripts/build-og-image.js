@@ -41,6 +41,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { resolverPortadaPremium } from "./portada-premium.mjs";
 import { libroOAbortar } from "./libro-de-la-edicion.mjs";
+import { fondoParaLetraClara } from "./color-legible.mjs";
 
 /* ═══════════════════════════════════════════════════════════════
    HELPERS
@@ -171,8 +172,10 @@ function clampText(text, max) {
 function toArrayOfStrings(value) {
   if (!value) return [];
   if (Array.isArray(value)) {
+    // Una lista de frases ya viene separada: cada una se queda ENTERA. Partirlas por sus comas imprimía pedazos («y los demás se
+    // reían de ellas», «and the lesson will stay with you») en la imagen que se ve primero en WhatsApp (22 de diciembre de 2026).
     return value
-      .flatMap((item) => toArrayOfStrings(item))
+      .flatMap((item) => (typeof item === "string" ? [item] : toArrayOfStrings(item)))
       .map((item) => normalizeText(item))
       .filter(Boolean);
   }
@@ -334,6 +337,11 @@ function pickOgHeadline(bookMeta, libro) {
   const editionSource = (__OGLANG === "en")
     ? [ ...toArrayOfStrings(libro?.frases_en), ...toArrayOfStrings(bookMeta?.frases_en) ]
     : [ ...toArrayOfStrings(libro?.frases), ...toArrayOfStrings(bookMeta?.frases) ];
+
+  // 🪑 El asiento impreso: la segunda frase, que es la que invita a hacer algo. La página de la edición la aparta (build-editions.py,
+  // «ogIdx === 1») para que quien llega desde la imagen no la lea otra vez; antes la elegía el puntaje y casi nunca era esa.
+  const asiento = clampText(stripEmoji(ogSource[1] || ""), 400).trim();
+  if (asiento && asiento.length <= 78 && !phraseIsWeak(asiento)) return asiento;
 
   const frases = uniqueStrings(ogSource.length ? ogSource : editionSource)
     .map((item) => stripEmoji(stripExplicitBookRefs(item, titulo, autor)))
@@ -638,7 +646,7 @@ if (__OGSUF === "og") {
     if (cands.length) {
       const tpl = await fs.readFile("scripts/templates/og-pieza.html", "utf8");
       const cols = Array.isArray(libro?.colores) ? libro.colores : [];
-      const A = cols[0] || accent || "#E8A838", B2 = cols[1] || cols[0] || "#FF6B4A";
+      const A = fondoParaLetraClara(cols[0] || accent || "#E8A838"), B2 = fondoParaLetraClara(cols[1] || cols[0] || "#FF6B4A");
       const pg2 = await browser.newPage(); await pg2.setViewportSize({ width: 1200, height: 630 });
       for (let i = 0; i < cands.length; i++) {
         const cand = cands[i];

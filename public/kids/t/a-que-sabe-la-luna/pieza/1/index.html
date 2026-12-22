@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"a-que-sabe-la-luna");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Claro de Luna — Orquesta George Melachrino &amp; George Melachrino · 30 segundos · Triggui</title>
+<title>Claro de Luna, de Orquesta George Melachrino &amp; George Melachrino · Triggui</title>
 <meta name="description" content="Claro de luna evoca la noche y el asombro del cuento; el adulto lee con calidez y el niño se queda mirando el cielo.">
 <link rel="canonical" href="https://app.triggui.com/kids/t/a-que-sabe-la-luna/pieza/1/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Claro de Luna — Orquesta George Melachrino &amp; George Melachrino">
+<meta property="og:title" content="Claro de Luna, de Orquesta George Melachrino &amp; George Melachrino">
 <meta property="og:description" content="Claro de luna evoca la noche y el asombro del cuento; el adulto lee con calidez y el niño se queda mirando el cielo.">
 <meta property="og:image" content="https://app.triggui.com/kids/t/a-que-sabe-la-luna/pieza_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/kids/t/a-que-sabe-la-luna/pieza_og_1.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#3186A6}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#677DAD}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Claro de Luna</h1>
   <p class="sub">Orquesta George Melachrino &amp; George Melachrino</p>
   <div class="hint" id="hint"></div>
@@ -76,7 +76,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Claro de luna evoca la noche y el asombro del cuento; el adulto lee con calidez y el niño se queda mirando el cielo.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/kids/t/a-que-sabe-la-luna/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/kids/t/a-que-sabe-la-luna/?w=s">Abrir el libro →</a>
       
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/claro-de-luna/543232700?i=543232739&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=1,C=[{"cancion": "Images Pour Orch: Iberia, No.2: II. Les Parfums De La Nuit", "artista": "Leopold Stokowski & Orchestre National de France", "pie": "Los Perfumes de la noche de Debussy son la noche española hecha sonido; el adulto sonríe ante el asombro y el niño se asoma a la ventana.", "pie_en": "Debussy's Perfumes of the Night is the Spanish night turned into sound; the adult smiles at the wonder and the child peeks out the window.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/7d/0a/bd/7d0abd95-6404-59a4-453b-46ead59778b8/mzaf_10872237497947625572.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/80/d1/35/80d135c3-dbea-7c2b-92ac-d4b2009c1dd3/00724356731356.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/images-pour-orch-iberia-no-2-ii-les-parfums-de-la-nuit/724465366?i=724466418&uo=4"}, {"cancion": "Claro de Luna", "artista": "Orquesta George Melachrino & George Melachrino", "pie": "Claro de luna evoca la noche y el asombro del cuento; el adulto lee con calidez y el niño se queda mirando el cielo.", "pie_en": "Clair de lune evokes the night and the wonder of the story; the adult reads with warmth and the child keeps looking at the sky.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/dc/1c/c7/dc1cc74b-a6c6-087e-5ad6-dfbfe00821e8/mzaf_3155052996784954643.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/44/e1/c1/44e1c187-ecb2-7a04-c97c-707fd678bf71/887396042810.tif/600x600bb.jpg", "link": "https://music.apple.com/mx/album/claro-de-luna/543232700?i=543232739&uo=4"}, {"cancion": "Préludes, Book 1, CD 125: VIII. La fille aux cheveux de lin (Arr. Spindler for Violin & Or", "artista": "María Dueñas, Orquesta Sinfonica Simón Bolívar & Gustavo Dudamel", "pie": "Debussy íntimo y delicado; sostiene la voz bajita del adulto.", "pie_en": "Intimate, delicate Debussy; it supports the adult's soft voice.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/8c/da/768cda06-30d2-24e2-d4e3-ded5dab8dcd3/mzaf_4083848770993731158.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ac/c8/7f/acc87fc3-7204-5c1b-8b2a-1172c4e28fb6/26UMGIM16751.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/pr%C3%A9ludes-book-1-cd-125-viii-la-fille-aux-cheveux-de/1887499248?i=1887499262&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"a-que-sabe-la-luna";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/kids/t/a-que-sabe-la-luna/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="What Does the Moon Taste Like?";$('hudSem').textContent=T.ed+"118";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"a-que-sabe-la-luna",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

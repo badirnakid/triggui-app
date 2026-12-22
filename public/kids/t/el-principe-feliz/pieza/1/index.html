@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"el-principe-feliz");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Il Tramonto — Isabel Bayrakdarian, Orchestre symphonique de Laval &amp; Alain Trudel · 30 segundos · Triggui</title>
+<title>Il Tramonto, de Isabel Bayrakdarian, Orchestre symphonique de Laval &amp; Alain Trudel · Triggui</title>
 <meta name="description" content="El ocaso de Respighi asienta el ánimo con calidez; el pan que llega a la mesa tiene aquí su luz.">
 <link rel="canonical" href="https://app.triggui.com/kids/t/el-principe-feliz/pieza/1/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Il Tramonto — Isabel Bayrakdarian, Orchestre symphonique de Laval &amp; Alain Trudel">
+<meta property="og:title" content="Il Tramonto, de Isabel Bayrakdarian, Orchestre symphonique de Laval &amp; Alain Trudel">
 <meta property="og:description" content="El ocaso de Respighi asienta el ánimo con calidez; el pan que llega a la mesa tiene aquí su luz.">
 <meta property="og:image" content="https://app.triggui.com/kids/t/el-principe-feliz/pieza_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/kids/t/el-principe-feliz/pieza_og_1.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#7EA8F1}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#DF9091}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Il Tramonto</h1>
   <p class="sub">Isabel Bayrakdarian, Orchestre symphonique de Laval &amp; Alain Trudel</p>
   <div class="hint" id="hint"></div>
@@ -76,7 +76,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">El ocaso de Respighi asienta el ánimo con calidez; el pan que llega a la mesa tiene aquí su luz.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/kids/t/el-principe-feliz/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/kids/t/el-principe-feliz/?w=s">Abrir el libro →</a>
       
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/il-tramonto/1872988536?i=1872989138&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=1,C=[{"cancion": "Trittico Botticelliano: L’adorazione dei magi", "artista": "Orchestre symphonique de Laval & Alain Trudel", "pie": "Los Reyes Magos de Respighi se acercan a la ciudad con paso solemne; el dolor se mira de frente y se acompaña.", "pie_en": "Respighi's Magi approach the city with solemn steps; pain is looked at squarely and kept company.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3a/af/1c/3aaf1c6e-4e5a-e2ea-ada4-f5ada48db1fc/mzaf_6803038596771839595.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/e8/33/ebe83388-2007-a25a-2d97-917f05b97a8a/cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/trittico-botticelliano-ladorazione-dei-magi/1872988536?i=1872989422&uo=4"}, {"cancion": "Il Tramonto", "artista": "Isabel Bayrakdarian, Orchestre symphonique de Laval & Alain Trudel", "pie": "El ocaso de Respighi asienta el ánimo con calidez; el pan que llega a la mesa tiene aquí su luz.", "pie_en": "Respighi's sunset settles the mood with warmth; the bread that reaches the table has its light here.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/79/35/26793517-5030-fee8-671f-5ba3bb6b4485/mzaf_16608122819044315356.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/e8/33/ebe83388-2007-a25a-2d97-917f05b97a8a/cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/il-tramonto/1872988536?i=1872989138&uo=4"}, {"cancion": "Resonet in laudibus: No. 3 from Cathedral Windows", "artista": "The Choir of Gonville & Caius College, Cambridge & Geoffrey Webber", "pie": "Un coro de catedral en calma, para que el adulto baje la voz y el niño escuche la historia con respeto.", "pie_en": "A cathedral choir in quiet, so the adult lowers their voice and the child listens to the story with respect.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/49/3e/2c/493e2c5e-c862-fdff-49ce-f6b4313e0681/mzaf_6565514198199245339.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/34/8c/bc/348cbc8b-35ac-3f8f-721b-82a81b6bf3af/196006324704.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/resonet-in-laudibus-no-3-from-cathedral-windows/1561070236?i=1561071130&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"el-principe-feliz";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/kids/t/el-principe-feliz/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="The Happy Prince";$('hudSem').textContent=T.ed+"129";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"el-principe-feliz",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

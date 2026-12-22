@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"don-t-believe-everything-you-think");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gymnopedie No.1 — Erik Satie · 30 segundos · Triggui</title>
+<title>Gymnopedie No.1, de Erik Satie · Triggui</title>
 <meta name="description" content="Refugio en calma — pieza elegida a mano para leer sin prisa.">
 <link rel="canonical" href="https://app.triggui.com/t/don-t-believe-everything-you-think/pieza/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Gymnopedie No.1 — Erik Satie">
+<meta property="og:title" content="Gymnopedie No.1, de Erik Satie">
 <meta property="og:description" content="Refugio en calma — pieza elegida a mano para leer sin prisa.">
 <meta property="og:image" content="https://app.triggui.com/t/don-t-believe-everything-you-think/pieza_og.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/don-t-believe-everything-you-think/pieza_og.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#7E95F1}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#CDBCA2}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Gymnopedie No.1</h1>
   <p class="sub">Erik Satie</p>
   <div class="hint" id="hint"></div>
@@ -76,7 +76,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Refugio en calma — pieza elegida a mano para leer sin prisa.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/don-t-believe-everything-you-think/?w=s">Ver la edición →</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/don-t-believe-everything-you-think/?w=s">Abrir el libro →</a>
       <a class='pill g' id='video' href='https://app.triggui.com/t/don-t-believe-everything-you-think/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/gymnopedie-no-1/847714522?i=847718927&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=0,C=[{"cancion": "Gymnopedie No.1", "artista": "Erik Satie", "pie": "Refugio en calma — pieza elegida a mano para leer sin prisa.", "pie_en": "A refuge of calm: a piece hand-picked for unhurried reading.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e8/3f/57/e83f57f3-68a1-f88f-d7ad-741e12e48c6d/mzaf_14596551055740884645.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/fd/fe/23/fdfe23c0-ed10-4485-a8e1-702a99a8336c/859712317261_cover.tif/600x600bb.jpg", "link": "https://music.apple.com/mx/album/gymnopedie-no-1/847714522?i=847718927&uo=4"}, {"cancion": "Spiegel im Spiegel", "artista": "Duo Cassadó", "pie": "Refugio en calma — pieza elegida a mano para leer sin prisa.", "pie_en": "A refuge of calm: a piece hand-picked for unhurried reading.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/46/af/93/46af93c3-afc0-14af-8a82-5dbdbe531b74/mzaf_10824783644429950310.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b8/3d/09/b83d09d2-019c-8b88-34a6-9c7d10df33be/190296323201.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/spiegel-im-spiegel/1597454542?i=1597454856&uo=4"}, {"cancion": "Peer Gynt Suite No. 1, Op. 46. Incidental music to Peer Gynt by Ibsen: Peer Gynt Suite n.º", "artista": "WDR Sinfonieorchester Köln & Eivind Aadland", "pie": "La música clásica puede acompañar la reflexión sobre el sufrimiento y la libertad.", "pie_en": "Classical music to keep company with reflection on suffering and freedom.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/06/8e/08/068e0886-ebda-9143-00b4-9547d07de54f/mzaf_7803377125337725950.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music20/v4/b7/34/c7/b734c7f6-1f61-91b3-0ace-962ce4a55211/cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-incidental-music-to-peer/508378315?i=508378566&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"don-t-believe-everything-you-think";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/don-t-believe-everything-you-think/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Don't Believe Everything You Think";$('hudSem').textContent=T.ed+"104";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"don-t-believe-everything-you-think",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

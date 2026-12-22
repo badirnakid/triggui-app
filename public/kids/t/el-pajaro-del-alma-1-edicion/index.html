@@ -9,12 +9,12 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
-<title>El pájaro del alma - 1. edición · Triggui</title>
-<meta name="description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga" />
+<title>El pájaro del alma · Triggui</title>
+<meta name="description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga." />
 <link rel="canonical" href="https://app.triggui.com/kids/t/el-pajaro-del-alma-1-edicion/" />
 
 <meta property="og:title" content="inquietud · silencio · perdido · luz" />
-<meta property="og:description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga" />
+<meta property="og:description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga." />
 <meta property="og:image" content="https://app.triggui.com/kids/t/el-pajaro-del-alma-1-edicion/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="inquietud · silencio · perdido · luz" />
-<meta name="twitter:description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga" />
+<meta name="twitter:description" content="💡 Dentro de cada persona hay una luz que ninguna sombra apaga." />
 <meta name="twitter:image" content="https://app.triggui.com/kids/t/el-pajaro-del-alma-1-edicion/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -759,11 +759,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-cta button{width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,3.5vw,2rem);cursor:pointer;background-size:200% 200%;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1);touch-action:manipulation}
 .tg-cta button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.45)}
 .tg-cta button:active{transform:translateY(0) scale(0.95);transition:transform .1s ease}
-#tgDado{background:linear-gradient(135deg,#CF90DF,#9567a0);color:#FFFFFF}
-#tgEsp{background:linear-gradient(135deg,#CB4DC6,#92378e);color:#FFFFFF}
-#tgLupa{background:linear-gradient(135deg,#962C5C,#6c1f42);color:#FFFFFF}
-#tgLibro{background:linear-gradient(135deg,#571926,#3e121b);color:#FFFFFF}
-#tgLike{background:linear-gradient(135deg,#CF90DF,#9567a0);color:#FFFFFF}
+#tgDado{background:linear-gradient(135deg,#9095DF,#676ba0);color:#FFFFFF}
+#tgEsp{background:linear-gradient(135deg,#4D76CB,#375492);color:#FFFFFF}
+#tgLupa{background:linear-gradient(135deg,#422C96,#2f1f6c);color:#FFFFFF}
+#tgLibro{background:linear-gradient(135deg,#193C57,#122b3e);color:#FFFFFF}
+#tgLike{background:linear-gradient(135deg,#9095DF,#676ba0);color:#FFFFFF}
 
 
 #tgModal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);opacity:0;transition:opacity .3s ease}
@@ -819,6 +819,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 #vinCometa{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--accent,#fff),0 0 3px #fff;opacity:0;transform:rotate(var(--vin-a,0deg)) translateY(-29.5px);pointer-events:none;z-index:1}
 #vinilo.sonando:not(.abierta) #vinCometa{opacity:1}
 #vinNucleo{flex:0 0 auto;width:100%;height:100%;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+#vinilo.abierta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(11,15,26,.56)}
 #vinilo.abierta #vinNucleo{width:38px;height:38px;flex:0 0 38px}
 #vinNucleo{position:relative}
 #vinNucleo svg{width:46%;height:46%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -844,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#D61FA0;--marker:#D61FA030;--chip-bg:#D61FA014;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#1F29D6;--accent-tinta:#1F29D6;--marker:#1F29D630;--chip-bg:#1F29D614;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
@@ -881,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         <div class="ed-flow" id="editorialFlowTop">
           
           <div class="ed-cover-wrap" id="coverCTA">
-            <img src="https://covers.openlibrary.org/b/id/12767648-L.jpg" alt="El pájaro del alma - 1. edición" />
+            <img src="./portada.jpg" alt="El pájaro del alma" />
             <span class="cover-hint">Toca el libro</span>
           </div>
           <div class="ed-title" id="editorialTitle">El pájaro que vive dentro de ti</div>
@@ -937,8 +938,8 @@ body.tg-tarjeta .tg-cta{display:none !important}
   </div>
 
   <div class="silence-screen" id="silenceScreen">
-    <img class="sil-cover" id="silCover" src="https://covers.openlibrary.org/b/id/12767648-L.jpg" alt="El pájaro del alma - 1. edición" />
-    <div class="sil-title">El pájaro del alma - 1. edición</div>
+    <img class="sil-cover" id="silCover" src="./portada.jpg" alt="El pájaro del alma" />
+    <div class="sil-title">El pájaro del alma</div>
     <div class="sil-call">Queremos que te den ganas<br>de abrir un libro.</div>
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
@@ -949,8 +950,8 @@ body.tg-tarjeta .tg-cta{display:none !important}
 </div>
 
 <script>
-const state = {"id": "el-pajaro-del-alma-1-edicion", "titulo": "El pájaro del alma - 1. edición", "autor": "Michal Snunit", "palabra": "El pájaro que vive dentro de ti", "descripcion": "Dentro de cada persona vive un pájaro. Es un pájaro pequeño, y es el alma. A veces canta, a veces se queda callado. Cuando alguien lo escucha de verdad, abre las alas y se pone a volar.", "palabras": ["inquietud", "silencio", "perdido", "luz"], "frases": ["📻 ¿Oyes ese aleteo suave dentro del pecho, justo antes de pensar?", "🌬 Quédate quieto. Respira despacio y deja que el pájaro se asome.", "🌊 A veces el pájaro se pierde, y busca el camino de regreso.", "💡 Dentro de cada persona hay una luz que ninguna sombra apaga."], "colores": ["#CF90DF", "#CB4DC6", "#962C5C", "#571926"], "textColors": ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/el-pajaro-del-alma-1-edicion/og.jpg", "portada": "https://covers.openlibrary.org/b/id/12767648-L.jpg", "tagline": "", "frases_en": ["📻 Do you hear that soft flutter in your chest, just before you think?", "🌬 Be still. Breathe slowly and let the bird come out to look around.", "🌊 At times the bird loses its way. Then it searches, patiently, for the road back.", "💡 Inside every person there is a light that no shadow can put out."], "palabras_en": ["restlessness", "silence", "lost", "light"], "i18nEn": {"cardTitle": "The Bird That Lives Inside You", "top": "<span class=\"tg-hl\">Inside every person lives a bird.</span> It is small, and it is the soul. Sometimes it sings. Sometimes it stays quiet, and we forget it is there. When someone truly listens to it, it opens its wings and begins to fly.", "sub": "When did you last listen to it?", "bot": "The bird never shouts. <span class=\"tg-hl\">It waits in the stillness inside, where there is light.</span> Whoever stops to hear it finds the way back. Open the book at any page now and read five pages in a row."}, "bocadoEcoPool": [{"phrase": "📻 ¿Oyes ese aleteo suave dentro del pecho, justo antes de pensar?", "rol": "abrir", "animo": 0.55, "origin": "edition_block_es"}, {"phrase": "🌬 Quédate quieto. Respira despacio y deja que el pájaro se asome.", "rol": "profundizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌊 A veces el pájaro se pierde, y busca el camino de regreso.", "rol": "aterrizar", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "💡 Dentro de cada persona hay una luz que ninguna sombra apaga.", "rol": "resonar", "animo": 0.9, "origin": "edition_block_es"}, {"phrase": "🔮 Dentro de ti hay un pájaro que sabe volar.", "rol": "abrir", "animo": 0.8, "origin": "og_phrase_es"}, {"phrase": "🕊 Quédate en silencio. Tu pájaro quiere hablarte.", "rol": "profundizar", "animo": 0.6, "origin": "og_phrase_es"}, {"phrase": "📖 ¿Y si tu alma solo esperara que la escuches?", "rol": "aterrizar", "animo": 0.55, "origin": "og_phrase_es"}, {"phrase": "🌓 Luz adentro: así vuela el pájaro del alma.", "rol": "resonar", "animo": 0.9, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["📻 Do you hear that soft flutter in your chest, just before you think?", "🌬 Be still. Breathe slowly and let the bird come out to look around.", "🌊 At times the bird loses its way. Then it searches, patiently, for the road back.", "💡 Inside every person there is a light that no shadow can put out."], "musica": [{"id": "1477160820", "cancion": "Peer Gynt Suite n.º 1 op. 46: IV. En la gruta del rey de la montaña", "artista": "WDR Sinfonieorchester Köln & Eivind Aadland", "album": "Grieg: Complete Symphonic Works", "genero": "Clásica", "dur": 151, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/68/24/78/68247882-6438-9cff-e95f-5bd561c47ad7/mzaf_16835985349664346902.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-n-%C2%BA-1-op-46-iv-en-la-gruta-del-rey-de-la-monta%C3%B1a/1477160638?i=1477160820&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/51/05/de/5105de80-5621-cc3c-7083-6e29b4cb3172/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "El pasaje de Grieg, con su pulso que avanza poco a poco, invita a entrar en un lugar oculto y misterioso.", "pie_en": "Grieg's passage, advancing little by little, invites us into a hidden and mysterious place.", "frase_eco": ""}, {"id": "1855816616", "cancion": "Aquarium (Movement VII From \"Le Carnaval Des Animaux\", R. 125)", "artista": "André Rieu & Johann Strauss Orchestra", "album": "Jewels of Romance", "genero": "Crossover clásica", "dur": 166, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/7e/06/157e0642-1d10-c9cc-0291-e539cecb7134/mzaf_10851214681448316143.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/aquarium-movement-vii-from-le-carnaval-des-animaux-r-125/1855816610?i=1855816616&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ba/e5/f5/bae5f584-3dbe-39bf-1826-c2d44d77a99c/7444754891898.png/600x600bb.jpg", "armonia": 6, "rol": "aterrizar", "pie": "El Acuario de Saint-Saëns flota con calma luminosa; el niño se queda quieto y el adulto respira con él.", "pie_en": "Saint-Saëns's Aquarium floats with luminous calm; the child grows still and the adult breathes along.", "frase_eco": ""}, {"id": "337926161", "cancion": "La Mañana (Allegro Pastorale)", "artista": "Royal Danish Symphony Orchestra & Menudt Nortram", "album": "Grieg: Peer Gynt Suites nº1 y nº2", "genero": "Clásica", "dur": 197, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/f4/ba/62/f4ba620d-efb4-dd7a-3ab4-217600948a77/mzaf_10950775099897764524.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-ma%C3%B1ana-allegro-pastorale/337926050?i=337926161&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg despierta con una luz clara y suave, buena para empezar a escuchar por dentro.", "pie_en": "Grieg's morning opens with a clear, gentle light, good for starting to listen inward.", "frase_eco": ""}, {"id": "1477160662", "cancion": "Peer Gynt Suite n.º 1 op. 46: I. La mañana", "artista": "WDR Sinfonieorchester Köln & Eivind Aadland", "album": "Grieg: Complete Symphonic Works", "genero": "Clásica", "dur": 244, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/53/fa/9c/53fa9c47-6137-36f9-bf0f-b4d6a59d762e/mzaf_11161459170386639982.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-n-%C2%BA-1-op-46-i-la-ma%C3%B1ana/1477160638?i=1477160662&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/51/05/de/5105de80-5621-cc3c-7083-6e29b4cb3172/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg en la versión sinfónica llena la sala con calma luminosa para abrir el cuento.", "pie_en": "Grieg's morning in this symphonic version fills the room with bright calm to open the story.", "frase_eco": ""}], "titulo_en": "The Bird of the Soul"};
-const TG_COVER_SRC = "https://covers.openlibrary.org/b/id/12767648-L.jpg";
+const state = {"id": "el-pajaro-del-alma-1-edicion", "titulo": "El pájaro del alma", "autor": "Michal Snunit", "palabra": "El pájaro que vive dentro de ti", "descripcion": "Dentro de cada persona vive un pájaro. Es un pájaro pequeño, y es el alma. A veces canta, a veces se queda callado. Cuando alguien lo escucha de verdad, abre las alas y se pone a volar.", "palabras": ["inquietud", "silencio", "perdido", "luz"], "frases": ["📻 ¿Oyes ese aleteo suave dentro del pecho, justo antes de pensar?", "🌬 Quédate quieto. Respira despacio y deja que el pájaro se asome.", "🌊 A veces el pájaro se pierde, y busca el camino de regreso.", "💡 Dentro de cada persona hay una luz que ninguna sombra apaga."], "colores": ["#9095DF", "#4D76CB", "#422C96", "#193C57"], "textColors": ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/el-pajaro-del-alma-1-edicion/og.jpg", "portada": "https://covers.openlibrary.org/b/id/12767648-L.jpg", "tagline": "", "frases_en": ["📻 Do you hear that soft flutter in your chest, just before you think?", "🌬 Be still. Breathe slowly and let the bird come out to look around.", "🌊 At times the bird loses its way. Then it searches, patiently, for the road back.", "💡 Inside every person there is a light that no shadow can put out."], "palabras_en": ["restlessness", "silence", "lost", "light"], "i18nEn": {"cardTitle": "The Bird That Lives Inside You", "top": "<span class=\"tg-hl\">Inside every person lives a bird.</span> It is small, and it is the soul. Sometimes it sings. Sometimes it stays quiet, and we forget it is there. When someone truly listens to it, it opens its wings and begins to fly.", "sub": "When did you last listen to it?", "bot": "The bird never shouts. <span class=\"tg-hl\">It waits in the stillness inside, where there is light.</span> Whoever stops to hear it finds the way back. Open the book at any page now and read five pages in a row."}, "bocadoEcoPool": [{"phrase": "📻 ¿Oyes ese aleteo suave dentro del pecho, justo antes de pensar?", "rol": "abrir", "animo": 0.55, "origin": "edition_block_es"}, {"phrase": "🌬 Quédate quieto. Respira despacio y deja que el pájaro se asome.", "rol": "profundizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌊 A veces el pájaro se pierde, y busca el camino de regreso.", "rol": "aterrizar", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "💡 Dentro de cada persona hay una luz que ninguna sombra apaga.", "rol": "resonar", "animo": 0.9, "origin": "edition_block_es"}, {"phrase": "🔮 Dentro de ti hay un pájaro que sabe volar.", "rol": "abrir", "animo": 0.8, "origin": "og_phrase_es"}, {"phrase": "🕊 Quédate en silencio. Tu pájaro quiere hablarte.", "rol": "profundizar", "animo": 0.6, "origin": "og_phrase_es"}, {"phrase": "📖 ¿Y si tu alma solo esperara que la escuches?", "rol": "aterrizar", "animo": 0.55, "origin": "og_phrase_es"}, {"phrase": "🌓 Luz adentro: así vuela el pájaro del alma.", "rol": "resonar", "animo": 0.9, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["📻 Do you hear that soft flutter in your chest, just before you think?", "🌬 Be still. Breathe slowly and let the bird come out to look around.", "🌊 At times the bird loses its way. Then it searches, patiently, for the road back.", "💡 Inside every person there is a light that no shadow can put out."], "musica": [{"id": "1477160820", "cancion": "Peer Gynt Suite n.º 1 op. 46: IV. En la gruta del rey de la montaña", "artista": "WDR Sinfonieorchester Köln & Eivind Aadland", "album": "Grieg: Complete Symphonic Works", "genero": "Clásica", "dur": 151, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/68/24/78/68247882-6438-9cff-e95f-5bd561c47ad7/mzaf_16835985349664346902.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-n-%C2%BA-1-op-46-iv-en-la-gruta-del-rey-de-la-monta%C3%B1a/1477160638?i=1477160820&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/51/05/de/5105de80-5621-cc3c-7083-6e29b4cb3172/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "El pasaje de Grieg, con su pulso que avanza poco a poco, invita a entrar en un lugar oculto y misterioso.", "pie_en": "Grieg's passage, advancing little by little, invites us into a hidden and mysterious place.", "frase_eco": ""}, {"id": "1855816616", "cancion": "Aquarium (Movement VII From \"Le Carnaval Des Animaux\", R. 125)", "artista": "André Rieu & Johann Strauss Orchestra", "album": "Jewels of Romance", "genero": "Crossover clásica", "dur": 166, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/7e/06/157e0642-1d10-c9cc-0291-e539cecb7134/mzaf_10851214681448316143.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/aquarium-movement-vii-from-le-carnaval-des-animaux-r-125/1855816610?i=1855816616&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ba/e5/f5/bae5f584-3dbe-39bf-1826-c2d44d77a99c/7444754891898.png/600x600bb.jpg", "armonia": 6, "rol": "aterrizar", "pie": "El Acuario de Saint-Saëns flota con calma luminosa; el niño se queda quieto y el adulto respira con él.", "pie_en": "Saint-Saëns's Aquarium floats with luminous calm; the child grows still and the adult breathes along.", "frase_eco": ""}, {"id": "337926161", "cancion": "La Mañana (Allegro Pastorale)", "artista": "Royal Danish Symphony Orchestra & Menudt Nortram", "album": "Grieg: Peer Gynt Suites nº1 y nº2", "genero": "Clásica", "dur": 197, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/f4/ba/62/f4ba620d-efb4-dd7a-3ab4-217600948a77/mzaf_10950775099897764524.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-ma%C3%B1ana-allegro-pastorale/337926050?i=337926161&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg despierta con una luz clara y suave, buena para empezar a escuchar por dentro.", "pie_en": "Grieg's morning opens with a clear, gentle light, good for starting to listen inward.", "frase_eco": ""}, {"id": "1477160662", "cancion": "Peer Gynt Suite n.º 1 op. 46: I. La mañana", "artista": "WDR Sinfonieorchester Köln & Eivind Aadland", "album": "Grieg: Complete Symphonic Works", "genero": "Clásica", "dur": 244, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/53/fa/9c/53fa9c47-6137-36f9-bf0f-b4d6a59d762e/mzaf_11161459170386639982.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-n-%C2%BA-1-op-46-i-la-ma%C3%B1ana/1477160638?i=1477160662&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/51/05/de/5105de80-5621-cc3c-7083-6e29b4cb3172/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg en la versión sinfónica llena la sala con calma luminosa para abrir el cuento.", "pie_en": "Grieg's morning in this symphonic version fills the room with bright calm to open the story.", "frase_eco": ""}], "titulo_en": "The Bird of the Soul"};
+const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
    Estados: reposo → (tap = play+abierta) → 4s → sonando colapsado con anillo → 28s despedida → rotación.

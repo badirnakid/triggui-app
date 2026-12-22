@@ -5,12 +5,12 @@
 <script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',"ansiedad");history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Expresso 2222 — Gilberto Gil · 30 segundos · Triggui</title>
+<title>Expresso 2222, de Gilberto Gil · Triggui</title>
 <meta name="description" content="Gilberto Gil con pulso ligero; despierta la mañana sin apurar la lectura.">
 <link rel="canonical" href="https://app.triggui.com/t/ansiedad/pieza/1/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triggui">
-<meta property="og:title" content="Expresso 2222 — Gilberto Gil">
+<meta property="og:title" content="Expresso 2222, de Gilberto Gil">
 <meta property="og:description" content="Gilberto Gil con pulso ligero; despierta la mañana sin apurar la lectura.">
 <meta property="og:image" content="https://app.triggui.com/t/ansiedad/pieza_og_1.jpg">
 <meta property="og:image:secure_url" content="https://app.triggui.com/t/ansiedad/pieza_og_1.jpg">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:#9F90DF}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#7EC5F1}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
 body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
 .hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
@@ -67,8 +67,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
-  <div class="dots" id="dots" aria-label="Otras melodías de esta edición"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para escuchar · 30 segundos</div>
+  <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
+  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
   <h1 class="tit">Expresso 2222</h1>
   <p class="sub">Gilberto Gil</p>
   <div class="hint" id="hint"></div>
@@ -76,8 +76,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="sem" id="porque">Por qué esta melodía</div>
     <p id="pie">Gilberto Gil con pulso ligero; despierta la mañana sin apurar la lectura.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/ansiedad/?w=s">Ver la edición →</a>
-      
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/ansiedad/?w=s">Abrir el libro →</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/ansiedad/video/?w=s'>🎬 Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/expresso-2222/1576817696?i=1576817978&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
@@ -86,13 +86,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds to read',p:'Paused',a:'Again? Tap the vinyl',e:'This preview is not available right now',pq:'Why this melody',v:'Open the edition →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para escuchar · 30 segundos',s:'🎧 Sonando · 30 segundos para leer',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Este preview no está disponible ahora',pq:'Por qué esta melodía',v:'Ver la edición →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=1,C=[{"cancion": "Unforgettable", "artista": "Dinah Washington", "pie": "Dinah Washington, cálida y sin prisa; acompaña la pausa que la edición pide.", "pie_en": "Dinah Washington, warm and unhurried; it keeps company with the pause this edition asks for.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/f2/32/11f23290-50bf-1805-56e4-f9b474adfe73/mzaf_1157754120249801477.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e5/dc/52/e5dc5258-d2a6-6578-75be-2ec068e2bad5/06UMGIM08488.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/unforgettable/1444488905?i=1444489209&uo=4"}, {"cancion": "Expresso 2222", "artista": "Gilberto Gil", "pie": "Gilberto Gil con pulso ligero; despierta la mañana sin apurar la lectura.", "pie_en": "Gilberto Gil with a light pulse; it wakes the morning without rushing the reading.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c5/b5/8e/c5b58e54-1ef6-fa46-5d45-fc0ae48384e5/mzaf_15846818177825655806.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d4/c2/a9/d4c2a9cf-76d7-2da6-f537-8f7d9bfa4683/00191018263201_Cover.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/expresso-2222/1576817696?i=1576817978&uo=4"}, {"cancion": "Mozart : Eine kleine Nachtmusik", "artista": "COFFEE MUSIC MODE", "pie": "Mozart en versión café, ligera y ordenada; asienta la mente con luz clara.", "pie_en": "Mozart in a café arrangement, light and orderly; it settles the mind with clear light.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/e4/91/24/e491242b-0903-6f2f-a70b-fd00d53ccfef/mzaf_11446132592656476698.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/fd/e4/07/fde407e5-d2de-b30c-291e-97b83645a929/12930900.jpg/600x600bb.jpg", "link": "https://music.apple.com/us/album/mozart-eine-kleine-nachtmusik/1605101220?i=1605101633&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"ansiedad";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/ansiedad/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Ansiedad";$('hudSem').textContent=T.ed+"128";}
   var cur=C[idx]||C[0];
-  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+' — '+cur.artista+' · Triggui';
+  function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"ansiedad",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();

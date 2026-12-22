@@ -1058,10 +1058,11 @@ function sanitizeParagraph(html) {
  * Aplicado a: título, párrafos, subtítulo, chip autor.
  * NO se aplica a: botones (no queremos quiebre dentro de un botón).
  * 22 de diciembre de 2026: el guion, solo en la columna angosta de junto a la portada (angosta: true: el título y el autor). En
- * los párrafos, a lo ancho, partía palabras que cabían en el renglón siguiente («vi-vir», «nues-tra»).
+ * los párrafos, a lo ancho, partía palabras que cabían en el renglón siguiente («vi-vir», «nues-tra»); y en esa columna, solo con una palabra de más de 13
+ * letras: «Cientos de mode-los» también cabía en el renglón siguiente.
  */
-function antiWrapCss(angosta) {
-  const guion = angosta ? "auto" : "manual";
+function antiWrapCss(angosta) {   // angosta: el texto que va en esa columna; solo se parte si trae una palabra que de verdad no cabe
+  const guion = String(angosta || "").split(/\s+/).some(function (p) { return p.length > 13; }) ? "auto" : "manual";
   return [
     "word-wrap:break-word",
     "overflow-wrap:break-word",
@@ -1274,10 +1275,9 @@ function resolveLibroPaletteFromStyle(style) {
   const borderSubtle = mixHex(accent, paper, 0.22);  // card border más visible que default
   const tintBgSoft   = mixHex(accent, paper, 0.10);  // block bg ultra sutil
 
-  // Accent con contraste AA garantizado sobre paper
-  const accentSafe = _contrast(accent, paper) >= c.minContrastAA
-    ? accent
-    : _bestInkFor(paper, accent, c.minContrastAA);
+  // El color de la portada como texto: oscurecido lo justo para leerse sobre su propio resalte. Un amarillo pasa a mostaza, como en
+  // la tarjeta de WhatsApp y en la página de la edición (scripts/color-legible.mjs); antes se volvía negro y perdía su color.
+  const accentSafe = tintaLegible_(accent, tintBg);
 
   // Ink con contraste AAA garantizado sobre paper
   const inkSafe = _contrast(ink, paper) >= c.minContrastAAA
@@ -1585,7 +1585,7 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
         letter-spacing:${c.authorChipLetterSpacing};
         margin:0;
         mso-line-height-rule:exactly;
-        ${antiWrapCss(true)};
+        ${antiWrapCss(libro.autor)};
       ">${_esc(libro.autor)}</div>` : "";
 
   // Eyebrow EDICIÓN/EDITION · #NNN
@@ -1648,7 +1648,7 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
                   letter-spacing:${c.titleLetterSpacing};
                   margin:0 0 ${c.spaceAfterTitle} 0;
                   mso-line-height-rule:exactly;
-                  ${antiWrapCss(true)};
+                  ${antiWrapCss(titulo)};
                 ">${_esc(titulo)}</div>
                 ${chipHTML}
               </td>
