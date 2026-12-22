@@ -1,14 +1,17 @@
 /* ══════════════════ 💬 WHATSAPP DEL LUNES · API de Meta (V1) ══════════════════
- * Cada lunes, UNA plantilla por persona (la imagen de la vista previa, la frase y la liga de la
- * edición) y tres botones: «La tarjeta», «La melodía», «El video» (Niños: los dos primeros).
- * Las piezas las manda triggui.com/api/wa cuando la persona toca su botón, dentro de la
- * conversación que abre ese toque: sin plantilla, igual que la sala de envío.
+ * Cada lunes, UNA plantilla por persona (la imagen de la vista previa, el título, la frase y la liga de la
+ * edición) y sus botones: tarjeta, melodía y video (Kids: los dos primeros), con palabras de ESE libro si Meta ya
+ * aprobó su plantilla (waPrepararLibros); si no, con los de siempre.
+ * Lo que sigue lo manda triggui.com/api/wa cuando la persona toca su botón, dentro de la
+ * conversación que abre ese toque: sin plantilla, y con más botones para seguir.
  *
  * Solo a quien dijo que sí, con la MISMA elegibilidad del correo del lunes (listaWhatsApp_):
  *   columna «WhatsApp» de la hoja (encabezado exacto; la agrega Badir en la primera columna libre)
- *     «sí» (con o sin fecha) → plantilla de adultos  ·  «sí kids» → la de Niños  ·  «baja …» → nada
+ *     «sí» (con o sin fecha) → plantilla de adultos  ·  «sí kids» → la de Kids  ·  «baja …» → nada
+ *     «pausa hasta AAAA-MM-DD · antes: sí …» → nada hasta ese día; después, como estaba
  *     «sí prueba AAAA-MM-DD» → pidió UN solo mensaje, el de su prueba (salió al registrarse): no recibe los lunes
- *   triggui.com/api/wa escribe «baja AAAA-MM-DD» cuando alguien responde BAJA o STOP.
+ *   triggui.com/api/wa escribe «baja AAAA-MM-DD · antes: …» cuando alguien responde BAJA o STOP (o toca «Ya no recibirlos» en
+ *   AJUSTES), y la regresa a como estaba si toca «Fue sin querer».
  *
  * Candados:
  *   · Nada sale si la propiedad WA_ACTIVO no dice «si». Primero waEnsayo(): cuenta y arma, no manda.
@@ -17,7 +20,8 @@
  *   · La prueba de 28 días (SUBSCRIBED_TRIAL) no recibe el WhatsApp de los lunes: un solo mensaje, en el momento de
  *     registrarse, y después correo (Badir, 16 de noviembre de 2026, 18:54, y 21 de diciembre, 22:56).
  *   · Nunca dos veces la misma edición al mismo número (hoja «WA envíos»).
- *   · Un error de cuenta, de token, de plantilla o de cobro detiene el envío; uno de una persona, no.
+ *   · Un error de cuenta, de token o de cobro detiene el envío; uno de una persona, no. Si una plantilla no se puede usar, sale la
+ *     que sigue (la del libro, la de siempre, la de antes): solo se detiene si ninguna sirve.
  *   · El límite de Meta (personas distintas a las que el negocio escribe primero en 24 horas, del portafolio):
  *     antes de mandar se lee el escalón del número y se usa el 90 %; lo que no cupo sigue al día siguiente
  *     (waContinuarEnvio, una sola vez por día, hasta 6 días y solo con la misma edición), sin repetir a nadie.
@@ -33,12 +37,11 @@
  *
  * LO QUE SALE AL MOMENTO (waAlMomento_), una sola vez por número y motivo, con la edición de la semana de su perfil:
  *   · «pago»: pagó el Completo o el Anual y dejó su número con el texto del permiso. El alta escribe «sí AAAA-MM-DD» y sale
- *     la bienvenida: «¡Listo, (nombre)! Ya estás en Triggui. Tu primer libro llega ya: (título). Cada semana, otro aquí.»
- *     (C484, plantilla «triggui_bienvenida_libro»), con «Abrir mi libro» y «Explorar la app». En Kids, la suya
- *     («triggui_bienvenida_kids»); mientras Meta no la apruebe, la plantilla de los lunes de Kids.
+ *     la bienvenida de su perfil («triggui_bienvenida_v2» o «triggui_bienvenida_kids_v2»), con la liga de su libro y la de la app.
+ *     Mientras Meta no la apruebe, la de antes (C484); en Kids, si tampoco, la de los lunes de Kids.
  *   · «prueba»: marcó la casilla del formulario («Es uno solo y llega ahora»). El alta escribe «sí prueba AAAA-MM-DD» y sale
- *     la plantilla de los lunes de su perfil, que no promete nada más que el libro de esta semana.
- * Salen solo si además WA_BIENVENIDA dice «si». Las plantillas de bienvenida las crea en Meta waCrearBienvenida() (con go).
+ *     la suya («triggui_prueba_v2», «triggui_prueba_kids_v2»): dice que por aquí es una sola y que las demás llegan al correo.
+ * Salen solo si además WA_BIENVENIDA dice «si». Las plantillas las crea en Meta waCrearPlantillas() (con go).
  * Si Meta avisa que uno de estos no llegó (el número no tiene WhatsApp, por ejemplo), le llega un correo a Badir.
  *
  * Propiedades del script (Configuración del proyecto › Propiedades del script; nunca en el código):
@@ -49,7 +52,7 @@
  *   WA_PRUEBA_TEL   tu número con lada (52…), para waProbarConmigo()
  *   WA_PUENTE_CLAVE la misma clave que tiene triggui.com/api/wa en Vercel (32 caracteres o más)
  *   WA_BIENVENIDA   «si» para mandar lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba
- *   Para waCrearPlantillas() y waCrearBienvenida(): WA_WABA_ID y WA_APP_ID.
+ *   Para leer las plantillas aprobadas, waCrearPlantillas() y waPrepararLibros(): WA_WABA_ID y WA_APP_ID.
  *   Para waRegistrarNumero(): WA_PIN, los seis dígitos de la verificación en dos pasos del número (los pone Badir).
  *   Opcionales: WA_VERSION (v26.0) · WA_IDIOMA_ES (es_MX) · WA_IDIOMA_EN (en_US) · WA_HORA (9)
  *
@@ -69,6 +72,7 @@ const WA_HOJA_ENVIOS = "WA envíos";
 const WA_HOJA_EVENTOS = "WA eventos";
 const WA_ENC_ENVIOS = ["Fecha", "Edición", "Teléfono", "Nombre", "Idioma", "Catálogo", "wamid", "Resultado", "Detalle"];
 const WA_ENC_EVENTOS = ["Fecha", "Tipo", "wamid", "Teléfono", "Valor", "Detalle"];
+/* Las plantillas de antes del 22 de diciembre de 2026, aprobadas en Meta: son el respaldo (WA_ANTES). */
 const WA_PLANTILLA_ADULTOS = "triggui_lunes";
 const WA_PLANTILLA_NINOS = "triggui_lunes_ninos";
 const WA_PLANTILLA_BIENVENIDA = "triggui_bienvenida_libro";   // C484; la de utilidad «triggui_bienvenida» quedó atrás
@@ -76,6 +80,7 @@ const WA_PLANTILLA_BIENVENIDA_KIDS = "triggui_bienvenida_kids";
 const WA_EDICION_BIENVENIDA = "bienvenida";        // así se anota en «WA envíos» (columna Edición); su slug, en Detalle
 const WA_EDICION_PRUEBA = "prueba";                // el único mensaje de la prueba
 const WA_USO_DEL_LIMITE = 0.9;                     // del límite diario de Meta se usa el 90 %: el resto, para bienvenidas
+const WA_DIAS_DE_PAUSA = 30;                       // «Una pausa de un mes»
 const WA_DIAS_DE_CONTINUACION = 6;                 // lo que no cupo sigue al día siguiente, hasta 6 días después
 const WA_CAMPO_LIMITE = "whatsapp_business_manager_messaging_limit";   // el de hoy; messaging_limit_tier quedó retirado
 const WA_CAMPOS_CALIDAD = "quality_rating,status,health_status";       // del nodo del número (páginas de Meta del 17 de noviembre de 2026)
@@ -87,30 +92,11 @@ const WA_EVENTOS_DE_ALERTA = { PAUSED: "pausada por Meta", DISABLED: "desactivad
   REJECTED: "rechazada por Meta", PENDING_DELETION: "por borrarse en Meta", DELETED: "borrada en Meta", LOCKED: "bloqueada por Meta",
   ARCHIVED: "archivada en Meta", LIMIT_EXCEEDED: "con el aviso LIMIT_EXCEEDED de Meta" };
 
-/* La bienvenida A (C484): marketing, con la imagen de la edición, dos variables y dos botones de liga (la ÚNICA fuente
-   de sus textos). {{1}} es el saludo: en español «Listo, Ana» o «Listo» si no hay nombre (un parámetro no puede ir vacío);
-   en inglés, el nombre o «friend». {{2}} es el título. El primer botón lleva la ruta de la edición; el segundo es fijo. */
 const WA_MARCA_BIENVENIDA = "?w=s&utm_content=bienvenida";   // la página de la edición la vuelve utm_source=whatsapp · utm_medium=sala
 const WA_MARCA_PRUEBA = "?w=s&utm_content=prueba";
 const WA_MARCA_PERFIL = "?w=s&utm_content=perfil";           // C477: la liga que confirma un cambio de perfil
 const WA_APP_EXPLORAR = "https://app.triggui.com/?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar";
 const WA_APP_EXPLORAR_KIDS = "https://app.triggui.com/kids?utm_source=whatsapp&utm_medium=bienvenida&utm_campaign=explorar";
-const WA_BIENVENIDAS = [
-  { nombre: WA_PLANTILLA_BIENVENIDA, idioma: "es",
-    cuerpo: "¡{{1}}! Ya estás en Triggui. Tu primer libro llega ya: *{{2}}*. Cada semana, otro aquí.",
-    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["Abrir mi libro", "Explorar la app"] },
-  { nombre: WA_PLANTILLA_BIENVENIDA, idioma: "en",
-    cuerpo: "All set, {{1}}! You're in Triggui. Your first book is here: *{{2}}*. A new one here every week.",
-    pie: "Reply STOP if you no longer want it", botones: ["Open my book", "Explore the app"] }
-];
-const WA_BIENVENIDAS_KIDS = [
-  { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "es",
-    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer libro llega ya: *{{2}}*. Cada semana, otro aquí.",
-    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["Abrir el libro", "La app de Kids"] },
-  { nombre: WA_PLANTILLA_BIENVENIDA_KIDS, idioma: "en",
-    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first book is here: *{{2}}*. A new one here every week.",
-    pie: "Reply STOP if you no longer want it", botones: ["Open the book", "The Kids app"] }
-];
 /* Lo que contesta Meta cuando una plantilla todavía no se puede usar (no existe, sin aprobar, pausada o desactivada). */
 const WA_SIN_PLANTILLA = [132001, 132015, 132016];
 /* Por qué no llegó un mensaje, dicho para una persona. Lo demás se dice con el código y el texto de Meta. */
@@ -121,21 +107,86 @@ const WA_POR_QUE_NO = {
   "130472": "Meta tiene a ese número en una prueba suya y no le entrega marketing"
 };
 
-/* Las cuatro plantillas: la ÚNICA fuente de sus textos (waCrearPlantillas las manda a Meta así). */
+/* ─────────────────────────────── las plantillas: la ÚNICA fuente de sus textos ───────────────────────────────
+ * Rehechas el 22 de diciembre de 2026 (encargo de Badir de las 7:23; la voz: temas/triggui/documentos/2026-12-22_la-voz-de-triggui.md
+ * del Cerebro):
+ *   · La baja ya no va en el pie, que es lo último que se lee antes de los botones: va al final del texto, con AJUSTES
+ *     (pasar a Kids, una pausa o dejarlos). El pie, que siempre se ve, invita y dice qué manda cada botón, en su orden.
+ *   · Los botones hablan como la persona: al tocarlos, se quedan escritos en su chat.
+ *   · Cada libro estrena sus propios botones (WA_BOTONES_URL y waPrepararLibros). Si Meta no aprobó su plantilla a tiempo, sale
+ *     la de siempre (…_v2); si esa tampoco está, la de antes (WA_ANTES). El lunes no se detiene por una plantilla.
+ *   · La prueba tiene la suya: dice que por aquí es una sola y que los demás libros llegan al correo.
+ *   · Tres botones como mucho: con cuatro o más, Meta no deja ver el mensaje en la computadora (sus reglas del 22 de diciembre).
+ *   · Reglas de Meta: botón, 25 letras y sin variables; pie, 60; texto, 1,024, sin empezar ni acabar en variable; dos
+ *     plantillas con el mismo texto y el mismo pie se rechazan por duplicadas. */
+const WA_SALIDA = {
+  es: "¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.",
+  en: "Changes or a break? Write SETTINGS. To stop these messages, write STOP."
+};
+const WA_PIES = {
+  adultos: { es: "Su tarjeta, su melodía o su video: toca y te llega 👇", en: "Its card, its melody or its video: tap and it's here 👇" },
+  kids: { es: "Su tarjeta o su melodía: toca y te llega 👇", en: "Its card or its melody: tap and it's here 👇" }
+};
+const WA_TOQUES = {
+  adultos: {
+    es: [["✨", "Quiero la tarjeta"], ["🎧", "Quiero oír su melodía"], ["🎬", "Quiero ver el video"]],
+    en: [["✨", "I want the card"], ["🎧", "Play me the melody"], ["🎬", "Show me the video"]]
+  },
+  kids: {
+    es: [["✨", "Queremos la tarjeta"], ["🎧", "Queremos la melodía"]],
+    en: [["✨", "We want the card"], ["🎧", "Play us the melody"]]
+  }
+};
 const WA_PLANTILLAS = [
-  { nombre: WA_PLANTILLA_ADULTOS, idioma: "es", cat: "adultos",
-    cuerpo: "Tu libro de esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta, la melodía o el video.",
-    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["La tarjeta", "La melodía", "El video"] },
-  { nombre: WA_PLANTILLA_ADULTOS, idioma: "en", cat: "adultos",
-    cuerpo: "Your book this week: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card, the music or the video.",
-    pie: "Reply STOP if you no longer want it", botones: ["The card", "The music", "The video"] },
-  { nombre: WA_PLANTILLA_NINOS, idioma: "es", cat: "kids",
-    cuerpo: "Para leer con tus niños esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nToca abajo y te mando la tarjeta o la melodía.",
-    pie: "Responde BAJA si ya no quieres recibirlo", botones: ["La tarjeta", "La melodía"] },
-  { nombre: WA_PLANTILLA_NINOS, idioma: "en", cat: "kids",
-    cuerpo: "To read with your kids this week: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nTap below and I'll send you the card or the music.",
-    pie: "Reply STOP if you no longer want it", botones: ["The card", "The music"] }
+  { uso: "lunes", cat: "adultos", idioma: "es", nombre: "triggui_lunes_v2",
+    cuerpo: "Tu libro de esta semana: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\n" + WA_SALIDA.es,
+    pie: WA_PIES.adultos.es, toques: WA_TOQUES.adultos.es },
+  { uso: "lunes", cat: "adultos", idioma: "en", nombre: "triggui_lunes_v2",
+    cuerpo: "Your book this week: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\n" + WA_SALIDA.en,
+    pie: WA_PIES.adultos.en, toques: WA_TOQUES.adultos.en },
+  { uso: "lunes", cat: "kids", idioma: "es", nombre: "triggui_lunes_kids_v2",
+    cuerpo: "Para leer con tus niños esta semana: *{{1}}*\n{{2}}\n\nÁbranlo juntos aquí: https://app.triggui.com/{{3}}\n\n" + WA_SALIDA.es,
+    pie: WA_PIES.kids.es, toques: WA_TOQUES.kids.es },
+  { uso: "lunes", cat: "kids", idioma: "en", nombre: "triggui_lunes_kids_v2",
+    cuerpo: "To read with your kids this week: *{{1}}*\n{{2}}\n\nOpen it together here: https://app.triggui.com/{{3}}\n\n" + WA_SALIDA.en,
+    pie: WA_PIES.kids.en, toques: WA_TOQUES.kids.en },
+  { uso: "prueba", cat: "adultos", idioma: "es", nombre: "triggui_prueba_v2",
+    cuerpo: "Tu primer libro ya está aquí: *{{1}}*\n{{2}}\n\nÁbrelo aquí: https://app.triggui.com/{{3}}\n\nPor WhatsApp te mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
+    pie: WA_PIES.adultos.es, toques: WA_TOQUES.adultos.es },
+  { uso: "prueba", cat: "adultos", idioma: "en", nombre: "triggui_prueba_v2",
+    cuerpo: "Your first book is here: *{{1}}*\n{{2}}\n\nOpen it here: https://app.triggui.com/{{3}}\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days.",
+    pie: WA_PIES.adultos.en, toques: WA_TOQUES.adultos.en },
+  { uso: "prueba", cat: "kids", idioma: "es", nombre: "triggui_prueba_kids_v2",
+    cuerpo: "El primer libro para leer con tus niños ya está aquí: *{{1}}*\n{{2}}\n\nÁbranlo juntos aquí: https://app.triggui.com/{{3}}\n\nPor WhatsApp te mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
+    pie: WA_PIES.kids.es, toques: WA_TOQUES.kids.es },
+  { uso: "prueba", cat: "kids", idioma: "en", nombre: "triggui_prueba_kids_v2",
+    cuerpo: "The first book to read with your kids is here: *{{1}}*\n{{2}}\n\nOpen it together here: https://app.triggui.com/{{3}}\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days.",
+    pie: WA_PIES.kids.en, toques: WA_TOQUES.kids.en },
+  /* La bienvenida de quien paga: {{1}} es el saludo («Listo, Ana», o «Listo» si no hay nombre: un parámetro no puede ir vacío;
+     en inglés, el nombre o «friend») y {{2}} el título. Sus dos botones son ligas: la edición y la app. Dice «cada semana», sin
+     día ni hora (Badir, 16 de noviembre de 2026, 21:32). */
+  { uso: "bienvenida", cat: "adultos", idioma: "es", nombre: "triggui_bienvenida_v2",
+    cuerpo: "¡{{1}}! Ya estás en Triggui.\nTu primer libro te está esperando: *{{2}}*\n\nCada semana te llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA.es,
+    pie: "Una señal para mejorar tu ánimo", ligas: [["📖", "Abrir mi libro"], ["✨", "Conocer la app"]], app: WA_APP_EXPLORAR },
+  { uso: "bienvenida", cat: "adultos", idioma: "en", nombre: "triggui_bienvenida_v2",
+    cuerpo: "All set, {{1}}! You're in Triggui.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
+    pie: "A signal to lift your mood", ligas: [["📖", "Open my book"], ["✨", "Meet the app"]], app: WA_APP_EXPLORAR },
+  { uso: "bienvenida", cat: "kids", idioma: "es", nombre: "triggui_bienvenida_kids_v2",
+    cuerpo: "¡{{1}}! Ya están en Triggui Kids.\nSu primer libro los está esperando: *{{2}}*\n\nCada semana les llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA.es,
+    pie: "Un cuento que abre un libro", ligas: [["📖", "Abrirlo juntos"], ["🧸", "La app de Kids"]], app: WA_APP_EXPLORAR_KIDS },
+  { uso: "bienvenida", cat: "kids", idioma: "en", nombre: "triggui_bienvenida_kids_v2",
+    cuerpo: "All set, {{1}}! You're in Triggui Kids.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
+    pie: "A story that opens a book", ligas: [["📖", "Open it together"], ["🧸", "The Kids app"]], app: WA_APP_EXPLORAR_KIDS }
 ];
+/* Las de antes, ya aprobadas: el respaldo mientras Meta revisa las nuevas o si pausa alguna. */
+const WA_ANTES = {
+  lunes: { adultos: WA_PLANTILLA_ADULTOS, kids: WA_PLANTILLA_NINOS },
+  prueba: { adultos: WA_PLANTILLA_ADULTOS, kids: WA_PLANTILLA_NINOS },
+  bienvenida: { adultos: WA_PLANTILLA_BIENVENIDA, kids: WA_PLANTILLA_BIENVENIDA_KIDS }
+};
+const WA_ACCIONES = ["tarjeta", "melodia", "video"];
+/* Los botones de cada libro: los escribe el horno al tachar el libro anterior de la lista (scripts/botones-wa.mjs). */
+const WA_BOTONES_URL = "https://app.triggui.com/botones-wa.json";
 
 /* Errores de Meta que detienen el envío entero (de cuenta, token, permiso, plantilla, cobro o ritmo).
    Los demás (número que no recibe, tope de marketing de esa persona…) solo saltan a esa persona. */
@@ -234,13 +285,18 @@ function waCorrer_(ensayo, continuacion) {
       ? "Nadie con «sí» recibe este lunes: los que lo tienen están en la prueba (" + L.resumen.prueba + "), que solo recibe un mensaje, al registrarse."
       : "Nadie tiene «sí» en la columna WhatsApp: no hay a quién mandar.", !ensayo);
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
+    const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
+    const fichas = enMeta ? waFichas_() : null;
     const armados = personas.map(function (p) {
       const libro = ed[p.cat];
-      const cuerpo = waPayload_(p, libro, cfg);
+      const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
+      const formas = waCandidatas_("lunes", p.cat, lang, libro, cfg, enMeta, fichas);
+      const cuerpo = waPayload_(p, libro, cfg, "", formas[0]);
       resumen.porIdioma[cuerpo._lang]++;
       resumen.porCatalogo[p.cat]++;
-      return { p: p, libro: libro, cuerpo: cuerpo };
+      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas };
     });
+    resumen.plantillas = {};
     // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite.
     const imagenes = {};
     armados.forEach(function (a) { imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true; });
@@ -276,19 +332,30 @@ function waCorrer_(ensayo, continuacion) {
     }
     const presupuesto = resumen.limite.presupuesto === null ? Infinity : resumen.limite.presupuesto;
     const hoja = waHoja_(WA_HOJA_ENVIOS, WA_ENC_ENVIOS);
-    const ya = {};
+    const ya = {}, sinUsar = {};
     for (let i = 0; i < armados.length; i++) {
       const a = armados[i];
       const slug = a.libro._slug;
       if (!ya[slug]) ya[slug] = waYaEnviados_(hoja, slug);
       if (ya[slug][a.p.clave]) { resumen.yaTenian++; continue; }
       if (resumen.aceptados >= presupuesto) { resumen.pendientes++; continue; }   // no cupo hoy: sigue mañana
-      const envio = Object.assign({}, a.cuerpo);
-      delete envio._lang;
-      const r = waMandar_(cfg, envio);
-      if (r.ok) { resumen.aceptados++; ya[slug][a.p.clave] = true; }   // se cuenta antes de anotar: si la hoja falla, el aviso no miente
+      // Si Meta dice que esa plantilla no se puede usar (sin aprobar, pausada o desactivada), sale la que sigue: el lunes no se detiene.
+      let r = null, usada = "";
+      for (let j = 0; j < a.formas.length; j++) {
+        usada = a.formas[j].nombre;
+        if (sinUsar[usada + "|" + a.cuerpo._lang] && j < a.formas.length - 1) continue;
+        const envio = waPayload_(a.p, a.libro, cfg, "", a.formas[j]);
+        delete envio._lang;
+        r = waMandar_(cfg, envio);
+        if (r.ok || WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) === -1) break;
+        sinUsar[usada + "|" + a.cuerpo._lang] = true;
+      }
+      if (r.ok) {   // se cuenta antes de anotar: si la hoja falla, el aviso no miente
+        resumen.aceptados++; ya[slug][a.p.clave] = true;
+        resumen.plantillas[usada] = (resumen.plantillas[usada] || 0) + 1;
+      }
       hoja.appendRow([new Date(), slug, "'" + a.p.tel, a.p.nombre, a.cuerpo._lang, a.p.cat,
-        r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? "" : r.detalle]);
+        r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? usada : r.detalle]);
       if (!r.ok) {
         resumen.errores++;
         if (waEsFatal_(r)) { resumen.detenido = (r.codigo || ("HTTP " + r.http)) + " · " + r.detalle; break; }
@@ -310,7 +377,8 @@ function waCorrer_(ensayo, continuacion) {
       (resumen.pendientes ? "No cupieron hoy: " + resumen.pendientes + (resumen.continua ? ". Siguen mañana a esta hora, sin repetir a nadie." :
         ". No pude programar la continuación: corre waEnviarLunes() mañana.") + "\n" : "") + "\n" +
       "Español: " + resumen.porIdioma.es + " · inglés: " + resumen.porIdioma.en + " · adultos: " + resumen.porCatalogo.adultos +
-      " · Niños: " + resumen.porCatalogo.kids + "\nEl detalle está en la hoja «" + WA_HOJA_ENVIOS + "». A las 21 llega el resumen de entregados y leídos.");
+      " · Kids: " + resumen.porCatalogo.kids + "\n" + waQuePlantillas_(resumen.plantillas) +
+      "\nEl detalle está en la hoja «" + WA_HOJA_ENVIOS + "». A las 21 llega el resumen de entregados y leídos.");
     Logger.log("Envío: " + JSON.stringify(resumen));
     return resumen;
   } catch (e) {
@@ -350,10 +418,11 @@ function waPersonas_() {
   const colPerfil = waColumna_(data[0] || [], PERFIL_HEADER);   // C477: el perfil decide de qué es su WhatsApp
   const vistos = {};
   const personas = [];
-  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, unsub: 0, expirados: 0, prueba: 0, repetidos: 0, lada52: 0, siSinEntender: 0 };
+  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, repetidos: 0, lada52: 0, siSinEntender: 0 };
   for (let i = 1; i < data.length; i++) {
     const permiso = waLeerPermiso_(data[i][col - 1]);
     if (permiso.baja) { r.baja++; continue; }
+    if (permiso.pausa) { r.pausa++; continue; }
     if (permiso.prueba) { r.prueba++; continue; }   // pidió uno solo y ya salió, al registrarse
     if (permiso.raro) { r.siSinEntender++; continue; }
     if (!permiso.si) continue;
@@ -382,15 +451,26 @@ function waPersonas_() {
   return { personas: personas, resumen: r };
 }
 
-/** La plantilla de una persona. _lang es solo para el resumen: se quita antes de mandar. marca: la de medir (la de los lunes si falta). */
-function waPayload_(persona, libro, cfg, marca) {
+/** El título como se dice en WhatsApp: sin subtítulo («Juntos: El poder de la conexión humana» → «Juntos»). La imagen trae
+ *  la portada completa, y así la frase alcanza a verse antes de «Leer más». */
+function waTituloCorto_(titulo) {
+  const t = waLimpia_(titulo, 200);
+  const corto = t.split(/\s*:\s+/)[0].trim();
+  return corto.length >= 4 ? corto : t;
+}
+
+/** El mensaje de una persona. _lang es solo para el resumen: se quita antes de mandar. marca: la de medir (la de los lunes si falta).
+ *  plantilla: { nombre, conTitulo } de waCandidatas_; si falta, la de antes. Con conTitulo, el título ya va escrito en la
+ *  plantilla de ese libro y no viaja como dato. */
+function waPayload_(persona, libro, cfg, marca, plantilla) {
   const en = persona.lang === "en" && waTieneEn_(libro);
   const lang = en ? "en" : "es";
   const kids = persona.cat === "kids";
   const ruta = waRuta_(libro, persona.cat);
-  const titulo = waLimpia_(en ? (libro.titulo_en || libro.titulo) : libro.titulo, 200) || libro._slug;
+  const titulo = waTituloCorto_(en ? (libro.titulo_en || libro.titulo) : libro.titulo) || libro._slug;
   const frases = (en ? libro.frases_en : libro.frases) || [];
   const frase = waLimpia_(frases[0], 500);
+  const conTitulo = !!(plantilla && plantilla.conTitulo);
   const semilla = waSemilla_(persona.clave, libro);
   const mus = waMusica_(libro);
   const vid = kids ? [] : waVideos_(libro);
@@ -407,19 +487,120 @@ function waPayload_(persona, libro, cfg, marca) {
     to: persona.tel,
     type: "template",
     template: {
-      name: kids ? WA_PLANTILLA_NINOS : WA_PLANTILLA_ADULTOS,
+      name: (plantilla && plantilla.nombre) || (kids ? WA_PLANTILLA_NINOS : WA_PLANTILLA_ADULTOS),
       language: { code: cfg.idioma[lang] },
       components: [
         { type: "header", parameters: [{ type: "image", image: { link: WA_APP_BASE + ruta + (en ? "og_en.jpg" : "og.jpg") } }] },
-        { type: "body", parameters: [
-          { type: "text", text: titulo },
+        { type: "body", parameters: (conTitulo ? [] : [{ type: "text", text: titulo }]).concat([
           { type: "text", text: frase },
           { type: "text", text: ruta + (en ? "en/" : "") + (marca || WA_MARCA) }
-        ] }
+        ]) }
       ].concat(botones)
     },
     _lang: lang
   };
+}
+
+/** Las plantillas de la cuenta en Meta: { "triggui_lunes_v2|es_MX": "APPROVED", … }. null si no se pudieron leer. */
+function waPlantillasEnMeta_(cfg) {
+  const m = {};
+  let url = "https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) +
+    "/message_templates?fields=name,language,status&limit=200";
+  try {
+    for (let pagina = 0; url && pagina < 10; pagina++) {
+      const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token } });
+      if (r.getResponseCode() !== 200) return null;
+      const j = JSON.parse(r.getContentText("UTF-8") || "{}");
+      if (!Array.isArray(j.data)) return null;
+      j.data.forEach(function (t) { if (t && t.name) m[String(t.name) + "|" + String(t.language || "")] = String(t.status || "").toUpperCase(); });
+      const sigue = String((j.paging && j.paging.next) || "");
+      url = /^https:\/\/graph\.facebook\.com\//.test(sigue) ? sigue : "";
+    }
+  } catch (e) { return null; }
+  return m;
+}
+
+/** Los botones de cada libro (WA_BOTONES_URL). Si no se pueden leer, null: salen los de siempre. */
+function waFichas_() {
+  try {
+    const r = UrlFetchApp.fetch(WA_BOTONES_URL, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    const j = JSON.parse(r.getContentText("UTF-8") || "{}");
+    return j && typeof j === "object" ? j : null;
+  } catch (e) { return null; }
+}
+
+function waNorma_(t) { return waSinAcentos_(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+
+/** La ficha de botones de una edición: por su slug o por su título (el horno pudo cambiarle el subtítulo). */
+function waFichaDe_(libro, cat, fichas) {
+  const grupo = (fichas && fichas[cat]) || {};
+  const claves = Object.keys(grupo);
+  const t = waNorma_(libro.titulo);
+  const clave = claves.filter(function (k) { return k === libro._slug; })[0] ||
+    claves.filter(function (k) {
+      const f = waNorma_(grupo[k] && grupo[k].titulo);
+      return f.length >= 4 && t.length >= 4 && (f === t || f.indexOf(t + " ") === 0 || t.indexOf(f + " ") === 0);
+    })[0];
+  return clave ? { clave: clave, ficha: grupo[clave] } : null;
+}
+
+/** El nombre de la plantilla de un libro: «triggui_libro_a_el_alquimista», «triggui_libro_k_el_patito_feo». */
+function waNombreDeLibro_(cat, slug) {
+  return "triggui_libro_" + (cat === "kids" ? "k_" : "a_") + String(slug).toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 44).replace(/^_+|_+$/g, "");
+}
+
+/** Los botones de un libro valen si están todos, son distintos y caben en 25 letras sin nada que Meta rechace. */
+function waToquesDeLibro_(cat, idioma, ficha) {
+  const f = (ficha && ficha[idioma]) || {};
+  const emojis = (ficha && ficha.emojis) || {};
+  const acciones = cat === "kids" ? WA_ACCIONES.slice(0, 2) : WA_ACCIONES;
+  const base = WA_TOQUES[cat][idioma];
+  const t = acciones.map(function (a, i) { return [String(emojis[a] || base[i][0]), waLimpia_(f[a], 60)]; });
+  const bien = t.every(function (x) { return x[1].length >= 3 && x[1].length <= 25 && !/[{}\n*_~`]|https?:|\p{Extended_Pictographic}/u.test(x[1]); });
+  const distintos = Object.keys(t.reduce(function (o, x) { o[x[1].toLowerCase()] = 1; return o; }, {})).length === t.length;
+  return bien && distintos ? t : null;
+}
+
+/** La plantilla de un libro: la de los lunes con su título ya escrito y sus botones. null si su ficha no sirve. */
+function waDeLibro_(cat, idioma, clave, ficha) {
+  const toques = waToquesDeLibro_(cat, idioma, ficha);
+  const titulo = waTituloCorto_((ficha && ficha[idioma] && ficha[idioma].titulo) || (idioma === "es" && ficha && ficha.titulo) || "");
+  if (!toques || titulo.length < 2 || /[{}*]/.test(titulo)) return null;
+  const base = WA_PLANTILLAS.filter(function (d) { return d.uso === "lunes" && d.cat === cat && d.idioma === idioma; })[0];
+  return { uso: "lunes", cat: cat, idioma: idioma, nombre: waNombreDeLibro_(cat, clave), conTitulo: true, pie: base.pie, toques: toques,
+    cuerpo: base.cuerpo.replace("{{1}}", titulo).replace("{{2}}", "{{1}}").replace("{{3}}", "{{2}}") };
+}
+
+/** Las plantillas que sirven para un uso, de la mejor a la de respaldo: la del libro (solo los lunes), la de siempre y la de
+ *  antes. Con lo que dice Meta, solo las aprobadas; si no se pudo leer, solo la de antes, que lleva semanas aprobada. */
+function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
+  const antes = { nombre: WA_ANTES[uso][cat], antes: true };
+  if (!enMeta) return [antes];
+  const vale = function (nombre) { return enMeta[nombre + "|" + cfg.idioma[lang]] === "APPROVED"; };
+  const lista = [];
+  if (uso === "lunes") {
+    const x = waFichaDe_(libro, cat, fichas);
+    const d = x ? waDeLibro_(cat, lang, x.clave, x.ficha) : null;
+    if (d) lista.push({ nombre: d.nombre, conTitulo: true });
+  }
+  const nueva = WA_PLANTILLAS.filter(function (d) { return d.uso === uso && d.cat === cat && d.idioma === lang; })[0];
+  if (nueva) lista.push({ nombre: nueva.nombre });
+  const listas = lista.filter(function (x) { return vale(x.nombre); });
+  return listas.concat(vale(antes.nombre) || !listas.length ? [antes] : []);
+}
+
+/** «Botones: los de este libro, 25 · los de siempre, 2», para el correo del lunes. */
+function waQuePlantillas_(cuenta) {
+  const n = { libro: 0, siempre: 0, antes: 0 };
+  Object.keys(cuenta || {}).forEach(function (k) {
+    n[/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes")] += cuenta[k];
+  });
+  const partes = [];
+  if (n.libro) partes.push("los de este libro, " + n.libro);
+  if (n.siempre) partes.push("los de siempre, " + n.siempre);
+  if (n.antes) partes.push("los de antes, " + n.antes + " (Meta todavía no aprueba los nuevos)");
+  return partes.length ? "Botones: " + partes.join(" · ") : "";
 }
 
 function waMandar_(cfg, cuerpo) {
@@ -469,8 +650,8 @@ function waResumenDelLunes() {
     quien[w] = (waLimpia_(f[3], 40) || "Sin nombre") + " (termina en " + String(f[2]).replace(/\D/g, "").slice(-4) + ")";
   });
   const orden = { aceptado: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
-  const botones = { tarjeta: 0, melodia: 0, video: 0 };
-  let bajas = 0, bajasMenu = 0;
+  const botones = { tarjeta: 0, melodia: 0, video: 0, libro: 0 };
+  let bajas = 0, bajasMenu = 0, pausas = 0, volvieron = 0;
   const ev = ss.getSheetByName(WA_HOJA_EVENTOS);
   if (ev) ev.getDataRange().getValues().slice(1).forEach(function (f) {
     if (!deHoy(f[0])) return;
@@ -484,12 +665,14 @@ function waResumenDelLunes() {
       if (salio && f[0].getTime() >= salio) botones[String(f[4])]++;
     }
     else if (tipo === "baja") bajas++;
+    else if (tipo === "pausa") pausas++;
+    else if (tipo === "volver") volvieron++;
     else if (tipo === "preferencia" && String(f[4]) === "stop" && parseInt(String(f[5]), 10) > 0) bajasMenu++;   // solo quien estaba en la hoja
   });
   const cuenta = { aceptado: 0, sent: 0, delivered: 0, read: 0, failed: 0 };
   Object.keys(wamids).forEach(function (k) { cuenta[wamids[k]]++; });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
-    sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, bienvenidas: bienvenidas, pruebas: pruebas };
+    sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, pausas: pausas, volvieron: volvieron, bienvenidas: bienvenidas, pruebas: pruebas };
   const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
     .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué"); });
   if (!enviados) { Logger.log("Hoy no salió nada: no mando resumen."); return r; }
@@ -500,8 +683,8 @@ function waResumenDelLunes() {
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
     " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
     "\nSin noticia todavía: " + r.sinNoticia +
-    "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video +
-    "\nBajas: " + bajas + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
+    "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
+    "\nBajas: " + bajas + (pausas ? "\nPausas de un mes: " + pausas : "") + (volvieron ? "\nVolvieron («fue sin querer» o «seguir ya»): " + volvieron : "") + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
     "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
     "\n\nCalidad del número ahora: " + r.calidad +
     (calidad && !calidad.puede ? "\nAtención: " + calidad.motivo + ". Si sigue así a la hora del próximo envío, no sale nada y te aviso." : "") +
@@ -512,8 +695,8 @@ function waResumenDelLunes() {
 
 /* ─────────────────────────────── el puente con triggui.com/api/wa ─────────────────────────────── */
 
-/** doPost(action=wa_puente): baja, estado de un mensaje, botón tocado, preferencia de marketing, aviso de plantilla
- *  o cambio de perfil (C477).
+/** doPost(action=wa_puente): baja, ajustes, pausa, volver, estado de un mensaje, botón tocado, preferencia de marketing, aviso de
+ *  plantilla o cambio de perfil (C477).
  *  Lo manda triggui.com/api/wa con la clave. Una preferencia o un aviso de plantilla repetidos (mismo momento) se
  *  atienden una sola vez en 6 horas: Meta puede repetir un aviso y caer en otra instancia de Vercel. */
 function waPuente_(p) {
@@ -526,7 +709,26 @@ function waPuente_(p) {
     const motivo = String(p.motivo || "BAJA").slice(0, 60);
     const n = waMarcarBaja_(waClaveTel_(tel), motivo);
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "baja", "", "'" + tel, motivo, n + " fila(s)"]);
-    return { ok: n > 0, filas: n, error: n > 0 ? "" : "sin_fila" };
+    return n > 0 ? Object.assign(waComoEsta_(waClaveTel_(tel)), { ok: true, filas: n, error: "" }) : { ok: false, filas: 0, error: "sin_fila" };
+  }
+  // AJUSTES (22 de diciembre de 2026): cómo está la persona, para ofrecerle solo lo que le sirve.
+  if (tipo === "ajustes") {
+    if (!tel) return { ok: false, error: "tel" };
+    const e = waComoEsta_(waClaveTel_(tel));
+    if (!e.filas) return { ok: false, filas: 0, error: "sin_fila" };
+    waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "ajustes", "", "'" + tel, e.estado, e.perfil]);
+    return Object.assign(e, { ok: true, puedePerfil: perfilActivo_() });
+  }
+  // «Una pausa de un mes» y, después de una baja o de una pausa, «Fue sin querer» o «Seguir ya». Repetidos, no cambian nada más.
+  if (tipo === "pausa" || tipo === "volver") {
+    if (!tel) return { ok: false, error: "tel" };
+    const clave = waClaveTel_(tel);
+    const hasta = Utilities.formatDate(new Date(Date.now() + WA_DIAS_DE_PAUSA * 86400000), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    const n = tipo === "pausa" ? waMarcarPausa_(clave, hasta) : waVolver_(clave);
+    const e = waComoEsta_(clave);
+    if (!e.filas) return { ok: false, filas: 0, error: "sin_fila" };
+    waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), tipo, "", "'" + tel, e.estado, n + " fila(s)"]);
+    return Object.assign(e, { ok: true, cambiadas: n });
   }
   if (tipo === "estado") {
     const wamid = String(p.wamid || "").slice(0, 200);
@@ -542,7 +744,7 @@ function waPuente_(p) {
   }
   if (tipo === "boton") {
     const accion = String(p.accion || "");
-    if (["tarjeta", "melodia", "video"].indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
+    if (WA_ACCIONES.concat("libro").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "boton", String(p.wamid || "").slice(0, 200), "'" + tel,
       accion, String(p.slug || "").replace(/[^a-z0-9-]/g, "").slice(0, 120)]);
     return { ok: true };
@@ -644,6 +846,9 @@ function waCambiarPerfil_(clave, perfil) {
 
 /** Lo que de verdad pasa con cada aviso de plantilla, en una frase (vacía si no hay nada que añadir). */
 function waConsecuenciaPlantilla_(evento, nombre) {
+  const sigue = /^triggui_libro_/.test(nombre) ? "Ese libro sale con los botones de siempre: no hay nada que hacer. "
+    : (/_v2$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : "");
+  if (sigue && ["PAUSED", "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION"].indexOf(evento) !== -1) return sigue;
   if (evento === "PAUSED" || evento === "DISABLED") {
     if (nombre === WA_PLANTILLA_ADULTOS || nombre === WA_PLANTILLA_NINOS) return "Mientras esté así, el envío del lunes se detiene en el primer mensaje y te avisa. ";
     if (nombre === WA_PLANTILLA_BIENVENIDA) return "Mientras esté así, la bienvenida de quien paga no sale: queda como error en «" + WA_HOJA_ENVIOS + "». ";
@@ -668,20 +873,79 @@ function waYaVisto_(clave) {
   };
 }
 
-/** Escribe «baja AAAA-MM-DD» en la columna WhatsApp de cada fila con ese número. Devuelve cuántas. */
+/** Escribe «baja AAAA-MM-DD» en la columna WhatsApp de cada fila con ese número, con lo que decía antes: así «Fue sin querer» la
+ *  deja como estaba. Devuelve cuántas. */
 function waMarcarBaja_(clave, motivo) {
+  const texto = "baja " + waHoy_() + (motivo && motivo !== "BAJA" ? " (" + motivo + ")" : "");
+  return waCambiarPermiso_(clave, function (v) {
+    const antes = waAntes_(v) || (waLeerPermiso_(v).baja ? "" : waLimpia_(v, 60));
+    return texto + (antes ? " · antes: " + antes : "");
+  });
+}
+
+/** Un mes sin WhatsApp: «pausa hasta AAAA-MM-DD · antes: sí …». Solo a quien recibe los lunes. Devuelve cuántas filas. */
+function waMarcarPausa_(clave, hasta) {
+  let n = 0;
+  waCambiarPermiso_(clave, function (v) {
+    const p = waLeerPermiso_(v);
+    if (!p.si && !p.pausa) return v;
+    n++;
+    return "pausa hasta " + hasta + " · antes: " + (waAntes_(v) || waLimpia_(v, 60));
+  });
+  return n;
+}
+
+/** «Fue sin querer» o «Seguir ya»: cada fila de baja o en pausa vuelve a decir lo que decía. Devuelve cuántas cambió. */
+function waVolver_(clave) {
+  let n = 0;
+  waCambiarPermiso_(clave, function (v) {
+    const p = waLeerPermiso_(v);
+    if (!p.baja && !p.pausa) return v;
+    n++;
+    return waAntes_(v);
+  });
+  return n;
+}
+
+/** Pasa por cada fila con ese número y escribe en su columna WhatsApp lo que diga nuevo(valor). Devuelve cuántas filas tiene. */
+function waCambiarPermiso_(clave, nuevo) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   if (!sheet || !clave) return 0;
   const data = sheet.getDataRange().getValues();
   const col = waColumna_(data[0] || [], WA_COL_PERMISO);
   if (!col) return 0;
-  const fecha = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
-  const texto = "baja " + fecha + (motivo && motivo !== "BAJA" ? " (" + motivo + ")" : "");
   let n = 0;
   for (let i = 1; i < data.length; i++) {
-    if (waClaveTel_(data[i][3]) === clave) { sheet.getRange(i + 1, col).setValue(texto); n++; }
+    if (waClaveTel_(data[i][3]) !== clave) continue;
+    const valor = nuevo(data[i][col - 1]);
+    if (String(valor) !== String(data[i][col - 1])) sheet.getRange(i + 1, col).setValue(valor);
+    n++;
   }
   return n;
+}
+
+/** Cómo está una persona, para AJUSTES y para contestarle bien: su perfil, su idioma, qué le llega por aquí
+ *  («lunes», «pausa», «prueba», «baja» o «nada») y si le sigue llegando el correo. Solo lee. */
+function waComoEsta_(clave) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet && clave ? sheet.getDataRange().getValues() : [];
+  const cW = waColumna_(data[0] || [], WA_COL_PERMISO), cP = waColumna_(data[0] || [], PERFIL_HEADER);
+  const e = { filas: 0, lang: "es", perfil: "adultos", estado: "nada", hasta: "", correo: false };
+  const peso = { nada: 0, baja: 1, prueba: 2, pausa: 3, lunes: 4 };
+  for (let i = 1; i < data.length; i++) {
+    if (waClaveTel_(data[i][3]) !== clave) continue;
+    e.filas++;
+    const valor = cW ? data[i][cW - 1] : "", p = waLeerPermiso_(valor);
+    if (e.filas === 1) {
+      try { e.lang = leerIdiomaFila(sheet, i + 1) === "en" ? "en" : "es"; } catch (err) {}
+      e.perfil = perfilDeValores_(cP ? data[i][cP - 1] : "", valor);
+    }
+    const estado = p.si ? "lunes" : p.pausa ? "pausa" : p.prueba ? "prueba" : p.baja ? "baja" : "nada";
+    if (peso[estado] > peso[e.estado]) { e.estado = estado; e.hasta = p.hasta || ""; }
+    const status = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
+    if (!isRowUnsubscribed(data[i]) && !status.startsWith("SUBSCRIBED_EXPIRED") && !debeMarcarseExpired(data[i])) e.correo = true;
+  }
+  return e;
 }
 
 /* ─────────────────────────────── el permiso y lo que sale al momento ─────────────────────────────── */
@@ -750,9 +1014,10 @@ function waPrueba_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDIC
 
 /** Manda, una sola vez por número y motivo, lo que sale al momento del alta, con la edición de esta semana de su perfil
  *  (C477: la de Kids si su perfil es Kids; si no, la de adultos). Solo si WA_ACTIVO y WA_BIENVENIDA dicen «si».
- *    bienvenida · la plantilla de bienvenida de su perfil. Si la de Kids todavía no está aprobada en Meta, la de los lunes
- *                 de Kids (salvo que ese número ya tenga esta edición).
- *    prueba     · la plantilla de los lunes de su perfil. Si ese número ya tiene esta edición, no se repite.
+ *    bienvenida · la plantilla de bienvenida de su perfil (la nueva; si no está aprobada, la de antes). En Kids, si ninguna está
+ *                 aprobada, la de los lunes de Kids (salvo que ese número ya tenga esta edición).
+ *    prueba     · la suya, que dice que por aquí es una sola (si no está aprobada, la de los lunes de antes). Si ese número ya
+ *                 tiene esta edición, no se repite.
  *  Si la imagen de la edición no está, no sale (queda «error sin imagen» y un alta posterior la vuelve a intentar).
  *  Se anota en «WA envíos» con su motivo en Edición y el slug en Detalle. Nunca truena. */
 function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
@@ -771,12 +1036,19 @@ function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
     const tieneLaEdicion = !!waYaEnviados_(hoja, libro._slug)[clave];
     if (esPrueba && tieneLaEdicion) return { ok: true, motivo: "ya_la_tenia" };
     const persona = { tel: tel, clave: clave, lang: lang === "en" ? "en" : "es", nombre: nombre, cat: cat };
-    const deLosLunes = function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA); };
-    const formas = esPrueba ? [deLosLunes]
-      : [function () { return waPayloadBienvenida_(persona, libro, cfg); }].concat(kids && !tieneLaEdicion ? [deLosLunes] : []);
+    const idioma = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es";
+    const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
+    const deLosLunes = function (uso) {
+      return waCandidatas_(uso, cat, idioma, libro, cfg, enMeta, null).map(function (x) {
+        return function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); };
+      });
+    };
+    const formas = esPrueba ? deLosLunes("prueba")
+      : waCandidatas_("bienvenida", cat, idioma, libro, cfg, enMeta, null).map(function (x) {
+        return function () { return waPayloadBienvenida_(persona, libro, cfg, x); };
+      }).concat(kids && !tieneLaEdicion ? deLosLunes("lunes") : []);
     let nombreHoja = "";
     try { nombreHoja = sanitizarNombre(nombre) || ""; } catch (e) {}
-    const idioma = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es";
     const anota = function (wamid, resultado, detalle) {
       hoja.appendRow([new Date(), motivo, "'" + tel, nombreHoja, idioma, motivo + (kids ? " kids" : ""), wamid, resultado, detalle]);
     };
@@ -837,23 +1109,23 @@ function waQuienEs_(clave) {
   return { fila: 0, nombre: "", correo: "" };
 }
 
-/** La plantilla de bienvenida de una persona (la A, o la de Kids). _lang y _nombre: se quitan antes de mandar.
- *  El nombre pasa por sanitizarNombre del cartero (el mismo del correo: primera palabra, con mayúscula). */
-function waPayloadBienvenida_(persona, libro, cfg) {
+/** La bienvenida de una persona, de su perfil. plantilla: { nombre } de waCandidatas_; si falta, la de antes. _lang y _nombre: se
+ *  quitan antes de mandar. El nombre pasa por sanitizarNombre del cartero (el mismo del correo: primera palabra, con mayúscula). */
+function waPayloadBienvenida_(persona, libro, cfg, plantilla) {
   const en = persona.lang === "en" && waTieneEn_(libro);
   const lang = en ? "en" : "es";
   const ruta = waRuta_(libro, persona.cat === "kids" ? "kids" : "adultos");   // C477: la página de su perfil
   let nombre = "";
   try { nombre = sanitizarNombre(persona.nombre) || ""; } catch (e) {}
   const saludo = en ? (nombre || "friend") : (nombre ? "Listo, " + nombre : "Listo");
-  const titulo = waLimpia_(en ? (libro.titulo_en || libro.titulo) : libro.titulo, 200) || libro._slug;
+  const titulo = waTituloCorto_(en ? (libro.titulo_en || libro.titulo) : libro.titulo) || libro._slug;
   return {
     messaging_product: "whatsapp",
     recipient_type: "individual",
     to: persona.tel,
     type: "template",
     template: {
-      name: persona.cat === "kids" ? WA_PLANTILLA_BIENVENIDA_KIDS : WA_PLANTILLA_BIENVENIDA,
+      name: (plantilla && plantilla.nombre) || WA_ANTES.bienvenida[persona.cat === "kids" ? "kids" : "adultos"],
       language: { code: cfg.idioma[lang] },
       components: [
         { type: "header", parameters: [{ type: "image", image: { link: WA_APP_BASE + ruta + (en ? "og_en.jpg" : "og.jpg") } }] },
@@ -989,94 +1261,101 @@ function waOlvidarContinuacion_() {
 
 /* ─────────────────────────────── las plantillas en Meta ─────────────────────────────── */
 
-/** Manda a revisión, en la cuenta WA_WABA_ID (la de prueba o la de Triggui), las cuatro plantillas del lunes y las dos de
- *  la bienvenida A. Es un envío de formulario a Meta: pide el go de Badir. Con muestras de la edición de esta semana. */
-function waCrearPlantillas() {
+/** Manda a revisión, en la cuenta WA_WABA_ID, las plantillas de WA_PLANTILLAS que Meta todavía no tiene. Es un envío a Meta:
+ *  pide el go de Badir (22 de diciembre de 2026). Con muestras de la edición de esta semana. No repite las que ya están. */
+function waCrearPlantillas() { return waCrear_(WA_PLANTILLAS); }
+
+/** Los botones de los libros que vienen (WA_BOTONES_URL): manda a Meta la plantilla de cada uno, si no está. La llama el aviso
+ *  de la víspera (domingos y miércoles hacia las 19) y se puede correr a mano. Nunca truena: sin ella salen los de siempre. */
+function waPrepararLibros() {
+  try {
+    const fichas = waFichas_();
+    if (!fichas) return waAviso_("No pude leer los botones de los libros (" + WA_BOTONES_URL + "): los lunes salen los de siempre.", false);
+    const defs = [], raras = [];
+    ["adultos", "kids"].forEach(function (cat) {
+      const grupo = fichas[cat] || {};
+      Object.keys(grupo).forEach(function (clave) {
+        if (!waFichaReciente_(grupo[clave])) return;
+        ["es", "en"].forEach(function (idioma) {
+          const d = waDeLibro_(cat, idioma, clave, grupo[clave]);
+          if (d) defs.push(d); else raras.push(cat + " · " + clave + " · " + idioma);
+        });
+      });
+    });
+    const r = defs.length ? waCrear_(defs) : [];
+    if (raras.length) Logger.log("Fichas que no sirven: " + raras.join(" | "));
+    return r;
+  } catch (e) { return waAviso_("Preparar los botones de los libros: " + e.message, false); }
+}
+
+/** Una ficha se manda a Meta en los 30 días que siguen a su fecha: las viejas ya salieron. */
+function waFichaReciente_(ficha) {
+  const f = String((ficha && ficha.fecha) || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+  const dias = (Date.now() - new Date(f + "T12:00:00Z").getTime()) / 86400000;
+  return dias > -2 && dias < 30;
+}
+
+function waCrear_(defs) {
   const cfg = waConfig_();
   if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
-  const ed = waEdiciones_(true);
-  const handles = {};
-  const resultados = [];
-  WA_PLANTILLAS.forEach(function (def) {
-    const libro = ed[def.cat];
-    const muestra = waPayload_({ tel: "520000000000", clave: "520000000000", lang: def.idioma, cat: def.cat, nombre: "" }, libro, cfg);
-    const og = muestra.template.components[0].parameters[0].image.link;
-    if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
-    const cuerpoMuestra = muestra.template.components[1].parameters.map(function (x) { return x.text; });
-    const def2 = waDefinicionPlantilla_(def, cfg, handles[og], cuerpoMuestra);
-    const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true,
-      headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(def2) });
-    let j = {};
-    try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
-    resultados.push({ plantilla: def.nombre, idioma: def2.language, http: resp.getResponseCode(),
-      id: j.id || "", estado: j.status || "", error: (j.error && j.error.message) || "" });
+  const enMeta = waPlantillasEnMeta_(cfg);
+  if (!enMeta) return waAviso_("No pude leer qué plantillas hay en Meta: no mandé ninguna, para no repetir.", false);
+  const faltan = defs.filter(function (d) { return !enMeta[d.nombre + "|" + cfg.idioma[d.idioma]]; });
+  const resultados = defs.filter(function (d) { return faltan.indexOf(d) === -1; }).map(function (d) {
+    return { plantilla: d.nombre, idioma: cfg.idioma[d.idioma], estado: enMeta[d.nombre + "|" + cfg.idioma[d.idioma]], yaEstaba: true };
   });
-  waMandarBienvenidas_(cfg, ed.adultos, handles).forEach(function (r) { resultados.push(r); });
+  if (faltan.length) {
+    const ed = waEdiciones_(faltan.some(function (d) { return d.cat === "kids"; }));
+    const handles = {};
+    faltan.forEach(function (d) { resultados.push(waCrearUna_(cfg, d, ed[d.cat], handles)); });
+  }
   Logger.log("Plantillas: " + JSON.stringify(resultados));
   return resultados;
 }
 
-/** Solo las dos de la bienvenida A (C484), en la cuenta WA_WABA_ID. Es un envío de formulario a Meta: pide el go de Badir. */
-function waCrearBienvenida() {
-  const cfg = waConfig_();
-  if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
-  const resultados = waMandarBienvenidas_(cfg, waEdiciones_(false).adultos, {});
-  Logger.log("Bienvenida: " + JSON.stringify(resultados));
-  return resultados;
-}
-
-/** Solo las dos de la bienvenida de Kids. Es un envío de formulario a Meta: pide el go de Badir. */
-function waCrearBienvenidaKids() {
-  const cfg = waConfig_();
-  if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
-  const resultados = waMandarBienvenidas_(cfg, waEdiciones_(true).kids, {}, true);
-  Logger.log("Bienvenida de Kids: " + JSON.stringify(resultados));
-  return resultados;
-}
-
-/** Manda a revisión las dos plantillas de una bienvenida (la A o la de Kids), con la muestra armada por waPayloadBienvenida_ (Ana).
- *  Si la edición no trae inglés, la de inglés no se manda y se dice: su muestra saldría en español. */
-function waMandarBienvenidas_(cfg, libro, handles, kids) {
-  return (kids ? WA_BIENVENIDAS_KIDS : WA_BIENVENIDAS).map(function (def) {
-    if (def.idioma === "en" && !waTieneEn_(libro)) {
-      return { plantilla: def.nombre, idioma: cfg.idioma.en, http: 0, id: "", estado: "",
-        error: "La edición de esta semana no trae inglés: no mandé la de inglés (su muestra saldría en español). Córrelo con una edición en inglés." };
-    }
-    const muestra = waPayloadBienvenida_({ tel: "520000000000", lang: def.idioma, nombre: "Ana", cat: kids ? "kids" : "adultos" }, libro, cfg);
-    const og = muestra.template.components[0].parameters[0].image.link;
-    if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
-    const def2 = waDefinicionBienvenida_(def, cfg, handles[og],
-      muestra.template.components[1].parameters.map(function (x) { return x.text; }),
-      WA_APP_BASE + muestra.template.components[2].parameters[0].text);
+/** Manda una plantilla a revisión. Primero con sus emojis en los botones; si Meta no los acepta ahí, sin ellos; y si tampoco los
+ *  quiere en el pie, sin ninguno. conEmoji dice cómo quedó. */
+function waCrearUna_(cfg, def, libro, handles) {
+  const base = { plantilla: def.nombre, idioma: cfg.idioma[def.idioma] };
+  if (def.idioma === "en" && !waTieneEn_(libro)) {
+    return Object.assign(base, { http: 0, id: "", estado: "",
+      error: "La edición de esta semana no trae inglés: no mandé la de inglés (su muestra saldría en español). Córrelo con una edición en inglés." });
+  }
+  const persona = { tel: "520000000000", clave: "520000000000", lang: def.idioma, cat: def.cat, nombre: "Ana" };
+  const muestra = def.uso === "bienvenida" ? waPayloadBienvenida_(persona, libro, cfg, def)
+    : waPayload_(persona, libro, cfg, def.uso === "prueba" ? WA_MARCA_PRUEBA : "", def);
+  const og = muestra.template.components[0].parameters[0].image.link;
+  if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
+  const cuerpoMuestra = muestra.template.components[1].parameters.map(function (x) { return x.text; });
+  const ligaMuestra = def.uso === "bienvenida" ? WA_APP_BASE + muestra.template.components[2].parameters[0].text : "";
+  const intentos = [];
+  const formas = [["botones y pie", true, true], ["solo en el pie", false, true], ["ninguno", false, false]];
+  for (let i = 0; i < formas.length; i++) {
     const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
       method: "post", contentType: "application/json", muteHttpExceptions: true,
-      headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(def2) });
+      headers: { Authorization: "Bearer " + cfg.token },
+      payload: JSON.stringify(waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra, formas[i][1], formas[i][2])) });
     let j = {};
     try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
-    return { plantilla: def.nombre, idioma: def2.language, http: resp.getResponseCode(),
-      id: j.id || "", estado: j.status || "", error: (j.error && j.error.message) || "" };
-  });
+    if (resp.getResponseCode() === 200 && j.id) {
+      return Object.assign(base, { http: 200, id: String(j.id), estado: j.status || "", error: "", conEmoji: formas[i][0], intentos: intentos });
+    }
+    const err = j.error || {};
+    intentos.push(waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || ("HTTP " + resp.getResponseCode())]
+      .filter(Boolean).join(" · "), 260));
+    if (Number(err.code) !== 100) break;   // solo lo que Meta no acepta del texto se corrige con otra forma; lo demás se dice
+  }
+  return Object.assign(base, { http: 0, id: "", estado: "", error: intentos[intentos.length - 1] || "", intentos: intentos });
 }
 
-function waDefinicionBienvenida_(def, cfg, handle, cuerpoMuestra, ligaMuestra) {
-  return {
-    name: def.nombre,
-    language: cfg.idioma[def.idioma],
-    category: "MARKETING",
-    components: [
-      { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
-      { type: "BODY", text: def.cuerpo, example: { body_text: [cuerpoMuestra] } },
-      { type: "FOOTER", text: def.pie },
-      { type: "BUTTONS", buttons: [
-        { type: "URL", text: def.botones[0], url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] },
-        { type: "URL", text: def.botones[1], url: def.nombre === WA_PLANTILLA_BIENVENIDA_KIDS ? WA_APP_EXPLORAR_KIDS : WA_APP_EXPLORAR }
-      ] }
-    ]
+/** La plantilla como la pide Meta. emojiBotones y emojiPie: si lleva los emojis ahí. */
+function waDefinicion_(def, cfg, handle, cuerpoMuestra, ligaMuestra, emojiBotones, emojiPie) {
+  const texto = function (x) {
+    const con = x[0] + " " + x[1];
+    return emojiBotones && con.length <= 25 ? con : x[1];
   };
-}
-
-function waDefinicionPlantilla_(def, cfg, handle, cuerpoMuestra) {
+  const pie = emojiPie ? def.pie : def.pie.replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, "").trim();
   return {
     name: def.nombre,
     language: cfg.idioma[def.idioma],
@@ -1084,8 +1363,10 @@ function waDefinicionPlantilla_(def, cfg, handle, cuerpoMuestra) {
     components: [
       { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
       { type: "BODY", text: def.cuerpo, example: { body_text: [cuerpoMuestra] } },
-      { type: "FOOTER", text: def.pie },
-      { type: "BUTTONS", buttons: def.botones.map(function (t) { return { type: "QUICK_REPLY", text: t }; }) }
+      { type: "FOOTER", text: pie },
+      { type: "BUTTONS", buttons: def.uso === "bienvenida"
+        ? [{ type: "URL", text: texto(def.ligas[0]), url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] }, { type: "URL", text: texto(def.ligas[1]), url: def.app }]
+        : def.toques.map(function (x) { return { type: "QUICK_REPLY", text: texto(x) }; }) }
     ]
   };
 }
@@ -1231,13 +1512,29 @@ function waConfig_() {
 
 function waSinAcentos_(s) { return String(s == null ? "" : s).normalize("NFD").replace(/\p{M}/gu, ""); }
 
+/** Lo que decía la columna antes de una baja o de una pausa: «baja 2026-12-22 · antes: sí kids 2026-11-15» → «sí kids 2026-11-15». */
+function waAntes_(valor) {
+  const m = /·\s*antes:\s*(.+)$/i.exec(String(valor == null ? "" : valor));
+  return m ? m[1].trim() : "";
+}
+function waLeerPermisoDeAntes_(valor) {
+  const antes = waAntes_(valor);
+  return antes && !/^(baja|pausa)\b/i.test(antes) ? waLeerPermiso_(antes) : { si: false, baja: false, kids: false };
+}
+
 /** «sí», «sí 2026-11-15», «sí 15/11», «Sí, kids» → recibe; «sí prueba 2026-12-21» → pidió un solo mensaje, no los lunes;
- *  «baja …» → no. Después del «sí» solo se aceptan fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso.
+ *  «pausa hasta 2027-01-21 · antes: sí …» → no recibe hasta ese día y después sigue como estaba; «baja …» → no. Después del «sí» solo se aceptan fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso.
  *  Vacío o cualquier otra cosa → no. */
 function waLeerPermiso_(valor) {
   const nada = { si: false, baja: false, kids: false };
   const t = waSinAcentos_(valor).toLowerCase().trim();
-  if (/^baja\b/.test(t)) return { si: false, baja: true, kids: false };
+  // «kids» de lo que había antes se conserva: es también el perfil de su correo (perfilDeValores_), que sigue aunque deje WhatsApp.
+  if (/^baja\b/.test(t)) return { si: false, baja: true, kids: waLeerPermisoDeAntes_(valor).kids };
+  const pausa = /^pausa hasta (\d{4}-\d{2}-\d{2})\b/.exec(t);
+  if (pausa) {
+    const antes = waLeerPermisoDeAntes_(valor);
+    return waHoy_() < pausa[1] ? { si: false, baja: false, kids: antes.kids, pausa: true, hasta: pausa[1] } : antes;   // al terminar, sigue como estaba
+  }
   const m = /^si\b(.*)$/.exec(t);
   if (!m) return nada;
   const resto = m[1].replace(/[,;.]/g, " ").trim();

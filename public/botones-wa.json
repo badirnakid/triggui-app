@@ -1,0 +1,71 @@
+{
+ "nota": "Los botones de WhatsApp de cada libro que viene. Los escribe scripts/botones-wa.mjs cuando un libro sale de la lista (los dos siguientes de cada una); los manda a Meta waPrepararLibros. 25 letras con su emoji, sin variables; hablan como la persona y sirven con cualquier tarjeta, melodia o video de ese libro, porque todavia no se escriben.",
+ "adultos": {
+  "el-alquimista": {
+   "titulo": "El Alquimista",
+   "autor": "Paulo Coelho",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "El Alquimista",
+    "tarjeta": "Quiero mi señal",
+    "melodia": "Quiero oír el desierto",
+    "video": "Quiero ver ese viaje"
+   },
+   "en": {
+    "titulo": "The Alchemist",
+    "tarjeta": "I want my sign",
+    "melodia": "Let me hear the desert",
+    "video": "Show me that journey"
+   }
+  },
+  "juntos-el-poder-de-la-conexion-humana": {
+   "titulo": "Juntos: El poder de la conexión humana",
+   "autor": "Vivek H. Murthy",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "Juntos",
+    "tarjeta": "¿Qué nos acerca?",
+    "melodia": "¿Cómo suena un abrazo?",
+    "video": "Quiero verlo de cerca"
+   },
+   "en": {
+    "titulo": "Together",
+    "tarjeta": "What brings us closer?",
+    "melodia": "How does a hug sound?",
+    "video": "Show it to me up close"
+   }
+  }
+ },
+ "kids": {
+  "el-viento-en-los-sauces": {
+   "titulo": "El viento en los sauces",
+   "autor": "Kenneth Grahame",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "El viento en los sauces",
+    "tarjeta": "¿Quién vive en el río?",
+    "melodia": "¿Cómo suena el río?"
+   },
+   "en": {
+    "titulo": "The Wind in the Willows",
+    "tarjeta": "Who lives by the river?",
+    "melodia": "Let us hear the river"
+   }
+  },
+  "el-patito-feo": {
+   "titulo": "El patito feo",
+   "autor": "Hans Christian Andersen",
+   "fecha": "2026-12-22",
+   "es": {
+    "titulo": "El patito feo",
+    "tarjeta": "¿Qué le pasó al patito?",
+    "melodia": "¿Cómo suena el lago?"
+   },
+   "en": {
+    "titulo": "The Ugly Duckling",
+    "tarjeta": "Where is the duckling?",
+    "melodia": "How does a lake sound?"
+   }
+  }
+ }
+}

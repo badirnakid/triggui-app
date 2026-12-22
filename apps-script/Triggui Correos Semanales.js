@@ -1326,7 +1326,7 @@ function resolveLibroPalette(libro) {
 function resolveLibroPaletteFromStyle(style) {
   const c = TRIGGUI_STYLE_CONFIG;
   style = style || {};
-  const paper  = style.paper  || c.defaultPaper;
+  const paper  = "#FFFFFF";   // la tarjeta del correo siempre es blanca: con el papel oscuro de la app, el título salía casi invisible
   const ink    = style.ink    || c.defaultInk;
   const accent = style.accent || c.defaultAccent;
   const border = style.border || c.defaultBorder;
