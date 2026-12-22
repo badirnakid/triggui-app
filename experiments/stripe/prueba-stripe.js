@@ -12,7 +12,7 @@ const assert = require("assert");
 const crypto = require("crypto");
 
 const RAIZ = path.join(__dirname, "..", "..", "apps-script");
-const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Stripe.js"];
+const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Stripe.js", "Triggui Ensayos.js"];
 const HOY = new Date().toISOString().slice(0, 10);
 const CLAVE = "s".repeat(40);
 const ENC = ["Nombre", "Apellido", "Email", "Teléfono", "Source", "Fecha", "UTM Source", "UTM Medium", "UTM Campaign",
@@ -58,6 +58,7 @@ function hojaFalsa(filas, opciones) {
       };
     },
     appendRow: function (f) { h.filas.push(f.slice()); },
+    deleteRow: function (r) { h.filas.splice(r - 1, 1); },
     getLastRow: function () { return h.filas.length; },
     getLastColumn: function () { return Math.max.apply(null, [0].concat(h.filas.map(function (f) { return f.length; }))); },
     setFrozenRows: function (n) { h.congeladas = n; }
@@ -89,7 +90,7 @@ function entorno(opciones) {
       setProperty: function (k, v) { props[k] = String(v); }, deleteProperty: function (k) { delete props[k]; } }; } },
     SpreadsheetApp: { getActiveSpreadsheet: function () { return libro; } },
     LockService: { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } },
-    ContentService: { MimeType: { JSON: "json" }, createTextOutput: function (s) { return { contenido: s, setMimeType: function () { return this; } }; } },
+    ContentService: { MimeType: { JSON: "json" }, createTextOutput: function (s) { return { contenido: s, setMimeType: function () { return this; }, getContent: function () { return s; } }; } },
     Utilities: { sleep: function () {}, formatDate: function (d) { return new Date(d).toISOString().slice(0, 10); },
       getUuid: function () { return crypto.randomUUID(); }, DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
       computeDigest: function (alg, valor) { return Array.from(crypto.createHash("sha256").update(Buffer.from(String(valor), "utf8")).digest(), function (b) { return b > 127 ? b - 256 : b; }); } },
@@ -629,6 +630,21 @@ prueba("paga con otro correo y el mismo teléfono de una fila: entra, y a Badir 
   const E = entorno();
   puente(E, { tipo: "alta", email: "otro@x.com", nombre: "Ana", tel: "+52 1 55 1111 1111", cliente: "cus_DOBLE1", suscripcion: "sub_DOBLE1", plan: "149" });
   assert.ok(/Ese teléfono ya estaba en la fila 2 con otro correo/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
+});
+
+prueba("los ensayos corren lo de verdad a nombre de Badir y se limpian sin tocar lo demás; el teléfono no sale en el registro", function () {
+  const E = entorno({ props: { WA_PRUEBA_TEL: "525587654321" } });
+  const antes = J(E.principal.filas);
+  const p = J(E.run("ensayoPagoKids()"));
+  assert.deepStrictEqual([p.fila.perfil, p.fila.whatsapp, p.fila.claveDeEspiral, p.whatsapp.que, p.whatsapp.resultado, p.whatsapp.libro], ["kids", "sí " + HOY, true, "bienvenida kids", "aceptado", "cuento-de-la-semana"]);
+  assert.ok(p.fila.estado.indexOf("SUBSCRIBED_MEMBER ") === 0);
+  const q = J(E.run("ensayoPruebaAdultos()"));
+  assert.deepStrictEqual([q.contesto.result, q.contesto.wa, q.fila.perfil, q.fila.whatsapp, q.whatsapp.que], ["new", true, "adultos", "sí prueba " + HOY, "prueba"]);
+  assert.ok(E.correos.concat(E.librosMandados.map(function (l) { return { to: l[0] }; })).every(function (c) { return /^badir(\+ensayo-[a-z-]+)?@triggui\.com$/.test(c.to); }), "todo le llega a él");
+  assert.ok(!/87654321/.test(E.logs.join(" ")), "su teléfono no sale en el registro");
+  assert.deepStrictEqual(J(E.run("ensayoLimpiar()")), { filas: 2, stripe: 1, whatsapp: 2 });
+  assert.deepStrictEqual(J(E.principal.filas).slice(1).map(function (f) { return f.slice(0, 18); }), antes.slice(1), "las filas de los demás quedan igual");
+  assert.deepStrictEqual([E.hojas["Stripe eventos"].filas.length, E.hojas["WA envíos"].filas.length], [1, 1]);
 });
 
 // ═════════════════════════ 🌀 C843 · la Espiral de cada miembro ═════════════════════════
