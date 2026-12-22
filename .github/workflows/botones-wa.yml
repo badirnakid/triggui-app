@@ -8,6 +8,10 @@ on:
     workflows: ["🌒 Triggui — Generar contenido"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      cuantos:
+        description: 'Cuántos libros de cada lista'
+        default: '2'
 
 permissions:
   contents: write
@@ -31,7 +35,8 @@ jobs:
       - name: 💬 Escribir los botones de los dos libros siguientes de cada lista
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: node scripts/botones-wa.mjs
+          CUANTOS: ${{ inputs.cuantos || '2' }}
+        run: node scripts/botones-wa.mjs --cuantos "$CUANTOS"
       - name: 🔎 Lo escrito cumple con Meta y con la voz de Triggui
         run: node scripts/test-botones-wa.mjs
       - name: 💾 Guardar
