@@ -80,8 +80,8 @@
   /* ── idioma: por html[lang] (ambas páginas lo declaran al cambiar) ── */
   function idioma(){ var en=(window.PV_LANG==='en');
     if(pag==='helice') btn.setAttribute('data-nombre', en?'Music':'M\u00fasica');
-    btn.setAttribute('aria-label', en?'Listen to the radio of your spiral':'Escuchar la radio de tu espiral');
-    bar.setAttribute('aria-label', en?'Radio of your spiral':'Radio de tu espiral'); if(lnk) lnk.setAttribute('aria-label','Apple Music');
+    btn.setAttribute('aria-label', en?'Listen to the radio of your Spiral':'Escuchar la radio de tu Espiral');
+    bar.setAttribute('aria-label', en?'The radio of your Spiral':'La radio de tu Espiral'); if(lnk) lnk.setAttribute('aria-label','Apple Music');
     badgeLang(); if(cola.length) pinta(); }
   new MutationObserver(idioma).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 

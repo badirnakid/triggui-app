@@ -414,11 +414,18 @@ const TriggguiI18n = {
       'badge.day': 'día',
       'badge.books': 'libros',
       'badge.book': 'libro',
-      'badge.sparks': 'chispas juntas',
-      'badge.globalSparks': 'global',
+      'badge.title': 'Tu racha',
+      'badge.first': 'tu primer libro',
+      'badge.global': 'juntos',
       'intro.default': 'Toca. Descubre. El libro te espera.',
       'app.title': "Triggui — Cuando el impulso llega, el libro ya te espera",
-      'aria.abrirBarra': 'Abrir barra mágica',
+      'aria.abrirBarra': '¿Cómo está tu ánimo? Buscar otro libro',
+      'aria.otro': 'Otro libro al azar',
+      'aria.tarjeta': 'Abrir su tarjeta',
+      'aria.like': 'Me encantó: guardar en mi Espiral',
+      'aria.espiral': 'Tu Espiral',
+      'aria.kids': 'Cambiar entre adultos y Kids',
+      'aria.buscar': 'Buscar libro',
       'tienda.comprar': 'Comprar',
       'tienda.comprarAmazon': 'Comprar en Amazon',
       'tienda.explorar': 'Explorar',
@@ -448,11 +455,18 @@ const TriggguiI18n = {
       'badge.day': 'day',
       'badge.books': 'books',
       'badge.book': 'book',
-      'badge.sparks': 'sparks together',
-      'badge.globalSparks': 'global',
+      'badge.title': 'Your streak',
+      'badge.first': 'your first book',
+      'badge.global': 'together',
       'intro.default': 'Tap. Discover. Your book awaits.',
       'app.title': 'Triggui — When the impulse arrives, the book is already there.',
-      'aria.abrirBarra': 'Open the magic bar',
+      'aria.abrirBarra': 'How is your mood? Find another book',
+      'aria.otro': 'Another book at random',
+      'aria.tarjeta': 'Open its card',
+      'aria.like': 'I loved it: save to my Spiral',
+      'aria.espiral': 'Your Spiral',
+      'aria.kids': 'Switch between adults and Kids',
+      'aria.buscar': 'Find a book',
       'tienda.comprar': 'Buy',
       'tienda.comprarAmazon': 'Buy on Amazon',
       'tienda.explorar': 'Explore',
@@ -1670,6 +1684,7 @@ body.webview #tarjetaCard {
 }
 
 .modal-glass {
+  box-sizing: border-box;
   background: linear-gradient(145deg, rgba(30,34,50,0.98), rgba(10,12,20,0.99));
   border: 1px solid rgba(255, 0, 85, 0.25);
   border-radius: 28px; 
@@ -2249,7 +2264,9 @@ body.webview #tarjetaCard {
    - Glow fosforescente sutil con color-mix del accent. */
 #barraSkip .bm-skip-inner {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   /* 🌒 v3.8.14 — Solo el pill visible es clickeable. Movido desde el button
      padre que ahora tiene pointer-events: none. Click area = pill exacto. */
   pointer-events: auto;
@@ -2690,7 +2707,7 @@ html.kids-mode #tarjetaCard {
     <div id="barraInputWrap">
       <label for="barraInput" class="sr-only">Escribe cómo te sientes</label>
       <input id="barraInput" type="text" autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="false" inputmode="text" enterkeyhint="search" />
-      <button id="barraSubmit" type="button" aria-label="Buscar libro">
+      <button id="barraSubmit" type="button" aria-label="Buscar libro" data-i18n-aria="aria.buscar">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14"/>
           <path d="M13 5l7 7-7 7"/>
@@ -2701,7 +2718,7 @@ html.kids-mode #tarjetaCard {
   </div>
 
   <!-- 🌒 v3.8.10 — segmented pill con indicator deslizable (spring iOS) -->
-  <button id="barraSkip" type="button" aria-label="Cambiar entre catálogo de adultos y niños"><span class="bm-skip-inner"><span class="bm-skip-indicator"></span><span class="bm-skip-seg bm-skip-seg-all active">All</span><span class="bm-skip-seg bm-skip-seg-kids">Kids</span></span></button>
+  <button id="barraSkip" type="button" aria-label="Cambiar entre adultos y Kids" data-i18n-aria="aria.kids"><span class="bm-skip-inner"><span class="bm-skip-indicator"></span><span class="bm-skip-seg bm-skip-seg-all active">Adultos</span><span class="bm-skip-seg bm-skip-seg-kids">Kids</span></span></button>
 
   <div id="barraFooterLogo" aria-hidden="true">
     <div class="bm-logo-stage">
@@ -2710,7 +2727,7 @@ html.kids-mode #tarjetaCard {
   </div>
 </div>
 
-<button id="barraLupaBtn" type="button" aria-label="Abrir barra mágica" data-i18n-aria="aria.abrirBarra">
+<button id="barraLupaBtn" type="button" aria-label="¿Cómo está tu ánimo? Buscar otro libro" data-i18n-aria="aria.abrirBarra">
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="11" cy="11" r="7"/>
     <path d="M20 20l-3.5-3.5"/>
@@ -2718,8 +2735,8 @@ html.kids-mode #tarjetaCard {
 </button>
 
 <div id="progressBadge">
-  <span class="line1">Tu racha acumulada</span>
-  <span class="line2" id="badgeContent">Cargando...</span>
+  <span class="line1">Tu racha</span>
+  <span class="line2" id="badgeContent">&nbsp;</span>
 </div>
 
 <div id="appModal">
@@ -2739,11 +2756,11 @@ html.kids-mode #tarjetaCard {
 <div class="grid" id="grid"></div>
 
 <div class="cta" id="cta">
-  <button id="otro" aria-label="Otro libro al azar"><span class="icon">🎲</span></button>
-  <button id="fisico" aria-label="Abrir barra mágica" data-i18n-aria="aria.abrirBarra"><span class="icon" aria-hidden="true">🔍</span></button>
-  <button id="share" aria-label="Abrir tarjeta del libro"><span class="icon">📖</span></button>
-  <button id="like" aria-label="Me encantó"><span class="icon">😍</span></button>
-  <button id="espiral" aria-label="Tu espiral"><span class="icon">🌀</span></button>
+  <button id="otro" aria-label="Otro libro al azar" data-i18n-aria="aria.otro"><span class="icon">🎲</span></button>
+  <button id="fisico" aria-label="¿Cómo está tu ánimo? Buscar otro libro" data-i18n-aria="aria.abrirBarra"><span class="icon" aria-hidden="true">🔍</span></button>
+  <button id="share" aria-label="Abrir su tarjeta" data-i18n-aria="aria.tarjeta"><span class="icon">📖</span></button>
+  <button id="like" aria-label="Me encantó: guardar en mi Espiral" data-i18n-aria="aria.like"><span class="icon">😍</span></button>
+  <button id="espiral" aria-label="Tu Espiral" data-i18n-aria="aria.espiral"><span class="icon">🌀</span></button>
 </div>
 
 <div id="tarjetaOverlay" onclick="closeCard()"><div id="tarjetaCard" onclick="handleCardClick(event)"></div></div>
@@ -2754,6 +2771,7 @@ html.kids-mode #tarjetaCard {
 // ========================================
 // SISTEMA MODAL
 // ========================================
+const enSuIdioma = (es, en) => (TriggguiI18n.lang === 'en' ? en : es);
 const Modal = {
   el: document.getElementById('appModal'),
   emoji: document.getElementById('mEmoji'),
@@ -2766,7 +2784,7 @@ const Modal = {
     this.emoji.innerText = config.emoji || '✨';
     this.title.innerText = config.title || 'Triggui';
     this.text.innerHTML = config.text || '';
-    this.pBtn.innerText = config.btnText || 'Continuar';
+    this.pBtn.innerText = config.btnText || enSuIdioma('Seguir', 'Continue');
     this.pBtn.onclick = null; this.sBtn.onclick = null;
 
     this.pBtn.onclick = () => {
@@ -2776,7 +2794,7 @@ const Modal = {
     
     if(config.showCancel) {
       this.sBtn.style.display = 'flex';
-      this.sBtn.innerText = config.cancelText || 'Cerrar';
+      this.sBtn.innerText = config.cancelText || enSuIdioma('Seguir aquí', 'Stay here');
       this.sBtn.onclick = () => {
         this.close();
         if(config.onCancel) config.onCancel();
@@ -2785,6 +2803,7 @@ const Modal = {
       this.sBtn.style.display = 'none';
     }
 
+    try { vesteDelLibro(); } catch (e) {}
     this.el.style.display = 'flex';
     setTimeout(() => this.el.classList.add('visible'), 10);
   },
@@ -2902,56 +2921,26 @@ const frasesIntroES = [
   "Cuando el impulso llega, el libro ya te espera.",
   "No busques libros. Deja que te encuentren.",
   "Si no puedes leerlo ahora, ahí se queda esperando.",
-  "La persistencia del impulso.",
-  "WhatsApp es la memoria de tu intención.",
-  "La chispa. El impulso.", 
-  "El libro correcto. El momento exacto.", 
-  "30 segundos. Ya.", 
-  "Empezar es lo más difícil.", 
-  "La fricción desaparece.", 
-  "El impulso que te activa.", 
-  "Ya entraste.", 
-  "La chispa que elimina la fricción.", 
-  "Elimina la fricción de empezar.", 
-  "El micro-hábito más fácil.", 
-  "Una idea. 30 segundos.", 
-  "Sin abrir nada más.", 
-  "El impulso. Ahora.", 
-  "La frase que te activa.", 
-  "Ya empezaste.", 
-  "Como ponerte los tenis.", 
-  "El primer paso.", 
-  "La chispa. Ya.", 
-  "Elimina la fricción.", 
-  "El libro. El momento."
+  "El libro correcto. El momento exacto.",
+  "Empezar es lo más difícil. Ya empezaste.",
+  "Es como ponerte los tenis: ya casi sales.",
+  "Una idea. 30 segundos.",
+  "Hay un libro para como te sientes hoy.",
+  "Una frase puede cambiarte el día.",
+  "Hoy también cabe una página."
 ];
 const frasesIntroEN = [
   "Tap. Discover. Your book awaits.",
   "When the impulse arrives, the book is already there.",
   "Don't search for books. Let them find you.",
-  "If you can't read it now, it stays waiting.",
-  "The persistence of impulse.",
-  "WhatsApp is the memory of your intention.",
-  "The spark. The impulse.",
+  "If you can't read it now, it will wait for you.",
   "The right book. The exact moment.",
-  "30 seconds. Now.",
-  "Starting is the hardest part.",
-  "Friction disappears.",
-  "The impulse that activates you.",
-  "You're already in.",
-  "The spark that removes friction.",
-  "Remove the friction of starting.",
-  "The easiest micro-habit.",
+  "Starting is the hardest part. You already did.",
+  "Tie your shoes: you're almost out the door.",
   "One idea. 30 seconds.",
-  "Without opening anything else.",
-  "The impulse. Now.",
-  "The phrase that activates you.",
-  "You already started.",
-  "Like tying your shoes.",
-  "The first step.",
-  "The spark. Now.",
-  "Remove the friction.",
-  "The book. The moment."
+  "There is a book for how you feel today.",
+  "One phrase can change your day.",
+  "There is room for one page today."
 ];
 const frasesIntro = TriggguiI18n.lang === 'en' ? frasesIntroEN : frasesIntroES;
 document.getElementById("intro").innerHTML=`<span class="t">${frasesIntro[Math.floor(Math.random()*frasesIntro.length)]}</span>`;
@@ -2963,8 +2952,8 @@ progressBadge.addEventListener('click', () => {
   if (tapCount === 3) {
     clearTimeout(tapTimer); tapCount = 0;
     Modal.show({
-      emoji: '🔄', title: '¿Reiniciar Contadores?', text: 'Esto pondrá tus estadísticas a cero.',
-      btnText: 'Sí, Reiniciar', showCancel: true, cancelText: 'Cancelar',
+      emoji: '🔄', title: enSuIdioma('¿Empezar de cero?', 'Start over?'), text: enSuIdioma('Tu racha y tus libros abiertos vuelven a cero.', 'Your streak and your opened books go back to zero.'),
+      btnText: enSuIdioma('Sí, de cero', 'Yes, start over'), showCancel: true, cancelText: enSuIdioma('Mejor no', 'Not now'),
       onConfirm: () => {
         window.reset();
         location.reload();
@@ -3102,17 +3091,17 @@ function showToast(msg, duration=3000) {
 function updateBadge() {
   const streak = updateStreak(); 
   const books = getLocal('books_opened', 0);
-  const concepts = getLocal('concepts', books * 5); 
   const globalTotal = getLocal('global_total_cached', null);
   
   const diasTexto = streak === 1 ? TriggguiI18n.get('badge.day') : TriggguiI18n.get('badge.days');
   const librosTexto = books === 1 ? TriggguiI18n.get('badge.book') : TriggguiI18n.get('badge.books');
   const globalPart = globalTotal != null
-    ? `<span class="dot"></span> 🌍 <span class="highlight-txt">${globalTotal.toLocaleString(TriggguiI18n.lang === 'en' ? 'en-US' : 'es-MX')} ${TriggguiI18n.get('badge.globalSparks')}</span>`
-    : `<span class="dot"></span> <span class="highlight-txt">⚡ ${concepts} ${TriggguiI18n.get('badge.sparks')}</span>`;
+    ? `<span class="dot"></span> 🌍 <span class="highlight-txt">${globalTotal.toLocaleString(TriggguiI18n.lang === 'en' ? 'en-US' : 'es-MX')} ${TriggguiI18n.get('badge.global')}</span>`
+    : '';
   
   document.getElementById('badgeContent').innerHTML = 
-    `🔥 ${streak} ${diasTexto} <span class="dot"></span> 📚 ${books} ${librosTexto}${globalPart}`;
+    `🔥 ${streak} ${diasTexto} <span class="dot"></span> 📚 ${books ? books + ' ' + librosTexto : TriggguiI18n.get('badge.first')}${globalPart}`;
+  const titulo = document.querySelector('#progressBadge .line1'); if (titulo) titulo.textContent = TriggguiI18n.get('badge.title');
 }
 
 // Fetch global counter sin bloquear UI (lazy update del badge)
@@ -3176,6 +3165,7 @@ function buildPort(i){
 }
 
 function render(){
+  try { vesteDelLibro(); } catch (e) {}
   // 🔧 FIX BUG ZOMBIE: reset de estado completo en cada render para permitir
   // re-invocación desde la barra mágica sin residuos del render anterior.
   revealed = false;
@@ -3343,7 +3333,7 @@ window.__miGuardarCombo = function () {
     const a = leer('triggui_pendiente_v1');
     a.push({ id: String(Date.now()) + '-' + Math.floor(Math.random() * 100000), q0: cuerpo.toString(), ts: Date.now() });
     escribir('triggui_pendiente_v1', a, 10);
-    setTimeout(() => { Modal.show({ emoji: '🌀', title: 'Este libro quedó guardado', text: 'Para verlo en tu espiral,<span class="m-highlight">entra con tu clave de miembro.</span>', btnText: 'Conocer mi espiral', onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 900);
+    setTimeout(() => { Modal.show({ emoji: '🌀', title: enSuIdioma('Este libro quedó guardado', 'This book is saved'), text: enSuIdioma('Para verlo en tu Espiral,<span class="m-highlight">entra con tu clave de miembro.</span>', 'To see it in your Spiral,<span class="m-highlight">enter with your member key.</span>'), btnText: enSuIdioma('Entrar a mi Espiral', 'Enter my Spiral'), onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 900);
     try { track('combo_pendiente', { book: libro.titulo }); } catch (e) {}
     return;
   }
@@ -3353,10 +3343,10 @@ window.__miGuardarCombo = function () {
   const q = cuerpo.toString();
   const ob = leer('triggui_outbox_v1'); ob.push({ id: idB, q: q, ts: Date.now() }); escribir('triggui_outbox_v1', ob, 20);
   let resuelto = false;
-  const enCamino = () => { if (resuelto) return; resuelto = true; setTimeout(() => { Modal.show({ emoji: '🌀', title: 'Guardado en camino', text: 'Se entregará solo en tu próxima visita.<span class="m-highlight">Tu espiral lo está esperando.</span>', btnText: 'Ver mi espiral', onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 200); };
+  const enCamino = () => { if (resuelto) return; resuelto = true; setTimeout(() => { Modal.show({ emoji: '🌀', title: enSuIdioma('Ya va en camino', 'On its way'), text: enSuIdioma('Se guarda solo en tu próxima visita.<span class="m-highlight">Tu Espiral lo está esperando.</span>', 'It saves itself on your next visit.<span class="m-highlight">Your Spiral is waiting for it.</span>'), btnText: enSuIdioma('Ver mi Espiral', 'See my Spiral'), onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 200); };
   const listo = (ya) => { if (resuelto) return; resuelto = true;
     escribir('triggui_outbox_v1', leer('triggui_outbox_v1').filter(x => x.id !== idB), 20);
-    setTimeout(() => { Modal.show({ emoji: ya ? '🌀' : '😍', title: ya ? 'Ya vive en tu espiral' : 'Vive en tu espiral', text: '«' + ((libro && libro.titulo) || '') + '» ' + (ya ? 'ya está contigo desde antes.' : 'se quedó contigo: sus palabras, sus frases y su tarjeta.') + '<span class="m-highlight">' + (ya ? 'Tu espiral lo recuerda.' : 'Cuando lo necesites, ahí estará.') + '</span>', btnText: 'Ver mi espiral', onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 200);
+    setTimeout(() => { Modal.show({ emoji: ya ? '🌀' : '😍', title: ya ? enSuIdioma('Ya vive en tu Espiral', 'Already in your Spiral') : enSuIdioma('Vive en tu Espiral', 'It lives in your Spiral'), text: '«' + (TriggguiI18n.fromBook(libro, 'titulo') || '') + '» ' + (ya ? enSuIdioma('ya está contigo desde antes.', 'has been with you all along.') : enSuIdioma('se quedó contigo: sus palabras, sus frases y su tarjeta.', 'stayed with you: its words, its phrases and its card.')) + '<span class="m-highlight">' + (ya ? enSuIdioma('Tu Espiral lo recuerda.', 'Your Spiral remembers it.') : enSuIdioma('Cuando lo necesites, ahí estará.', 'Whenever you need it, it will be there.')) + '</span>', btnText: enSuIdioma('Ver mi Espiral', 'See my Spiral'), onConfirm: () => { window.location.href = '/mi/'; }, showCancel: true }); }, 200);
     try { track('combo_guardado', { book: libro.titulo, ya: !!ya }); } catch (e) {} };
   setTimeout(enCamino, 2500);
   try {
@@ -3523,6 +3513,20 @@ btnLibro.onclick = () => {
 
 function luminance(hex) { try { const c = hex.replace("#","").match(/.{1,2}/g).map(x=>parseInt(x,16)/255); const f = v => v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); } catch { return 0; } }
 function pickTextColor(bg) { try { return luminance(bg) > 0.35 ? "#000" : "#fff"; } catch { return "#fff"; } }
+
+/* 🎨 Los avisos y la cinta llevan los colores del libro que está en pantalla, como el correo, la imagen y triggui.com (22 dic 2026). */
+function aclaraParaLaNoche(hex) {
+  let v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const h = () => '#' + v.map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+  for (let i = 0; i < 30 && luminance(h()) < 0.36; i++) v = v.map(x => x + (255 - x) * 0.08);
+  return h();
+}
+function vesteDelLibro() {
+  const col = (libro && libro.colores) || [], tinta = (libro && libro.textColors) || [], r = document.documentElement.style;
+  if (!/^#[0-9a-f]{6}$/i.test(col[0] || '') || !/^#[0-9a-f]{6}$/i.test(col[1] || '')) return;
+  r.setProperty('--li-1', col[0]); r.setProperty('--li-2', col[1]); r.setProperty('--li-tinta', tinta[0] || pickTextColor(col[0]));
+  r.setProperty('--li-luz-1', aclaraParaLaNoche(col[0])); r.setProperty('--li-luz-2', aclaraParaLaNoche(col[1]));
+}
 
 function hexToRgba(hex, alpha) {
   try {
@@ -3749,7 +3753,7 @@ function normalizeHighlightSyntax(text) {
     extraClose--;
   }
 
-  return value.replace(/\[H\]\s*\[\/H\]/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+  return value.replace(/\[H\]\s*\[\/H\]/g, '').replace(/\[\/H\]([.,;:!?…]+)/g, '$1[/H]').replace(/([.!?…])\1+\[\/H\]/g, '$1[/H]').replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 function cleanHighlightTokens(text) {
@@ -3933,7 +3937,7 @@ btnShare.onclick = () => {
         <path d="M18 6L6 18"/>
       </svg>
     </button>
-    <button class="card-lupa-btn" type="button" aria-label="Abrir barra mágica" data-i18n-aria="aria.abrirBarra" onclick="event.stopPropagation(); window.closeCard(); setTimeout(function(){ BarraMagica.openOverlay(true); }, 350);">
+    <button class="card-lupa-btn" type="button" aria-label="¿Cómo está tu ánimo? Buscar otro libro" data-i18n-aria="aria.abrirBarra" onclick="event.stopPropagation(); window.closeCard(); setTimeout(function(){ BarraMagica.openOverlay(true); }, 350);">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"/>
         <path d="M20 20l-3.5-3.5"/>
@@ -6793,8 +6797,8 @@ function applyKidsBtnStrings() {
   if (!allEl || !kidsEl) return;
   const isKids = window.TRIGGUI_MODE === 'kids';
   const lang = TriggguiI18n.lang;
-  allEl.textContent = lang === 'en' ? 'All' : 'Todos';
-  kidsEl.textContent = lang === 'en' ? 'Kids' : 'Niños';
+  allEl.textContent = lang === 'en' ? 'Adults' : 'Adultos';
+  kidsEl.textContent = 'Kids';
   if (isKids) {
     allEl.classList.remove('active');
     kidsEl.classList.add('active');
@@ -8607,7 +8611,6 @@ bootTriggui();
   var BOCADO_DELAY_MS = 100;
   var TOP_K = 5;
   var MAX_QUERY_LIBROS = 2; // rotaciones permitidas antes del popup
-  var STRIPE_LINK = ''; // link de pago retirado por politica de tiendas (Google/Apple)
 
   // ══════════════════════════════════════════════════════════════════════
   // STATE
@@ -9052,15 +9055,16 @@ bootTriggui();
       '}',
       '.modal-glass {',
       '  background: rgba(20, 24, 38, 0.94) !important;',
-      '  border: 1px solid rgba(232, 168, 56, 0.28) !important;',
+      '  border: 1px solid color-mix(in srgb, var(--li-1, #E8A838) 32%, transparent) !important;',
       '  backdrop-filter: blur(20px) saturate(1.2) !important;',
       '  -webkit-backdrop-filter: blur(20px) saturate(1.2) !important;',
       '  box-shadow: 0 30px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08) !important;',
       '}',
       '.btn-primary {',
-      '  background: linear-gradient(135deg, #E8A838 0%, #FF6B4A 100%) !important;',
+      '  background: linear-gradient(135deg, var(--li-1, #E8A838) 0%, var(--li-2, #FF6B4A) 100%) !important;',
       '  background-size: 200% 200% !important;',
-      '  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 10px 30px rgba(232, 168, 56, 0.35) !important;',
+      '  color: var(--li-tinta, #fff) !important;',
+      '  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 10px 30px color-mix(in srgb, var(--li-1, #E8A838) 35%, transparent) !important;',
       '  animation: t-fire 6s ease infinite !important;',
       '}',
       '.btn-secondary {',
@@ -9073,7 +9077,7 @@ bootTriggui();
       '  color: rgba(245, 240, 232, 0.95) !important;',
       '}',
       '.m-highlight, .num, .highlight-txt {',
-      '  background: linear-gradient(135deg, #E8A838 0%, #FF6B4A 50%, #FF3F6C 100%) !important;',
+      '  background: linear-gradient(135deg, var(--li-luz-1, #E8A838) 0%, var(--li-luz-2, #FF6B4A) 100%) !important;',
       '  background-size: 200% 200% !important;',
       '  -webkit-background-clip: text !important;',
       '  background-clip: text !important;',
@@ -9097,7 +9101,7 @@ bootTriggui();
       '}',
       '#progressBadge {',
       '  background: rgba(20, 24, 38, 0.94) !important;',
-      '  border: 1px solid rgba(232, 168, 56, 0.18) !important;',
+      '  border: 1px solid color-mix(in srgb, var(--li-1, #E8A838) 28%, transparent) !important;',
       '}',
       '.cele-msg {',
       '  background: rgba(20, 24, 38, 0.94) !important;',
@@ -9107,140 +9111,6 @@ bootTriggui();
       '}',
       '.m-emoji {',
       '  filter: drop-shadow(0 6px 16px rgba(232, 168, 56, 0.35)) !important;',
-      '}',
-
-      // ══════════════════════════════════════════════════════════════════
-      // 🆕 v8: SUSCRIBETE POPUP — paleta gold/coral del landing
-      // ══════════════════════════════════════════════════════════════════
-      '#triggui-suscribete-overlay {',
-      '  position: fixed; inset: 0; z-index: 10000;',
-      '  background: rgba(11, 15, 26, 0.92);',
-      '  backdrop-filter: blur(20px) saturate(1.2);',
-      '  -webkit-backdrop-filter: blur(20px) saturate(1.2);',
-      '  display: none; align-items: center; justify-content: center;',
-      '  padding: 20px;',
-      '  opacity: 0;',
-      '  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);',
-      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Archivo", sans-serif;',
-      '}',
-      '#triggui-suscribete-overlay.visible { display: flex; opacity: 1; }',
-      '#triggui-suscribete-card {',
-      '  position: relative;',
-      '  background: var(--t-pop-bg, linear-gradient(180deg, rgba(232, 168, 56, 0.06) 0%, rgba(20, 24, 38, 0.85) 60%));',
-      '  border: 1px solid var(--t-pop-border, rgba(232, 168, 56, 0.32));',
-      '  backdrop-filter: blur(16px);',
-      '  -webkit-backdrop-filter: blur(16px);',
-      '  border-radius: 24px;',
-      '  padding: 38px 28px 30px;',
-      '  max-width: 380px; width: 100%;',
-      '  text-align: center;',
-      '  transform: scale(0.94) translateY(20px);',
-      '  opacity: 0;',
-      '  transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;',
-      '  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 60px var(--t-pop-glow, rgba(232, 168, 56, 0.18)), inset 0 1px 0 rgba(255, 255, 255, 0.08);',
-      '  -webkit-font-smoothing: antialiased;',
-      '}',
-      '#triggui-suscribete-overlay.visible #triggui-suscribete-card {',
-      '  transform: scale(1) translateY(0);',
-      '  opacity: 1;',
-      '}',
-      '.t-suscribete-emoji {',
-      '  font-size: 44px; margin-bottom: 14px;',
-      '  filter: drop-shadow(0 6px 16px var(--t-pop-glow-strong, rgba(232, 168, 56, 0.5)));',
-      '  animation: t-fire 4s ease infinite;',
-      '}',
-      '.t-suscribete-eyebrow {',
-      '  font-size: 10.5px; font-weight: 700;',
-      '  letter-spacing: 2.8px; text-transform: uppercase;',
-      '  color: var(--t-pop-eyebrow, rgba(245, 240, 232, 0.4));',
-      '  margin-bottom: 10px;',
-      '}',
-      '.t-suscribete-title {',
-      '  font-size: 26px; font-weight: 700;',
-      '  line-height: 1.18; letter-spacing: -0.5px;',
-      '  color: #F5F0E8; margin-bottom: 14px;',
-      '}',
-      '.t-suscribete-title-accent {',
-      '  background: var(--t-pop-gradient, linear-gradient(135deg, #E8A838 0%, #FF6B4A 50%, #FF3F6C 100%));',
-      '  background-size: 200% 200%;',
-      '  -webkit-background-clip: text; background-clip: text;',
-      '  -webkit-text-fill-color: transparent;',
-      '  animation: t-fire 6s ease infinite;',
-      '}',
-      '.t-suscribete-text {',
-      '  font-size: 14.5px; line-height: 1.55;',
-      '  color: rgba(245, 240, 232, 0.55);',
-      '  margin-bottom: 22px;',
-      '}',
-      '.t-suscribete-price { margin-bottom: 18px; }',
-      '.t-suscribete-price-amount {',
-      '  font-size: 42px; font-weight: 800;',
-      '  color: #F5F0E8; letter-spacing: -1px; line-height: 1;',
-      '}',
-      '.t-suscribete-price-period {',
-      '  font-size: 13px; color: rgba(245, 240, 232, 0.4); margin-left: 4px;',
-      '}',
-      '.t-suscribete-features {',
-      '  list-style: none; padding: 0; margin: 0 0 24px 0;',
-      '}',
-      '.t-suscribete-feature {',
-      '  font-size: 13.5px; color: rgba(245, 240, 232, 0.7);',
-      '  padding: 5px 0; display: flex; align-items: center; justify-content: center; gap: 8px;',
-      '}',
-      '.t-suscribete-feature::before {',
-      '  content: "✓"; color: var(--t-pop-check, #E8A838); font-weight: 700; font-size: 14px;',
-      '}',
-      '.t-suscribete-cta {',
-      '  display: flex; align-items: center; justify-content: center;',
-      '  width: 100%; box-sizing: border-box;',
-      '  padding: 16px 20px; margin: 0 auto 12px;',
-      '  background: var(--t-pop-cta, linear-gradient(135deg, #E8A838 0%, #FF6B4A 100%));',
-      '  background-size: 200% 200%;',
-      '  border: none; border-radius: 14px;',
-      '  color: white; font-family: inherit;',
-      '  font-weight: 700; font-size: 15px;',
-      '  letter-spacing: 0.3px; text-transform: uppercase;',
-      '  text-decoration: none; text-align: center;',
-      '  cursor: pointer; line-height: 1;',
-      '  box-shadow: 0 10px 30px var(--t-pop-glow, rgba(232, 168, 56, 0.35));',
-      '  animation: t-fire 4s infinite;',
-      '  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, box-shadow 0.4s ease;',
-      '}',
-      '.t-suscribete-cta:hover {',
-      '  transform: scale(1.03);',
-      '  filter: brightness(1.1);',
-      '  box-shadow: 0 14px 38px var(--t-pop-glow-strong, rgba(232, 168, 56, 0.5));',
-      '}',
-      '.t-suscribete-cta:active { transform: scale(0.97); }',
-      '.t-suscribete-secondary {',
-      '  background: none; border: none;',
-      '  font-family: inherit; font-size: 13px;',
-      '  color: rgba(245, 240, 232, 0.4);',
-      '  cursor: pointer; padding: 10px 16px;',
-      '  transition: color 0.3s ease;',
-      '}',
-      '.t-suscribete-secondary:hover { color: rgba(245, 240, 232, 0.85); }',
-      '.t-suscribete-close {',
-      '  position: absolute; top: 14px; right: 14px;',
-      '  width: 30px; height: 30px;',
-      '  border-radius: 50%;',
-      '  background: rgba(245, 240, 232, 0.06);',
-      '  border: 1px solid rgba(245, 240, 232, 0.12);',
-      '  color: rgba(245, 240, 232, 0.7);',
-      '  cursor: pointer;',
-      '  display: flex; align-items: center; justify-content: center;',
-      '  font-size: 16px; line-height: 1;',
-      '  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);',
-      '  font-family: inherit;',
-      '}',
-      '.t-suscribete-close:hover {',
-      '  background: rgba(245, 240, 232, 0.12);',
-      '  color: #F5F0E8;',
-      '  transform: scale(1.05);',
-      '}',
-      '.t-suscribete-footnote {',
-      '  font-size: 11px; color: rgba(245, 240, 232, 0.28);',
-      '  margin-top: 8px;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -9533,174 +9403,10 @@ bootTriggui();
     if (typeof console !== 'undefined' && console.log) console.log('[Triggui Eco v10]', '"' + phrase.text + '"', '←', phrase.source);
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // 🔥 v8: SUSCRIBETE POPUP — paleta gold/coral del landing
-  // ══════════════════════════════════════════════════════════════════════
-  function ensureSuscribetePopup() {
-    if (document.getElementById('triggui-suscribete-overlay')) return;
-    ensureStyles();
-
-    var overlay = document.createElement('div');
-    overlay.id = 'triggui-suscribete-overlay';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 't-suscribete-title');
-
-    var card = document.createElement('div');
-    card.id = 'triggui-suscribete-card';
-    card.innerHTML = [
-      '<button class="t-suscribete-close" type="button" aria-label="Cerrar">×</button>',
-      '<div class="t-suscribete-emoji">📚</div>',
-      '<div class="t-suscribete-eyebrow">Cada lunes y un día más</div>',
-      '<h2 id="t-suscribete-title" class="t-suscribete-title">El libro <span class="t-suscribete-title-accent">te encuentra</span></h2>',
-      '<p class="t-suscribete-text">Una idea de un gran libro en tu WhatsApp. 30 segundos. Sin buscar. Si no es tu momento, ahí se queda esperando.</p>',
-      '<div class="t-suscribete-price">',
-      '  <span class="t-suscribete-price-amount">$149</span>',
-      '  <span class="t-suscribete-price-period">/mes · MXN</span>',
-      '</div>',
-      '<ul class="t-suscribete-features">',
-      '  <li class="t-suscribete-feature">2 mensajes por semana</li>',
-      '  <li class="t-suscribete-feature">30 segundos. Directo a WhatsApp.</li>',
-      '  <li class="t-suscribete-feature">App incluida gratis</li>',
-      '  <li class="t-suscribete-feature">Cancela cuando quieras</li>',
-      '</ul>',
-      '<a href="' + STRIPE_LINK + '" target="_blank" rel="noopener noreferrer" class="t-suscribete-cta">Quiero suscribirme</a>',
-      '<button class="t-suscribete-secondary" type="button">Seguir explorando</button>',
-      '<p class="t-suscribete-footnote">Si no puedes leerlo ahora, ahí se queda esperando.</p>'
-    ].join('\n');
-
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-
-    // Wire close handlers
-    var closeFn = function() { hideSuscribetePopup(); };
-    var closeBtn = card.querySelector('.t-suscribete-close');
-    var secondaryBtn = card.querySelector('.t-suscribete-secondary');
-    var ctaBtn = card.querySelector('.t-suscribete-cta');
-
-    if (closeBtn) closeBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      closeFn();
-      try { if (typeof gtag !== 'undefined') gtag('event', 'suscribete_popup_dismissed', { event_category: 'conversion', method: 'close_x' }); } catch (_) {}
-    });
-    if (secondaryBtn) secondaryBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      closeFn();
-      try { if (typeof gtag !== 'undefined') gtag('event', 'suscribete_popup_dismissed', { event_category: 'conversion', method: 'seguir_explorando' }); } catch (_) {}
-    });
-    if (ctaBtn) ctaBtn.addEventListener('click', function() {
-      try { if (typeof gtag !== 'undefined') gtag('event', 'suscribete_popup_clicked', { event_category: 'conversion', method: 'cta' }); } catch (_) {}
-    });
-
-    // Click background → cerrar (no en card mismo)
-    overlay.addEventListener('click', function(e) {
-      if (e.target === overlay) closeFn();
-    });
-  }
-
-  // 🔥 v10: Computar paleta del libro actual y aplicarla como CSS vars al popup.
-  // Usamos los colores del libro (libro.colores) para armonizar el popup con
-  // la atmósfera visual del momento. Si no hay libro accesible, fallback al gold.
-  function computeBookHarmony() {
-    var harmony = {
-      bg: 'linear-gradient(180deg, rgba(232, 168, 56, 0.06) 0%, rgba(20, 24, 38, 0.85) 60%)',
-      border: 'rgba(232, 168, 56, 0.32)',
-      glow: 'rgba(232, 168, 56, 0.18)',
-      glowStrong: 'rgba(232, 168, 56, 0.5)',
-      gradient: 'linear-gradient(135deg, #E8A838 0%, #FF6B4A 50%, #FF3F6C 100%)',
-      cta: 'linear-gradient(135deg, #E8A838 0%, #FF6B4A 100%)',
-      check: '#E8A838',
-      eyebrow: 'rgba(245, 240, 232, 0.4)'
-    };
-
-    var currentLibro = null;
-    try { currentLibro = libro; } catch (_) {}
-    if (!currentLibro) {
-      try { currentLibro = window.__trigguiCurrentLibro; } catch (_) {}
-    }
-
-    if (!currentLibro || !Array.isArray(currentLibro.colores) || currentLibro.colores.length < 4) {
-      return harmony;
-    }
-
-    var c = currentLibro.colores;
-    function hexToRgba(hex, alpha) {
-      try {
-        var h = hex.replace('#', '');
-        if (h.length === 3) h = h.split('').map(function(x) { return x + x; }).join('');
-        var r = parseInt(h.substring(0, 2), 16);
-        var g = parseInt(h.substring(2, 4), 16);
-        var b = parseInt(h.substring(4, 6), 16);
-        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
-      } catch (_) {
-        return 'rgba(232, 168, 56, ' + alpha + ')';
-      }
-    }
-
-    // bg sutil con tinte del primer color, manteniendo legibilidad
-    harmony.bg = 'linear-gradient(180deg, ' + hexToRgba(c[0], 0.08) + ' 0%, rgba(20, 24, 38, 0.88) 60%)';
-    harmony.border = hexToRgba(c[1], 0.36);
-    harmony.glow = hexToRgba(c[1], 0.20);
-    harmony.glowStrong = hexToRgba(c[1], 0.5);
-    harmony.gradient = 'linear-gradient(135deg, ' + c[0] + ' 0%, ' + c[1] + ' 50%, ' + c[2] + ' 100%)';
-    harmony.cta = 'linear-gradient(135deg, ' + c[0] + ' 0%, ' + c[1] + ' 50%, ' + c[2] + ' 100%)';
-    harmony.check = c[1];
-    harmony.eyebrow = hexToRgba(c[1], 0.55);
-
-    return harmony;
-  }
-
-  function applyHarmonyToPopup() {
-    var card = document.getElementById('triggui-suscribete-card');
-    if (!card) return;
-    var h = computeBookHarmony();
-    card.style.setProperty('--t-pop-bg', h.bg);
-    card.style.setProperty('--t-pop-border', h.border);
-    card.style.setProperty('--t-pop-glow', h.glow);
-    card.style.setProperty('--t-pop-glow-strong', h.glowStrong);
-    card.style.setProperty('--t-pop-gradient', h.gradient);
-    card.style.setProperty('--t-pop-cta', h.cta);
-    card.style.setProperty('--t-pop-check', h.check);
-    card.style.setProperty('--t-pop-eyebrow', h.eyebrow);
-  }
-
-  function showSuscribetePopup(reason) {
-    return; // popup desactivado: comercio retirado por politica de tiendas (Google/Apple)
-    ensureSuscribetePopup();
-    var overlay = document.getElementById('triggui-suscribete-overlay');
-    if (!overlay) return;
-
-    // 🔥 v10: Aplicar armonía cromática del libro actual ANTES de mostrar
-    applyHarmonyToPopup();
-
-    overlay.style.display = 'flex';
-    void overlay.offsetWidth; // reflow
-    overlay.classList.add('visible');
-
-    // Marcar como mostrado en esta sesión (previene spam de triggers temporales)
-    popupShownThisSession = true;
-
-    try {
-      if (typeof gtag !== 'undefined') {
-        gtag('event', 'suscribete_popup_shown', {
-          event_category: 'conversion',
-          reason: reason || 'unknown'
-        });
-      }
-    } catch (_) {}
-
-    if (typeof console !== 'undefined' && console.log) console.log('[Triggui SuscribetePopup v10] visible —', reason || 'unknown');
-  }
-
-  function hideSuscribetePopup() {
-    var overlay = document.getElementById('triggui-suscribete-overlay');
-    if (!overlay) return;
-    overlay.classList.remove('visible');
-    setTimeout(function() {
-      if (!overlay.classList.contains('visible')) overlay.style.display = 'none';
-    }, 450);
-    if (typeof console !== 'undefined' && console.log) console.log('[Triggui SuscribetePopup v8] cerrado');
-  }
+  // La ventana para suscribirse se retiró: las tiendas no permiten comercio dentro de la app (22 dic 2026: también su texto y su
+  // precio). Quedan los nombres que otras partes llaman.
+  function showSuscribetePopup() {}
+  function hideSuscribetePopup() {}
 
   // Expose globalmente para futuros triggers
   window.TrigguiSuscribetePopup = {

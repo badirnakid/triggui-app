@@ -1983,7 +1983,7 @@ __BTN_CSS__
 .tg-mtitle{font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;margin:12px 0 6px;color:#fff}
 .tg-mtext{font-size:15px;line-height:1.55;color:rgba(255,255,255,.85)}
 .tg-mtext .hl{display:block;margin-top:10px;color:var(--accent,#42d97c);font-weight:600}
-.tg-mbtns{display:flex;gap:10px;margin-top:22px}
+.tg-mbtns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .tg-btn{flex:1;padding:13px 0;border-radius:14px;border:none;font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;cursor:pointer}
 .tg-bp{background:#fff;color:#111}
 .tg-bs{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)}
@@ -2260,7 +2260,7 @@ function tgApplyMisc(){
   var num=document.getElementById('pulseLineNum');
   if(num){ var pl=num.parentNode; var n=num.textContent;
     pl.innerHTML = EN ? ('Already <span id="pulseLineNum" style="font-weight:700;color:rgba(255,255,255,.75);">'+n+'</span> books opened together.') : ('Ya van <span id="pulseLineNum" style="font-weight:700;color:rgba(255,255,255,.75);">'+n+'</span> libros abiertos juntos.'); }
-  [['tgLibro','Abrir tarjeta','Open the card'],['tgLike','Guardar en mi espiral','Save to my spiral'],['tgEsp','Tu espiral','Your spiral']].forEach(function(p){ var e=document.getElementById(p[0]); if(e) e.setAttribute('aria-label', EN?p[2]:p[1]); });
+  [['tgLibro','Abrir su tarjeta','Open its card'],['tgLike','Me encantó: guardar en mi Espiral','I loved it: save to my Spiral'],['tgEsp','Tu Espiral','Your Spiral']].forEach(function(p){ var e=document.getElementById(p[0]); if(e) e.setAttribute('aria-label', EN?p[2]:p[1]); });
   var bb=document.getElementById('btnBack'); if(bb) bb.setAttribute('aria-label', EN?'Close':'Cerrar');
   var ch=document.querySelector('.cover-hint'); if(ch) ch.textContent = EN?'Tap the book':'Toca el libro';
 }
@@ -2920,9 +2920,9 @@ try{
 <div class="tg-cta" id="tgCta">
   <button id="tgDado" aria-label="Otra edici&oacute;n al azar"><span>&#127922;</span></button>
   <button id="tgLupa" aria-label="Ir a Triggui"><span>&#128269;</span></button>
-  <button id="tgLibro" aria-label="Abrir tarjeta"><span>&#128214;</span></button>
-  <button id="tgLike" aria-label="Guardar en mi espiral"><span>&#128525;</span></button>
-  <button id="tgEsp" aria-label="Tu espiral"><span>&#127744;</span></button>
+  <button id="tgLibro" aria-label="Abrir su tarjeta"><span>&#128214;</span></button>
+  <button id="tgLike" aria-label="Me encantó: guardar en mi Espiral"><span>&#128525;</span></button>
+  <button id="tgEsp" aria-label="Tu Espiral"><span>&#127744;</span></button>
 </div>
 <div id="tgModal"><div class="tg-mglass"><div class="tg-memoji" id="tgMEmoji">&#10024;</div><div class="tg-mtitle" id="tgMTitle"></div><div class="tg-mtext" id="tgMText"></div><div class="tg-mbtns"><button class="tg-btn tg-bp" id="tgMP"></button><button class="tg-btn tg-bs" id="tgMS"></button></div></div></div>
 <div id="tgToast"></div>
@@ -3356,11 +3356,11 @@ bLike.onclick = function(){
     tgPendGuardar(armarCuerpo().toString());
     TgModal.show({
       emoji: '🌀',
-      title: 'Este libro qued\u00f3 guardado',
-      text: 'Para verlo en tu espiral,<span class="hl">entra con tu clave de miembro.</span>',
-      btn: 'Conocer mi espiral',
+      title: (tgLang==='en')?'This book is saved':'Este libro qued\u00f3 guardado',
+      text: (tgLang==='en')?'To see it in your Spiral,<span class="hl">enter with your member key.</span>':'Para verlo en tu Espiral,<span class="hl">entra con tu clave de miembro.</span>',
+      btn: (tgLang==='en')?'Enter my Spiral':'Entrar a mi Espiral',
       onBtn: function(){ window.location.href = '/mi/'; },
-      btn2: 'Ahora no'
+      btn2: (tgLang==='en')?'Stay here':'Seguir aquí'
     });
     return;
   }
@@ -3379,7 +3379,7 @@ bLike.onclick = function(){
     var p = document.getElementById('tgMP');
     var s = document.getElementById('tgMS');
     p.style.display = '';
-    p.textContent = (tgLang==='en')?'See my spiral':'Ver mi espiral';
+    p.textContent = (tgLang==='en')?'See my Spiral':'Ver mi Espiral';
     p.onclick = function(){ TgModal.close(); window.location.href = '/mi/'; };
     s.style.display = '';
     s.textContent = (tgLang==='en')?'Stay here':'Seguir aqu\u00ED';
@@ -3391,15 +3391,15 @@ bLike.onclick = function(){
   tgEnviar(qBuzon, function(res){
     tgOutboxQuitar(idBuzon);
     if (res.ya_existia) {
-      if(tgLang==='en'){ completar('🌀', 'Already in your spiral', '\u00AB' + L.titulo + '\u00BB has been with you all along.<span class="hl">Your spiral remembers it.</span>'); } else { completar('🌀', 'Ya vive en tu espiral', '\u00AB' + L.titulo + '\u00BB ya est\u00E1 contigo desde antes.<span class="hl">Tu espiral lo recuerda.</span>'); }
+      if(tgLang==='en'){ completar('🌀', 'Already in your Spiral', '\u00AB' + L.titulo + '\u00BB has been with you all along.<span class="hl">Your Spiral remembers it.</span>'); } else { completar('🌀', 'Ya vive en tu Espiral', '\u00AB' + L.titulo + '\u00BB ya est\u00E1 contigo desde antes.<span class="hl">Tu Espiral lo recuerda.</span>'); }
     } else {
-      if(tgLang==='en'){ completar('😍', 'It lives in your spiral', '\u00AB' + L.titulo + '\u00BB stayed with you: its words, its phrases and its card.<span class="hl">Whenever you need it, it will be there.</span>'); } else { completar('😍', 'Vive en tu espiral', '\u00AB' + L.titulo + '\u00BB se qued\u00F3 contigo: sus palabras, sus frases y su tarjeta.<span class="hl">Cuando lo necesites, ah\u00ED estar\u00E1.</span>'); }
+      if(tgLang==='en'){ completar('😍', 'It lives in your Spiral', '\u00AB' + L.titulo + '\u00BB stayed with you: its words, its phrases and its card.<span class="hl">Whenever you need it, it will be there.</span>'); } else { completar('😍', 'Vive en tu Espiral', '\u00AB' + L.titulo + '\u00BB se qued\u00F3 contigo: sus palabras, sus frases y su tarjeta.<span class="hl">Cuando lo necesites, ah\u00ED estar\u00E1.</span>'); }
     }
   }, function(){
-    if(tgLang==='en'){ completar('🌀', 'Saved en camino', 'Se entregar\u00E1 solo en tu pr\u00F3xima visita.<span class="hl">Your spiral is waiting for it.</span>'); } else { completar('🌀', 'Guardado en camino', 'Se entregar\u00E1 solo en tu pr\u00F3xima visita.<span class="hl">Tu espiral lo est\u00E1 esperando.</span>'); }
+    if(tgLang==='en'){ completar('🌀', 'On its way', 'It saves itself on your next visit.<span class="hl">Your Spiral is waiting for it.</span>'); } else { completar('🌀', 'Ya va en camino', 'Se guarda solo en tu pr\u00F3xima visita.<span class="hl">Tu Espiral lo est\u00E1 esperando.</span>'); }
   }, function(){
     var mt = document.getElementById('tgMText');
-    if (mt && TgModal.el.classList.contains('espera')) mt.textContent = 'Guardando\u2026';
+    if (mt && TgModal.el.classList.contains('espera')) mt.textContent = (tgLang==='en')?'Saving\u2026':'Guardando\u2026';
   });
 };
 

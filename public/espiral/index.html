@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0F1A">
-<title>Triggui &middot; La Espiral</title>
+<title>Tu Espiral &middot; Triggui</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -77,8 +77,8 @@ body.hoja-abierta .puente-pie{display:none}
 <a id="puenteBarra" class="puente-pie" href="https://app.triggui.com/?barra=1" aria-label="Abrir la barra m&aacute;gica" onclick="try{gtag('event','puente_barra',{})}catch(e){}">&#128269;</a>
 <div id="puerta"><div class="puerta-aurora a1"></div><div class="puerta-aurora a2"></div><button class="puerta-cierra" id="puertaCierra" type="button" aria-label="Volver">&#10005;</button><div class="puerta-card">
   <div class="glifo" aria-hidden="true"><span>&#127744;</span></div>
-  <h1>Tu espiral</h1>
-  <p class="sub">Cada lunes te activamos con una <b>edici&oacute;n viva y su video</b>. Lo que te guste lo guardas con &#128525; y queda aqu&iacute;, <b>para cuando lo necesites</b>.</p>
+  <h1>Tu Espiral</h1>
+  <p class="sub">Cuando un libro te guste, toca &#128525; y se queda aqu&iacute; con <b>su tarjeta, su melod&iacute;a y su video</b>, para el d&iacute;a que lo necesites.</p>
   <input id="clave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu clave de miembro">
   <div class="puerta-err" id="puertaErr"></div>
   <button id="entrar" type="button">Entrar</button>
@@ -88,7 +88,7 @@ body.hoja-abierta .puente-pie{display:none}
     <input id="pideWeb" class="pide-trampa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button id="pideBtn" type="button">M&aacute;ndamela</button>
     <div id="pideMsg" class="pide-msg" role="status" aria-live="polite"></div>
-    <a id="ayudaClave" href="https://triggui.com/#form" target="_blank" rel="noopener" hidden>&iquest;No te llega? Escr&iacute;beme &rarr;</a>
+    <a id="ayudaClave" href="https://triggui.com/#form" target="_blank" rel="noopener" hidden>&iquest;No te llega? Escr&iacute;benos &rarr;</a>
   </div>
   <a id="hazteMiembro" class="pide-miembro" href="https://triggui.com/#espiral" target="_blank" rel="noopener">&iquest;A&uacute;n no eres miembro? Conoce la Espiral &rarr;</a></div>
 </div><img class="puerta-marca" src="./logo-triggui.png" alt="Triggui"></div>
@@ -337,7 +337,7 @@ async function arrancarEspiral(){
     insights:insights
   };
   try{gtag('event','espiral_view',{ediciones:String(insights.length)});}catch(e){}
-  var s=document.createElement('script'); s.src='./spiral.js?v=20260907b';
+  var s=document.createElement('script'); s.src='./spiral.js?v=20261222a';
   s.onload=function(){ try{ var hoja=document.getElementById('hoja'); if(hoja){ var mo=new MutationObserver(function(){ document.body.classList.toggle('hoja-abierta', hoja.classList.contains('ver')); }); mo.observe(hoja,{attributes:true,attributeFilter:['class']}); } }catch(e){} };
   document.body.appendChild(s);
   var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.innerHTML='&#8592;&nbsp; '+((window.PV_LANG==='en')?'BACK':'REGRESAR');
@@ -354,15 +354,15 @@ if(claveMiembro()){__bootSync(claveMiembro(), arrancarEspiral);}else{puertaAbrir
 (function(){ try {
   var ua = navigator.userAgent || '';
   var esWebView = /\bwv\b/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua));
-  if (!esWebView) { var m = document.getElementById('ayudaClave'); if (m) m.href = 'https://wa.me/525532394017?text=Quiero%20mi%20clave%20de%20Triggui'; }
+  if (!esWebView) { var m = document.getElementById('ayudaClave'); if (m) m.href = 'https://wa.me/5215532394017?text=Quiero%20mi%20clave%20de%20Triggui'; }
 } catch (e) {} })();
 </script>
 <script>
 (function(){ if(window.PV_LANG!=='en') return;
   function T(sel,txt){ var e=document.querySelector(sel); if(e) e.textContent=txt; }
   function PH(sel,txt){ var e=document.querySelector(sel); if(e) e.setAttribute('placeholder',txt); }
-  T('#puerta h1','Your spiral');
-  T('#puerta .sub','Every Monday we activate you with a living edition and its video. Whatever you love, save it with \ud83d\ude0d and it stays here, for whenever you need it.');
+  T('#puerta h1','Your Spiral');
+  T('#puerta .sub','When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it.');
   T('#manijaClave','Member without your key?');
   PH('#clave','your member key');
   T('#entrar','Enter');
@@ -549,19 +549,19 @@ body.hoja-abierta #vinBarra{display:none !important}
 #vinBarra .vhProg{position:absolute;left:0;top:0;height:2px;width:var(--vh-p,0%);background:linear-gradient(90deg,var(--accent,#f0e6d8),#fff);box-shadow:0 0 8px var(--accent,#f0e6d8);transition:width .25s linear}
 @media (prefers-reduced-motion: reduce){#vinHelice{animation:none !important}}
 </style>
-<button id="vinHelice" class="puente-pie" type="button" data-nombre="música" aria-label="Escuchar la radio de tu hélice">
+<button id="vinHelice" class="puente-pie" type="button" data-nombre="música" aria-label="Escuchar la radio de tu Espiral">
   <span class="vhAro"></span>
   <svg class="vhPlay" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8 5.5v13l11-6.5z"/></svg>
   <svg class="vhPause" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg>
 </button>
-<div id="vinBarra" role="group" aria-label="Radio de tu hélice">
+<div id="vinBarra" role="group" aria-label="La radio de tu Espiral">
   <img class="vhCov" alt="" />
   <button class="vhBtn" type="button" aria-label="Pausa"><svg class="vhIcoPlay" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="vhIcoPause" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></button>
   <div class="vhMeta" role="link" tabindex="0"><div class="vhTit"></div><div class="vhArt"></div><div class="vhPie"></div></div>
   <a class="vhLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Apple Music ↗',style:'font:600 10px Manrope;color:rgba(255,255,255,.7)'}))" /></a>
   <div class="vhProg"></div>
 </div>
-<script src="/radio.js?v=20260906b" defer></script>
+<script src="/radio.js?v=20261222a" defer></script>
 <script>
 /* 🌀 C843 · la puerta pide la clave: el miembro escribe su correo y su clave le llega sola (doPost action=espiral_reenviar del cartero).
    La respuesta es siempre la misma, para no revelar quién es miembro. Desde la app de Kids (?de=kids), «¿Aún no eres miembro?» lleva a Kids. */
@@ -576,13 +576,13 @@ body.hoja-abierta #vinBarra{display:none !important}
   a.textContent=T('\u00bfEres miembro y no tienes tu clave?','Member without your key?');
   inp.setAttribute('placeholder',T('tu correo de miembro','your member email'));
   btn.textContent=T('M\u00e1ndamela','Send it to me');
-  if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbeme \u2192','Not arriving? Text me \u2192');
+  if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192');
   if(hm){ hm.textContent=deKids?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce la Espiral \u2192','Not a member yet? See the Spiral \u2192');
     hm.href=deKids?'https://triggui.com/kids/':'https://triggui.com/#espiral'; }
   if(deKids){ var h1=document.querySelector('#puerta h1'),sb=document.querySelector('#puerta .sub');
-    if(h1) h1.textContent=T('La espiral de tu familia','Your family\u2019s spiral');
-    if(sb) sb.innerHTML=T('Los cuentos que m\u00e1s les gustan a tus ni\u00f1os los guardas con &#128525; en la app de Kids y quedan aqu\u00ed, <b>para volver a leerlos juntos</b>.',
-                          'Save the stories your kids love most with &#128525; in the Kids app: they stay here, <b>to read together again</b>.'); }
+    if(h1) h1.textContent=T('La Espiral de tu familia','Your family\u2019s Spiral');
+    if(sb) sb.innerHTML=T('Cuando un cuento les guste, toquen &#128525; y se queda aqu\u00ed con <b>su tarjeta y su melod\u00eda</b>, para volver a leerlo juntos.',
+                          'When you like a story, tap &#128525; and it stays here with <b>its card and its melody</b>, to read it together again.'); }
   a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
     try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
   var enviando=false;

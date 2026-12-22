@@ -213,7 +213,7 @@ function iniciarPortal() {
   foco.id = 'foco';
   foco.innerHTML = '<div class="f-in">' +
     '<div class="f-lienzo"><img class="f-portada" alt="" loading="lazy">' +
-    '<button id="f-check" class="f-check" aria-label="'+pvT('Marcar hecha','Mark done')+'"></button></div>' +
+    '<button id="f-check" class="f-check" aria-label="'+pvT('Ya lo le\u00ed','I read it')+'"></button></div>' +
   '</div>';
   var flechas = div('hud', 'flechas');
   flechas.innerHTML = '<button id="fl-arriba" aria-label="'+pvT('Subir','Up')+'">\u25b2</button><button id="fl-abajo" aria-label="'+pvT('Bajar','Down')+'">\u25bc</button>';
@@ -1007,7 +1007,7 @@ function iniciarPortal() {
         '</g>' +
       '</svg>';
     var cap = document.getElementById('hud-pcap');
-    if (cap) { cap.style.color = c[0]; cap.textContent = (window.PV_LANG==='en') ? ("YOU'VE DONE " + hechas + ' OF ' + total + (racha > 1 ? (' \u00b7 STREAK ' + racha) : '')) : ('HAS HECHO ' + hechas + ' DE ' + total + (racha > 1 ? (' \u00b7 RACHA ' + racha) : '')); }
+    if (cap) { cap.style.color = c[0]; cap.textContent = (window.PV_LANG==='en') ? ("YOU'VE READ " + hechas + ' OF ' + total + (racha > 1 ? (' \u00b7 STREAK ' + racha) : '')) : ('HAS LE\u00cdDO ' + hechas + ' DE ' + total + (racha > 1 ? (' \u00b7 RACHA ' + racha) : '')); }
   }
   
 
@@ -1188,7 +1188,7 @@ function iniciarPortal() {
                 particulas(reg.px, reg.py);
                 vibrar([18, 70, 26, 40, 14]);
               }
-              avisar(pvT('Se\u00f1al hecha','Signal done'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS RESUELTOS')) : lista[k].id, 3200);
+              avisar(pvT('Le\u00eddo','Read'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : lista[k].id, 3200);
               setTimeout(function () {
                 encenderHilo(function () { setTimeout(listo, 420); });
               }, 650);
@@ -1205,7 +1205,7 @@ function iniciarPortal() {
           tweenCam(k, 700, easeInOutCubic, function () {
             var reg = nodosVivos[k];
             if (reg) { pop(reg, false); vibrar([12, 40, 10]); }
-            avisar(pvT('Nueva se\u00f1al del lunes','New Monday signal'), fechaLarga(lista[k].semana).toUpperCase(), 2600);
+            avisar(pvT('Ya lleg\u00f3 un libro nuevo','A new book is here'), fechaLarga(lista[k].semana).toUpperCase(), 2600);
             setTimeout(listo, 500);
           });
         });
@@ -1262,7 +1262,7 @@ function iniciarPortal() {
     if (lista.length === 0) {
       var vc = document.createElement('div');
       vc.id = 'vacio';
-      vc.innerHTML = '<div>Tu espiral inicia este lunes.<br><span style="font-size:12px;color:var(--faint)">El primer insight llega por WhatsApp.</span></div>';
+      vc.innerHTML = '<div>' + pvT('Tu Espiral empieza con tu primer libro.','Your Spiral starts with your first book.') + '<br><span style="font-size:12px;color:var(--faint)">' + pvT('Te llega a tu correo.','It arrives in your email.') + '</span></div>';
       foco.classList.add('oculto');
       app.appendChild(vc);
       return;
@@ -1304,8 +1304,8 @@ function iniciarPortal() {
       if (MOV_OK) setTimeout(function () { tweenCam(destino, 1500, easeOutCubic, null); }, 250);
       else {
         camK = destino; render();
-        if (prev && resueltosNuevos.length) avisar(pvT('Se\u00f1al hecha','Signal done'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS RESUELTOS')) : '', 2600);
-        else if (prev && llegadas.length) avisar(pvT('Nueva se\u00f1al del lunes','New Monday signal'), '', 2600);
+        if (prev && resueltosNuevos.length) avisar(pvT('Le\u00eddo','Read'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : '', 2600);
+        else if (prev && llegadas.length) avisar(pvT('Ya lleg\u00f3 un libro nuevo','A new book is here'), '', 2600);
       }
     }
   }
