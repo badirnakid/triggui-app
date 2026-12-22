@@ -1513,6 +1513,78 @@ function waSuscribirApp() {
   return { ok: lista.ok && nuestra, suscrita: true, http: lista.http, codigo: lista.codigo, apps: apps };
 }
 
+/* ─────────────────────────────── el menú del chat ─────────────────────────────── */
+
+/** Lo que sale al escribir «/» en el chat de Triggui. Los cuatro los contesta triggui.com/api/wa. Meta acepta hasta 30, con
+ *  32 letras de nombre y 256 de descripción, sin emojis (Conversational Components, página de Meta leída el 22 de diciembre de 2026). */
+const WA_COMANDOS = [
+  { command_name: "libro", command_description: "El libro de esta semana: su tarjeta, su melodía y su video" },
+  { command_name: "cuento", command_description: "El cuento de esta semana, para leer en voz alta con niños" },
+  { command_name: "ajustes", command_description: "Cambiar entre Kids y adultos o hacer una pausa" },
+  { command_name: "baja", command_description: "Dejar de recibir estos mensajes" }
+];
+/** Las respuestas listas de quien abre el chat por primera vez: hasta cuatro, de 80 letras, sin emojis. */
+const WA_PRIMERAS = ["Quiero mi libro", "Queremos un cuento", "I want my book", "We want a story"];
+
+/** Pone en Meta los comandos y las respuestas listas del número, y los vuelve a leer para confirmarlos. El 22 de diciembre de
+ *  2026 el Administrador de WhatsApp dejó de guardarlos («Se produjo un error en la integración del bot de terceros»); este es el
+ *  otro camino que documenta Meta. Si ya están, no toca nada; si Meta no acepta, lo dice con su código y con lo que sigue puesto.
+ *  No manda mensajes ni escribe en la hoja, y el token no sale en el registro. */
+function waMenuDelChat() {
+  const cfg = waConfig_();
+  if (!cfg.token || !cfg.numeroId) return waAviso_("Faltan WA_TOKEN o WA_NUMERO_ID.", false);
+  const quiero = { commands: WA_COMANDOS, prompts: WA_PRIMERAS };
+  const antes = waLeerMenu_(cfg);
+  if (!antes.ok) {
+    Logger.log("No pude leer el menú del chat en Meta: " + (antes.codigo || ("HTTP " + antes.http)) + " · " + antes.detalle + ". No cambié nada.");
+    return { ok: false, cambio: false, http: antes.http, codigo: antes.codigo };
+  }
+  if (waMenuTexto_(antes) === waMenuTexto_(quiero)) {
+    Logger.log("El menú del chat ya estaba: " + waMenuCuenta_(antes) + ".");
+    return { ok: true, cambio: false, http: antes.http, codigo: 0 };
+  }
+  const alta = waLlamarNumero_(cfg, "/conversational_automation", quiero, "");
+  const ahora = waLeerMenu_(cfg);
+  const quedo = ahora.ok && waMenuTexto_(ahora) === waMenuTexto_(quiero);
+  Logger.log(!alta.ok
+    ? "Meta no aceptó el menú del chat: " + (alta.codigo || ("HTTP " + alta.http)) + " · " + waLimpia_(alta.detalle, 300) +
+      ". Antes, " + waMenuCuenta_(antes) + "; ahora, " + (ahora.ok ? waMenuCuenta_(ahora) : "no lo pude leer") + "."
+    : quedo ? "Listo: el menú del chat quedó con " + waMenuCuenta_(ahora) + ". Antes, " + waMenuCuenta_(antes) + "."
+      : "Meta dijo que sí, pero al leerlo otra vez " + (ahora.ok ? "hay " + waMenuCuenta_(ahora) + ", no lo que pedí" : "no pude confirmarlo") + ". Córrela otra vez.");
+  return { ok: alta.ok && quedo, cambio: alta.ok, http: alta.http, codigo: alta.codigo };
+}
+
+/** Los comandos y las respuestas listas que tiene hoy el número. */
+function waLeerMenu_(cfg) {
+  const nada = { ok: false, http: 0, codigo: 0, detalle: "", commands: [], prompts: [] };
+  let r;
+  try {
+    r = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.numeroId) + "?fields=conversational_automation",
+      { muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token } });
+  } catch (e) {
+    nada.detalle = waLimpia_("Sin conexión con Meta: " + String(e.message || e), 200);
+    return nada;
+  }
+  let j = {};
+  try { j = JSON.parse(r.getContentText("UTF-8") || "{}"); } catch (e) {}
+  if (!j || typeof j !== "object") j = {};
+  const err = (j.error && typeof j.error === "object") ? j.error : {};
+  const m = (j.conversational_automation && typeof j.conversational_automation === "object") ? j.conversational_automation : {};
+  return { ok: r.getResponseCode() === 200 && !j.error, http: r.getResponseCode(), codigo: Number(err.code) || 0,
+    detalle: waLimpia_(err.message || ("HTTP " + r.getResponseCode()), 300),
+    commands: Array.isArray(m.commands) ? m.commands : [], prompts: Array.isArray(m.prompts) ? m.prompts : [] };
+}
+
+/** El menú en una línea, para comparar: el comando con o sin «/», su descripción y las respuestas, en su orden. */
+function waMenuTexto_(m) {
+  return JSON.stringify([m.commands.map(function (c) { return [String((c || {}).command_name || "").replace(/^\//, ""), waLimpia_((c || {}).command_description)]; }),
+    m.prompts.map(function (p) { return waLimpia_(p); })]);
+}
+function waMenuCuenta_(m) {
+  return m.commands.length + (m.commands.length === 1 ? " comando" : " comandos") + " y " +
+    m.prompts.length + (m.prompts.length === 1 ? " respuesta lista" : " respuestas listas");
+}
+
 /* ─────────────────────────────── piezas pequeñas ─────────────────────────────── */
 
 function waProp_(k, def) {

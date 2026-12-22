@@ -180,6 +180,11 @@ function entorno(opciones) {
           const r = opciones.cuenta(String(o.method || "get").toLowerCase());
           return resp(r.code, JSON.stringify(r.body));
         }
+        if (opciones.menu && /^https:\/\/graph\.facebook\.com\/v\d{2}\.\d\/\d+(\?fields=conversational_automation|\/conversational_automation)$/.test(url)) {
+          if (opciones.menu === "sin red") throw new Error("sin red");
+          const r = opciones.menu(String(o.method || "get").toLowerCase(), o.payload ? JSON.parse(o.payload) : null);
+          return resp(r.code, JSON.stringify(r.body));
+        }
         throw new Error("URL inesperada: " + url);
       }
     }
@@ -1416,6 +1421,77 @@ prueba("C462, suscribir la app: sin red, o sin poder leer la lista, lo dice y no
   assert.ok(!/Listo/.test(log));
   soloCuenta(F);
   sinToken(F, s);
+});
+
+/* ─────────────── el menú del chat: los comandos y las respuestas listas (22 de diciembre de 2026) ─────────────── */
+
+const MENU_OK = { WA_TOKEN: "TOKEN-DE-PRUEBA", WA_NUMERO_ID: "1234567890" };
+const TRES = { prompts: ["Quiero mi libro", "Queremos un cuento", "I want my book"] };
+const menuFalso = function (inicial, alEscribir) {   // un Meta de mentira que guarda lo que acepta
+  let puesto = inicial;
+  return function (metodo, cuerpo) {
+    if (metodo === "get") return { code: 200, body: Object.assign({ id: "1234567890" }, puesto ? { conversational_automation: puesto } : {}) };
+    const r = alEscribir ? alEscribir(cuerpo) : { code: 200, body: { success: true }, guarda: cuerpo };
+    if (r.guarda) puesto = r.guarda;
+    return r;
+  };
+};
+
+prueba("el menú del chat: lo pone, manda los cuatro comandos y las cuatro respuestas, y lo vuelve a leer", function () {
+  const E = entorno({ props: MENU_OK, menu: menuFalso(TRES) });
+  const r = JSON.parse(JSON.stringify(E.ctx.waMenuDelChat()));
+  assert.deepStrictEqual(r, { ok: true, cambio: true, http: 200, codigo: 0 });
+  assert.deepStrictEqual(E.llamadas.map(function (l) { return (l.o.method || "get") + " " + l.url; }), [
+    "get https://graph.facebook.com/v26.0/1234567890?fields=conversational_automation",
+    "post https://graph.facebook.com/v26.0/1234567890/conversational_automation",
+    "get https://graph.facebook.com/v26.0/1234567890?fields=conversational_automation"]);
+  const cuerpo = JSON.parse(E.llamadas[1].o.payload);
+  assert.deepStrictEqual(Object.keys(cuerpo), ["commands", "prompts"]);
+  assert.deepStrictEqual(cuerpo.commands.map(function (c) { return c.command_name; }), ["libro", "cuento", "ajustes", "baja"]);
+  assert.deepStrictEqual(cuerpo.prompts, ["Quiero mi libro", "Queremos un cuento", "I want my book", "We want a story"]);
+  cuerpo.commands.forEach(function (c) {
+    assert.ok(/^[a-z]{1,32}$/.test(c.command_name) && c.command_description.length <= 256, c.command_name);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(c.command_description), "sin emojis: Meta los rechaza");
+  });
+  assert.ok(cuerpo.prompts.length <= 4 && cuerpo.prompts.every(function (p) { return p.length <= 80 && !/\p{Extended_Pictographic}/u.test(p); }));
+  assert.ok(/Listo: el menú del chat quedó con 4 comandos y 4 respuestas listas\. Antes, 0 comandos y 3 respuestas listas\./.test(E.logs.join("\n")));
+  assert.strictEqual(E.correos.length, 0);
+  assert.ok(!/TOKEN-DE-PRUEBA/.test(E.logs.join("\n") + JSON.stringify(r)), "el token no sale");
+  const otra = JSON.parse(JSON.stringify(E.ctx.waMenuDelChat()));
+  assert.deepStrictEqual(otra, { ok: true, cambio: false, http: 200, codigo: 0 }, "si ya está, no escribe");
+  assert.strictEqual(E.llamadas.filter(function (l) { return l.o.method === "post"; }).length, 1);
+});
+
+prueba("el menú del chat: Meta puede regresar el comando con «/», y sigue siendo el mismo", function () {
+  const E = entorno({ props: MENU_OK, menu: menuFalso(null, function (c) {
+    return { code: 200, body: { success: true }, guarda: { prompts: c.prompts, commands: c.commands.map(function (x) {
+      return { command_name: "/" + x.command_name, command_description: x.command_description }; }) } };
+  }) });
+  assert.strictEqual(E.ctx.waMenuDelChat().ok, true);
+});
+
+prueba("el menú del chat: si Meta no acepta, lo dice con su código y con lo que sigue puesto", function () {
+  const E = entorno({ props: MENU_OK, menu: menuFalso(TRES, function () {
+    return { code: 400, body: { error: { code: 131009, message: "Parameter value is not valid" } } }; }) });
+  const r = JSON.parse(JSON.stringify(E.ctx.waMenuDelChat()));
+  assert.deepStrictEqual(r, { ok: false, cambio: false, http: 400, codigo: 131009 });
+  const log = E.logs.join("\n");
+  assert.ok(/Meta no aceptó el menú del chat: 131009 · Parameter value is not valid\. Antes, 0 comandos y 3 respuestas listas; ahora, 0 comandos y 3 respuestas listas\./.test(log), log);
+  assert.ok(!/Listo/.test(log));
+});
+
+prueba("el menú del chat: si Meta dice que sí y no lo guarda, no da el listo; sin poder leer, no escribe", function () {
+  const E = entorno({ props: MENU_OK, menu: menuFalso(TRES, function () { return { code: 200, body: { success: true } }; }) });
+  const r = JSON.parse(JSON.stringify(E.ctx.waMenuDelChat()));
+  assert.strictEqual(r.ok, false);
+  assert.ok(/Meta dijo que sí, pero al leerlo otra vez hay 0 comandos y 3 respuestas listas, no lo que pedí\. Córrela otra vez\./.test(E.logs.join("\n")));
+  const F = entorno({ props: MENU_OK, menu: "sin red" });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(F.ctx.waMenuDelChat())), { ok: false, cambio: false, http: 0, codigo: 0 });
+  assert.strictEqual(F.llamadas.length, 1, "no intenta escribir a ciegas");
+  assert.ok(/No pude leer el menú del chat en Meta: HTTP 0 · Sin conexión con Meta: sin red\. No cambié nada\./.test(F.logs.join("\n")));
+  const G = entorno({ props: { WA_TOKEN: "x" }, menu: function () { throw new Error("no debía llamar"); } });
+  assert.strictEqual(G.ctx.waMenuDelChat().ok, false);
+  assert.strictEqual(G.llamadas.length, 0);
 });
 
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");
