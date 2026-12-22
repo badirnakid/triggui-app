@@ -12,7 +12,7 @@
  *
  * Va en el horno después de la portada de la tienda y antes de dibujar la edición, la tarjeta y la imagen para compartir.
  * Uso: node scripts/color-de-portada.mjs --catalogo=contenido.json [--slugs=a,b] [--portadas=public/portadas] [--ensayo]
- *      Sin --slugs, los libros de esta corrida (scripts/titulos-del-run.py). Nunca detiene al horno.
+ *      Sin --slugs, los libros de esta corrida (lo que el motor deja en /tmp). Nunca detiene al horno.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -54,6 +54,15 @@ export function pintar(libro, vi) {
   return p;
 }
 
+/** Los libros de esta corrida: por su slug, que es el mismo en el manifiesto y en el catálogo; por su título, si no lo trae. */
+export function delRun(libros, tmp) {
+  const lee = (f) => { try { return fs.readFileSync(path.join(tmp, f), "utf8"); } catch { return ""; } }, slugs = new Set(), titulos = new Set();
+  const lote = lee("triggui-batch.jsonl").split("\n").concat(lee("triggui-batch.jsonl").trim() ? [] : [lee("triggui-book.json")]);
+  for (const renglon of lote) { try { const x = JSON.parse(renglon); if (x.slug || x._slug) slugs.add(x.slug || x._slug); else if (x.titulo) titulos.add(x.titulo); } catch { /* vacío o a medias */ } }
+  const s = lee("triggui-slug.txt").trim(); if (s && !lee("triggui-batch.jsonl").trim()) slugs.add(s);
+  return libros.filter((b) => b && (slugs.has(b._slug) || titulos.has(b.titulo)));
+}
+
 const arg = (n) => { const a = process.argv.find((x) => x.startsWith("--" + n + "=")); return a ? a.slice(n.length + 3) : ""; };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -61,10 +70,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const crudo = fs.readFileSync(archivo, "utf8"), datos = JSON.parse(crudo), libros = datos.libros || [];
   let elegidos;
   if (arg("slugs")) { const s = new Set(arg("slugs").split(",").map((x) => x.trim())); elegidos = libros.filter((b) => s.has(b._slug)); }
-  else {
-    const r = spawnSync("python3", [path.join(AQUI, "titulos-del-run.py")], { encoding: "utf8" }), t = new Set(String(r.stdout || "").split("\n").map((x) => x.trim()).filter(Boolean));
-    elegidos = libros.filter((b) => t.has(b.titulo));
-  }
+  else elegidos = delRun(libros, process.env.TRIGGUI_TMP || "/tmp");
   if (!elegidos.length) { console.log("🎨 sin libros que pintar"); process.exit(0); }
   const deDonde = (b) => {
     const app = ((b.portada_app || {}).src || "").split("/").pop();

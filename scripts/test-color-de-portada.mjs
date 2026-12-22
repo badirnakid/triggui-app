@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { intencion, pintar, tintas } from "./color-de-portada.mjs";
+import { intencion, pintar, tintas, delRun } from "./color-de-portada.mjs";
 import { contraste, mezcla, tintaEnPapel, luzEnLaNoche, fondoParaLetraClara } from "./color-legible.mjs";
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "color-"));
 let n = 0; const prueba = (nombre, fn) => { try { fn(); n++; console.log("  ✔ " + nombre); } catch (e) { console.log("  ✘ " + nombre + "\n" + e.stack); process.exitCode = 1; } };
@@ -53,6 +53,18 @@ prueba("como en el horno: solo el libro de la corrida, con el catálogo entero i
   const r = corre("--slugs=nuevo"); assert.strictEqual(r.status, 0, r.stderr); const d = JSON.parse(fs.readFileSync(f, "utf8"));
   assert.deepStrictEqual(d.libros[1], datos.libros[1]); assert.ok(lejos(tonoDe(d.libros[0].tarjeta.style.accent), 357) < 25, d.libros[0].tarjeta.style.accent); assert.deepStrictEqual(d.libros[0].frases, ["uno"]); assert.ok(fs.readFileSync(f, "utf8").endsWith("}\n"));
   assert.strictEqual(corre("--slugs=no-existe").status, 0);
+});
+prueba("encuentra el libro de la corrida por su slug, aunque el título del catálogo haya cambiado; el lote manda sobre el libro suelto", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "run-")), L = [{ _slug: "juntos-el-poder", titulo: "Juntos" }, { _slug: "otro", titulo: "Otro" }, { titulo: "Sin slug" }], quien = () => delRun(L, d).map((b) => b.titulo);
+  assert.deepStrictEqual(quien(), []);
+  fs.writeFileSync(path.join(d, "triggui-slug.txt"), "juntos-el-poder\n"); assert.deepStrictEqual(quien(), ["Juntos"]);
+  fs.writeFileSync(path.join(d, "triggui-book.json"), JSON.stringify({ titulo: "Juntos: El poder de la conexión humana", slug: "juntos-el-poder" })); assert.deepStrictEqual(quien(), ["Juntos"]);
+  fs.writeFileSync(path.join(d, "triggui-batch.jsonl"), JSON.stringify({ titulo: "Otro", _slug: "otro" }) + "\n" + JSON.stringify({ titulo: "Sin slug" }) + "\n"); assert.deepStrictEqual(quien(), ["Otro", "Sin slug"]);
+  // y el horno entero: el libro suelto se pinta sin decirle cuál es
+  fs.rmSync(path.join(d, "triggui-batch.jsonl")); fs.rmSync(path.join(d, "triggui-book.json"));
+  const f = path.join(d, "contenido.json"); fs.writeFileSync(f, JSON.stringify({ libros: [{ _slug: "juntos-el-poder", titulo: "Juntos", portada_url: path.join(TMP, "roja.png"), tarjeta: { style: { accent: "#1258E2" } } }] }));
+  const r = spawnSync("node", [path.join(AQUI, "color-de-portada.mjs"), "--catalogo=" + f], { encoding: "utf8", env: { ...process.env, TRIGGUI_TMP: d } }); assert.ok(/1 pintados/.test(r.stdout), r.stdout + r.stderr);
+  fs.rmSync(d, { recursive: true, force: true });
 });
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(process.exitCode ? "🔴 hay fallas" : `🟢 ${n} pruebas del color de la portada`);
