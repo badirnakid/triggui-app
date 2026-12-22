@@ -5209,6 +5209,13 @@ function correrVispera_(ahora, ensayo) {
     } else lineaWa = "El domingo te manda también el WhatsApp de prueba de cada catálogo.";
   }
 
+  // 2 bis. Los botones de WhatsApp de los libros que vienen: se mandan a Meta con días de anticipación (tarda hasta 24 horas).
+  let lineaBotones = "";
+  try {
+    if (!ensayo) waPrepararLibros();
+    lineaBotones = waBotonesQueVienen_();
+  } catch (e) { Logger.log("⚠️ Botones de los libros que vienen: " + e.message); }
+
   // 3. El resumen.
   const tz = Session.getScriptTimeZone();
   const lineas = estado.map(function (s) {
@@ -5228,6 +5235,7 @@ function correrVispera_(ahora, ensayo) {
     (previas.some(function (p) { return !p.ok; }) ? "No te llegó la muestra de " +
       previas.filter(function (p) { return !p.ok; }).map(function (p) { return p.nombre + " (" + p.motivo + ")"; }).join(" ni la de ") + ".\n" : "") +
     (lineaWa ? lineaWa + "\n" : "") +
+    (lineaBotones ? "\nLos botones de WhatsApp de los libros que vienen:\n" + lineaBotones + "\n" : "") +
     "\nSi no te gusta una, cámbiala a más tardar a las 6 de la mañana:\n" +
     "1. Abre " + VISPERA_ACCIONES + " y toca «Run workflow».\n" +
     "2. En «¿Qué generar?» elige «🎬 Publicar ya el siguiente libro» y, en «Catálogo», adulto o kids.\n" +

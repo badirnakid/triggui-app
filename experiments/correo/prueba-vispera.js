@@ -215,6 +215,20 @@ prueba('el ensayo no manda nada y dice lo que mandaría', () => {
   assert.ok(/El domingo te manda también el WhatsApp de prueba/.test(r.texto));
 });
 
+prueba('la víspera prepara en Meta los botones de los libros que vienen y dice cuáles son; el ensayo solo los dice; si falla, el aviso sale igual', () => {
+  const con = (m, truena) => { m.preparo = 0; m.ctx.__preparo = () => { m.preparo++; if (truena) throw new Error('sin red'); };
+    vm.runInContext("waPrepararLibros = function () { __preparo(); }; waBotonesQueVienen_ = function () { return '· Juntos: ¿Qué nos acerca? (en revisión de Meta)'; };", m.ctx); return m; };
+  const m = con(nuevoMundo());
+  m.ctx.avisoVispera();
+  assert.strictEqual(m.preparo, 1);
+  assert.ok(m.avisos[0].texto.indexOf('Los botones de WhatsApp de los libros que vienen:\n· Juntos: ¿Qué nos acerca? (en revisión de Meta)\n') !== -1, m.avisos[0].texto);
+  const e = con(nuevoMundo());
+  assert.ok(/libros que vienen:\n· Juntos/.test(e.ctx.ensayoVispera().texto)); assert.strictEqual(e.preparo, 0, 'el ensayo no le manda nada a Meta');
+  const f = con(nuevoMundo(), true);
+  f.ctx.avisoVispera();
+  assert.ok(f.avisos.length === 1 && !/libros que vienen/.test(f.avisos[0].texto));
+});
+
 prueba('el activador: domingo y miércoles a las 19, sin duplicarse y sin tocar los demás', () => {
   const m = nuevoMundo({ activadores: ['enviarTrigguiLunes', 'avisoVispera'] });
   m.ctx.instalarAvisoVispera();

@@ -6,7 +6,7 @@
  *   de Triggui (BC56):
  *     utm_source=triggui · utm_medium=referral (email si viene del correo) · utm_campaign=comprar|descubre|explorar
  *     (el botón: «Comprar», 🔮 y «Explorar») · utm_content=<el libro> (su slug, si lo trae) · utm_term=<el lugar>
- *     (app, ninos, edicion, edicion-ninos o correo).
+ *     (app, ninos, edicion, edicion-ninos, correo o whatsapp: «Quiero el libro» en el chat, 22 de diciembre de 2026).
  *   Las marcas que ya trajera una liga se cambian por estas (nunca se duplican). La misma marca, carácter por
  *   carácter, la ponen tienda_marca() de las ediciones (scripts/build-editions.py) y las ligas de respaldo de la
  *   app y de las ediciones cuando este archivo no llega.
@@ -127,7 +127,7 @@
   var DOMINIO_DE = { casadelibro: /^https:\/\/casadelibro\.com\.mx\//, gandhi: /^https:\/\/www\.gandhi\.com\.mx\// };
 
   // 🏷️ BC56 · Las marcas UTM. Los lugares que se conocen; con otro (o sin ninguno), el de la página.
-  var LUGARES = { 'app': 1, 'ninos': 1, 'edicion': 1, 'edicion-ninos': 1, 'correo': 1 };
+  var LUGARES = { 'app': 1, 'ninos': 1, 'edicion': 1, 'edicion-ninos': 1, 'correo': 1, 'whatsapp': 1 };
 
   function lugarDeLaPagina() {
     var p = '';

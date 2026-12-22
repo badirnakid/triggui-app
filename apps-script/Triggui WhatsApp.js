@@ -918,12 +918,12 @@ function waCambiarPermiso_(clave, nuevo) {
 }
 
 /** Cómo está una persona, para AJUSTES y para contestarle bien: su perfil, su idioma, qué le llega por aquí
- *  («lunes», «pausa», «prueba», «baja» o «nada») y si le sigue llegando el correo. Solo lee. */
+ *  («lunes», «pausa», «prueba», «baja» o «nada»), si le sigue llegando el correo y si, de baja, antes recibía. Solo lee. */
 function waComoEsta_(clave) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   const data = sheet && clave ? sheet.getDataRange().getValues() : [];
   const cW = waColumna_(data[0] || [], WA_COL_PERMISO), cP = waColumna_(data[0] || [], PERFIL_HEADER);
-  const e = { filas: 0, lang: "es", perfil: "adultos", estado: "nada", hasta: "", correo: false };
+  const e = { filas: 0, lang: "es", perfil: "adultos", estado: "nada", hasta: "", correo: false, volveria: false };
   const peso = { nada: 0, baja: 1, prueba: 2, pausa: 3, lunes: 4 };
   for (let i = 1; i < data.length; i++) {
     if (waClaveTel_(data[i][3]) !== clave) continue;
@@ -935,6 +935,7 @@ function waComoEsta_(clave) {
     }
     const estado = p.si ? "lunes" : p.pausa ? "pausa" : p.prueba ? "prueba" : p.baja ? "baja" : "nada";
     if (peso[estado] > peso[e.estado]) { e.estado = estado; e.hasta = p.hasta || ""; }
+    if (p.baja && waLeerPermisoDeAntes_(valor).si) e.volveria = true;   // antes de la baja recibía: se le puede ofrecer volver
     const status = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
     if (!isRowUnsubscribed(data[i]) && !status.startsWith("SUBSCRIBED_EXPIRED") && !debeMarcarseExpired(data[i])) e.correo = true;
   }
@@ -1280,6 +1281,30 @@ function waPrepararLibros() {
     waQuitarLibrosViejos_(fichas);
     return r;
   } catch (e) { return waAviso_("Preparar los botones de los libros: " + e.message, false); }
+}
+
+/** «· Juntos: ¿Qué nos acerca? · ¿Cómo suena un abrazo? · Quiero verlo de cerca (aprobados por Meta)», un renglón por libro que
+ *  todavía no sale, para el aviso de la víspera. Solo lee. Vacío si no hay o si no se pudo leer. */
+function waBotonesQueVienen_() {
+  const cfg = waConfig_(), fichas = waFichas_();
+  const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
+  if (!fichas || !enMeta) return "";
+  const dice = { APPROVED: "aprobados por Meta", PENDING: "en revisión de Meta", REJECTED: "Meta no los aceptó: salen los de siempre" };
+  const lineas = [];
+  ["adultos", "kids"].forEach(function (cat) {
+    const yaSalio = {};
+    waLeerLibros_(cat === "kids" ? WA_KIDS_URL : CONTENIDO_URL).slice(0, 30).forEach(function (b) {
+      const x = b && waFichaDe_(b, cat, fichas);
+      if (x) yaSalio[x.clave] = true;
+    });
+    Object.keys(fichas[cat] || {}).forEach(function (clave) {
+      const ficha = fichas[cat][clave], toques = waToquesDeLibro_(cat, "es", ficha);
+      if (!toques || !waFichaReciente_(ficha) || yaSalio[clave]) return;
+      const estado = enMeta[waNombreDeLibro_(cat, clave) + "|" + cfg.idioma.es] || "";
+      lineas.push("· " + waTituloCorto_(ficha.titulo) + (cat === "kids" ? " (Kids)" : "") + ": " + toques.join(" · ") + " (" + (dice[estado] || "todavía no se mandan a Meta") + ")");
+    });
+  });
+  return lineas.join("\n");
 }
 
 /** Meta deja tener 250 plantillas a un negocio sin verificar, y cada libro usa dos o cuatro. Quita las de libros que ya no están

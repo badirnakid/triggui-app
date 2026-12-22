@@ -458,7 +458,7 @@ prueba("el puente: la clave, la baja, el estado, el 131050 y los botones", funct
   const corto = entorno({ props: Object.assign({}, PROPS_OK, { WA_PUENTE_CLAVE: "corta" }) });
   assert.strictEqual(corto.ctx.waPuente_({ clave: "corta", tipo: "baja", tel: "5215511111111" }).error, "clave");
   const b = JSON.parse(JSON.stringify(E.ctx.waPuente_({ clave: C, tipo: "baja", tel: "5215511111111", motivo: "BAJA" })));
-  assert.deepStrictEqual(b, { ok: true, filas: 2, error: "", lang: "es", perfil: "adultos", estado: "baja", hasta: "", correo: true });
+  assert.deepStrictEqual(b, { ok: true, filas: 2, error: "", lang: "es", perfil: "adultos", estado: "baja", hasta: "", correo: true, volveria: true });
   const hoy = new Date().toISOString().slice(0, 10);
   const principal = E.hojas["Triggui Emails Prueba"];
   assert.strictEqual(principal.filas[1][16], "baja " + hoy + " · antes: sí 2026-11-15", "con lo que decía antes, para poder regresarla");
@@ -630,6 +630,16 @@ prueba("cada libro con sus botones: se manda a Meta su plantilla, con el título
   assert.ok(/salen los de siempre/.test(N.ctx.waPrepararLibros().aviso), "sin archivo no truena");
 });
 
+prueba("la víspera dice los botones de los libros que vienen, no los que ya salieron, y cómo van en Meta", function () {
+  const b = JSON.parse(JSON.stringify(BOTONES));
+  b.adultos.momo = { titulo: "Momo: o la extraña historia", fecha: HOY_TXT, es: { titulo: "Momo", tarjeta: "Regálame tiempo", melodia: "¿A qué suena la calma?", video: "Quiero ver a Momo" } };
+  b.kids["el-patito-feo"] = { titulo: "El patito feo", fecha: HOY_TXT, es: { titulo: "El patito feo", tarjeta: "¿Qué le pasó al patito?", melodia: "¿Cómo suena el lago?" } };
+  const E = entorno({ props: EN_CUENTA, botones: b, enMeta: [["triggui_libro_a_momo", "es_MX", "APPROVED"]] });
+  assert.strictEqual(E.ctx.waBotonesQueVienen_(), "· Momo: Regálame tiempo · ¿A qué suena la calma? · Quiero ver a Momo (aprobados por Meta)\n" +
+    "· El patito feo (Kids): ¿Qué le pasó al patito? · ¿Cómo suena el lago? (todavía no se mandan a Meta)");
+  assert.strictEqual(entorno({ props: EN_CUENTA }).ctx.waBotonesQueVienen_(), "", "sin archivo, sin renglón");
+});
+
 prueba("el lunes sale la plantilla del libro si Meta la aprobó; si no, la de siempre; si tampoco, la de antes", function () {
   const con = function (enMeta, botones) { const E = entorno({ props: EN_CUENTA, enMeta: enMeta, botones: botones || BOTONES }); E.resumen = JSON.parse(JSON.stringify(E.ctx.waEnviarLunes())); return E; };
   const v2 = [["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_lunes_v2", "en_US", "APPROVED"], ["triggui_lunes_kids_v2", "es_MX", "APPROVED"]];
@@ -674,7 +684,7 @@ prueba("AJUSTES: cómo está cada quien, la pausa de un mes y «fue sin querer»
   const E = entorno({ props: PROPS_OK }), C = "k".repeat(40), h = E.hojas["Triggui Emails Prueba"];
   const P = function (tipo, tel) { return JSON.parse(JSON.stringify(E.ctx.waPuente_({ clave: C, tipo: tipo, tel: tel }))); };
   const hasta = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  assert.deepStrictEqual(P("ajustes", "525522222222"), { filas: 1, lang: "es", perfil: "kids", estado: "lunes", hasta: "", correo: true, ok: true, puedePerfil: false });
+  assert.deepStrictEqual(P("ajustes", "525522222222"), { filas: 1, lang: "es", perfil: "kids", estado: "lunes", hasta: "", correo: true, volveria: false, ok: true, puedePerfil: false });
   assert.deepStrictEqual(P("ajustes", "5299999999"), { ok: false, filas: 0, error: "sin_fila" });
   const p = P("pausa", "525522222222");
   assert.deepStrictEqual([p.ok, p.cambiadas, p.estado, p.hasta, p.perfil], [true, 1, "pausa", hasta, "kids"]);

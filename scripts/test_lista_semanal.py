@@ -175,9 +175,12 @@ class Forzado(Fixture):
         self.assertEqual(ls.sin_forzar("!  Orejas de mariposa | Luisa Aguilar"), "Orejas de mariposa | Luisa Aguilar")
         self.assertEqual(ls.sin_forzar("Orejas de mariposa | Luisa Aguilar"), "Orejas de mariposa | Luisa Aguilar")
 
-    def test_la_lista_kids_de_verdad_trae_orejas_forzado_primero(self):
-        primera = ls.lineas_utiles(os.path.join(RAIZ, "lista-kids.txt"))[0]
-        self.assertEqual(primera, "!Orejas de mariposa | Luisa Aguilar")
+    def test_las_listas_de_verdad_se_leen_completas(self):
+        """Las listas cambian cada semana: se prueba su forma, no qué libro va primero."""
+        raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        for nombre in (ls.LISTA_KIDS, ls.LISTA_ADULTOS):
+            for linea in ls.lineas_utiles(os.path.join(raiz, nombre)):
+                self.assertRegex(ls.sin_forzar(linea), r"^[^!|]+ \| [^|]+$", nombre)
 
     def test_el_tachado_del_flujo_encuentra_la_linea_con_la_marca(self):
         with open(os.path.join(RAIZ, ".github", "workflows", "triggui.yml"), encoding="utf-8") as f:

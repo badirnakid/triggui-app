@@ -19,7 +19,7 @@
     tn  tienda que marcó el horno · u liga de esa tienda   (comprar; solo se usa si es de casadelibro.com.mx o
                                                             www.gandhi.com.mx: nunca se manda a otro sitio)
     p   palabra                                            (explorar y gandhi)
-    i   es | en (idioma del correo) · s slug de la edición · o origen (correo)
+    i   es | en (idioma del correo) · s slug de la edición · o origen (correo o whatsapp)
 -->
 <style>
   :root { color-scheme: dark; }
@@ -47,13 +47,14 @@
 
   if (T) {
     var mx = T.enMexico();
+    var lugar = v('o') === 'whatsapp' ? 'whatsapp' : 'correo';   // de dónde viene la liga: el correo o el chat de WhatsApp
     // 🏷️ BC56: la marca UTM del correo (utm_medium=email, utm_term=correo) y el libro por su slug (s).
     if (accion === 'comprar' && (v('t') || /^https:\/\/(casadelibro\.com\.mx|www\.gandhi\.com\.mx)\//.test(v('u')))) {
-      destino = T.comprar({ titulo: v('t'), titulo_en: v('te'), autor: v('au'), tienda_compra: { tienda: v('tn'), url: v('u') } }, idioma, mx, 'correo', v('s'));
+      destino = T.comprar({ titulo: v('t'), titulo_en: v('te'), autor: v('au'), tienda_compra: { tienda: v('tn'), url: v('u') } }, idioma, mx, lugar, v('s'));
     } else if (accion === 'explorar' && v('p')) {
-      destino = T.explorar(v('p'), mx, 'correo', v('s'));
+      destino = T.explorar(v('p'), mx, lugar, v('s'));
     } else if (accion === 'gandhi' && v('p')) {
-      destino = T.explorarGandhi(v('p'), mx, 'correo', v('s')) || T.explorar(v('p'), mx, 'correo', v('s'));
+      destino = T.explorarGandhi(v('p'), mx, lugar, v('s')) || T.explorar(v('p'), mx, lugar, v('s'));
     }
   }
 
