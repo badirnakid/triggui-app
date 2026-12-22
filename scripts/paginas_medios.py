@@ -6,7 +6,7 @@
 # Tokens (calco de /espiral): --bg #0B0F1A · tinta #F5F0E8 · faint #77716a · line #232838 · Manrope · acento = colores[0]
 # Reglas: bilingüe en runtime (triggui_lang / navigator), ?w=s|c → utm antes de GA, primer toque = play, sin autoplay fingido.
 # ═══════════════════════════════════════════════════════════════════════════════
-import html, json
+import colorsys, html, json, re
 from pathlib import Path
 
 LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png"
@@ -25,7 +25,24 @@ def _ga():
             "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
             f"gtag('config','{GA}');</script>")
 
+def legible(hexa, fondo="#0B0F1A", minimo=4.5):
+    """El color del libro, aclarado hasta que se lea sobre el fondo oscuro de estas páginas (contraste de 4.5). Un azul noche
+    (#1D2F63) no se leía en «Ver la edición», ni se veía el aro de la melodía (22 de diciembre de 2026)."""
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(hexa or "")):
+        return hexa
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    def lum(h):
+        r, g, b = (x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in rgb(h))
+        return .2126 * r + .7152 * g + .0722 * b
+    contraste = lambda h: (lum(h) + .05) / (lum(fondo) + .05)
+    h, l, s = colorsys.rgb_to_hls(*rgb(hexa))
+    while contraste(hexa) < minimo and l < 1:
+        l = min(1, l + .01)
+        hexa = "#%02X%02X%02X" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
+    return hexa
+
 def _base_css(acc):
+    acc = legible(acc)
     return f"""
 :root{{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#77716a;--line:#232838;--acc:{_E(acc)}}}
 *{{box-sizing:border-box}}html,body{{margin:0;min-height:100%;background:var(--bg)}}
