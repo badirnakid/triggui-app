@@ -3116,8 +3116,9 @@ function updateBadge() {
 }
 
 // Fetch global counter sin bloquear UI (lazy update del badge)
+// C298: aquí solo se LEE. Quien suma es handleBookReveal, al revelar un libro; antes cada arranque y cada cambio de modo sumaban uno.
 function refreshGlobalCounter() {
-  fetch("https://triggui-api.vercel.app/api/increment", { method: 'GET', cache: 'no-store' })
+  fetch("https://triggui-api.vercel.app/api/get?cb=" + Date.now(), { method: 'GET', cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       if (d && typeof d.total === 'number') {
