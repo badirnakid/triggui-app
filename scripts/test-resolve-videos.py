@@ -21,6 +21,7 @@ SPEC.loader.exec_module(rv)
 rv.time.sleep = lambda *_a, **_k: None
 
 HOY = datetime.date(2026, 8, 22)
+LLAVES_IA = ("ANTHROPIC_API_KEY", "OPENAI_KEY", "OPENAI_API_KEY")
 PROMPT = "# Selección de video · Armonía con la edición\n\nPrueba."
 ESQUEMA = {"name": "video_armonia", "strict": True, "schema": {"type": "object", "properties": {}}}
 
@@ -143,19 +144,20 @@ class Base(unittest.TestCase):
     def lee(self, nombre):
         return open(nombre, "rb").read()
 
-    def corre(self, argv, fake=None, juez=None, key="K", openai="O"):
+    def corre(self, argv, fake=None, juez=None, key="K", ia="O"):
+        """C864: la llave de la IA es la del proveedor activo de ia/config.json (hoy Claude), como en el resolutor (C278)."""
         rv.api = fake or ApiFalsa(); rv.llm = juez or JuezFalso()
         os.environ["YT_API_KEY"] = key
-        if openai:
-            os.environ["OPENAI_KEY"] = openai
-        else:
-            os.environ.pop("OPENAI_KEY", None); os.environ.pop("OPENAI_API_KEY", None)
+        for k in LLAVES_IA:
+            os.environ.pop(k, None)
+        if ia:
+            os.environ[LLAVES_IA[0] if rv.IA.proveedor() == "claude" else LLAVES_IA[1]] = ia
         orig = rv.procesa
         rv.procesa = lambda ruta, c, cache, st, hoy=None: orig(ruta, c, cache, st, hoy=HOY)
         try:
             return rv.main(argv)
         finally:
-            rv.procesa = orig; os.environ.pop("YT_API_KEY", None); os.environ.pop("OPENAI_KEY", None)
+            rv.procesa = orig; os.environ.pop("YT_API_KEY", None); [os.environ.pop(k, None) for k in LLAVES_IA]
 
 
 class T01Capa1(Base):
@@ -188,7 +190,7 @@ class T02Armonia(Base):
         self.escribe("contenido.json", [libro("Ganbatte!", "Albert Liebermann", 85)])
         self.assertEqual(self.corre(["--solo-ediciones"], juez=juez), 0)
         v = json.loads(self.lee("contenido.json"))["libros"][0]["_video"]
-        self.assertEqual(v["juez"], "gpt-4o-mini"); self.assertTrue(v["sinfonia"].startswith("Terna:"))
+        self.assertEqual(v["juez"], rv.MODELO); self.assertTrue(v["sinfonia"].startswith("Terna:"))
         self.assertEqual([(x["id"], x["armonia"], x["rol"]) for x in v["candidatos"]],
                          [("AAAAAAAAAA1", 9, "abrir"), ("AAAAAAAAAA3", 5, "aterrizar"), ("AAAAAAAAAA2", 8, "abrir")])  # rol distinto antes que armonía; 8 (♪2) fuera por piso
         self.assertEqual(set(v["candidatos"][0].keys()), {"id", "titulo", "canal", "dur", "armonia", "rol", "tipo", "relacion", "idioma", "frase_eco", "pie"})
@@ -204,10 +206,10 @@ class T02Armonia(Base):
         ids = [x["id"] for x in json.loads(self.lee("contenido.json"))["libros"][0]["_video"]["candidatos"]]
         self.assertEqual(ids, ["AAAAAAAAAA2", "AAAAAAAAAA3"])
 
-    def test_sin_llave_openai_capa1(self):
+    def test_sin_llave_de_la_ia_capa1(self):
         self.escribe("contenido.json", [libro("Ganbatte!", "Albert Liebermann", 85)])
         juez = JuezFalso()
-        self.assertEqual(self.corre(["--solo-ediciones"], juez=juez, openai=""), 0)
+        self.assertEqual(self.corre(["--solo-ediciones"], juez=juez, ia=""), 0)
         v = json.loads(self.lee("contenido.json"))["libros"][0]["_video"]
         self.assertEqual(v["juez"], "capa1"); self.assertEqual(juez.llamadas, [])
         self.assertEqual([x["id"] for x in v["candidatos"]], ["AAAAAAAAAA1", "AAAAAAAAAA2", "AAAAAAAAAA3"])
@@ -225,7 +227,7 @@ class T02Armonia(Base):
         juez = JuezFalso({"AAAAAAAAAA1": (9, "abrir", "es", False, "autor_habla"), "AAAAAAAAAA2": (8, "profundizar", "es", False, "autor_habla"), "AAAAAAAAAA8": (7, "resonar", "es", False, "otro")}, omitir="AAAAAAAAAA3")
         self.assertEqual(self.corre(["--solo-ediciones"], juez=juez), 0)
         v = json.loads(self.lee("contenido.json"))["libros"][0]["_video"]
-        self.assertEqual(v["juez"], "gpt-4o-mini"); self.assertEqual([x["id"] for x in v["candidatos"]], ["AAAAAAAAAA1", "AAAAAAAAAA2", "AAAAAAAAAA8"])  # el omitido queda fuera, el resto sigue
+        self.assertEqual(v["juez"], rv.MODELO); self.assertEqual([x["id"] for x in v["candidatos"]], ["AAAAAAAAAA1", "AAAAAAAAAA2", "AAAAAAAAAA8"])  # el omitido queda fuera, el resto sigue
 
     def test_juez_error_solo_ese_libro(self):
         self.escribe("contenido.json", [libro("Ganbatte!", "Albert Liebermann", 85), libro("Ikigai", "Albert Liebermann", 70)])
@@ -239,14 +241,16 @@ class T02Armonia(Base):
         juez = JuezRoto()
         self.assertEqual(self.corre(["--solo-ediciones"], juez=juez), 0)
         L = json.loads(self.lee("contenido.json"))["libros"]
-        self.assertEqual([b["_video"]["juez"] for b in L], ["capa1", "gpt-4o-mini"]); self.assertEqual(juez.n, 2)
+        self.assertEqual([b["_video"]["juez"] for b in L], ["capa1", rv.MODELO]); self.assertEqual(juez.n, 2)
 
     def test_filtro_solo(self):
         self.escribe("contenido.json", [libro("Ganbatte!", "Albert Liebermann", 85), libro("Ikigai", "Albert Liebermann", 70), libro("Grit", "Angela Duckworth", 60, video={"resuelto_el": "2026-08-22", "candidatos": [{"id": "AAAAAAAAAA1"}]})])
         fake = ApiFalsa()
         self.assertEqual(self.corre(["--solo-ediciones", "--rehacer", "--solo=IKIGAI, grit"], fake), 0)
         L = json.loads(self.lee("contenido.json"))["libros"]
-        self.assertEqual(["_video" in b for b in L], [False, True, True]); self.assertEqual(fake.searches, 2)
+        # Ikigai sale con una búsqueda. De Grit la primera no trae nada anclado: hace la segunda, por su autora. La tercera, por el
+        # tema de la edición, no se hace porque este libro de prueba no trae palabras ni tarjeta.
+        self.assertEqual(["_video" in b for b in L], [False, True, True]); self.assertEqual(fake.searches, 3)
         self.assertEqual(rv.config(["--solo=El Gran Nervio, Élan"])["solo"], ["el gran nervio", "elan"])
 
     def test_prompt_desde_cwd_content(self):
