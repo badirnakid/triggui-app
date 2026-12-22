@@ -104,7 +104,7 @@ function nuevoMundo(op) {
   ctx.__perfil = (opciones, perfil) => perfiles.push({ perfil, libro: opciones && opciones.libro && opciones.libro.titulo });
   ctx.__wa = (lang, cat) => { whatsapp.push([lang, cat]); orden.push('whatsapp'); return op.waFalla ? { ok: false, codigo: 132001, detalle: 'plantilla no aprobada' } : { ok: true }; };
   vm.runInContext([
-    'prepararEmailParaEnvio = function (nombre, correo, fila, opciones) {',
+    'prepararEmailParaEnvio = function (opciones) {',
     '  __perfil(opciones, PERFIL_ENVIO_ACTUAL);',
     '  var l = (opciones && opciones.libro) || { titulo: "Del catálogo", autor: "x", tarjeta: { parrafoBot: "", style: {} } };',
     '  return { ok: true, libro: l, subject: "Edición · " + l.titulo, finalHTML: "<html><body><p>" + l.titulo + "</p></body></html>", finalPlain: l.titulo, inlineImages: {} };',

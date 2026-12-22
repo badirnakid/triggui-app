@@ -1,5 +1,5 @@
-// Pruebas del envío del lunes del cartero de Triggui (enviarTrigguiLunes) con dobles de Apps Script (C476 y el
-// recuadro de WhatsApp del 16 de noviembre de 2026). Sin red y sin Google.
+// Pruebas del envío del lunes del cartero de Triggui (enviarTrigguiLunes) con dobles de Apps Script (C476). Sin red y sin
+// Google. Lo que ve cada persona (su caja, sus ajustes, el último día de la prueba) está en prueba-correo.js.
 // Uso: node experiments/correo/prueba-envio-lunes.js [RUTA_DEL_CARTERO]   (sin ruta, el de apps-script/)
 'use strict';
 const fs = require('fs');
@@ -100,8 +100,8 @@ function nuevoMundo(op) {
   vm.runInContext(codigo, ctx, { filename: 'cartero.js' });
   // La preparación del correo necesita el contenido del horno: se simula. Las piezas que dependen del libro, también.
   ctx.__prep = op.prep || { ok: true, libro: LIBRO, subject: 'Edición #113 · Prueba',
-    finalHTML: '<html><body>{{GREETING_BLOCK}}{{TRIAL_BANNER_TOP}}{{WHATSAPP_PROMO_TOP}}<p>libro</p>{{UNSUB_LINK}}</body></html>',
-    finalPlain: '{{GREETING_PLAIN}}{{TRIAL_BANNER_TOP_PLAIN}}{{WHATSAPP_PROMO_TOP_PLAIN}}libro {{UNSUB_LINK}}', inlineImages: {} };
+    finalHTML: '<html><body>{{SALUDO}}{{AVISO}}<p>libro</p>{{CAJA}}{{KIDS}}{{AJUSTES}}</body></html>',
+    finalPlain: '{{SALUDO}}{{AVISO}}libro {{CAJA}}{{KIDS}}{{AJUSTES}}', inlineImages: {} };
   vm.runInContext([
     'prepararEmailParaEnvio = function () { return __prep; };',
     'generarMediosTopHTML = function () { return ""; };',
@@ -134,7 +134,7 @@ prueba('la prueba de 28 días va con los consentidos: después de los miembros y
 });
 
 prueba('la prueba vencida no recibe y queda marcada como vencida', () => {
-  const m = nuevoMundo({ filas: [fila('Vic', 'vic@ejemplo.com', 'SUBSCRIBED_TRIAL ' + haceDias(30) + ' 09:00', 'Libro viejo', 20)] });
+  const m = nuevoMundo({ filas: [fila('Vic', 'vic@ejemplo.com', 'SUBSCRIBED_TRIAL ' + haceDias(35) + ' 09:00', 'Libro viejo', 20)] });
   m.ctx.enviarTrigguiLunes();
   assert.strictEqual(m.enviados.length, 0);
   assert.ok(/^SUBSCRIBED_EXPIRED /.test(m.datos[1][14]), m.datos[1][14]);
@@ -205,58 +205,6 @@ prueba('si falta la hoja, también avisa', () => {
   assert.ok(/No existe la hoja/.test(m.avisos[0].texto));
 });
 
-// ── El recuadro de WhatsApp: «si quieres recibirlo por WhatsApp, paga aquí» ──────────────────────────────
-prueba('el recuadro de WhatsApp lleva el botón de $149 para la prueba, los gratis y los de $129, y no aparece a los de $149', () => {
-  const m = nuevoMundo();
-  const L149 = m.ctx.STRIPE_LINK_PREMIUM_149 || vm.runInContext('STRIPE_LINK_PREMIUM_149', m.ctx);
-  const html = estado => m.ctx.generarWhatsAppPromoTopHTML(600, fila('X', 'x@ejemplo.com', estado));
-  const plano = estado => m.ctx.whatsappPromoTopPlain_(fila('X', 'x@ejemplo.com', estado));
-  assert.strictEqual(html('SUBSCRIBED_MEMBER 2026-11-01'), '');
-  assert.strictEqual(plano('SUBSCRIBED_MEMBER 2026-11-01'), '');
-  for (const e of [PRUEBA, 'SUBSCRIBED_FREE 2026-11-01', 'SUBSCRIBED_MEMBER_129 2026-11-01', 'RESUSCRITO 2026-11-01']) {
-    assert.ok(html(e).includes(L149) && /Recíbelo en tu WhatsApp por \$149 al mes/.test(html(e)), e);
-    assert.ok(plano(e).includes(L149), e);
-  }
-  assert.ok(/Recibe también Triggui en tu WhatsApp/.test(html('')) && !html('').includes(L149));
-  assert.ok(!plano('').includes(L149));
-});
-
-prueba('en inglés, el botón sale en inglés', () => {
-  const m = nuevoMundo();
-  vm.runInContext('IDIOMA_ENVIO_ACTUAL = "en";', m.ctx);
-  const h = m.ctx.generarWhatsAppPromoTopHTML(600, fila('X', 'x@ejemplo.com', PRUEBA));
-  assert.ok(/Get it on your WhatsApp for MXN \$149\/month/.test(h), h);
-  assert.ok(!/Recíbelo/.test(h));
-});
-
-prueba('en el envío del lunes, la prueba ve el botón y el miembro de $149 no ve el recuadro', () => {
-  const m = nuevoMundo({ azar: 0.1, filas: [
-    fila('Pia', 'pia@ejemplo.com', PRUEBA, 'Libro viejo', 10),
-    fila('Sol', 'sol@ejemplo.com', 'SUBSCRIBED_MEMBER 2026-11-01', 'Libro viejo', 7),
-  ] });
-  m.ctx.enviarTrigguiLunes();
-  const L149 = vm.runInContext('STRIPE_LINK_PREMIUM_149', m.ctx);
-  const pia = m.enviados.find(e => e.para === 'pia@ejemplo.com');
-  const sol = m.enviados.find(e => e.para === 'sol@ejemplo.com');
-  assert.ok(pia.html.includes(L149) && pia.texto.includes(L149));
-  assert.ok(!/Recibe también Triggui en tu WhatsApp/.test(sol.html) && !/RECIBE TAMBIÉN TRIGGUI/.test(sol.texto));
-  assert.ok(!/\{\{[A-Z_]+\}\}/.test(pia.html + pia.texto + sol.html + sol.texto));
-});
-
-prueba('a quien ya recibe el WhatsApp de los lunes no se le ofrece; a la prueba con «sí» sí (con «Triggui WhatsApp» cargado)', () => {
-  const m = nuevoMundo();
-  vm.runInContext(fs.readFileSync(path.join(path.dirname(ruta), 'Triggui WhatsApp.js'), 'utf8'), m.ctx, { filename: 'Triggui WhatsApp.js' });
-  const L149 = vm.runInContext('STRIPE_LINK_PREMIUM_149', m.ctx);
-  const enc = ENC.concat(['WhatsApp']);
-  const conWa = (estado, wa) => { const f = fila('X', 'x@ejemplo.com', estado); f[18] = wa; return f; };
-  assert.strictEqual(m.ctx.generarWhatsAppPromoTopHTML(600, conWa('SUBSCRIBED_FREE 2026-11-01', 'sí'), enc), '');
-  assert.strictEqual(m.ctx.whatsappPromoTopPlain_(conWa('SUBSCRIBED_FREE 2026-11-01', 'sí 2026-11-15'), enc), '');
-  assert.strictEqual(m.ctx.generarWhatsAppPromoTopHTML(600, conWa('', 'sí'), enc), '');
-  assert.ok(m.ctx.generarWhatsAppPromoTopHTML(600, conWa(PRUEBA, 'sí'), enc).includes(L149));
-  assert.ok(m.ctx.generarWhatsAppPromoTopHTML(600, conWa('SUBSCRIBED_FREE 2026-11-01', 'baja 2026-11-01'), enc).includes(L149));
-  assert.ok(m.ctx.generarWhatsAppPromoTopHTML(600, conWa('SUBSCRIBED_FREE 2026-11-01', ''), enc).includes(L149));
-});
-
 // ── 21 de diciembre de 2026: la semana va de lunes a domingo, y la liga de pago dice de quién y de qué página es ──
 /** El guion cree que ahora es «iso» (en la prueba, la zona es UTC). */
 function enElMomento(m, iso) {
@@ -293,7 +241,8 @@ prueba('la base sin sello sigue con siete días corridos: nunca dos correos en m
 });
 
 prueba('cada quien ve su propia liga de pago: su correo ya escrito, su perfil y su idioma; nunca la de otra persona', () => {
-  const m = nuevoMundo({ azar: 0.1, filas: [fila('Pia', 'pia@ejemplo.com', PRUEBA, 'Libro viejo', 10), fila('Tom', 'tom+x@ejemplo.com', PRUEBA, 'Libro viejo', 10)] });
+  const YA = 'SUBSCRIBED_TRIAL ' + haceDias(23) + ' 09:00';
+  const m = nuevoMundo({ azar: 0.1, filas: [fila('Pia', 'pia@ejemplo.com', YA, 'Libro viejo', 10), fila('Tom', 'tom+x@ejemplo.com', YA, 'Libro viejo', 10)] });
   m.datos[2][16] = 'en';
   m.ctx.enviarTrigguiLunes();
   const ligas = e => [...(e.html + ' ' + e.texto).matchAll(/https:\/\/buy\.stripe\.com\/[^"\s<]+/g)].map(x => new URL(x[0].replace(/&amp;/g, '&')));

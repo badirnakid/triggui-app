@@ -61,6 +61,28 @@ const servidor = http.createServer((req, res) => {
     assert.deepStrictEqual([u.searchParams.get('action'), u.searchParams.get('email'), u.searchParams.get('token'), u.searchParams.get('format')], ['unsubscribe', 'ana@ejemplo.com', 'a'.repeat(32), 'json']);
     await ctx.close();
   });
+  await prueba('/entendido a quien paga: antes y después le dice que su plan se cancela aparte, y dónde; a los demás, nada de eso', async () => {
+    for (const [q, resp, antes, despues] of [[Q + '&m=1', { ok: true, first_name: 'Ana', miembro: true }, true, true], [Q, { ok: true, first_name: 'Ana', miembro: true }, false, true], [Q, { ok: true, first_name: 'Ana' }, false, false]]) {
+      const { p, ctx } = await pagina([resp]);
+      await p.goto(base + '/entendido.html' + q);
+      assert.strictEqual(await p.locator('#nota-plan').isVisible(), antes);
+      await p.click('#btn-confirm');
+      await p.waitForSelector('#state-success:not(.hidden)');
+      assert.strictEqual(await p.locator('#plan-activo').isVisible(), despues);
+      assert.ok(/^https:\/\/billing\.stripe\.com\/p\/login\//.test(await p.getAttribute('#plan-activo a', 'href')));
+      await ctx.close();
+    }
+  });
+  await prueba('/entendido en inglés (l=en): todo en inglés, de principio a fin', async () => {
+    const { p, ctx } = await pagina([{ ok: false, error: 'interno' }, { ok: true, first_name: 'Ana', miembro: true }]);
+    await p.goto(base + '/entendido.html' + Q + '&l=en&m=1');
+    const ingles = async () => { const t = await p.innerText('.container'); assert.ok(t.trim() && !/[áéíóúñ¿¡]|\b(correo|plan sigue|dejar|enlace)\b/i.test(t), t); return t; };
+    assert.ok(/Stop getting Triggui\?/.test(await ingles()) && /My plan/.test(await ingles()));
+    await p.click('#btn-confirm'); await p.waitForSelector('#state-error:not(.hidden)'); assert.ok(/Try again/.test(await ingles()));
+    await p.click('#btn-reintentar'); await p.waitForSelector('#state-success:not(.hidden)'); assert.ok(/Done, Ana\./.test(await ingles()) && /still active/.test(await ingles()));
+    assert.strictEqual(await p.getAttribute('html', 'lang'), 'en');
+    await ctx.close();
+  });
   await prueba('/entendido con la aplicación de hoy (ok sin nombre): «Entendido.»', async () => {
     const { p, ctx } = await pagina([{ ok: true, first_name: '' }]);
     await p.goto(base + '/entendido.html' + Q);
@@ -88,7 +110,7 @@ const servidor = http.createServer((req, res) => {
     await p.waitForSelector('#state-viejo:not(.hidden)');
     await ctx.close();
   });
-  await prueba('/entendido enlace viejo y «Mantenerme suscrito» lleva a triggui.com', async () => {
+  await prueba('/entendido enlace viejo y «Quiero que sigan» lleva a triggui.com', async () => {
     const { p, ctx } = await pagina([{ ok: false, error: 'token' }]);
     await p.goto(base + '/entendido.html' + Q);
     await p.click('#btn-confirm');
@@ -114,7 +136,7 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/entendido.html' + Q);
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-error:not(.hidden)');
-    assert.strictEqual(await p.textContent('#error-titulo'), 'No pudimos confirmar tu baja');
+    assert.strictEqual(await p.textContent('#error-titulo'), 'No pudimos guardarlo');
     await p.click('#btn-reintentar');
     await p.waitForSelector('#state-success:not(.hidden)');
     assert.strictEqual(new URL(llamadas[1]).searchParams.get('action'), 'unsubscribe');

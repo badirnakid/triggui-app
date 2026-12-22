@@ -120,15 +120,15 @@ function nuevoMundo(op) {
     ctx.__anotar = (perfil, idioma, opciones) => preparados.push({ perfil, idioma, libro: opciones && opciones.libro });
     ctx.__fallaKids = !!op.fallaKids;
     vm.runInContext([
-      'prepararEmailParaEnvio = function (nombre, correo, fila, opciones) {',
+      'prepararEmailParaEnvio = function (opciones) {',
       '  __anotar(PERFIL_ENVIO_ACTUAL, IDIOMA_ENVIO_ACTUAL, opciones);',
       '  var kids = PERFIL_ENVIO_ACTUAL === "kids";',
       '  if (kids && __fallaKids) return { ok: false, reason: "HTTP 500 al leer contenido_kids.json" };',
       '  var libro = (opciones && opciones.libro) || (kids ? ' + JSON.stringify(LIBRO_K) + ' : ' + JSON.stringify(LIBRO_A) + ');',
       '  var marca = (kids ? "KIDS" : "ADULTOS") + "-" + IDIOMA_ENVIO_ACTUAL;',
       '  return { ok: true, libro: libro, subject: "Asunto " + marca,',
-      '    finalHTML: "<html><body>{{LANG_BAR}}{{PERFIL_BAR}}{{GREETING_BLOCK}}{{ESPIRAL_PROMO_TOP}}{{KIDS_PROMO_BOTTOM}}<p>" + marca + "</p>{{UNSUB_LINK}}</body></html>",',
-      '    finalPlain: "{{GREETING_PLAIN}}" + marca + " {{UNSUB_LINK}}", inlineImages: { portadaTriggui: marca } };',
+      '    finalHTML: "<html><body>{{SALUDO}}<p>" + marca + "</p>{{CAJA}}{{KIDS}}{{AJUSTES}}</body></html>",',
+      '    finalPlain: "{{SALUDO}}" + marca + " {{AJUSTES}}", inlineImages: { portadaTriggui: marca } };',
       '};',
       'generarMediosTopHTML = function () { return ""; };',
       'generarMediosTopPlain = function () { return ""; };',
@@ -237,11 +237,11 @@ prueba('el lunes: Kids no promueve Kids, y «ya lo recibió» se mide contra la 
   const leo = m.enviados.find(e => e.para === 'leo@ejemplo.com');
   const ana = m.enviados.find(e => e.para === 'ana@ejemplo.com');
   assert.ok(/KIDS/.test(leo.html));
-  assert.ok(/app\.triggui\.com\/kids/.test(ana.html), 'el de adultos sí trae la promoción de Kids (la prueba no es vacía)');
-  assert.ok(!/app\.triggui\.com\/kids/.test(leo.html), 'el correo Kids no trae la promoción de Kids');
+  assert.ok(/triggui\.com\/kids\?/.test(ana.html) && /¿Hay niños en casa\?/.test(ana.html), 'el de adultos sí invita a Kids (la prueba no es vacía)');
+  assert.ok(!/triggui\.com\/kids\?/.test(leo.html) && !/¿Hay niños en casa\?/.test(leo.html), 'el correo Kids no invita a Kids');
 });
 
-prueba('el lunes (C843): el miembro ve su Espiral con «Entrar»; el miembro Kids, la de su familia; en su idioma; sin rayas largas', () => {
+prueba('el lunes (C843): el miembro ve su Espiral, y nada que comprar; el miembro Kids, la de su familia; en su idioma', () => {
   const m = nuevoMundo({ filas: [
     fila('Mia', 'mia@ejemplo.com', { estado: 'SUBSCRIBED_MEMBER 2026-12-01', ultimo: 'Otro libro', dias: 10 }),
     fila('Kai', 'kai@ejemplo.com', { estado: 'SUBSCRIBED_MEMBER 2026-12-01', perfil: 'kids', ultimo: 'Otro libro', dias: 10 }),
@@ -251,15 +251,15 @@ prueba('el lunes (C843): el miembro ve su Espiral con «Entrar»; el miembro Kid
   const de = (c) => m.enviados.find(e => e.para === c);
   const mia = de('mia@ejemplo.com'), kai = de('kai@ejemplo.com'), ken = de('ken@ejemplo.com');
   assert.ok(mia && kai && ken, m.enviados.map(e => e.para).join(','));
-  assert.ok(/Tu Espiral<\/strong>: los libros que mejoraron tu ánimo se quedan contigo\./.test(mia.html) && /Entrar &rarr;/.test(mia.html) &&
-    /app\.triggui\.com\/espiral\/\?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro/.test(mia.html), 'el miembro adulto: su Espiral, con «Entrar»');
-  assert.ok(mia.html.indexOf(m.ctx.ESPIRAL_URL_TARGET || vm.runInContext('ESPIRAL_URL_TARGET', m.ctx)) === -1 && !/utm_campaign=lunes_espiral#espiral/.test(mia.html), 'a un miembro no se le vende lo que ya tiene');
-  assert.ok(/La Espiral de tu familia<\/strong>: los cuentos que más les gustaron se quedan con ustedes\./.test(kai.html) && /kids_espiral_miembro/.test(kai.html), 'el miembro Kids: la de su familia');
-  assert.ok(/Your family's Spiral<\/strong>: the stories your kids loved most stay with you\./.test(ken.html) && /Open &rarr;/.test(ken.html), 'en inglés');
-  [mia, kai, ken].forEach(c => assert.ok(!/\{\{ESPIRAL_PROMO_TOP\}\}/.test(c.html)));
+  assert.ok(/>Tu Espiral</.test(mia.html) && /Ahí se quedan los libros que mejoraron tu ánimo\./.test(mia.html) && /Entrar a mi Espiral/.test(mia.html) &&
+    /app\.triggui\.com\/espiral\/\?utm_source=triggui&amp;utm_medium=email&amp;utm_campaign=lunes_espiral_miembro/.test(mia.html), 'el miembro adulto: su Espiral');
+  [mia, kai, ken].forEach(c => assert.ok(!/buy\.stripe\.com|#planes/.test(c.html + c.texto), 'a un miembro no se le vende lo que ya tiene'));
+  assert.ok(/>La Espiral de tu familia</.test(kai.html) && /Ahí se quedan los cuentos que más les gustaron\./.test(kai.html) && /kids_espiral_miembro/.test(kai.html), 'el miembro Kids: la de su familia');
+  assert.ok(/>Your family's Spiral</.test(ken.html) && /The stories your kids loved most stay there\./.test(ken.html) && /Reply to this email and we'll move you to Complete\./.test(ken.html), 'en inglés; y al de Básico, cómo pasar a Completo');
+  [mia, kai, ken].forEach(c => assert.ok(!/\{\{[A-Z_]+\}\}/.test(c.html + c.texto)));
 });
 
-prueba('el lunes: «Tu Espiral», de la app de adultos, va en el correo de adultos y no en el de Kids (C839)', () => {
+prueba('el lunes: a la base sin sello, la app, que es gratis; ni venta ni la Espiral, que es de miembros; en Kids, la app de Kids', () => {
   const m = nuevoMundo({ filas: [
     fila('Ana', 'ana@ejemplo.com', { ultimo: 'Otro libro', dias: 10 }),
     fila('Leo', 'leo@ejemplo.com', { perfil: 'kids', ultimo: 'Otro libro', dias: 10 }),
@@ -268,9 +268,9 @@ prueba('el lunes: «Tu Espiral», de la app de adultos, va en el correo de adult
   const ana = m.enviados.find(e => e.para === 'ana@ejemplo.com');
   const leo = m.enviados.find(e => e.para === 'leo@ejemplo.com');
   assert.ok(ana && leo, m.enviados.map(e => e.para).join(','));
-  assert.ok(/Tu Espiral/.test(ana.html), 'el de adultos sí trae «Tu Espiral» (la prueba no es vacía)');
-  assert.ok(!/Tu Espiral|Your Spiral|#espiral/.test(leo.html), 'el correo Kids no trae «Tu Espiral»');
-  assert.ok(!/\{\{ESPIRAL_PROMO_TOP\}\}/.test(leo.html), 'y no deja el lugar vacío a la vista');
+  assert.ok(/La app de Triggui es gratis/.test(ana.html) && /apps\.apple\.com/.test(ana.html) && /play\.google\.com/.test(ana.html));
+  assert.ok(/Triggui Kids es gratis en la app/.test(leo.html) && /app\.triggui\.com\/kids\//.test(leo.html));
+  [ana, leo].forEach(c => assert.ok(!/Espiral|buy\.stripe\.com|#planes/.test(c.html + c.texto)));
 });
 
 prueba('el lunes: si el correo Kids no se puede armar, los adultos reciben y Badir recibe un aviso con el motivo', () => {
@@ -283,7 +283,7 @@ prueba('el lunes: si el correo Kids no se puede armar, los adultos reciben y Bad
   assert.strictEqual(m.datos[2][9], '', 'la fila Kids queda para la siguiente corrida');
 });
 
-prueba('la franja del perfil: solo con PERFIL_ACTIVO, con la liga firmada al otro perfil y en el idioma de la fila', () => {
+prueba('cambiar de perfil, en los ajustes: solo con PERFIL_ACTIVO, con la liga firmada al otro perfil y en el idioma de la fila', () => {
   const apagado = nuevoMundo({ filas: [fila('Ana', 'ana@ejemplo.com')] });
   apagado.ctx.enviarTrigguiLunes();
   assert.ok(!/triggui\.com\/perfil/.test(apagado.enviados[0].html));
@@ -294,7 +294,7 @@ prueba('la franja del perfil: solo con PERFIL_ACTIVO, con la liga firmada al otr
   ] });
   m.ctx.enviarTrigguiLunes();
   const por = {}; m.enviados.forEach(e => { por[e.para] = e.html; });
-  const liga = (correo, p, l) => 'https://triggui.com/perfil?email=' + encodeURIComponent(correo) + '&token=' + firma(correo) + '&p=' + p + '&l=' + l;
+  const liga = (correo, p, l) => 'https://triggui.com/perfil?email=' + encodeURIComponent(correo) + '&amp;token=' + firma(correo) + '&amp;p=' + p + '&amp;l=' + l;
   assert.ok(por['ana@ejemplo.com'].includes(liga('ana@ejemplo.com', 'kids', 'es')) && /Cambiar a Kids/.test(por['ana@ejemplo.com']));
   assert.ok(por['kim@ejemplo.com'].includes(liga('kim@ejemplo.com', 'adultos', 'es')) && /Cambiar a adultos/.test(por['kim@ejemplo.com']));
   assert.ok(por['bob@ejemplo.com'].includes(liga('bob@ejemplo.com', 'kids', 'en')) && /Switch to Kids/.test(por['bob@ejemplo.com']));
@@ -334,13 +334,14 @@ prueba('el alta que llega por Kids nace con perfil Kids y su bienvenida es Kids;
 // ── lo real: el catálogo de cada perfil y sus puertas ───────────────────────────────────────────────────
 prueba('prepararEmailParaEnvio lee contenido_kids.json con perfil Kids y contenido_manual.json con adultos', () => {
   const m = nuevoMundo({ prepReal: true });
-  vm.runInContext('renderTarjetaEditorial = function () { return "<html><body><p>tarjeta</p>{{KIDS_PROMO_BOTTOM}}</body></html>"; };', m.ctx);
   vm.runInContext('PERFIL_ENVIO_ACTUAL = "kids";', m.ctx);
   const k = m.ctx.prepararEmailParaEnvio();
   assert.ok(k.ok, k.reason);
   assert.strictEqual(k.libro.titulo, LIBRO_K.titulo);
   assert.deepStrictEqual(m.pedidas, [URL_KIDS]);
-  assert.ok(/\{\{PERFIL_BAR\}\}/.test(k.finalHTML), 'deja el lugar de la franja del perfil');
+  for (const l of ['SALUDO', 'PUERTAS', 'AVISO', 'CAJA', 'KIDS', 'AJUSTES']) for (const x of [k.finalHTML, k.finalPlain]) assert.strictEqual(x.split('{{' + l + '}}').length, 2, 'el lugar ' + l + ', una vez');
+  const orden = x => ['{{SALUDO}}', '{{PUERTAS}}', '{{AVISO}}', 'Título de tarjeta', '{{CAJA}}', '{{KIDS}}', '{{AJUSTES}}'].map(l => x.indexOf(l));
+  for (const x of [k.finalHTML, k.finalPlain]) assert.deepStrictEqual(orden(x), orden(x).slice().sort((a, b) => a - b), 'primero el libro');
   vm.runInContext('PERFIL_ENVIO_ACTUAL = "adultos";', m.ctx);
   const a = m.ctx.prepararEmailParaEnvio();
   assert.strictEqual(a.libro.titulo, LIBRO_A.titulo);
@@ -349,22 +350,22 @@ prueba('prepararEmailParaEnvio lee contenido_kids.json con perfil Kids y conteni
   vm.runInContext('PERFIL_ENVIO_ACTUAL = "kids";', f.ctx);
   const r = f.ctx.prepararEmailParaEnvio();
   assert.ok(!r.ok && /contenido_kids\.json/.test(r.reason), r.reason);
-  const forzado = f.ctx.prepararEmailParaEnvio('', '', 0, { libro: Object.assign({}, LIBRO_A, { titulo: 'Del archivo' }) });
+  const forzado = f.ctx.prepararEmailParaEnvio({ libro: Object.assign({}, LIBRO_A, { titulo: 'Del archivo' }) });
   assert.ok(forzado.ok && forzado.libro.titulo === 'Del archivo', 'con un libro elegido no se lee ningún catálogo');
 });
 
-prueba('las puertas del correo Kids abren las páginas Kids y ofrecen más Kids; las de adultos, igual que antes', () => {
+prueba('las puertas del correo Kids abren las páginas Kids y ofrecen más cuentos; las de adultos, tu libro y un cuento para leer juntos', () => {
   const m = nuevoMundo({ prepReal: true });
   const libro = Object.assign({}, LIBRO_K, { _musica: { candidatos: [{ cancion: 'C', artista: 'A', preview: 'https://x' }] } });
   vm.runInContext('PERFIL_ENVIO_ACTUAL = "kids";', m.ctx);
   const k = m.ctx.puertasMedios_(libro, 'es', 7);
   assert.ok(k[0].u.startsWith('https://app.triggui.com/kids/t/cuento-de-kids/'), k[0].u);
   assert.ok(k[1].u.startsWith('https://app.triggui.com/kids/t/cuento-de-kids/pieza/'), k[1].u);
-  assert.strictEqual(k[k.length - 1].k, 'Más Kids');
+  assert.deepStrictEqual([k[0].k, k[k.length - 1].k, k[k.length - 1].t], ['El cuento', 'Kids', 'Más cuentos para leer juntos']);
   vm.runInContext('PERFIL_ENVIO_ACTUAL = "adultos";', m.ctx);
   const a = m.ctx.puertasMedios_(libro, 'es', 7);
   assert.ok(a[0].u.startsWith('https://app.triggui.com/t/cuento-de-kids/'), a[0].u);
-  assert.strictEqual(a[a.length - 1].k, 'Kids');
+  assert.deepStrictEqual([a[0].k, a[a.length - 1].k, a[a.length - 1].t], ['Tu libro', 'Kids', 'Un cuento para leer juntos']);
 });
 
 prueba('el ensayo del lunes (previewMasivo) mide cada fila contra la edición de su perfil, como el envío', () => {

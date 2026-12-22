@@ -282,6 +282,18 @@ prueba("baja: por el cliente guardado deja de ser miembro; con otra suscripción
   assert.ok(/a@x\.com ya no es miembro: canceló en Stripe \(fila 2\)/.test(avisosABadir(E).slice(-2)[0].texto));
 });
 
+prueba("quien paga y detuvo los correos: si vuelve por el formulario recupera su plan, sin pagar otra vez; si canceló en Stripe, ya no", function () {
+  const E = entorno(), f = E.principal.filas[1];
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "129" });
+  f[14] = "UNSUBSCRIBED " + HOY + " (era " + f[14].slice(0, 60) + ")"; f[15] = "";
+  const r = doPost(E, formulario({ email: "a@x.com" }));
+  assert.strictEqual(r.result, "reactivated"); assert.strictEqual(f[14], "SUBSCRIBED_MEMBER_129 " + HOY + " (volvió; su plan seguía activo)");
+  f[14] = "UNSUBSCRIBED " + HOY + " (era " + f[14].slice(0, 60) + ")";
+  assert.strictEqual(puente(E, { tipo: "baja", cliente: "cus_ANA123", suscripcion: "sub_ANA123" }).detalle, "fila 2; ya no es miembro (cancelada); no recibía los correos");
+  assert.strictEqual(f[14], "UNSUBSCRIBED " + HOY + " (canceló en Stripe)"); assert.ok(/ya no es miembro: canceló en Stripe \(fila 2\)\. Ya había dejado de recibir los correos\./.test(avisosABadir(E).slice(-1)[0].texto));
+  assert.notStrictEqual(doPost(E, formulario({ email: "a@x.com" })).result, undefined); assert.ok(!/^SUBSCRIBED_MEMBER/.test(f[14]), "cancelado su plan, volver no lo regala: " + f[14]);
+});
+
 prueba("baja sin pago o pausada: deja de ser miembro con su motivo, y si después paga, vuelve; un aviso atrasado de una cancelada no la revive", function () {
   const E = entorno();
   puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149" });
@@ -836,32 +848,15 @@ prueba("C843, la clave: 10 signos del alfabeto sin 0/O ni 1/I, todas distintas, 
   assert.strictEqual(signos.size, 32);
 });
 
-prueba("C843, qué Espiral lleva cada correo: la suya con «Entrar» al miembro (Kids: la de la familia), la promoción a adultos que aún no lo son, nada a Kids sin serlo", function () {
-  const E = entorno();
-  const F = E.principal.filas;
-  assert.deepStrictEqual([E.ctx.espiralModoCorreo_(F[2], false), E.ctx.espiralModoCorreo_(F[2], true), E.ctx.espiralModoCorreo_(F[1], false), E.ctx.espiralModoCorreo_(F[1], true)],
-    ["miembro", "miembro_kids", "promo", ""]);
-  E.run('IDIOMA_ENVIO_ACTUAL = "es";');
-  const k = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro_kids");
-  assert.ok(k.indexOf("La Espiral de tu familia") !== -1 && k.indexOf("Entrar &rarr;") !== -1 &&
-    k.indexOf("https://app.triggui.com/mi/?utm_source=triggui&utm_medium=email&utm_campaign=kids_espiral_miembro") !== -1 && !/—/.test(k), k);
-  const a = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro");
-  assert.ok(a.indexOf("Tu Espiral</strong>: los libros que mejoraron tu ánimo se quedan contigo.") !== -1 &&
-    a.indexOf("https://app.triggui.com/espiral/?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro") !== -1);
-  const p = E.ctx.generarEspiralPromoTopHTML(520, "#123456");
-  assert.ok(p.indexOf("Conocer &rarr;") !== -1 && p.indexOf(E.run("ESPIRAL_URL_TARGET")) !== -1, "la promoción de siempre, a quien aún no es miembro");
-  assert.ok(p.indexOf("Tu Espiral</strong>: los libros que mejoraron tu ánimo se quedan contigo.") !== -1 && !/—/.test(p), "sin raya larga ni coma de más");
-  const kp = E.ctx.generarKidsPromoTopHTML(520, "#123456");
-  assert.ok(kp.indexOf("Triggui Kids</strong>: un valor en 30 segundos para los niños.") !== -1 && !/—/.test(kp), kp);
-  E.run('IDIOMA_ENVIO_ACTUAL = "en";');
-  const ke = E.ctx.generarEspiralPromoTopHTML(520, "#123456", "miembro_kids");
-  assert.ok(ke.indexOf("Your family's Spiral") !== -1 && ke.indexOf("Open &rarr;") !== -1 && ke.indexOf("cuentos") === -1, ke);
-  const pe = E.ctx.generarEspiralPromoTopHTML(520, "#123456");
-  assert.ok(pe.indexOf("Your Spiral</strong>: the books that lifted your mood stay with you.") !== -1 && pe.indexOf("See it &rarr;") !== -1 &&
-    !/libros|Conocer|ánimo|—/.test(pe), "la promoción en inglés, completa y sin restos en español: " + pe);
-  const kpe = E.ctx.generarKidsPromoTopHTML(520, "#123456");
-  assert.ok(kpe.indexOf("Triggui Kids</strong>: one value in 30 seconds, for children.") !== -1 && !/valor|niños|—/.test(kpe), kpe);
-  E.run('IDIOMA_ENVIO_ACTUAL = "es";');
+// Qué Espiral lleva cada correo de la semana, y lo demás que ve cada persona: experiments/correo/prueba-correo.js (22 de diciembre de 2026).
+prueba("«Ya eres miembro» lleva «Mi plan» (el portal de Stripe) y ningún emoji; la clave mandada después, no", function () {
+  const E = entorno(); E.run('IDIOMA_ENVIO_ACTUAL = "es";');
+  ["es", "en"].forEach(function (lang) { [false, true].forEach(function (kids) {
+    const alta = E.ctx.espiralCorreo_({ nombre: "Ana", lang: lang, kids: kids, clave: "ABCDEFGHJK", motivo: "alta" }), clave = E.ctx.espiralCorreo_({ nombre: "Ana", lang: lang, kids: kids, clave: "ABCDEFGHJK", motivo: "clave" });
+    assert.ok(alta.html.indexOf(E.run("URL_MI_PLAN")) !== -1 && alta.texto.indexOf(E.run("URL_MI_PLAN")) !== -1 && alta.html.indexOf(lang === "en" ? ">My plan<" : ">Mi plan<") !== -1, lang);
+    assert.ok(clave.html.indexOf("billing.stripe.com") === -1);
+    [alta, clave].forEach(function (m) { assert.ok(!/[\u{1F000}-\u{1FAFF}\u2014\u2013]/u.test(m.asunto + m.texto.replace(/😍/gu, "")), m.texto); assert.ok(!/🌀/u.test(m.html)); });
+  }); });
 });
 
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

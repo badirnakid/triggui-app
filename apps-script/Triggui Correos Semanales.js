@@ -31,12 +31,10 @@
  *    - Si libros[0] no tiene tarjeta válida, ABORTA con error log
  *    - No envía email mal renderizado
  *
- * 5. SAGRADO (no se toca ni una partícula)
- *    - INTRO_MESSAGES + shouldShowIntro (frequency=1)
- *    - FOOTER_CTA permanente
- *    - cid:logoTriggui + cid:portadaTriggui inline
- *    - Tracking columnas J/K/L/M/N
- *    - resetearContadorIntro + verEstadoIntro + testEnviarConIntro
+ * 5. LO QUE CAMBIA DE UNA PERSONA A OTRA (22 de diciembre de 2026)
+ *    - Una sola función lo arma para todos los envíos: piezasDeFila_. Primero el libro; después, una sola caja
+ *    - La voz: la hoja «La voz de Triggui» del Cerebro (temas/triggui/documentos/2026-12-22_la-voz-de-triggui.md)
+ *    - Se quedan: cid:logoTriggui + cid:portadaTriggui inline, y el tracking de las columnas J/K/L/M/N
  *
  * ═══════════════════════════════════════════════════════════════════════════
  */
@@ -88,6 +86,18 @@ function perfilActivo_() {
     _PERFIL_ACTIVO_CACHE = v.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase() === "si";
   } catch (e) { return false; }
   return _PERFIL_ACTIVO_CACHE;
+}
+
+/** Prenden y apagan el cambio entre Kids y adultos (la liga en los ajustes del correo y los botones de AJUSTES en WhatsApp).
+ *  Se corren desde el editor; dicen cómo quedó. Go de Badir: 22 de diciembre de 2026, 7:23. */
+function perfilPrender() { return perfilPoner_("si"); }
+function perfilApagar() { return perfilPoner_("no"); }
+function perfilPoner_(v) {
+  PropertiesService.getScriptProperties().setProperty(PERFIL_PROP, v);
+  _PERFIL_ACTIVO_CACHE = null;
+  const r = { perfilActivo: perfilActivo_() };
+  Logger.log("Cambiar entre Kids y adultos: " + (r.perfilActivo ? "prendido" : "apagado"));
+  return r;
 }
 
 /** «kids», «Kids», «niños» → "kids"; «adultos», «Adults» → "adultos"; cualquier otra cosa → "". */
@@ -281,21 +291,6 @@ const URL_LOGO_GANDHI      = "https://raw.githubusercontent.com/badirnakid/trigg
 // de la app y las ediciones (México: Casa del Libro o Gandhi; fuera: Amazon del país del lector).
 const URL_IR = "https://app.triggui.com/ir/";
 
-/* ════════════════════ V20 KIDS PROMO BANNER ═══════════════════════════════
- * Banner promocional al inicio del email anunciando Triggui Kids.
- *
- * KIDS_PROMO_ENABLED:
- *   true  → mostrar banner en TODOS los emails
- *   false → desactivar (cuando ya no aplique, 2-3 semanas o cuando decidas)
- *
- * KIDS_URL_TARGET:
- *   URL destino del CTA. No cambiar a menos que cambie el dominio.
- * ════════════════════════════════════════════════════════════════════════ */
-const ESPIRAL_PROMO_ENABLED = true;
-const ESPIRAL_URL_TARGET = "https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral#espiral";
-const KIDS_PROMO_ENABLED = true;
-const KIDS_URL_TARGET = "https://app.triggui.com/kids?utm_source=triggui&utm_medium=email&utm_campaign=lunes_kids";
-
 /* ═══════════════════════ CONFIGURACIÓN DE ESTILO ═══════════════════════════
  *
  * V18c NIVEL DIOS CUÁNTICO-QUARK MATEMÁTICO GEOMÉTRICO AXIOMÁTICO:
@@ -443,75 +438,6 @@ function ligaIr(params) {
   return URL_IR + "?" + partes.join("&");
 }
 
-/* ═════════════════════════ MENSAJES INTRO/CTA ══════════════════════════
- * SAGRADO: no se toca. frequency=1 (sale en cada envío como pidió Badir).
- * ═══════════════════════════════════════════════════════════════════════ */
-const INTRO_MESSAGES = {
-  frequency: 1,
-  texts: [
-    {
-      html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  Te comparto estas tarjetas con mucho gusto. Si ya estás suscrito, qué bien! Si no, <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">suscríbete aquí</a> para recibirlas por WhatsApp cada semana.
-</div>`,
-      plain: "Te comparto estas tarjetas con mucho gusto. Si ya estás suscrito, qué bien! Si no, suscríbete en https://triggui.com para recibirlas por WhatsApp cada semana.\n\n"
-    },
-    {
-      html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  Escríbenos al <strong style="color:#111827;">+52 155 3239 4017</strong> o <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">suscríbete aquí</a> para recibir estas chispas de lectura por WhatsApp.
-</div>`,
-      plain: "Escríbenos al +52 155 3239 4017 o suscríbete en https://triggui.com para recibir estas chispas de lectura por WhatsApp.\n\n"
-    },
-    {
-      html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  Hoy te comparto tarjetas que vale la pena guardar. Recíbelas directo en tu WhatsApp cada semana → <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">suscríbete aquí</a>
-</div>`,
-      plain: "Hoy te comparto tarjetas que vale la pena guardar. Recíbelas directo en tu WhatsApp cada semana → https://triggui.com\n\n"
-    }
-  ]
-};
-
-/* ════════════════════════════════════════════════════════════════════════
- * 🌐 D4 v3 — INTRO EN INGLÉS INTERNACIONAL (gemelo de INTRO_MESSAGES.texts)
- * Autorizado por Badir. El bloque en español queda intacto: esto es aditivo.
- * ════════════════════════════════════════════════════════════════════════ */
-const INTRO_MESSAGES_EN = [
-  {
-    html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  I am glad to share these cards with you. If you are already subscribed, wonderful. If not, <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">subscribe here</a> to receive them on WhatsApp every week.
-</div>`,
-    plain: "I am glad to share these cards with you. If you are already subscribed, wonderful. If not, subscribe at https://triggui.com to receive them on WhatsApp every week.\n\n"
-  },
-  {
-    html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  Write to us at <strong style="color:#111827;">+52 155 3239 4017</strong> or <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">subscribe here</a> to receive these reading sparks on WhatsApp.
-</div>`,
-    plain: "Write to us at +52 155 3239 4017 or subscribe at https://triggui.com to receive these reading sparks on WhatsApp.\n\n"
-  },
-  {
-    html: `<div style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;text-align:center;padding:0 20px 20px 20px;margin:0;">
-  Today I am sharing cards worth keeping. Receive them on your WhatsApp every week &rarr; <a href="https://triggui.com/?utm_source=triggui&utm_medium=email&utm_campaign=suscripcion" style="color:#2563EB;text-decoration:underline;">triggui.com</a>
-</div>`,
-    plain: "Today I am sharing cards worth keeping. Receive them on your WhatsApp every week: https://triggui.com\n\n"
-  }
-];
-
-/* ═══════════════════════ FOOTER CTA NIVEL DIOS V18e ═══════════════════════
- *
- * Texto que diferencia Triggui de TODO lo demás en el mercado.
- *
- * Estrategia matemática:
- *   - Eyebrow "RECIBE TRIGGUI EN TU WHATSAPP" en accent gris suave
- *   - Promesa concreta + emocional: "Una tarjeta como esta en el momento
- *     exacto que mejore un poco tu ánimo"
- *   - CTA limpio: triggui.com con underline accent
- *   - Contacto alternativo: WhatsApp +52
- *
- * Tipografía: Inter sans, jerarquía clara (eyebrow 11px / cuerpo 15px)
- * Defensas: mso-line-height-rule, antiWrapCss en textos largos
- * ══════════════════════════════════════════════════════════════════════════ */
-// V19.2.2: bloque "Recibe TAMBIÉN Triggui en tu WhatsApp" — SOLO para arriba (aleatorio).
-// NO incluye triggui.com ni número de WhatsApp (eso vive permanentemente en el footer).
-// Mismo tipo de letra que el footer para coherencia visual cuántico-quark.
 /** ¿Esta fila ya recibe el WhatsApp de los lunes? Su «sí» en la columna WhatsApp, fuera de la prueba (que solo recibe la
  *  bienvenida). Usa las piezas de «Triggui WhatsApp» del mismo proyecto; sin ellas, o sin encabezados, dice que no. */
 function yaRecibeWhatsApp_(rowData, encabezados) {
@@ -523,122 +449,232 @@ function yaRecibeWhatsApp_(rowData, encabezados) {
   } catch (e) { return false; }
 }
 
-function generarWhatsAppPromoTopHTML(cardWidth, rowData, encabezados) {
-  // Badir, 16 de noviembre de 2026 (18:54): «si quieres recibir por WhatsApp, paga aquí». El de $149 ya lo recibe: no se le
-  // muestra. La base sin sello no recibe venta (como en su banner): el recuadro va sin botón.
-  if (rowData && isRowSubscribedMember(rowData) && !isRowSubscribedMember129(rowData)) return "";
-  if (yaRecibeWhatsApp_(rowData, encabezados)) return "";   // ya lo recibe: no se le ofrece
-  const boton = (rowData && !isRowBulkLegacy(rowData))
-    ? `<div style="margin:14px 0 0 0;"><a href="${ligaPago_(STRIPE_LINK_PREMIUM_149)}" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:#B8740F;text-decoration:underline;">Recíbelo en tu WhatsApp por $149 al mes</a></div>`
-    : "";
-  return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:10px 12px 14px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-        <tr><td style="text-align:center;background:#FAFAFA;border-radius:8px;padding:16px 18px;">
-          <div style="
-            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-            font-size:11px;
-            line-height:1.4;
-            font-weight:600;
-            color:#9CA3AF;
-            letter-spacing:0.22em;
-            text-transform:uppercase;
-            margin:0 0 12px 0;
-            mso-line-height-rule:exactly;
-          ">Recibe también Triggui en tu WhatsApp</div>
+/* ═════════════════ ✉️ LO QUE CAMBIA DE UNA PERSONA A OTRA (22 de diciembre de 2026) ═════════════════
+ * Encargo de Badir de las 7:23: la máxima congruencia, y que cada detalle se sienta hecho para quien lo recibe.
+ *
+ * El correo base (prepararEmailParaEnvio) es el mismo para un perfil y un idioma, con lugares {{…}}. piezasDeFila_ arma lo de
+ * cada quien, una sola vez, para todos los envíos: el del lunes (sendToRow), el de uno (enviarTrigguiAUno: bienvenida, jueves,
+ * cambio de idioma o de perfil, víspera) y el diagnóstico.
+ *
+ * El orden es la idea: primero el libro. Saludo → las puertas → la tarjeta → UNA caja con lo que a esa persona le sirve hoy →
+ * Kids → la casa y sus ajustes. Antes había hasta cinco recuadros encima de la tarjeta, y el primero venía en inglés.
+ *   miembro             su Espiral, y «Mi plan» en los ajustes; nunca una venta
+ *   Básico              su Espiral, y cómo pasar a Completo contestando el correo (con la liga de pago tendría dos suscripciones)
+ *   prueba              cuántos días le quedan y los planes; con siete o menos, ese aviso va antes de la tarjeta
+ *   gratis              qué cambia con Completo
+ *   la base sin sello   la app, que es gratis; sin venta
+ * El último día de la prueba tiene su propio correo (enviarUltimosDias_).
+ * La voz es la hoja «La voz de Triggui» del Cerebro (temas/triggui/documentos/2026-12-22_la-voz-de-triggui.md): sin emojis en el
+ * correo, sin rayas largas, y el inglés se escribe aquí, no se traduce por partes.
+ * ══════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const URL_WHATSAPP_TRIGGUI = "https://wa.me/5215532394017";
+// El portal de Stripe de Triggui (la configuración «Triggui», 22 de diciembre de 2026): forma de pago, recibos y cancelación.
+const URL_MI_PLAN = "https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000";
 
-          <div style="
-            font-family:'Noto Serif Display',Georgia,'Times New Roman',serif;
-            font-size:16px;
-            line-height:1.5;
-            font-weight:400;
-            color:#1A1A1A;
-            letter-spacing:-0.1px;
-            margin:0;
-            mso-line-height-rule:exactly;
-          ">Una tarjeta como esta en el momento exacto que mejore un poco tu ánimo.</div>${boton}
+/** Una página del sitio, en el idioma y el perfil de quien lee, con su marca. */
+function ligaSitio_(kids, en, campana, ancla) {
+  return "https://triggui.com/" + (en ? "en/" : "") + (kids ? "kids" : "") +
+    "?utm_source=triggui&utm_medium=email&utm_campaign=" + campana + (ancla ? "#" + ancla : "");
+}
+
+/** Un color del libro, oscurecido lo justo para leerse sobre «fondo» (contraste 4.5). Sin color, la tinta de la casa. */
+function tintaLegible_(hex, fondo) {
+  const f = /^#[0-9a-fA-F]{6}$/.test(String(fondo || "")) ? fondo : "#FFFFFF";
+  let c = String(hex || "").trim();
+  if (!/^#[0-9a-fA-F]{6}$/.test(c)) return "#1A1A1A";
+  for (let i = 0; i < 30 && _contrast(c, f) < 4.5; i++) c = mixHex(c, "#000000", 0.92);
+  return _contrast(c, f) >= 4.5 ? c : "#1A1A1A";
+}
+
+/** Cambia cada {{LUGAR}} por su pieza; el que no conoce lo deja (la red de seguridad del envío lo quita). */
+function ponerPiezas_(texto, piezas) {
+  return String(texto || "").replace(/\{\{([A-Z_]+)\}\}/g, function (todo, k) { return Object.prototype.hasOwnProperty.call(piezas, k) ? piezas[k] : todo; });
+}
+
+/** La línea que sigue al saludo: qué es este correo, con las mismas palabras que WhatsApp y el sitio.
+ *  motivo: "" (el de la semana) · «segundo» · «alta» · «pago» · «regreso» · «cambio» (de perfil) · «idioma». */
+function lineaDeSaludo_(motivo, fila, kids, en) {
+  const dos = !fila || getCapSemanal(fila) !== 1;   // Completo, Anual y la prueba: dos a la semana; Básico, uno
+  const semana = kids ? (en ? "Here's this week's story." : "Este es el cuento de esta semana.") : (en ? "Here's your book of the week." : "Este es tu libro de esta semana.");
+  const primero = kids ? (en ? "This is the first story to read together." : "Este es el primer cuento para leer juntos.") : (en ? "This is your first book." : "Este es tu primer libro.");
+  const gusto = en ? "Good to have you here. " : "Qué gusto tenerte aquí. ";
+  if (motivo === "segundo") return kids ? (en ? "Here's the second story of the week." : "Este es el segundo cuento de la semana.") : (en ? "Here's your second book of the week." : "Este es tu segundo libro de la semana.");
+  if (motivo === "alta") return gusto + primero + (en ? " For 28 days you get two a week, Monday and Thursday, free." : " Durante 28 días te llegan dos a la semana, lunes y jueves, gratis.");
+  if (motivo === "pago") return gusto + primero + (dos ? (en ? " From now on you get two a week, Monday and Thursday." : " Desde ahora te llegan dos a la semana, lunes y jueves.")
+    : (en ? " From now on you get one every Monday." : " Desde ahora te llega uno cada lunes."));
+  if (motivo === "regreso") return (en ? "Good to have you back. " : "Qué gusto que vuelvas. ") + semana;
+  if (motivo === "cambio") return kids ? (en ? "Done: from today you get Triggui Kids. " : "Listo: desde hoy te llega Triggui Kids. ") + semana
+    : (en ? "Done: from today you get books for you. Here's the one for this week." : "Listo: desde hoy te llegan libros para ti. Este es el de esta semana.");
+  if (motivo === "idioma") return (en ? "Done: from today Triggui comes to you in English. " : "Listo: desde hoy Triggui te llega en español. ") + semana;
+  return semana;
+}
+
+/** El saludo. El de la semana cambia cada vez; en los momentos especiales (alta, pago, regreso, cambio) es uno solo y sencillo. */
+function saludoDe_(nombre, motivo, en) {
+  if (!motivo || motivo === "segundo") return generarSaludoTexto(nombre);
+  return en ? (nombre ? "Hi " + nombre + "," : "Hi,") : (nombre ? "Hola, " + nombre + ":" : "Hola:");
+}
+
+function saludoHTML_(saludo, nombre, linea) {
+  const c = TRIGGUI_STYLE_CONFIG;
+  let s = _esc(saludo);
+  if (nombre) s = s.replace(_esc(nombre), '<strong style="color:#1A1A1A;">' + _esc(nombre) + "</strong>");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${c.background};">
+    <tr><td align="center" style="padding:20px 12px 0 12px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
+        <tr><td style="font-family:${c.sans};font-size:16px;line-height:1.55;color:#4A4A4A;padding:0 4px 10px 4px;">${s}<br>${_esc(linea)}</td></tr>
+      </table>
+    </td></tr>
+  </table>`;
+}
+
+/** El aviso de la prueba, antes de la tarjeta: solo de siete a dos días. El último día lo dice su propio correo. */
+function avisoDePrueba_(fila, kids, en) {
+  if (!fila || !isRowSubscribedTrial(fila)) return null;
+  const dias = trialDiasRestantes(fila);
+  if (dias < 2 || dias > 7) return null;
+  return {
+    titulo: en ? "You have " + dias + " free days left" : "Te quedan " + dias + " días gratis",
+    texto: kids ? (en ? "To keep two stories a week coming:" : "Para que sigan llegando dos cuentos a la semana:")
+      : (en ? "To keep your two books a week coming:" : "Para que sigan llegando tus dos libros a la semana:"),
+    botones: [{ t: en ? "Stay with Complete · $149 MXN a month" : "Seguir con Completo · $149 al mes", u: ligaPago_(STRIPE_LINK_PREMIUM_149, true) }],
+    nota: { antes: en ? "or with Basic, one a week: " : "o con Básico, uno a la semana: ", t: en ? "$129 MXN a month" : "$129 al mes", u: ligaPago_(STRIPE_LINK_BASICO_129, true) }
+  };
+}
+
+/** Lo que a esta persona le sirve hoy, después de la tarjeta y en una sola caja: { titulo, texto, botones: [{ t, u }], nota } o null. */
+function cajaDeFila_(fila, enc, kids, en) {
+  if (!fila || isRowUnsubscribed(fila) || isRowSubscribedExpired(fila)) return null;
+
+  if (isRowSubscribedMember(fila)) {
+    const caja = kids
+      ? { titulo: en ? "Your family's Spiral" : "La Espiral de tu familia", texto: en ? "The stories your kids loved most stay there." : "Ahí se quedan los cuentos que más les gustaron.",
+          botones: [{ t: en ? "Open our Spiral" : "Entrar a nuestra Espiral", u: ESPIRAL_URL_KIDS + "?utm_source=triggui&utm_medium=email&utm_campaign=kids_espiral_miembro" }] }
+      : { titulo: en ? "Your Spiral" : "Tu Espiral", texto: en ? "The books that lifted your mood stay there." : "Ahí se quedan los libros que mejoraron tu ánimo.",
+          botones: [{ t: en ? "Open my Spiral" : "Entrar a mi Espiral", u: ESPIRAL_URL + "?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro" }] };
+    if (isRowSubscribedMember129(fila)) {
+      caja.nota = { antes: en ? "Want Thursday's too, and Monday's on WhatsApp? Reply to this email and we'll move you to Complete."
+        : "¿Quieres también el del jueves, y el del lunes por WhatsApp? Contesta este correo y te pasamos a Completo." };
+    }
+    return caja;
+  }
+
+  if (isRowBulkLegacy(fila)) {
+    return kids
+      ? { titulo: en ? "Triggui Kids is free in the app" : "Triggui Kids es gratis en la app", texto: en ? "A story that opens a book, to read aloud." : "Un cuento que abre un libro, para leer en voz alta.",
+          botones: [{ t: en ? "Open Triggui Kids" : "Abrir Triggui Kids", u: "https://app.triggui.com/kids/?utm_source=triggui&utm_medium=email&utm_campaign=base_kids" }] }
+      : { titulo: en ? "The Triggui app is free" : "La app de Triggui es gratis", texto: en ? "Tell it how you feel and it gives you a book." : "Dile cómo te sientes y te da un libro.",
+          botones: [{ t: "iPhone", u: URL_APP_IOS }, { t: "Android", u: URL_APP_ANDROID }] };
+  }
+
+  if (isRowSubscribedTrial(fila)) {
+    const dias = trialDiasRestantes(fila);
+    if (dias <= 7) return null;   // de 7 a 2 va el aviso de arriba; el último día, su propio correo
+    return { titulo: en ? dias + " free days left" : "Te quedan " + dias + " días gratis",
+      texto: kids ? (en ? "Two stories a week, Monday and Thursday. If you stay, the ones your kids love most are kept in your family's Spiral."
+          : "Dos cuentos a la semana, lunes y jueves. Si te quedas, los que más les gusten se guardan en la Espiral de tu familia.")
+        : (en ? "Two books a week, Monday and Thursday. If you stay, the ones that lift your mood are kept in your Spiral."
+          : "Dos libros a la semana, lunes y jueves. Si te quedas, los que mejoren tu ánimo se guardan en tu Espiral."),
+      botones: [{ t: en ? "See the plans" : "Ver los planes", u: ligaSitio_(kids, en, "prueba", "planes") }] };
+  }
+
+  // Gratis, uno a la semana (SUBSCRIBED_FREE y RESUSCRITO, los de antes de la prueba).
+  const conWa = yaRecibeWhatsApp_(fila, enc);
+  return { titulo: en ? "How about two a week?" : "¿Y si te llegan dos a la semana?",
+    texto: en
+      ? "With Complete you get another " + (kids ? "story" : "book") + " every Thursday" + (conWa ? "" : ", Monday's also on WhatsApp") + ", and " +
+        (kids ? "your family's Spiral keeps the ones your kids love most." : "your Spiral keeps the ones that lift your mood.")
+      : "Con Completo te llega otro " + (kids ? "cuento" : "libro") + " cada jueves" + (conWa ? "" : ", el del lunes también por WhatsApp") + ", y " +
+        (kids ? "la Espiral de tu familia guarda los que más les gusten." : "tu Espiral guarda los que mejoren tu ánimo."),
+    botones: [{ t: en ? "I want Complete · $149 MXN a month" : "Quiero Completo · $149 al mes", u: ligaPago_(STRIPE_LINK_PREMIUM_149, true) }] };
+}
+
+/** En el correo de adultos, una sola frase para quien tiene niños en casa. */
+function lineaKids_(kids, en) {
+  return kids ? null : { antes: en ? "Kids at home? A story that opens a book, to read aloud: " : "¿Hay niños en casa? Un cuento que abre un libro, para leer en voz alta: ",
+    t: "Triggui Kids", u: ligaSitio_(true, en, "lunes_kids", "") };
+}
+
+/** Los ajustes de esta persona, en un renglón al final del correo: su idioma, su perfil (con PERFIL_ACTIVO), su plan (a quien
+ *  paga) y dejar de recibirlo. Cada liga va firmada para ella. */
+function ajustesDeFila_(fila, correo, kids, en) {
+  if (!correo) return [];
+  const a = [{ t: en ? "Leer en español" : "Read in English", u: generarUrlLang(correo, en ? "es" : "en") }];
+  if (perfilActivo_()) a.push({ t: kids ? (en ? "Switch to adults" : "Cambiar a adultos") : (en ? "Switch to Kids" : "Cambiar a Kids"),
+    u: generarUrlPerfil_(correo, kids ? "adultos" : "kids", en ? "en" : "es") });
+  if (fila && isRowSubscribedMember(fila)) a.push({ t: en ? "My plan" : "Mi plan", u: URL_MI_PLAN + "?prefilled_email=" + encodeURIComponent(correo) });
+  a.push({ t: en ? "Stop these emails" : "Dejar de recibir estos correos", u: generarUrlUnsub(correo, { en: en, miembro: !!fila && isRowSubscribedMember(fila) }) });
+  return a;
+}
+
+/** Una caja: título, una frase, sus botones y, si trae, una nota. Con «destacada», el fondo toma el color del libro. */
+function cajaHTML_(k, acento, destacada) {
+  if (!k) return "";
+  const c = TRIGGUI_STYLE_CONFIG;
+  const fondo = destacada && /^#[0-9a-fA-F]{6}$/.test(String(acento || "")) ? mixHex(acento, "#FFFFFF", 0.09) : "#F7F7F8";
+  const tinta = tintaLegible_(acento, "#FFFFFF"), enlace = tintaLegible_(acento, fondo);
+  const boton = function (b) {
+    return `<a href="${_esc(b.u)}" target="_blank" style="display:inline-block;margin:0 4px 6px 4px;padding:12px 22px;background:${tinta};color:#FFFFFF;font-family:${c.sans};font-size:14px;line-height:1.25;font-weight:600;text-decoration:none;border-radius:999px;mso-padding-alt:0;"><!--[if mso]><i style="letter-spacing:22px;mso-font-width:-100%;mso-text-raise:20pt">&nbsp;</i><![endif]--><span style="mso-text-raise:10pt;">${_esc(b.t)}</span><!--[if mso]><i style="letter-spacing:22px;mso-font-width:-100%">&nbsp;</i><![endif]--></a>`;
+  };
+  const nota = k.nota ? `<div style="font-family:${c.sans};font-size:13px;line-height:1.5;color:#5B6070;margin:8px 0 0 0;mso-line-height-rule:exactly;">${_esc(k.nota.antes)}` +
+    (k.nota.u ? `<a href="${_esc(k.nota.u)}" style="color:${enlace};text-decoration:underline;">${_esc(k.nota.t)}</a>` : "") + "</div>" : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="padding:14px 12px 10px 12px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
+        <tr><td bgcolor="${fondo}" style="text-align:center;background:${fondo};border-radius:16px;padding:20px 18px 16px 18px;">
+          <div style="font-family:${c.serif};font-size:19px;line-height:1.35;font-weight:700;color:#1A1A1A;margin:0 0 6px 0;mso-line-height-rule:exactly;">${_esc(k.titulo)}</div>
+          <div style="font-family:${c.sans};font-size:15px;line-height:1.5;color:#4A4A4A;margin:0 0 14px 0;mso-line-height-rule:exactly;">${_esc(k.texto)}</div>
+          <div style="font-size:0;line-height:1;">${k.botones.map(boton).join("")}</div>${nota}
         </td></tr>
       </table>
     </td></tr>
-  </table>`);
+  </table>`;
 }
 
-const WHATSAPP_PROMO_TOP_PLAIN = "\n────────────────────────────\nRECIBE TAMBIÉN TRIGGUI EN TU WHATSAPP\n\nUna tarjeta como esta en el momento exacto que mejore un poco tu ánimo.\n────────────────────────────\n";
-/** El recuadro de WhatsApp en texto plano, con la misma regla que el HTML (generarWhatsAppPromoTopHTML). */
-function whatsappPromoTopPlain_(rowData, encabezados) {
-  if (rowData && isRowSubscribedMember(rowData) && !isRowSubscribedMember129(rowData)) return "";
-  if (yaRecibeWhatsApp_(rowData, encabezados)) return "";
-  if (!rowData || isRowBulkLegacy(rowData)) return WHATSAPP_PROMO_TOP_PLAIN;
-  return "\n────────────────────────────\nRECIBE TAMBIÉN TRIGGUI EN TU WHATSAPP\n\nUna tarjeta como esta en el momento exacto que mejore un poco tu ánimo.\n"
-    + "Recíbelo en tu WhatsApp por $149 al mes: " + ligaPago_(STRIPE_LINK_PREMIUM_149, true) + "\n────────────────────────────\n";
+function cajaPlano_(k) {
+  if (!k) return "";
+  return "\n\n" + k.titulo + "\n" + k.texto + "\n" + k.botones.map(function (b) { return b.t + ": " + b.u; }).join("\n") +
+    (k.nota ? "\n" + k.nota.antes + (k.nota.u ? k.nota.t + "\n" + k.nota.u : "") : "") + "\n";
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// V22 — ESPIRAL PROMO BANNER (gemela del patrón Kids, asiento de honor)
-// Toggleable global con ESPIRAL_PROMO_ENABLED.
-// ═══════════════════════════════════════════════════════════════════════
-function generarEspiralPromoTopHTML(cardWidth, accent, modo) {
-  const A = accent || "#B8862A";
-  // 🌀 C843: a un miembro, su Espiral con «Entrar» (Kids: la de su familia); a quien aún no lo es, la promoción de siempre.
-  const en = (IDIOMA_ENVIO_ACTUAL === "en");
-  const fuerte = function (s) { return `<strong style="font-weight:600;color:${A};">${s}</strong>`; };
-  const miembro = (modo === "miembro" || modo === "miembro_kids");
-  const url = modo === "miembro_kids" ? ESPIRAL_URL_KIDS + "?utm_source=triggui&utm_medium=email&utm_campaign=kids_espiral_miembro"
-    : modo === "miembro" ? ESPIRAL_URL + "?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro" : ESPIRAL_URL_TARGET;
-  const linea = modo === "miembro_kids"
-    ? (en ? fuerte("Your family's Spiral") + ": the stories your kids loved most stay with you." : fuerte("La Espiral de tu familia") + ": los cuentos que más les gustaron se quedan con ustedes.")
-    : modo === "miembro"
-      ? (en ? fuerte("Your Spiral") + ": the books that lifted your mood stay with you." : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.")
-      : fuerte("Tu Espiral") + ": los libros que mejoraron tu ánimo se quedan contigo.";
-  const boton = miembro ? (en ? "Open &rarr;" : "Entrar &rarr;") : "Conocer &rarr;";
-  return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:8px 12px 10px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-        <tr><td style="text-align:center;background:#FAFAFA;border:1px solid #F0E6D0;border-radius:8px;padding:12px 16px;">
-          <div style="
-            font-family:'Noto Serif Display',Georgia,'Times New Roman',serif;
-            font-size:14px;
-            line-height:1.45;
-            font-weight:400;
-            color:#1A1A1A;
-            letter-spacing:-0.1px;
-            margin:0 0 10px 0;
-            mso-line-height-rule:exactly;
-          ">${linea}</div>
-          <!--[if mso]>
-          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
-            <w:anchorlock/>
-            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">${boton}</center>
-          </v:roundrect>
-          <![endif]-->
-          <!--[if !mso]><!-->
-          <a href="${url}" target="_blank" style="
-            display:inline-block;
-            background:${A};
-            color:#FFFFFF;
-            text-decoration:none;
-            padding:8px 18px;
-            border-radius:6px;
-            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-            font-size:12px;
-            font-weight:600;
-            letter-spacing:0.04em;
-            mso-line-height-rule:exactly;
-            line-height:1;
-          ">${boton}</a>
-          <!--<![endif]-->
-        </td></tr>
-      </table>
+function lineaKidsHTML_(l, acento) {
+  if (!l) return "";
+  const c = TRIGGUI_STYLE_CONFIG;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="padding:10px 28px 6px 28px;">
+      <div style="max-width:${c.cardWidth - 60}px;margin:0 auto;font-family:${c.sans};font-size:14px;line-height:1.6;color:#5B6070;mso-line-height-rule:exactly;">${_esc(l.antes)}<a href="${_esc(l.u)}" target="_blank" style="color:${tintaLegible_(acento, "#FFFFFF")};font-weight:600;text-decoration:underline;white-space:nowrap;">${_esc(l.t)}</a></div>
     </td></tr>
-  </table>`);
+  </table>`;
 }
 
-const ESPIRAL_PROMO_TOP_PLAIN = "\n────────────────────────────\nNUEVO · TU ESPIRAL\n\nLos libros que mejoraron tu ánimo se quedan contigo.\n" + ESPIRAL_URL_TARGET + "\n────────────────────────────\n";
+function ajustesHTML_(ajustes) {
+  if (!ajustes.length) return "";
+  const ligas = ajustes.map(function (a) { return `<a href="${_esc(a.u)}" style="color:#5B6070;text-decoration:underline;white-space:nowrap;">${_esc(a.t)}</a>`; });
+  const salida = ligas.pop();   // dejar de recibirlos, en su propio renglón
+  return ligas.join(" &nbsp;·&nbsp; ") + (ligas.length ? "<br>" : "") + salida;
+}
 
-function testEspiralBanner() {
-  Logger.log(generarEspiralPromoTopHTML(560, "#2864DC"));
-  Logger.log(generarKidsPromoTopHTML(560, "#2864DC"));
-  Logger.log(ESPIRAL_PROMO_TOP_PLAIN);
+/** Todas las piezas de una persona: { html: { LUGAR: … }, plano: { LUGAR: … } }. Usa el idioma, el perfil y el correo del envío.
+ *  op: { fila, enc, correo, nombre, libro, motivo }; fila null: la víspera o un ensayo, sin caja ni aviso. */
+function piezasDeFila_(op) {
+  const en = IDIOMA_ENVIO_ACTUAL === "en", kids = PERFIL_ENVIO_ACTUAL === "kids";
+  const fila = op.fila || null, correo = String(op.correo || ""), nombre = op.nombre || "", libro = op.libro || {};
+  const acento = (libro.tarjeta && libro.tarjeta.style && libro.tarjeta.style.accent) || "";
+  const saludo = saludoDe_(nombre, op.motivo || "", en), linea = lineaDeSaludo_(op.motivo || "", fila, kids, en);
+  const semilla = semillaMedios_(correo, libro);
+  const aviso = avisoDePrueba_(fila, kids, en), caja = aviso ? null : cajaDeFila_(fila, op.enc || [], kids, en);
+  const lk = lineaKids_(kids, en), ajustes = ajustesDeFila_(fila, correo, kids, en);
+  return {
+    html: {
+      SALUDO: saludoHTML_(saludo, nombre, linea), PUERTAS: generarMediosTopHTML(libro, TRIGGUI_STYLE_CONFIG.cardWidth, IDIOMA_ENVIO_ACTUAL, semilla),
+      AVISO: cajaHTML_(aviso, acento, true), CAJA: cajaHTML_(caja, acento, false), KIDS: lineaKidsHTML_(lk, acento), AJUSTES: ajustesHTML_(ajustes)
+    },
+    plano: {
+      SALUDO: saludo + "\n" + linea + "\n", PUERTAS: generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
+      AVISO: aviso ? cajaPlano_(aviso).replace(/^\n+/, "") + "\n" : "", CAJA: cajaPlano_(caja), KIDS: lk ? "\n\n" + lk.antes + lk.t + "\n" + lk.u : "",
+      AJUSTES: ajustes.map(function (a) { return a.t + ": " + a.u; }).join("\n")
+    }
+  };
 }
 
 // ═════════════════════════════════════════════════════════════════
@@ -726,14 +762,6 @@ function espiralEsMiembro_(rowData) {
   return !!rowData && isRowSubscribedMember(rowData) && !isRowUnsubscribed(rowData);
 }
 
-/** 🌀 Qué Espiral lleva el correo de una fila: «miembro» o «miembro_kids» (la suya, con «Entrar»), «promo» (la de
- *  siempre, para adultos que aún no son miembros) o "" (Kids sin ser miembro: la Espiral se vende en la página de adultos). */
-function espiralModoCorreo_(rowData, kids) {
-  if (!ESPIRAL_PROMO_ENABLED) return "";
-  if (espiralEsMiembro_(rowData)) return kids ? "miembro_kids" : "miembro";
-  return kids ? "" : "promo";
-}
-
 /** El correo de la Espiral, en texto y en HTML, en el idioma de la fila y con las palabras de su perfil.
  *  op: { nombre, lang: "es"|"en", kids, clave, pausada, motivo: "alta"|"clave", muestra }
  *    alta  → «Ya eres miembro» (al pagar): la suscripción activa y, si hay clave, la Espiral con su liga y su clave.
@@ -757,6 +785,8 @@ function espiralCorreo_(op) {
     boton: kids ? "Open our Spiral" : "Open my Spiral",
     clave: "Your member key",
     guarda: kids ? "Keep it: it opens your family's Spiral from any phone or computer." : "Keep it: it opens your Spiral from any phone or computer.",
+    plan: "Your payment method, your receipts and how to cancel are here:",
+    miPlan: "My plan",
     pie: "For anything, just reply to this email."
   } : {
     asunto: alta ? "Ya eres miembro de Triggui" : (kids ? "La Espiral de tu familia en Triggui: tu clave de miembro" : "Tu Espiral de Triggui: tu clave de miembro"),
@@ -769,11 +799,14 @@ function espiralCorreo_(op) {
     boton: kids ? "Entrar a nuestra Espiral" : "Entrar a mi Espiral",
     clave: "Tu clave de miembro",
     guarda: "Guárdala: con ella entras desde cualquier teléfono o computadora.",
+    plan: "Tu forma de pago, tus recibos y cómo cancelar están aquí:",
+    miPlan: "Mi plan",
     pie: "Para cualquier cosa, responde este correo."
   };
   const partes = [T.hola, ""];
   if (alta) partes.push(T.activa, "");
   if (clave) partes.push(T.espiral, "", T.entra + ": " + liga, T.clave + ": " + clave, T.guarda, "");
+  if (alta) partes.push(T.plan + " " + URL_MI_PLAN, "");
   partes.push(T.pie, "", "Triggui");
   const texto = partes.join("\n");
 
@@ -788,12 +821,13 @@ function espiralCorreo_(op) {
   if (clave) {
     cuerpo += p(T.espiral) +
       '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px 0;"><tr><td align="center" bgcolor="#7B61FF" style="border-radius:8px;">' +
-      '<a href="' + esc(liga) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-family:' + sans + ';font-size:14px;font-weight:600;letter-spacing:0.02em;color:#FFFFFF;text-decoration:none;border-radius:8px;background:#7B61FF;">🌀 ' + esc(T.boton) + ' &rarr;</a>' +
+      '<a href="' + esc(liga) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-family:' + sans + ';font-size:14px;font-weight:600;letter-spacing:0.02em;color:#FFFFFF;text-decoration:none;border-radius:8px;background:#7B61FF;">' + esc(T.boton) + '</a>' +
       "</td></tr></table>" +
       '<p style="margin:0 0 6px 0;font-family:' + sans + ';font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;">' + esc(T.clave) + "</p>" +
       '<p style="margin:0 0 8px 0;"><span style="display:inline-block;padding:8px 14px;border:1px solid #E5E7EB;border-radius:8px;background:#FAFAFA;font-family:\'SFMono-Regular\',Menlo,Consolas,monospace;font-size:20px;letter-spacing:0.16em;color:#1A1A1A;">' + esc(clave) + "</span></p>" +
       p(T.guarda, "font-size:14px;color:#4B5563;");
   }
+  if (alta) cuerpo += '<p style="margin:0 0 14px 0;font-family:' + serif + ';font-size:14px;line-height:1.55;color:#4B5563;">' + esc(T.plan) + ' <a href="' + esc(URL_MI_PLAN) + '" style="color:#5B45D6;">' + esc(T.miPlan) + "</a>.</p>";
   cuerpo += p(T.pie, "font-size:14px;color:#4B5563;") +
     '<p style="margin:18px 0 0 0;font-family:' + sans + ';font-size:13px;font-weight:600;letter-spacing:0.04em;color:#1A1A1A;">Triggui</p>';
   const html = '<!DOCTYPE html><html lang="' + (en ? "en" : "es") + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
@@ -937,111 +971,6 @@ function espiralReenviar_(p) {
   return { ok: true };
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// V20 — KIDS PROMO BANNER (clonado del patrón WhatsApp promo)
-// Mismo formato visual (table-based, mismas fuentes, padding consistente).
-// Diferenciado por: borde sutil oro + CTA naranja Triggui.
-// Compatible Gmail/Outlook/iOS Mail (VML fallback para Outlook button).
-// Toggleable global con KIDS_PROMO_ENABLED.
-// ═══════════════════════════════════════════════════════════════════════════
-function generarKidsPromoTopHTML(cardWidth, accent) {
-  const A = accent || "#E8A838";
-  return aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:8px 12px 10px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-        <tr><td style="text-align:center;background:#FAFAFA;border:1px solid #F0E6D0;border-radius:8px;padding:12px 16px;">
-          <div style="
-            font-family:'Noto Serif Display',Georgia,'Times New Roman',serif;
-            font-size:14px;
-            line-height:1.45;
-            font-weight:400;
-            color:#1A1A1A;
-            letter-spacing:-0.1px;
-            margin:0 0 10px 0;
-            mso-line-height-rule:exactly;
-          "><strong style="font-weight:600;color:${A};">Triggui Kids</strong>: un valor en 30 segundos para los niños.</div>
-          <!--[if mso]>
-          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${KIDS_URL_TARGET}" style="height:32px;v-text-anchor:middle;width:130px;" arcsize="18%" stroke="f" fillcolor="${A}">
-            <w:anchorlock/>
-            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">Conocer &rarr;</center>
-          </v:roundrect>
-          <![endif]-->
-          <!--[if !mso]><!-->
-          <a href="${KIDS_URL_TARGET}" target="_blank" style="
-            display:inline-block;
-            background:${A};
-            color:#FFFFFF;
-            text-decoration:none;
-            padding:8px 18px;
-            border-radius:6px;
-            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-            font-size:12px;
-            font-weight:600;
-            letter-spacing:0.04em;
-            mso-line-height-rule:exactly;
-            line-height:1;
-          ">Conocer &rarr;</a>
-          <!--<![endif]-->
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>`);
-}
-
-const KIDS_PROMO_TOP_PLAIN = "\n────────────────────────────\nALGO NUEVO · CONOCE TRIGGUI KIDS\n\nUn valor en 30 segundos para los niños.\n" + KIDS_URL_TARGET + "\n────────────────────────────\n";
-
-// V19.2.2: FOOTER PERMANENTE con triggui.com + número + cancelar (siempre presente).
-const FOOTER_CTA = {
-  html: `<tr><td style="padding:24px 20px 28px 20px;text-align:center;background:#FAFAFA;border-top:1px solid #EBEBEB;">
-    <div style="
-      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-      font-size:15px;
-      line-height:1.4;
-      font-weight:500;
-      margin:0;
-      mso-line-height-rule:exactly;
-    ">
-      <a href="https://triggui.com" style="color:#1A1A1A;text-decoration:none;border-bottom:2px solid #1A1A1A;padding-bottom:1px;">triggui.com</a>
-    </div>
-
-    <div style="
-      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-      font-size:12px;
-      line-height:1.4;
-      font-weight:400;
-      color:#9CA3AF;
-      margin:14px 0 0 0;
-      mso-line-height-rule:exactly;
-    ">o por WhatsApp al <strong style="color:#6B7280;font-weight:500;">+52 155 3239 4017</strong></div>
-
-    <div style="
-      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-      font-size:11px;
-      line-height:1.4;
-      font-weight:400;
-      color:#C5C5C5;
-      margin:22px 0 0 0;
-      mso-line-height-rule:exactly;
-    ">
-      <a href="{{UNSUB_LINK}}" style="color:#B0B0B0;text-decoration:underline;">Cancelar suscripción</a>
-    </div>
-  </td></tr>`,
-  plain: "\n\n────────────────────────────\n→ triggui.com\no WhatsApp +52 155 3239 4017\n────────────────────────────\n\nCancelar suscripción: {{UNSUB_LINK}}"
-};
-
-function shouldShowIntro() {
-  const props = PropertiesService.getScriptProperties();
-  let counter = parseInt(props.getProperty("INTRO_COUNTER") || "0");
-  counter++;
-  props.setProperty("INTRO_COUNTER", counter.toString());
-  return (counter % INTRO_MESSAGES.frequency === 0);
-}
-
-function getRandomIntro() {
-  const messages = (IDIOMA_ENVIO_ACTUAL === "en") ? INTRO_MESSAGES_EN : INTRO_MESSAGES.texts;
-  return messages[Math.floor(Math.random() * messages.length)];
-}
-
 /* ════════════════════════════ UTILIDADES ═════════════════════════════════
  * SAGRADO: las defensas email se conservan exactas a v9.6.
  * ═════════════════════════════════════════════════════════════════════════ */
@@ -1092,6 +1021,7 @@ function normalizeTokens(text){
   s = s.replace(new RegExp(`${LB}${LB}${INV}H${INV}${RB}${RB}`, "gi"), TOKEN_OPEN);
   s = s.replace(new RegExp(`${LB}${LB}${INV}\\/${INV}H${INV}${RB}${RB}`, "gi"), TOKEN_CLOSE);
   s = s.replace(/\[\s*H\s*\]/gi, TOKEN_OPEN).replace(/\[\s*\/\s*H\s*\]/gi, TOKEN_CLOSE);
+  s = s.replace(/\{\{\/H\}\}\s*([.,;:!?\u2026\u00BB\u201D)]+)/g, "$1" + TOKEN_CLOSE);   // la puntuación, dentro del color: fuera quedaba suelta
   return _stripInvis(s);
 }
 
@@ -1127,14 +1057,17 @@ function sanitizeParagraph(html) {
  *
  * Aplicado a: título, párrafos, subtítulo, chip autor.
  * NO se aplica a: botones (no queremos quiebre dentro de un botón).
+ * 22 de diciembre de 2026: el guion, solo en la columna angosta de junto a la portada (angosta: true: el título y el autor). En
+ * los párrafos, a lo ancho, partía palabras que cabían en el renglón siguiente («vi-vir», «nues-tra»).
  */
-function antiWrapCss() {
+function antiWrapCss(angosta) {
+  const guion = angosta ? "auto" : "manual";
   return [
     "word-wrap:break-word",
     "overflow-wrap:break-word",
-    "hyphens:auto",
-    "-webkit-hyphens:auto",
-    "-ms-hyphens:auto",
+    "hyphens:" + guion,
+    "-webkit-hyphens:" + guion,
+    "-ms-hyphens:" + guion,
     "word-break:normal"
   ].join(";");
 }
@@ -1203,6 +1136,7 @@ function formatEdicionNumero(n) {
  *                    Si se incluyen múltiples, prefiere cualquiera de ellos.
  *                    Si está vacío, cualquier phrase del pool sirve.
  *   idioma: 'es' o 'en' (default 'es')
+ *   excluir: frases que ya salieron en este correo (el asunto, la vista previa…): no se repiten
  *
  * Returns: { phrase, rol, animo, origin } o null si NO hay metadata sinfónica.
  *
@@ -1217,7 +1151,7 @@ function stripEmojiParaEmail(s) {
     .trim();
 }
 
-function pickSinfonicaPhrase(libro, rolesPreferidos, idioma) {
+function pickSinfonicaPhrase(libro, rolesPreferidos, idioma, excluir) {
   const nucleus = (libro && libro._nucleus) || {};
   const isEN = (idioma === 'en');
 
@@ -1254,13 +1188,17 @@ function pickSinfonicaPhrase(libro, rolesPreferidos, idioma) {
     });
   }
 
+  // Lo que ya salió en este correo, fuera
+  const yaSalio = (excluir || []).map(x => String(x || "").trim().toLowerCase());
+  const libres = pool.filter(p => yaSalio.indexOf(String(p.phrase || "").trim().toLowerCase()) === -1);
+
   // Sin sinfonía → null (caller usa fallback)
-  if (pool.length === 0) return null;
+  if (libres.length === 0) return null;
 
   // Filtrar por roles preferidos si están definidos
-  let candidates = pool;
+  let candidates = libres;
   if (rolesPreferidos && rolesPreferidos.length > 0) {
-    const filtered = pool.filter(p => rolesPreferidos.indexOf(p.rol) !== -1);
+    const filtered = libres.filter(p => rolesPreferidos.indexOf(p.rol) !== -1);
     if (filtered.length > 0) candidates = filtered;
   }
 
@@ -1539,39 +1477,27 @@ function renderBotonesCompra(libro, palabraRandom, idioma) {
   </table>`.trim();
 }
 
-/* ═════════════════════════ RENDER LOGO STRIP ═════════════════════════════
- *
- * V18: un solo footer al final del card (NO afterEachBlock).
- * Mantiene cid:logoTriggui inline (sagrado v9.6).
+/* ═════════════════════════ EL PIE: LA CASA Y LOS AJUSTES ═════════════════════════════
+ * El logo (cid:logoTriggui), dónde encontrarnos y, en letra chica, los ajustes de esta persona ({{AJUSTES}}).
  * ══════════════════════════════════════════════════════════════════════════ */
-function renderLogoStrip() {
-  const c = TRIGGUI_STYLE_CONFIG;
-  const fFooter = parseFont(c.fontFooter, {w:"400",sz:"13px",lh:"1.5"});
-
-  return `
-    <tr><td style="
-      padding:${c.logoStripPadding};
-      border-top:1px solid ${c.logoStripBorder};
-      background:${c.logoStripBackground};
-      text-align:center;
-    ">
-      <a href="https://triggui.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-        <img src="cid:logoTriggui" alt="Triggui" height="22" style="height:22px;width:auto;display:block;margin:0 auto 8px auto;border:0;outline:none;text-decoration:none;">
-      </a>
-      <div style="
-        font-family:${c.sans};
-        font-size:${fFooter.sz};
-        line-height:${fFooter.lh};
-        font-weight:${fFooter.w};
-        color:${c.footerTextColor};
-        margin:0;
-        mso-line-height-rule:exactly;
-      ">
-        <a href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer" style="color:${c.footerTextColor};text-decoration:none;margin:0 6px;">@triggui</a>
-        ·
-        <a href="https://triggui.com" target="_blank" rel="noopener noreferrer" style="color:${c.footerTextColor};text-decoration:none;margin:0 6px;">triggui.com</a>
-      </div>
-    </td></tr>`.trim();
+function renderPie_() {
+  const c = TRIGGUI_STYLE_CONFIG, en = (IDIOMA_ENVIO_ACTUAL === "en");
+  const liga = function (u, t) { return `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:${c.footerTextColor};text-decoration:none;white-space:nowrap;">${t}</a>`; };
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:18px 12px 28px 12px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;border-top:1px solid ${c.logoStripBorder};">
+      <tr><td style="padding:24px 12px 0 12px;text-align:center;">
+        <a href="https://triggui.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><img src="cid:logoTriggui" alt="Triggui" height="22" style="height:22px;width:auto;display:block;margin:0 auto 10px auto;border:0;outline:none;text-decoration:none;"></a>
+        <div style="font-family:${c.sans};font-size:13px;line-height:1.7;color:${c.footerTextColor};mso-line-height-rule:exactly;">
+          ${liga("https://triggui.com", "triggui.com")} &nbsp;·&nbsp; ${liga("https://www.instagram.com/triggui/", "@triggui")} &nbsp;·&nbsp; ${liga(URL_WHATSAPP_TRIGGUI, "WhatsApp " + (en ? "+52 " : "") + "55 3239 4017")}
+        </div>
+        <div style="font-family:${c.sans};font-size:12px;line-height:2;color:#5B6070;margin:14px 0 0 0;mso-line-height-rule:exactly;">{{AJUSTES}}</div>
+      </td></tr>
+    </table>
+  </td></tr></table>`;
+}
+function piePlano_() {
+  const en = (IDIOMA_ENVIO_ACTUAL === "en");
+  return "\n\n────────────────────────────\ntriggui.com · @triggui · WhatsApp " + (en ? "+52 " : "") + "55 3239 4017\n\n{{AJUSTES}}\n";
 }
 
 /* ════════════════════════ RENDER TARJETA EDITORIAL ════════════════════════
@@ -1594,9 +1520,9 @@ function renderLogoStrip() {
  *   [Comprar · Casa del Libro o Gandhi]
  *   [Descubre]
  *   [Explorar · Gandhi]            (en inglés: [Buy the book] [Discover])
+ *   Una caja, según quién es ({{CAJA}}), y Kids ({{KIDS}})
  *   ─── logo Triggui ───
- *   @triggui · triggui.com
- *   FOOTER CTA: Recibe Triggui...
+ *   triggui.com · @triggui · WhatsApp, y sus ajustes ({{AJUSTES}})
  * ══════════════════════════════════════════════════════════════════════════ */
 /* ════════════════════ RENDER UNA TARJETA (ES o EN) ═══════════════════════
  *
@@ -1659,7 +1585,7 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
         letter-spacing:${c.authorChipLetterSpacing};
         margin:0;
         mso-line-height-rule:exactly;
-        ${antiWrapCss()};
+        ${antiWrapCss(true)};
       ">${_esc(libro.autor)}</div>` : "";
 
   // Eyebrow EDICIÓN/EDITION · #NNN
@@ -1722,7 +1648,7 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
                   letter-spacing:${c.titleLetterSpacing};
                   margin:0 0 ${c.spaceAfterTitle} 0;
                   mso-line-height-rule:exactly;
-                  ${antiWrapCss()};
+                  ${antiWrapCss(true)};
                 ">${_esc(titulo)}</div>
                 ${chipHTML}
               </td>
@@ -1819,12 +1745,9 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
  *
  * Posición: antes de la tarjeta ES, después del greeting/trial banner top.
  * ══════════════════════════════════════════════════════════════════════════ */
-function renderBocadoSinfonico(libro, cardWidth) {
-  const sinfonica = pickSinfonicaPhrase(libro, ['abrir'], IDIOMA_ENVIO_ACTUAL);
-  if (!sinfonica || !sinfonica.phrase) return ""; // No sinfonía → no se renderiza
-
+function renderBocadoSinfonico(frase, cardWidth) {
+  if (!frase) return ""; // Sin frase → no se renderiza
   const c = TRIGGUI_STYLE_CONFIG;
-  Logger.log(`✨ V14 bocado sinfónico: rol=${sinfonica.rol} origin=${sinfonica.origin}`);
 
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:4px 12px 14px 12px;">
@@ -1841,7 +1764,7 @@ function renderBocadoSinfonico(libro, cardWidth) {
             margin:0;
             mso-line-height-rule:exactly;
             ${antiWrapCss()};
-          ">${_esc(sinfonica.phrase)}</div>
+          ">${_esc(frase)}</div>
         </td></tr>
       </table>
     </td></tr>
@@ -1861,12 +1784,9 @@ function renderBocadoSinfonico(libro, cardWidth) {
  *
  * Posición: después de la tarjeta EN, antes del logo strip + footer CTA.
  * ══════════════════════════════════════════════════════════════════════════ */
-function renderEcoSinfonico(libro, cardWidth) {
-  const sinfonica = pickSinfonicaPhrase(libro, ['resonar', 'aterrizar'], IDIOMA_ENVIO_ACTUAL);
-  if (!sinfonica || !sinfonica.phrase) return "";
-
+function renderEcoSinfonico(frase, cardWidth) {
+  if (!frase) return "";
   const c = TRIGGUI_STYLE_CONFIG;
-  Logger.log(`✨ V14 eco sinfónico: rol=${sinfonica.rol} origin=${sinfonica.origin}`);
 
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:20px 12px 8px 12px;">
@@ -1883,29 +1803,42 @@ function renderEcoSinfonico(libro, cardWidth) {
             margin:0;
             mso-line-height-rule:exactly;
             ${antiWrapCss()};
-          ">${_esc(sinfonica.phrase)}</div>
+          ">${_esc(frase)}</div>
         </td></tr>
       </table>
     </td></tr>
   </table>`;
 }
 
-function renderTarjetaEditorial(libro, portadaRef) {
+/** Las cuatro frases del correo: el asunto, la vista previa, la que abre y la que cierra. Ninguna se repite. */
+function frasesDelCorreo_(libro) {
+  const usadas = [];
+  const toma = function (roles) {
+    const f = pickSinfonicaPhrase(libro, roles, IDIOMA_ENVIO_ACTUAL, usadas);
+    if (!f || !f.phrase) return "";
+    usadas.push(f.phrase);
+    return f.phrase;
+  };
+  return { asunto: toma(["abrir"]), vista: toma(["profundizar"]), abre: toma(["abrir"]), cierra: toma(["resonar", "aterrizar"]) };
+}
+
+/** El documento completo, con los lugares {{…}} de lo que cambia de una persona a otra (piezasDeFila_). frases: las de
+ *  frasesDelCorreo_; sin ellas, se toman aquí. */
+function renderTarjetaEditorial(libro, portadaRef, frases) {
   const c = TRIGGUI_STYLE_CONFIG;
+  const f = frases || frasesDelCorreo_(libro);
 
   // 🌐 D4 v2 — UNA sola tarjeta según la preferencia del suscriptor, pero SIEMPRE dentro
-  // del documento completo. (v1 devolvía la tarjeta pelada: sin <body> las inyecciones
-  // superiores fallaban en silencio y se perdían saludo, trial, espiral, WhatsApp,
-  // preview, barra de idioma, bocado, eco, Kids, tira de logo y footer con CTAs.)
+  // del documento completo.
   const idiomaPref = (IDIOMA_ENVIO_ACTUAL === "en") ? "en" : "es";
   const tieneEnPref = !!(libro && libro.tarjeta_en && libro.tarjeta_en.titulo && libro.tarjeta_en.parrafoTop);
   const tarjetaUnica = (idiomaPref === "en" && tieneEnPref)
     ? renderTarjetaCard(libro, portadaRef, "tarjeta_en", "en", "palabras_en")
     : renderTarjetaCard(libro, portadaRef, "tarjeta", "es", "palabras");
 
-  // V14 SINFÓNICO: Bocado antes de la tarjeta, Eco después
-  const bocadoSinfonicoHTML = renderBocadoSinfonico(libro, c.cardWidth);
-  const ecoSinfonicoHTML = renderEcoSinfonico(libro, c.cardWidth);
+  // La vista previa: lo que se lee en la bandeja junto al asunto (sin la frase, el subtítulo de la tarjeta).
+  const t = (idiomaPref === "en" && tieneEnPref) ? libro.tarjeta_en : (libro.tarjeta || {});
+  const vista = sanitizeParagraph(f.vista || t.subtitulo || t.titulo || "").replace(/\s+/g, " ").trim().slice(0, 140);
 
   return `
 <!doctype html>
@@ -1919,27 +1852,25 @@ function renderTarjetaEditorial(libro, portadaRef) {
   <title>Triggui</title>
 </head>
 <body style="margin:0;padding:0;background:${c.background};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:#FFFFFF;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;visibility:hidden;height:0;width:0;">${_esc(vista)}${"\u200C\u00A0".repeat(60)}</div>
+  {{SALUDO}}
+  {{PUERTAS}}
+  {{AVISO}}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
          style="background:${c.background};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-    <tr><td align="center" valign="top" style="padding:20px 12px;">
+    <tr><td align="center" valign="top" style="padding:20px 12px 0 12px;">
 
-      ${bocadoSinfonicoHTML}
+      ${renderBocadoSinfonico(f.abre, c.cardWidth)}
 
       ${tarjetaUnica}
 
-      ${ecoSinfonicoHTML}
-
-      {{KIDS_PROMO_BOTTOM}}
-
-      <!-- Footer Triggui -->
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0"
-             style="width:100%;max-width:${c.cardWidth}px;margin-top:${c.espacioEntreVersiones};">
-        ${renderLogoStrip()}
-        ${aInglesCascara(FOOTER_CTA.html)}
-      </table>
+      ${renderEcoSinfonico(f.cierra, c.cardWidth)}
 
     </td></tr>
   </table>
+  {{CAJA}}
+  {{KIDS}}
+  ${renderPie_()}
 </body>
 </html>`.trim();
 }
@@ -1991,7 +1922,7 @@ function renderEyebrow(numeroFormat, palette) {
  * SAGRADO v9.6: para fallback de clientes que no renderizan HTML.
  * ═════════════════════════════════════════════════════════════════════════ */
 function toPlainTextFromTokens(bodyTokens){
-  return String(bodyTokens || "")
+  return normalizeTokens(bodyTokens)
     .replace(TOKEN_ANY_RE, "")
     .replace(/<(?:.|\n)*?>/g, " ")
     .replace(/\s+/g, " ")
@@ -2002,12 +1933,13 @@ function toPlainTextFromTokens(bodyTokens){
  * Construye el cuerpo plain text concatenando título, parrafoTop, subtítulo, parrafoBot.
  */
 function buildPlainTextBody(libro) {
-  const t = libro.tarjeta || {};
+  const en = (IDIOMA_ENVIO_ACTUAL === "en");
+  const t = (en && libro.tarjeta_en && libro.tarjeta_en.titulo && libro.tarjeta_en.parrafoTop) ? libro.tarjeta_en : (libro.tarjeta || {});
   const partes = [
-    libro._edicion_numero ? `EDICIÓN · #${formatEdicionNumero(libro._edicion_numero)}` : "",
+    libro._edicion_numero ? `${en ? "EDITION" : "EDICIÓN"} · #${formatEdicionNumero(libro._edicion_numero)}` : "",
     "",
     sanitizeParagraph(t.titulo || ""),
-    libro.autor ? `— ${libro.autor}` : "",
+    libro.autor ? `${en ? "By" : "De"} ${libro.autor}` : "",
     "",
     toPlainTextFromTokens(t.parrafoTop || ""),
     "",
@@ -2327,47 +2259,6 @@ function generarUrlLang(email, l) {
   const token = generarTokenUnsub(email);
   return "https://triggui.com/idioma?email=" + encodeURIComponent(email) + "&token=" + token + "&l=" + encodeURIComponent(l);
 }
-function generarLangBarTopHTML(cardWidth, accent) {
-  const email = EMAIL_ENVIO_ACTUAL || "";
-  if (!email) return "";
-  const A = accent || "#B8862A";
-  const W = cardWidth || TRIGGUI_STYLE_CONFIG.cardWidth;
-  const es = (IDIOMA_ENVIO_ACTUAL !== "en");
-  /* El ofrecimiento va SIEMPRE en el idioma de destino: quien lo necesita, lo entiende. */
-  const linea = es
-    ? `<strong style="font-weight:600;color:${A};">Prefer English?</strong> &mdash; Receive Triggui in English from now on.`
-    : `<strong style="font-weight:600;color:${A};">¿Prefieres español?</strong> &mdash; Recibe Triggui en español a partir de ahora.`;
-  const boton = es ? "Switch to English &rarr;" : "Cambiar a español &rarr;";
-  const url = generarUrlLang(email, es ? "en" : "es");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:8px 12px 10px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${W}px;">
-        <tr><td style="text-align:center;background:#FAFAFA;border:1px solid #F0E6D0;border-radius:8px;padding:12px 16px;">
-          <div style="
-            font-family:'Noto Serif Display',Georgia,'Times New Roman',serif;
-            font-size:14px; line-height:1.45; font-weight:400; color:#1A1A1A;
-            letter-spacing:-0.1px; margin:0 0 10px 0; mso-line-height-rule:exactly;
-          ">${linea}</div>
-          <!--[if mso]>
-          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:32px;v-text-anchor:middle;width:150px;" arcsize="18%" stroke="f" fillcolor="${A}">
-            <w:anchorlock/>
-            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">${boton}</center>
-          </v:roundrect>
-          <![endif]-->
-          <!--[if !mso]><!-->
-          <a href="${url}" target="_blank" style="
-            display:inline-block; background:${A}; color:#FFFFFF; text-decoration:none;
-            padding:8px 18px; border-radius:6px;
-            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-            font-size:12px; font-weight:600; letter-spacing:0.04em;
-            mso-line-height-rule:exactly; line-height:1;
-          ">${boton}</a>
-          <!--<![endif]-->
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>`;
-}
 function leerIdiomaFila(sheet, rowIdx) {
   try {
     const v = String(sheet.getRange(rowIdx, colIdioma(sheet)).getValue() || "").trim().toLowerCase();
@@ -2416,7 +2307,7 @@ function manejarCambioIdioma(email, token, l, format) {
       enfriando = (_ahora - _ultimo) < REENVIO_IDIOMA_ENFRIAMIENTO_MS;
       if (!enfriando) {
         try {
-          var r = enviarTrigguiAUno(email, rowIdx, _nombreLang);
+          var r = enviarTrigguiAUno(email, rowIdx, _nombreLang, { motivo: "idioma" });
           reenviado = !!(r && r.ok);
           if (reenviado) sheet.getRange(rowIdx, colIdiomaTs(sheet)).setValue(new Date());
         } catch (e) { reenviado = false; }
@@ -2440,54 +2331,6 @@ function manejarCambioIdioma(email, token, l, format) {
 function generarUrlPerfil_(email, perfil, idioma) {
   return "https://triggui.com/perfil?email=" + encodeURIComponent(email) + "&token=" + generarTokenUnsub(email) +
     "&p=" + encodeURIComponent(perfil) + "&l=" + (idioma === "en" ? "en" : "es");
-}
-
-/** La franja del correo que ofrece el otro perfil. Solo con PERFIL_ACTIVO y un correo de destino; en el idioma de
- *  la persona. Mismo molde que la del idioma (tabla, botón VML para Outlook). */
-function generarPerfilBarHTML_(cardWidth, accent) {
-  if (!perfilActivo_()) return "";
-  const email = EMAIL_ENVIO_ACTUAL || "";
-  if (!email) return "";
-  const A = accent || "#B8862A";
-  const W = cardWidth || TRIGGUI_STYLE_CONFIG.cardWidth;
-  const en = (IDIOMA_ENVIO_ACTUAL === "en");
-  const kids = (PERFIL_ENVIO_ACTUAL === "kids");
-  const fuerte = function (t) { return `<strong style="font-weight:600;color:${A};">${t}</strong>`; };
-  const linea = kids
-    ? (en ? fuerte("Books for you again?") + " Switch back to Triggui for adults whenever you like."
-          : fuerte("¿Otra vez libros para ti?") + " Regresa a Triggui para adultos cuando quieras.")
-    : (en ? fuerte("Kids at home?") + " Get Triggui Kids instead of this one, at no extra cost. Switch back whenever you like."
-          : fuerte("¿Niños en casa?") + " Recibe Triggui Kids en lugar de este, sin costo extra. Regresa cuando quieras.");
-  const boton = kids ? (en ? "Switch to adults &rarr;" : "Cambiar a adultos &rarr;") : (en ? "Switch to Kids &rarr;" : "Cambiar a Kids &rarr;");
-  const url = generarUrlPerfil_(email, kids ? "adultos" : "kids", en ? "en" : "es");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:0 12px 10px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${W}px;">
-        <tr><td style="text-align:center;background:#FAFAFA;border:1px solid #F0E6D0;border-radius:8px;padding:12px 16px;">
-          <div style="
-            font-family:'Noto Serif Display',Georgia,'Times New Roman',serif;
-            font-size:14px; line-height:1.45; font-weight:400; color:#1A1A1A;
-            letter-spacing:-0.1px; margin:0 0 10px 0; mso-line-height-rule:exactly;
-          ">${linea}</div>
-          <!--[if mso]>
-          <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:32px;v-text-anchor:middle;width:170px;" arcsize="18%" stroke="f" fillcolor="${A}">
-            <w:anchorlock/>
-            <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;">${boton}</center>
-          </v:roundrect>
-          <![endif]-->
-          <!--[if !mso]><!-->
-          <a href="${url}" target="_blank" style="
-            display:inline-block; background:${A}; color:#FFFFFF; text-decoration:none;
-            padding:8px 18px; border-radius:6px;
-            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
-            font-size:12px; font-weight:600; letter-spacing:0.04em;
-            mso-line-height-rule:exactly; line-height:1;
-          ">${boton}</a>
-          <!--<![endif]-->
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>`;
 }
 
 /** doGet(action=perfil): la firma del correo (la misma de la baja y del idioma) y el perfil nuevo. Escribe la columna
@@ -2527,11 +2370,12 @@ function manejarCambioPerfil_(email, token, p, format) {
   }
 }
 
-function generarUrlUnsub(email) {
+/** op.en: la página en inglés. op.miembro: quien paga (la página le avisa que detener los correos no cancela su plan). */
+function generarUrlUnsub(email, op) {
   const token = generarTokenUnsub(email);
   return "https://triggui.com/entendido" +
     "?email=" + encodeURIComponent(email) +
-    "&token=" + token;
+    "&token=" + token + (op && op.en ? "&l=en" : "") + (op && op.miembro ? "&m=1" : "");
 }
 
 function buscarFilaPorEmail(sheet, email) {
@@ -2594,6 +2438,7 @@ function isRowBulkLegacy(rowData) {
 // V19 — Constantes para Stripe links (centralizadas)
 const STRIPE_LINK_BASICO_129 = "https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007";
 const STRIPE_LINK_PREMIUM_149 = "https://buy.stripe.com/8x2dRb4Zw6YkcuIbzf24003";
+const STRIPE_LINK_ANUAL_1490 = "https://buy.stripe.com/00w7sN2Ro96s0M0fPv24004";
 
 /** La liga de pago de ESTE correo: con la marca de su perfil y su idioma (client_reference_id, que triggui.com/api/stripe
  *  lee: quien paga desde un correo Kids entra en Kids), la misma marca para la página de gracias (utm_content), Stripe en su
@@ -2778,7 +2623,6 @@ const SALUDOS_CON_NOMBRE_EN = [
   "Hello again, {NOMBRE}.",
   "Hi there, {NOMBRE}.",
   "{NOMBRE},",
-  "{NOMBRE} —",
   "Good to see you, {NOMBRE}.",
   "Good to have you here, {NOMBRE}.",
   "Welcome back, {NOMBRE}.",
@@ -2795,7 +2639,7 @@ const SALUDOS_CON_NOMBRE_EN = [
   "Another week, {NOMBRE}.",
   "One more week, {NOMBRE}.",
   "{NOMBRE}, good to be back.",
-  "Hi {NOMBRE} — good to be back.",
+  "Hi {NOMBRE}, good to be back.",
   "Hello {NOMBRE}, glad you are here.",
   "{NOMBRE}, glad you are here.",
   "Hi {NOMBRE}, thank you for being here.",
@@ -2821,138 +2665,6 @@ function generarSaludoTexto(primerNombre) {
                           : (_en ? SALUDOS_SIN_NOMBRE_EN : SALUDOS_SIN_NOMBRE);
   const elegido = arr[Math.floor(Math.random() * arr.length)];
   return tieneNombre ? elegido.replace(/\{NOMBRE\}/g, primerNombre) : elegido;
-}
-
-/**
- * V19.2: genera el bloque HTML del saludo personalizado para el email.
- */
-function generarSaludoHTML(primerNombre, configFont, configBg, cardWidth) {
-  const saludo = generarSaludoTexto(primerNombre);
-  // Resaltar el nombre si está presente
-  let saludoFinal = saludo;
-  if (primerNombre) {
-    const re = new RegExp("\\b" + primerNombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "\\b");
-    saludoFinal = saludo.replace(re, `<strong style="color:#1A1A1A;">${primerNombre}</strong>`);
-  }
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${configBg};">
-    <tr><td align="center" style="padding:20px 12px 0 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-        <tr><td style="font-family:${configFont};font-size:15px;line-height:1.5;color:#4A4A4A;padding:0 4px 8px 4px;">${saludoFinal}</td></tr>
-      </table>
-    </td></tr>
-  </table>`;
-}
-
-/**
- * V19.2: trial banner TOP (versión más prominente, va después del saludo).
- * Diferencia del banner bottom: no necesita borde sutil porque ya está en el contexto cabecera.
- */
-function generarTrialBannerTopHTML(rowData, configFont, configBg, cardWidth) {
-  if (isRowSubscribedMember(rowData)) return "";
-
-  const esTrial   = isRowSubscribedTrial(rowData);
-  const esFree    = isRowSubscribedFree(rowData) || isRowResuscrito(rowData);
-  const esExpired = isRowSubscribedExpired(rowData);
-  const esBulk    = isRowBulkLegacy(rowData);
-  if (!esTrial && !esFree && !esExpired && !esBulk) return "";
-
-  const L149 = ligaPago_(STRIPE_LINK_PREMIUM_149);
-  const L129 = ligaPago_(STRIPE_LINK_BASICO_129);
-  const apps = `<a href="${URL_APP_IOS}" style="color:#B8740F;text-decoration:underline;font-weight:700;">iPhone</a> &nbsp;·&nbsp; <a href="${URL_APP_ANDROID}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Android</a>`;
-
-  const box = (inner, gold) => aInglesCascara(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${configBg};">
-      <tr><td align="center" style="padding:8px 12px 16px 12px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-          <tr><td style="font-family:${configFont};font-size:13px;line-height:1.55;${gold ? "color:#7A4F0A;background:#FFF8E1;border:1px solid #E8A838;" : "color:#4A4A4A;background:#FFFFFF;border:1px solid #EBEBEB;"}border-radius:8px;padding:12px 14px;mso-line-height-rule:exactly;">${inner}</td></tr>
-        </table>
-      </td></tr>
-    </table>`);
-
-  // EXPIRADO: captura a la app (gratis) + opcion $129
-  if (esExpired) {
-    return box(`<strong style="color:#7A4F0A;">Tu periodo gratis terminó, pero la barra mágica sigue gratis.</strong><br>
-            <span style="color:#6B7280;display:inline-block;margin-top:4px;">Descárgala:</span>&nbsp;${apps}
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana: <a href="${L129}" style="color:#B8740F;text-decoration:underline;">suscríbete desde $129/mes</a></span>`, true);
-  }
-
-  // BULK (base sin consentimiento): solo app gratis, sin venta
-  if (esBulk) {
-    return box(`<strong style="color:#17171C;">La barra mágica está en la app, gratis.</strong><br>
-            <span style="color:#6B7280;display:inline-block;margin-top:4px;">Descárgala:</span>&nbsp;${apps}`, false);
-  }
-
-  const dias = trialDiasRestantes(rowData);
-  if (dias <= 0 || dias === -1) return "";
-
-  // FREE / RESUSCRITO: heroe app gratis + opcion $129
-  if (esFree) {
-    return box(`<strong style="color:#17171C;">¿Aún no quieres suscribirte? La barra mágica está en la app, gratis.</strong><br>
-            <span style="color:#6B7280;display:inline-block;margin-top:4px;">Descárgala:</span>&nbsp;${apps}
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o recibe tu libro cada semana: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">desde $129/mes</a></span>`, false);
-  }
-
-  // TRIAL: heroe $149 (conserva tus 2/semana) + $129 ligero
-  if (dias <= 4) {
-    return box(`<strong style="color:#7A4F0A;">Te quedan ${dias} días de tus dos libros a la semana.</strong><br>
-            <a href="${L149}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Continúa por $149/mes</a>
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera, uno a la semana: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, true);
-  }
-  if (dias <= 7) {
-    return box(`Quedan <strong style="color:#17171C;">${dias} días</strong> de tus dos libros a la semana.<br>
-            <a href="${L149}" style="color:#B8740F;text-decoration:underline;font-weight:700;">Continúa por $149/mes</a>
-            <span style="display:block;color:#9CA3AF;margin-top:8px;font-size:12px;">o una versión más ligera: <a href="${L129}" style="color:#6B7280;text-decoration:underline;">$129/mes</a></span>`, false);
-  }
-
-  // 8-28 dias: countdown discreto (respeta el trial, sin venta dura)
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${configBg};">
-    <tr><td align="center" style="padding:8px 12px 12px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
-        <tr><td style="font-family:${configFont};font-size:11px;line-height:1.55;color:#9CA3AF;padding:0 4px;mso-line-height-rule:exactly;">
-          Tu periodo: <strong style="color:#4A4A4A;">${dias} días</strong> con dos libros a la semana
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>`;
-}
-
-/**
- * V19.2: trial banner plain TOP (después del saludo).
- */
-function generarTrialBannerTopPlain(rowData) {
-  if (isRowSubscribedMember(rowData)) return "";
-
-  const esTrial   = isRowSubscribedTrial(rowData);
-  const esFree    = isRowSubscribedFree(rowData) || isRowResuscrito(rowData);
-  const esExpired = isRowSubscribedExpired(rowData);
-  const esBulk    = isRowBulkLegacy(rowData);
-  if (!esTrial && !esFree && !esExpired && !esBulk) return "";
-
-  const L149 = ligaPago_(STRIPE_LINK_PREMIUM_149, true);
-  const L129 = ligaPago_(STRIPE_LINK_BASICO_129, true);
-  const apps = `iPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
-
-  if (esExpired) {
-    return `\nTu periodo gratis terminó, pero la barra mágica sigue gratis en la app.\n${apps}\nO suscríbete desde $129/mes: ${L129}\n`;
-  }
-
-  if (esBulk) {
-    return `\nLa barra mágica está en la app, gratis.\n${apps}\n`;
-  }
-
-  const dias = trialDiasRestantes(rowData);
-  if (dias <= 0 || dias === -1) return "";
-
-  if (esFree) {
-    return `\n¿Aún no quieres suscribirte? La barra mágica está en la app, gratis.\n${apps}\nO recibe tu libro cada semana desde $129/mes: ${L129}\n`;
-  }
-
-  if (dias <= 4) {
-    return `\nTe quedan ${dias} días de tus dos libros a la semana.\nContinúa por $149/mes: ${L149}\nO una versión más ligera (1/semana) por $129/mes: ${L129}\n`;
-  }
-  if (dias <= 7) {
-    return `\nQuedan ${dias} días de tus dos libros a la semana.\nContinúa por $149/mes: ${L149}\nO más ligero por $129/mes: ${L129}\n`;
-  }
-  return `\nTu periodo: ${dias} días con dos libros a la semana.\n`;
 }
 
 /**
@@ -3136,8 +2848,8 @@ function trialDiasRestantes(rowData) {
   if (!inicio) return -1;
 
   const inicioDate = new Date(inicio + "T00:00:00");
-  const dias = daysSinceLocal(inicioDate);
-  return 28 - dias;
+  const quedan = 28 - daysSinceLocal(inicioDate);
+  return quedan === -1 ? -2 : quedan;   // -1 quiere decir «sin fecha»; el día 29 de una prueba es «vencida»
 }
 
 /**
@@ -3193,69 +2905,6 @@ function esUltimoMensajeTrial(rowData) {
 }
 
 /**
- * V19: genera HTML del trial banner según estado.
- * Inserta antes de "Cancelar suscripción" en el footer del email.
- */
-function generarTrialBannerHTML(rowData) {
-  if (isRowSubscribedMember(rowData)) return "";
-
-  const esTrial   = isRowSubscribedTrial(rowData);
-  const esFree    = isRowSubscribedFree(rowData) || isRowResuscrito(rowData);
-  const esExpired = isRowSubscribedExpired(rowData);
-  const esBulk    = isRowBulkLegacy(rowData);
-  if (!esTrial && !esFree && !esExpired && !esBulk) return "";
-
-  const base = `font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.55;color:#9CA3AF;margin:14px 0 4px 0;mso-line-height-rule:exactly;`;
-  const aGold = `color:#E8A838;text-decoration:underline;`;
-
-  if (esExpired) {
-    return `<div style="${base}">La barra mágica sigue gratis en la app: <a href="${URL_APP_IOS}" style="${aGold}">iPhone</a> · <a href="${URL_APP_ANDROID}" style="${aGold}">Android</a></div>`;
-  }
-
-  if (esBulk) {
-    return `<div style="${base}">La barra mágica está en la app, gratis: <a href="${URL_APP_IOS}" style="${aGold}">iPhone</a> · <a href="${URL_APP_ANDROID}" style="${aGold}">Android</a></div>`;
-  }
-
-  const dias = trialDiasRestantes(rowData);
-  if (dias <= 0 || dias === -1) return "";
-
-  if (esFree) {
-    return `<div style="${base}">¿Aún sin suscribirte? La barra mágica es gratis en la app: <a href="${URL_APP_IOS}" style="${aGold}">iPhone</a> · <a href="${URL_APP_ANDROID}" style="${aGold}">Android</a></div>`;
-  }
-
-  return `<div style="${base}">Continúa con tus dos libros a la semana: <a href="${ligaPago_(STRIPE_LINK_PREMIUM_149)}" style="${aGold}">$149/mes</a> <span style="color:#C5C5C5;">· o más ligero <a href="${ligaPago_(STRIPE_LINK_BASICO_129)}" style="color:#9CA3AF;text-decoration:underline;">$129</a></span></div>`;
-}
-
-/**
- * V19: genera texto plain del trial banner.
- */
-function generarTrialBannerPlain(rowData) {
-  if (isRowSubscribedMember(rowData)) return "";
-
-  const esTrial   = isRowSubscribedTrial(rowData);
-  const esFree    = isRowSubscribedFree(rowData) || isRowResuscrito(rowData);
-  const esExpired = isRowSubscribedExpired(rowData);
-  const esBulk    = isRowBulkLegacy(rowData);
-  if (!esTrial && !esFree && !esExpired && !esBulk) return "";
-
-  if (esExpired) {
-    return `\n\nLa barra mágica sigue gratis en la app:\niPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
-  }
-
-  if (esBulk) {
-    return `\n\nLa barra mágica está en la app, gratis:\niPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
-  }
-
-  const dias = trialDiasRestantes(rowData);
-  if (dias <= 0 || dias === -1) return "";
-
-  if (esFree) {
-    return `\n\n¿Aún sin suscribirte? La barra mágica es gratis en la app:\niPhone: ${URL_APP_IOS}\nAndroid: ${URL_APP_ANDROID}`;
-  }
-  return `\n\nContinúa con tus dos libros a la semana por $149/mes: ${ligaPago_(STRIPE_LINK_PREMIUM_149, true)}\nO más ligero (1/semana) por $129/mes: ${ligaPago_(STRIPE_LINK_BASICO_129, true)}`;
-}
-
-/**
  * V18i: detecta si una fila está unsubscribed según col O.
  * @param {Array} rowData - getValues() row
  * @return {boolean}
@@ -3293,10 +2942,12 @@ function sanitizarNombre(raw) {
 }
 
 
-function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, opciones) {
+/** El correo base de un perfil y un idioma (los del envío), con los lugares {{…}} que cada persona llena (piezasDeFila_).
+ *  opciones.libro: un libro ya elegido (el segundo correo de la semana, la víspera); entonces no se lee ningún catálogo.
+ *  Regresa { ok, libro, subject, finalHTML, finalPlain, inlineImages } o { ok: false, reason }. */
+function prepararEmailParaEnvio(opciones) {
   const c = TRIGGUI_STYLE_CONFIG;
   // 👧 C477: el perfil del envío (PERFIL_ENVIO_ACTUAL) decide el catálogo: contenido_kids.json o contenido_manual.json.
-  // opciones.libro: un libro ya elegido (el segundo correo de la semana); entonces no se lee ningún catálogo.
   const kidsEnvio = (PERFIL_ENVIO_ACTUAL === "kids");
   const archivo = kidsEnvio ? "contenido_kids.json" : "contenido_manual.json";
   const forzado = (opciones && opciones.libro) || null;
@@ -3328,15 +2979,7 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
     return { ok: false, reason: (forzado ? "el libro elegido" : `libros[0] de ${archivo}`) + " inválido: " + validacion.reason };
   }
 
-  // 4. Limpiar nombre destinatario — V18h NIVEL DIOS sanitización cuántica
-  // (sanitizarNombre es función global, definida arriba para reuso)
-  const primerNombre = sanitizarNombre(nombreDestinatario);
-  const tieneNombre = primerNombre.length > 0;
-
-  // 5. Plain text body — V19.2 con placeholders para saludo + trial banner top
-  let plainBody = "{{GREETING_PLAIN}}{{MEDIOS_PLAIN}}{{TRIAL_BANNER_TOP_PLAIN}}" + buildPlainTextBody(libro);
-
-  // 6. Portada inline
+  // 4. Portada inline
   const portadaUrl = getPortadaURL(libro);
   let portadaRef = "", inlineImages = {};
   if (portadaUrl) {
@@ -3349,122 +2992,7 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
     }
   }
 
-  // 7. HTML
-  let cuerpoHTML = renderTarjetaEditorial(libro, portadaRef);
-
-  // V19.2: Inyectar placeholders para greeting + trial banner top + whatsapp promo top
-  // Estos se reemplazan por fila en sendToRow (masivo) o enviarTrigguiAUno (auto-bienvenida).
-  // El greeting es ALEATORIO (100 variantes) por envío para no cansar al lector.
-  // El trial banner aparece al inicio (después del saludo) para captar atención antes del libro.
-  // El bloque "Recibe Triggui en tu WhatsApp" alterna aleatoriamente entre top y bottom.
-  const placeholdersTop = `\n  {{GREETING_BLOCK}}\n  {{MEDIOS_TOP}}\n  {{TRIAL_BANNER_TOP}}\n  {{ESPIRAL_PROMO_TOP}}\n  {{WHATSAPP_PROMO_TOP}}\n`;
-  cuerpoHTML = cuerpoHTML.replace(
-    /(<body[^>]*>)/i,
-    `$1${placeholdersTop}`
-  );
-
-  // 8. Preview text invisible (V14 SINFÓNICO con fallback)
-  const tarjeta = libro.tarjeta || {};
-  // Intentar phrase sinfónica rol=profundizar (invita a abrir el email)
-  const _sinfonicaProfundizar = pickSinfonicaPhrase(libro, ['profundizar'], IDIOMA_ENVIO_ACTUAL);
-  let subtituloParaPreview;
-  if (_sinfonicaProfundizar && _sinfonicaProfundizar.phrase) {
-    subtituloParaPreview = sanitizeParagraph(_sinfonicaProfundizar.phrase)
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 140);
-    Logger.log(`✨ V14 preview sinfónico: rol=${_sinfonicaProfundizar.rol} origin=${_sinfonicaProfundizar.origin}`);
-  } else {
-    // Fallback legacy: subtítulo del card_es
-    subtituloParaPreview = sanitizeParagraph(tarjeta.subtitulo || tarjeta.titulo || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 140);
-  }
-
-  const previewPadding = "\u200C\u00A0".repeat(60);
-  const previewTextHTML = `<div style="display:none;font-size:1px;color:#FFFFFF;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;visibility:hidden;height:0;width:0;">${_esc(subtituloParaPreview)}${previewPadding}</div>`;
-
-  let finalHTML = cuerpoHTML.replace(
-    /(<body[^>]*>)/i,
-    `$1\n  ${previewTextHTML}\n  {{LANG_BAR}}\n  {{PERFIL_BAR}}`
-  );
-  let finalPlain = plainBody + aInglesCascara(FOOTER_CTA.plain);
-
-  // V19.2.2 cuántico-quark: reemplazar TODOS los placeholders solo SI tenemos los datos completos.
-  // Si no, dejar placeholders intactos para que sendToRow los reemplace por fila.
-
-  // UNSUB_LINK: solo si tenemos email destinatario válido
-  if (emailDestinatario && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDestinatario)) {
-    const unsubLink = generarUrlUnsub(emailDestinatario);
-    finalHTML  = finalHTML.replace(/\{\{UNSUB_LINK\}\}/g, unsubLink);
-    finalPlain = finalPlain.replace(/\{\{UNSUB_LINK\}\}/g, unsubLink);
-  }
-
-  // V19.2.2: GREETING + TRIAL_BANNER_TOP + WHATSAPP_PROMO_TOP (aleatorio 50%)
-  // Solo si tenemos rowIdx (caso: auto-bienvenida)
-  if (rowIdx && rowIdx >= 2) {
-    try {
-      const sheetCheck = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-      if (sheetCheck) {
-        const rowData = sheetCheck.getRange(rowIdx, 1, 1, SENDS_WEEK_COL).getValues()[0];
-        const nombreFila = (opciones && opciones.sinNombre) ? "" : sanitizarNombre(rowData[0]);   // C477: varios correos, saludo sin nombre
-
-        // Saludo aleatorio (104 variantes)
-        // C477, paso 3: el segundo correo de la semana se presenta antes del saludo.
-        const segundo = !!(opciones && opciones.segundo);
-        const lineaSegundo = (IDIOMA_ENVIO_ACTUAL === "en") ? "Your second book of the week" : "Tu segundo libro de la semana";
-        const saludoHTML = (segundo ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:10px 12px 0 12px;font-family:${c.sans};font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8A8A8A;mso-line-height-rule:exactly;line-height:1.3;">${lineaSegundo}</td></tr></table>` : "") +
-          generarSaludoHTML(nombreFila, c.sans, c.background, c.cardWidth);
-        const saludoPlain = (segundo ? lineaSegundo + "\n\n" : "") + generarSaludoTexto(nombreFila) + (nombreFila ? "\n\n" : "\n");
-
-        // Trial banner TOP (si aplica según fila)
-        const trialTopHTML = generarTrialBannerTopHTML(rowData, c.sans, c.background, c.cardWidth);
-        const trialTopPlain = generarTrialBannerTopPlain(rowData);
-
-        // Aleatoriedad WhatsApp promo: SOLO arriba (50%) o no aparece arriba
-        // El footer SIEMPRE tiene triggui.com + número, sin importar este flag
-        const mostrarWaArriba = Math.random() < 0.5;
-        const waTopHTML = mostrarWaArriba ? generarWhatsAppPromoTopHTML(c.cardWidth, rowData) : "";
-        const waTopPlain = mostrarWaArriba ? aInglesCascara(whatsappPromoTopPlain_(rowData)) : "";
-
-        // V23 — accent del libro para los banners
-        const _accCorreo = (typeof tarjeta !== "undefined" && tarjeta && tarjeta.style && tarjeta.style.accent) || "";
-        // V22 — ESPIRAL PROMO (asiento de honor)
-        // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve (como la promoción de Kids en el de adultos)
-        // C843: la Espiral según quién es: miembro (adultos o Kids), promoción a adultos que aún no lo son, nada a Kids sin serlo
-        const _modoEsp = espiralModoCorreo_(rowData, kidsEnvio);
-        const espiralTopHTML = _modoEsp ? generarEspiralPromoTopHTML(c.cardWidth, _accCorreo, _modoEsp) : "";
-        // V20: KIDS PROMO si KIDS_PROMO_ENABLED; C477: no en el correo Kids
-        const kidsTopHTML = (KIDS_PROMO_ENABLED && !kidsEnvio) ? generarKidsPromoTopHTML(c.cardWidth, _accCorreo) : "";
-        const kidsTopPlain = (KIDS_PROMO_ENABLED && !kidsEnvio) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
-
-        // V24 — las cuatro puertas también en la bienvenida (semilla = email del destinatario)
-        const _semMedios = semillaMedios_(emailDestinatario || "", libro);
-        const mediosHTML  = generarMediosTopHTML(libro, c.cardWidth, IDIOMA_ENVIO_ACTUAL, _semMedios);
-        const mediosPlain = generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, _semMedios);
-
-        finalHTML  = finalHTML.replace(/\{\{GREETING_BLOCK\}\}/g, saludoHTML)
-                              .replace(/\{\{MEDIOS_TOP\}\}/g, mediosHTML)
-                              .replace(/\{\{TRIAL_BANNER_TOP\}\}/g, trialTopHTML)
-                              .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, espiralTopHTML)
-                              .replace(/\{\{KIDS_PROMO_BOTTOM\}\}/g, kidsTopHTML)
-                              .replace(/\{\{WHATSAPP_PROMO_TOP\}\}/g, waTopHTML);
-        finalPlain = finalPlain.replace(/\{\{GREETING_PLAIN\}\}/g, saludoPlain)
-                               .replace(/\{\{MEDIOS_PLAIN\}\}/g, mediosPlain)
-                               .replace(/\{\{TRIAL_BANNER_TOP_PLAIN\}\}/g, trialTopPlain)
-                               .replace(/\{\{KIDS_PROMO_TOP_PLAIN\}\}/g, kidsTopPlain)
-                               .replace(/\{\{WHATSAPP_PROMO_TOP_PLAIN\}\}/g, waTopPlain);
-
-        Logger.log(`✨ V19.2.2 + V20 fila ${rowIdx}: saludo + trial ${trialTopPlain ? 'SÍ' : 'NO'} + KIDS ${KIDS_PROMO_ENABLED ? 'SÍ' : 'NO'} + WA arriba ${mostrarWaArriba ? 'SÍ' : 'NO'}`);
-      }
-    } catch (e) {
-      Logger.log("⚠️ Error generando placeholders V19.2.2 en prepararEmail: " + e.message);
-    }
-  }
-  // (si no, sendToRow del masivo lo reemplazará por fila más adelante)
-
-  // 9. Logo Triggui inline
+  // 5. Logo Triggui inline
   try {
     const logoName = (c.logoVariant === "negro")
       ? "trigguiletrasnegro.jpg"
@@ -3478,42 +3006,20 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
     Logger.log("⚠️ Error cargando logo: " + e.message);
   }
 
- // 10. Subject V14 SINFÓNICO NIVEL DIOS:
-  //
-  // Cambio cuántico-quark sobre V19.2:
-  //   ANTES: "Edición #043 · El viaje hacia el hogar"
-  //   AHORA: "🧭 La imaginación de un niño puede llevarlo a reinos inesperados"
-  //
-  // Razón: la phrase rol=abrir está diseñada por la doctrina sinfónica
-  // específicamente como gancho de apertura. El display name "Triggui" ya
-  // marca el remitente, no necesitamos prefijo "Edición #N" que repite info
-  // que el usuario verá adentro del email.
-  //
-  // Fallback graceful: si el libro es pre-v12 (sin sinfonía), usa el formato
-  // anterior con prefijo "Edición #NNN" (legacy).
-  let subject;
-  const _sinfonicaAbrir = pickSinfonicaPhrase(libro, ['abrir'], IDIOMA_ENVIO_ACTUAL);
-  if (_sinfonicaAbrir && _sinfonicaAbrir.phrase) {
-    // Subject puro sinfónico — el gancho de apertura
-    subject = sanitizeParagraph(_sinfonicaAbrir.phrase)
-      .replace(/\s+/g, " ")
-      .trim();
-    Logger.log(`✨ V14 subject sinfónico: rol=${_sinfonicaAbrir.rol} origin=${_sinfonicaAbrir.origin} → "${subject}"`);
-  } else {
-    // Fallback graceful V14: solo título de la tarjeta (sin "Edición #N")
-    // Coherente con la decisión cuántico-quark: el display name "Triggui"
-    // ya marca el remitente, "Edición #N" duplica info que verá adentro.
-    subject = sanitizeParagraph(((IDIOMA_ENVIO_ACTUAL === "en" && libro.tarjeta_en && libro.tarjeta_en.titulo) ? libro.tarjeta_en.titulo : (tarjeta.titulo || libro.titulo)) || "Una idea de un gran libro")
-      .replace(/\s+/g, " ").trim();
-    Logger.log(`🟡 V14 fallback (libro pre-v12) subject: "${subject}"`);
-  }
+  // 6. Las frases, el documento y el asunto. El asunto es la frase que abre (rol «abrir»); un libro sin frases, el título de su
+  //    tarjeta. El remitente ya dice «Triggui»: el asunto no lo repite, ni lleva número de edición.
+  const frases = frasesDelCorreo_(libro);
+  const tarjeta = (IDIOMA_ENVIO_ACTUAL === "en" && libro.tarjeta_en && libro.tarjeta_en.titulo) ? libro.tarjeta_en : (libro.tarjeta || {});
+  const subject = sanitizeParagraph(frases.asunto || tarjeta.titulo || libro.titulo || (IDIOMA_ENVIO_ACTUAL === "en" ? "An idea from a great book" : "Una idea de un gran libro"))
+    .replace(/\s+/g, " ").trim();
+  Logger.log(`✨ Correo base ${PERFIL_ENVIO_ACTUAL} (${IDIOMA_ENVIO_ACTUAL}): «${libro.titulo}» · asunto: ${subject}`);
 
   return {
     ok: true,
     libro,
     subject,
-    finalHTML,
-    finalPlain,
+    finalHTML: renderTarjetaEditorial(libro, portadaRef, frases),
+    finalPlain: "{{SALUDO}}{{PUERTAS}}{{AVISO}}" + buildPlainTextBody(libro) + "{{CAJA}}{{KIDS}}" + piePlano_(),
     inlineImages
   };
 }
@@ -3537,39 +3043,47 @@ function prepararEmailParaEnvio(nombreDestinatario, emailDestinatario, rowIdx, o
  * Returns: { ok: bool, reason: string }
  * ══════════════════════════════════════════════════════════════════════════ */
 function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
-  // 🌐 D4: el idioma del suscriptor gobierna todo el envío (tarjeta, subject, barra)
+  const op = opciones || {};
+  // 🌐 D4: el idioma del suscriptor gobierna todo el envío (tarjeta, asunto y ajustes)
   // 👧 C477: y su perfil, el catálogo (correo Kids o de adultos). opciones.libro y opciones.etiqueta: el segundo correo.
+  // ✉️ opciones.motivo: por qué le llega («alta», «pago», «regreso», «cambio», «idioma», «segundo»); lo dice su saludo.
   EMAIL_ENVIO_ACTUAL = email || "";
+  let fila = null, enc = [];
   try {
     const _sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
     IDIOMA_ENVIO_ACTUAL = _sh ? leerIdiomaFila(_sh, rowIdx) : "es";
     PERFIL_ENVIO_ACTUAL = (_sh && rowIdx >= 2) ? leerPerfilFila_(_sh, rowIdx) : "adultos";
-  } catch (e) { IDIOMA_ENVIO_ACTUAL = "es"; PERFIL_ENVIO_ACTUAL = "adultos"; }
+    if (_sh && rowIdx >= 2) {
+      const ancho = Math.max(1, _sh.getLastColumn());
+      enc = _sh.getRange(1, 1, 1, ancho).getValues()[0];
+      fila = _sh.getRange(rowIdx, 1, 1, ancho).getValues()[0];
+    }
+  } catch (e) { IDIOMA_ENVIO_ACTUAL = "es"; PERFIL_ENVIO_ACTUAL = "adultos"; fila = null; }
   // 🌒 C831: la vista previa de la víspera no tiene fila; pide el correo de su catálogo.
-  if (opciones && (opciones.perfil === "kids" || opciones.perfil === "adultos")) PERFIL_ENVIO_ACTUAL = opciones.perfil;
+  if (op.perfil === "kids" || op.perfil === "adultos") PERFIL_ENVIO_ACTUAL = op.perfil;
   // 1. Verificar quota Gmail
   const remainingQuota = MailApp.getRemainingDailyQuota();
   if (remainingQuota < 5) {
     return { ok: false, reason: `Sin quota Gmail (restantes: ${remainingQuota})` };
   }
 
-  // 2. Preparar email con personalización (V18i: pasa email para unsub link · V19: pasa rowIdx para trial banner)
-  const prep = prepararEmailParaEnvio(nombreDestinatario, email, rowIdx, opciones);
+  // 2. El correo base y lo de esta persona. Con varios correos en la celda, el saludo va sin nombre (C477).
+  const prep = prepararEmailParaEnvio(op);
   if (!prep.ok) return prep;
+  const varios = op.sinNombre || (fila && parseEmailsFromCell(fila[2]).length > 1);
+  const nombre = varios ? "" : sanitizarNombre((fila && fila[0]) || nombreDestinatario);
+  const piezas = piezasDeFila_({ fila: fila, enc: enc, correo: email, nombre: nombre, libro: prep.libro, motivo: op.motivo || "" });
 
   // 3. Enviar con headers nivel dios deliverability
   try {
-    const _acento = (prep.libro && prep.libro.tarjeta && prep.libro.tarjeta.style && prep.libro.tarjeta.style.accent) || "";
     const sendOptions = {
-      htmlBody: prep.finalHTML.replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(TRIGGUI_STYLE_CONFIG.cardWidth, _acento))
-                              .replace(/\{\{PERFIL_BAR\}\}/g, generarPerfilBarHTML_(TRIGGUI_STYLE_CONFIG.cardWidth, _acento)),
+      htmlBody: ponerPiezas_(prep.finalHTML, piezas.html).replace(/\{\{[A-Z_]+\}\}/g, ""),
       inlineImages: prep.inlineImages,
       name: REMITENTE_DISPLAY_NAME,        // "Triggui" en lugar de "badirnakid"
       replyTo: REMITENTE_REPLY_TO          // hola@triggui.com (configurable)
     };
-    sendOptions.htmlBody = String(sendOptions.htmlBody || "").replace(/\{\{[A-Z_]+\}\}/g, "");
     // C477, paso 3: opciones.para manda a todos los correos de la fila (las ligas son del primero, como el lunes).
-      GmailApp.sendEmail((opciones && opciones.para) || email, prep.subject, String(prep.finalPlain || "").replace(/\{\{[A-Z_]+\}\}/g, ""), sendOptions);
+    GmailApp.sendEmail(op.para || email, prep.subject, ponerPiezas_(prep.finalPlain, piezas.plano).replace(/\{\{[A-Z_]+\}\}/g, ""), sendOptions);
   } catch (e) {
     return { ok: false, reason: "Error sendEmail: " + e.message };
   }
@@ -3580,14 +3094,14 @@ function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
     if (sheet && rowIdx >= 2) _historia = anotarLibroEnviado_(sheet, rowIdx, prep.libro);
-    if (sheet && rowIdx >= 2 && !(opciones && opciones.soloHistoria)) {
+    if (sheet && rowIdx >= 2 && !op.soloHistoria) {
       sheet.getRange(rowIdx, 10).setValue(prep.libro.titulo);
       sheet.getRange(rowIdx, 11).setValue(prep.libro.autor || "");
       sheet.getRange(rowIdx, 12).setValue(toPlainTextFromTokens(prep.libro.tarjeta.parrafoBot || "").slice(0, 200));
       sheet.getRange(rowIdx, 13).setValue(new Date());
       const _num = formatEdicionNumero(prep.libro._edicion_numero);
       const _kids = (PERFIL_ENVIO_ACTUAL === "kids") ? "Kids " : "";   // como el lunes: «#113 Kids»
-      sheet.getRange(rowIdx, 14).setValue(((_num ? "#" + _num + " " + _kids : _kids) + ((opciones && opciones.etiqueta) || "(auto-bienvenida)")).trim());
+      sheet.getRange(rowIdx, 14).setValue(((_num ? "#" + _num + " " + _kids : _kids) + (op.etiqueta || "(auto-bienvenida)")).trim());
     }
   } catch (e) {
     Logger.log("⚠️ Error marcando tracking: " + e.message);
@@ -3648,7 +3162,7 @@ function altaNueva_(sheet, email, perfilPedido, params) {
   if (perfilPedido === "kids") {
     try { sheet.getRange(fila, colPerfil_(sheet, true)).setValue("kids"); } catch (e) { Logger.log("⚠️ doPost lead: no pude marcar el perfil Kids: " + e.message); }
   }
-  const envio = enviarTrigguiAUno(email, fila, nombre);
+  const envio = enviarTrigguiAUno(email, fila, nombre, { motivo: "alta" });
   if (envio.ok) recordSend(sheet, fila);   // V18l: cuenta en su semana
   else Logger.log(`⚠️ doPost lead: bienvenida NO enviada — ${envio.reason}`);   // le llega con el envío de la mañana
   return { result: "new", correo: !!envio.ok, wa: altaWhatsApp_(sheet, fila, params.phone || "", params, lang), perfil: perfilPedido === "kids" ? "kids" : "adultos" };
@@ -3662,8 +3176,8 @@ function altaDeConocido_(sheet, data, i, email, perfilPedido, params) {
   const perfilAntes = perfilDeFila_(f, data[0] || []), perfil = perfilPedido || perfilAntes, cambia = perfil !== perfilAntes;
   let lang = "es", telFila = f[3];
   try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
-  const manda = function (cuenta) {
-    const envio = enviarTrigguiAUno(email, fila, nombre);
+  const manda = function (cuenta, motivo) {
+    const envio = enviarTrigguiAUno(email, fila, nombre, { motivo: motivo });
     if (envio.ok && cuenta) recordSend(sheet, fila);
     if (!envio.ok) Logger.log(`⚠️ doPost lead: el de hoy NO salió en fila ${fila} — ${envio.reason}`);
     return !!envio.ok;
@@ -3676,6 +3190,17 @@ function altaDeConocido_(sheet, data, i, email, perfilPedido, params) {
 
   // Se había dado de baja, o estaba en la base vieja sin sello: empieza (o sigue) su prueba, con los datos que acaba de escribir.
   const deBaja = isRowUnsubscribed(f);
+
+  // Pagaba, detuvo los correos y vuelve: su plan nunca se canceló (si se cancela, stripeBaja_ quita la marca), así que recupera
+  // el suyo. Sin esto, la página lo mandaría a pagar otra vez.
+  const eraMiembro = deBaja ? /\(era (SUBSCRIBED_MEMBER(?:_129)?)\b/i.exec(status) : null;
+  if (eraMiembro) {
+    sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(eraMiembro[1].toUpperCase() + " " + diaLocal_(new Date()) + " (volvió; su plan seguía activo)");
+    if (cambia) sheet.getRange(fila, colPerfil_(sheet, true)).setValue(perfil);
+    const desde = lunesDe_(diaLocal_(new Date()));
+    if (!cambia && parseTimestamps(f[SENDS_WEEK_COL - 1]).some(function (s) { return diaLocal_(new Date(s)) >= desde; })) return dice("reactivated_capped", false);
+    return dice("reactivated", manda(true, "regreso"));
+  }
   if (deBaja || isRowBulkLegacy(f)) {
     const tuvoPrueba = !!String(f[4] || "").trim() || /SUBSCRIBED_(TRIAL|MEMBER|EXPIRED|FREE)/i.test(status.replace(/^UNSUBSCRIBED/i, ""));
     const seApunto = tuvoPrueba ? fechaDeAlta_(f) : null;
@@ -3689,18 +3214,18 @@ function altaDeConocido_(sheet, data, i, email, perfilPedido, params) {
     const pide = params.lang === "en" ? "en" : "es";
     if (pide !== lang) { lang = pide; sheet.getRange(fila, colIdioma(sheet)).setValue(pide); }
     if (cambia) sheet.getRange(fila, colPerfil_(sheet, true)).setValue(perfil);
-    if (!deBaja) return dice("new", manda(true));
+    if (!deBaja) return dice("new", manda(true, "alta"));
     const lunes = lunesDe_(diaLocal_(new Date()));
     const yaLeLlego = parseTimestamps(f[SENDS_WEEK_COL - 1]).some(function (s) { return diaLocal_(new Date(s)) >= lunes; });
     if (yaLeLlego && !cambia) return dice("reactivated_capped", false);   // el de esta semana ya lo tiene
     sheet.getRange(fila, 10).setValue("");   // la columna J vacía: recibe el de hoy como nuevo
-    return dice("reactivated", manda(true));
+    return dice("reactivated", manda(true, "regreso"));
   }
 
   // Ya recibe. Si la pidió desde la otra página, su perfil cambia y le llega la de hoy (sin contar en su semana).
   if (!cambia) return dice("already_active", false);
   sheet.getRange(fila, colPerfil_(sheet, true)).setValue(perfil);
-  return dice("cambio", manda(false));
+  return dice("cambio", manda(false, "cambio"));
 }
 
 /** Un alta que tronó: a Badir le llega quién fue y qué pasó. Nunca truena. */
@@ -3911,7 +3436,7 @@ function doGet(e) {
 
   // ─── Default: diagnóstico Web App ────────────────────────────────────
   return ContentService.createTextOutput(
-    "🌒 Triggui Apps Script V24 — endpoint activo (trial 28d + pricing + 104 saludos + trial banner top + WhatsApp arriba aleatorio + footer fijo + multi-email sin nombre + cuatro puertas + lista_wa).\n" +
+    "🌒 Triggui Apps Script V25: endpoint activo (22 de diciembre de 2026: primero el libro, una sola caja y los ajustes al final).\n" +
     "POST: captación + bienvenida automática.\n" +
     "GET ?action=unsubscribe&email=X&token=Y[&format=json]: dar de baja.\n" +
     "GET sin params: este mensaje."
@@ -3921,7 +3446,7 @@ function doGet(e) {
 
 /* ════════════════════ MANEJAR UNSUBSCRIBE V18m ═══════════════════════════
  *
- * Procesa el click en "Cancelar suscripción" del email.
+ * Procesa el click en «Dejar de recibir estos correos».
  * «Entendido» solo si la baja quedó (o si la firma es válida y el email ya no está en
  * la hoja). Firma vieja o inválida, datos incompletos y error interno se dicen como tales.
  *
@@ -3947,12 +3472,11 @@ function manejarUnsubscribe(email, token, format) {
   const isJson = (format === "json");
 
   // Helper para respuesta uniforme
-  function respond(primerNombre) {
+  function respond(primerNombre, miembro) {
     if (isJson) {
-      return ContentService.createTextOutput(JSON.stringify({
-        ok: true,
-        first_name: primerNombre || ""
-      })).setMimeType(ContentService.MimeType.JSON);
+      const r = { ok: true, first_name: primerNombre || "" };
+      if (miembro) r.miembro = true;   // la página le dice que su plan sigue activo y dónde cancelarlo
+      return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
     }
     return renderPaginaEntendido(primerNombre);
   }
@@ -3999,7 +3523,10 @@ function manejarUnsubscribe(email, token, format) {
 
     // 4. Marcar col O como UNSUBSCRIBED (idempotente)
     const fechaStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
-    sheet.getRange(rowIdx, UNSUBSCRIBE_COL).setValue(`UNSUBSCRIBED ${fechaStr}`);
+    const estadoAntes = String(sheet.getRange(rowIdx, UNSUBSCRIBE_COL).getValue() || "").trim();
+    const eraMiembro = /^SUBSCRIBED_MEMBER/i.test(estadoAntes);
+    sheet.getRange(rowIdx, UNSUBSCRIBE_COL).setValue(`UNSUBSCRIBED ${fechaStr}` + (eraMiembro ? ` (era ${estadoAntes.slice(0, 60)})` : ""));
+    if (eraMiembro) avisarBajaDeMiembro_(email, rowIdx, estadoAntes);
 
     Logger.log(`🚫 unsubscribe OK: "${email}" en fila ${rowIdx} (format=${format})`);
 
@@ -4007,7 +3534,7 @@ function manejarUnsubscribe(email, token, format) {
     const data = sheet.getRange(rowIdx, 1).getValue();
     const primerNombre = sanitizarNombre(data);
 
-    return respond(primerNombre);
+    return respond(primerNombre, eraMiembro);
 
   } catch (err) {
     Logger.log("❌ unsubscribe ERROR: " + err.message);
@@ -4015,6 +3542,17 @@ function manejarUnsubscribe(email, token, format) {
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
+}
+
+/** Quien paga dejó de recibir los correos: su cobro en Stripe sigue. La página se lo dice; a Badir le llega, para que no pague
+ *  por algo que ya no recibe. Nunca truena. */
+function avisarBajaDeMiembro_(email, fila, estado) {
+  try {
+    if (MailApp.getRemainingDailyQuota() < 1) return;
+    MailApp.sendEmail(DIAG_EMAIL, "Triggui: un miembro dejó de recibir los correos",
+      email + " (fila " + fila + ", «" + estado.slice(0, 60) + "») tocó «Dejar de recibir estos correos» y ya no le llegan, pero su plan en Stripe sigue cobrándose. " +
+      "La página le dijo que su plan sigue activo y dónde cancelarlo («Mi plan»). Si no lo cancela en unos días, escríbele: puede que creyera que con eso bastaba.");
+  } catch (e) { Logger.log("⚠️ No pude avisar de la baja de un miembro: " + e.message); }
 }
 
 /* 🔐 Enlace viejo (de antes de la rotación) o incompleto, por la ruta HTML de los correos
@@ -4073,7 +3611,7 @@ function mandarEnlaceNuevoDeBaja_(email) {
     if (estado.indexOf("UNSUBSCRIBED") === 0) return { ok: true };
 
     const en = (leerIdiomaFila(sheet, rowIdx) === "en");
-    const enlace = generarUrlUnsub(emailNorm);
+    const enlace = generarUrlUnsub(emailNorm, { en: en, miembro: estado.indexOf("SUBSCRIBED_MEMBER") === 0 });
     const asunto = en ? "Your link to stop receiving Triggui" : "Tu enlace para dejar de recibir Triggui";
     const texto = en
       ? "You asked for a new link to stop receiving Triggui.\n\nConfirm here: " + enlace + "\n\nIf you didn't ask for it, ignore this email: nothing changes."
@@ -4126,8 +3664,8 @@ function renderPaginaIdioma(idioma, primerNombre) {
     ? (en ? `Done, ${_esc(primerNombre)}.` : `Listo, ${_esc(primerNombre)}.`)
     : (en ? "Done." : "Listo.");
   const sub = en
-    ? `From now on I will write to you in English. You can switch back anytime from the bar at the top of any email. See you at <a href="https://triggui.com">triggui.com</a>`
-    : `A partir de ahora te escribo en español. Puedes cambiarlo cuando quieras desde la barra al inicio de cualquier correo. Nos vemos en <a href="https://triggui.com">triggui.com</a>`;
+    ? `From now on I will write to you in English. You can switch back anytime at the end of any email. See you at <a href="https://triggui.com">triggui.com</a>`
+    : `A partir de ahora te escribo en español. Puedes cambiarlo cuando quieras, al final de cualquier correo. Nos vemos en <a href="https://triggui.com">triggui.com</a>`;
   const html = `<!doctype html>
 <html lang="${en ? "en" : "es"}">
 <head>
@@ -4336,6 +3874,155 @@ function avisarCorreoNoSalio_(motivo) {
   } catch (e) { Logger.log("⚠️ No pude avisar por correo: " + e.message); }
 }
 
+/* ═════════════════ 🕊️ EL ÚLTIMO DÍA DE LA PRUEBA (22 de diciembre de 2026, go de Badir de las 7:23) ═════════════════
+ * Un solo correo, el día 28: los libros que le llegaron, con su portada y su página, y cómo seguir. Sin presión: dice también
+ * qué pasa si no sigue (nada: no se le cobra y se le deja de escribir). Sale con el envío de la mañana, antes de que la fila se
+ * marque vencida. La columna FIN_PRUEBA, que nace con el primero, guarda la fecha en que salió: con ella no se repite.
+ * Si una mañana no hubo envío, sale al día siguiente o al segundo, y entonces dice «terminaron».
+ * ensayoUltimoDia() (Triggui Ensayos) le manda a Badir las cuatro muestras, sin tocar la hoja.
+ * ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const FIN_PRUEBA_HEADER = "FIN_PRUEBA";
+const FIN_PRUEBA_LIBROS = 8;   // cuatro semanas a dos por semana: dos repisas de cuatro
+
+/** De cada ficha de la columna LIBROS a su libro: { ficha: { libro, kids } }. */
+function indiceDeLibros_(cats) {
+  const r = {};
+  const suma = function (lista, kids) {
+    (lista || []).forEach(function (b) { if (b) fichasDeLibro_(b).forEach(function (f) { if (!r[f]) r[f] = { libro: b, kids: kids }; }); });
+  };
+  suma(cats.manual, false); suma(cats.kids, true); suma(cats.catalogo, false);
+  return r;
+}
+
+/** Los libros que ha recibido una fila, en el orden en que le llegaron: { titulo, autor, portada, u }. */
+function librosRecibidos_(fila, enc, indice, en) {
+  const c = columnaPorEncabezado_(enc, LIBROS_HEADER), r = [], vistos = {};
+  let fichas = fichasDeTexto_(c ? fila[c - 1] : "");
+  if (!fichas.length && fila[9]) fichas = ["t:" + normalTitulo_(fila[9])];   // sin historia, al menos el último
+  fichas.forEach(function (f) {
+    const e = indice[f];
+    if (!e) return;
+    const clave = normalTitulo_(e.libro.titulo);
+    if (vistos[clave]) return;
+    vistos[clave] = true;
+    const slug = String(e.libro._slug || "").trim();
+    r.push({ titulo: (en && e.libro.titulo_en) || e.libro.titulo, autor: e.libro.autor || "", portada: getPortadaURL(e.libro),
+      u: slug ? "https://app.triggui.com/" + (e.kids ? "kids/t/" : "t/") + slug + (en ? "/en/" : "/") + "?w=e" : "" });
+  });
+  return r.slice(-FIN_PRUEBA_LIBROS);
+}
+
+/** El correo: { asunto, texto, html }. op: { nombre, correo, libros, hoy }; el idioma y el perfil son los del envío. */
+function ultimoDiaCorreo_(op) {
+  const c = TRIGGUI_STYLE_CONFIG, en = IDIOMA_ENVIO_ACTUAL === "en", kids = PERFIL_ENVIO_ACTUAL === "kids";
+  const n = op.libros.length, uno = n === 1, L149 = ligaPago_(STRIPE_LINK_PREMIUM_149, true), L129 = ligaPago_(STRIPE_LINK_BASICO_129, true), L1490 = ligaPago_(STRIPE_LINK_ANUAL_1490, true);
+  const termina = en ? (op.hoy ? "Your 28 free days end today." : "Your 28 free days are over.") : (op.hoy ? "Hoy terminan tus 28 días gratis." : "Terminaron tus 28 días gratis.");
+  const T = en ? {
+    asunto: !n ? (op.hoy ? "Today is your last free day of Triggui" : "Your 28 free days of Triggui are over") : kids ? "The stories that came home in these 28 days" : "The books that found you in these 28 days",
+    vista: termina + " Here's how to stay, if you like.",
+    llegaron: !n ? "" : kids ? (uno ? " In that time, this story came home:" : " In that time, these stories came home:") : (uno ? " In that time, this book found you:" : " In that time, these books found you:"),
+    tuyos: uno ? "It's still yours: tap it and open it whenever you like." : "They're still yours: tap one and open it whenever you like.",
+    sigue: kids ? (n ? "If you'd like them to keep coming:" : "If you'd like the stories to keep coming:") : (n ? "If you'd like them to keep finding you:" : "If you'd like the books to keep finding you:"),
+    boton: "Stay with Complete · $149 MXN a month",
+    completo: kids ? "Two stories a week, Monday and Thursday; Monday's also on WhatsApp. And your family's Spiral, where the ones your kids loved most stay."
+      : "Two books a week, Monday and Thursday; Monday's also on WhatsApp. And your Spiral, where the ones that lifted your mood stay.",
+    otros: [["There's also ", ""], ["Basic", L129], [kids ? ", one story every Monday for $129 MXN a month, and " : ", one book every Monday for $129 MXN a month, and ", ""], ["Annual", L1490], [", everything in Complete for $1,490 MXN a year, with two months free.", ""]],
+    siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "Triggui Kids is still free in the app." : "The app is still free: tell it how you feel and it gives you a book."),
+    gracias: "Thank you for these 28 days."
+  } : {
+    asunto: !n ? (op.hoy ? "Hoy es tu último día gratis en Triggui" : "Terminaron tus 28 días gratis de Triggui") : kids ? "Los cuentos que llegaron a tu casa en estos 28 días" : "Los libros que te encontraron en estos 28 días",
+    vista: termina + " Así sigues, si quieres.",
+    llegaron: !n ? "" : kids ? (uno ? " En este tiempo llegó a tu casa este cuento:" : " En este tiempo llegaron a tu casa estos cuentos:") : (uno ? " En este tiempo te encontró este libro:" : " En este tiempo te encontraron estos libros:"),
+    tuyos: uno ? "Sigue siendo tuyo: tócalo y ábrelo cuando quieras." : "Siguen siendo tuyos: tócalos y ábrelos cuando quieras.",
+    sigue: kids ? (n ? "Si quieres que sigan llegando:" : "Si quieres que los cuentos sigan llegando:") : (n ? "Si quieres que te sigan encontrando:" : "Si quieres que los libros te sigan encontrando:"),
+    boton: "Seguir con Completo · $149 al mes",
+    completo: kids ? "Dos cuentos a la semana, lunes y jueves; el del lunes, también por WhatsApp. Y la Espiral de tu familia, donde se quedan los que más les gustaron."
+      : "Dos libros a la semana, lunes y jueves; el del lunes, también por WhatsApp. Y tu Espiral, donde se quedan los que mejoraron tu ánimo.",
+    otros: [["También está ", ""], ["Básico", L129], [kids ? ", un cuento cada lunes por $129 al mes, y " : ", un libro cada lunes por $129 al mes, y ", ""], ["Anual", L1490], [", todo lo de Completo por $1,490 al año, con dos meses gratis.", ""]],
+    siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app." : "La app sigue siendo gratis: dile cómo te sientes y te da un libro."),
+    gracias: "Gracias por estos 28 días."
+  };
+  const hola = saludoDe_(op.nombre, "alta", en);
+  const apps = kids ? [[en ? "Open Triggui Kids" : "Abrir Triggui Kids", "https://app.triggui.com/kids/?utm_source=triggui&utm_medium=email&utm_campaign=ultimo_dia_kids"]] : [["iPhone", URL_APP_IOS], ["Android", URL_APP_ANDROID]];
+  const ajustes = [{ t: en ? "Leer en español" : "Read in English", u: generarUrlLang(op.correo, en ? "es" : "en") }, { t: en ? "Stop these emails" : "Dejar de recibir estos correos", u: generarUrlUnsub(op.correo, { en: en }) }];
+
+  const texto = [hola, "", termina + T.llegaron].concat(n ? [""].concat(op.libros.map(function (b) { return b.titulo + (b.autor ? (en ? ", by " : ", de ") + b.autor : "") + (b.u ? "\n" + b.u : ""); }), ["", T.tuyos]) : [],
+    ["", T.sigue, T.boton + ": " + L149, T.completo, "", T.otros.map(function (x) { return x[0]; }).join(""), (en ? "Basic: " : "Básico: ") + L129, (en ? "Annual: " : "Anual: ") + L1490, "", T.siNo],
+    apps.map(function (a) { return a[0] + ": " + a[1]; }), ["", T.gracias, "", "Triggui", "", ajustes.map(function (a) { return a.t + ": " + a.u; }).join("\n")]).join("\n");
+
+  const tinta = "#1A1A1A", violeta = "#5B45D6";
+  const p = function (h, extra) { return `<p style="margin:0 0 16px 0;font-family:${c.serif};font-size:17px;line-height:1.55;color:${tinta};${extra || ""}">${h}</p>`; };
+  const liga = function (t, u) { return `<a href="${_esc(u)}" style="color:${violeta};text-decoration:underline;">${_esc(t)}</a>`; };
+  let repisas = "";
+  for (let i = 0; i < n; i += 4) {
+    let celdas = "";
+    for (let k = i; k < i + 4; k++) {
+      const b = op.libros[k];
+      const img = b && (b.portada ? `<img src="${_esc(b.portada)}" width="104" alt="${_esc(b.titulo)}" style="display:block;width:100%;max-width:104px;height:auto;margin:0 auto;border:0;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,0.16);font-family:${c.sans};font-size:12px;line-height:1.3;color:${tinta};">` : `<span style="font-family:${c.sans};font-size:12px;line-height:1.3;color:${tinta};">${_esc(b.titulo)}</span>`);
+      celdas += `<td width="25%" valign="bottom" align="center" style="width:25%;padding:0 6px;vertical-align:bottom;">${!b ? "&nbsp;" : b.u ? `<a href="${_esc(b.u)}" target="_blank" style="text-decoration:none;">${img}</a>` : img}</td>`;
+    }
+    repisas += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${i ? "18px" : "4px"} 0 0 0;"><tr>${celdas}</tr><tr><td colspan="4" height="5" style="height:5px;line-height:5px;font-size:0;border-bottom:2px solid #E4DCCB;">&nbsp;</td></tr></table>`;
+  }
+  const html = `<!doctype html><html lang="${en ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="x-apple-disable-message-reformatting" content="yes"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Triggui</title></head>
+<body style="margin:0;padding:0;background:#FFFFFF;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:#FFFFFF;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${_esc(T.vista)}${"\u200C\u00A0".repeat(60)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:28px 18px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;"><tr><td style="text-align:left;">
+      ${p(_esc(hola))}${p(_esc(termina + T.llegaron))}${repisas}${n ? p(_esc(T.tuyos), "margin-top:18px;") : ""}
+      ${p("<strong>" + _esc(T.sigue) + "</strong>", "margin-top:26px;")}
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px 0;"><tr><td bgcolor="${violeta}" style="border-radius:999px;background:${violeta};"><a href="${_esc(L149)}" target="_blank" style="display:inline-block;padding:14px 26px;font-family:${c.sans};font-size:15px;line-height:1.25;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">${_esc(T.boton)}</a></td></tr></table>
+      ${p(_esc(T.completo), "font-size:16px;color:#4A4A4A;")}
+      ${p(T.otros.map(function (x) { return x[1] ? liga(x[0], x[1]) : _esc(x[0]); }).join(""), "font-size:16px;color:#4A4A4A;")}
+      ${p(_esc(T.siNo) + " " + "<span style=\"white-space:nowrap;\">" + apps.map(function (a) { return liga(a[0], a[1]); }).join(" · ") + "</span>", "margin-top:26px;")}
+      ${p(_esc(T.gracias))}
+      <p style="margin:22px 0 0 0;font-family:${c.sans};font-size:14px;font-weight:700;letter-spacing:0.02em;color:${tinta};">Triggui</p>
+      <p style="margin:26px 0 0 0;padding:16px 0 0 0;border-top:1px solid #EBEBEB;font-family:${c.sans};font-size:12px;line-height:2;color:#5B6070;">${ajustesHTML_(ajustes)}</p>
+    </td></tr></table>
+  </td></tr></table>
+</body></html>`;
+  return { asunto: T.asunto, texto: texto, html: html };
+}
+
+/** Los que hoy tienen su último día (o lo tuvieron ayer o antier y no les salió). Lo llama enviarTrigguiLunes al empezar. */
+function enviarUltimosDias_(sheet) {
+  const r = { tocan: 0, enviados: 0, errores: 0, pendientes: 0 };
+  const data = sheet.getDataRange().getValues(), enc = data[0] || [];
+  let col = columnaPorEncabezado_(enc, FIN_PRUEBA_HEADER);
+  const tocan = [], vistos = {};
+  for (let i = 1; i < data.length; i++) {
+    const f = data[i];
+    if (isRowUnsubscribed(f) || isRowSubscribedMember(f) || isRowSubscribedExpired(f) || isRowBulkLegacy(f)) continue;
+    if (!extractFechaInicioTrial(f)) continue;
+    const dias = trialDiasRestantes(f);
+    if (dias > 1 || dias < -2 || (col && String(f[col - 1] || "").trim())) continue;
+    const correos = parseEmailsFromCell(f[2]);
+    if (!correos.length || vistos[normalizeEmail(correos[0])]) continue;
+    vistos[normalizeEmail(correos[0])] = true;
+    tocan.push({ i: i, correos: correos, hoy: dias === 1 });
+  }
+  r.tocan = tocan.length;
+  if (!tocan.length) return r;
+  let indice = {};
+  try { indice = indiceDeLibros_(cargarCatalogosSegundo_()); } catch (e) { Logger.log("⚠️ Último día: sin catálogos, va sin portadas: " + e.message); }
+  const sv = [IDIOMA_ENVIO_ACTUAL, PERFIL_ENVIO_ACTUAL, EMAIL_ENVIO_ACTUAL];
+  tocan.forEach(function (t) {
+    if (MailApp.getRemainingDailyQuota() < t.correos.length + 5) { r.pendientes++; return; }
+    const f = data[t.i];
+    try {
+      IDIOMA_ENVIO_ACTUAL = leerIdiomaFila(sheet, t.i + 1); PERFIL_ENVIO_ACTUAL = perfilDeFila_(f, enc); EMAIL_ENVIO_ACTUAL = t.correos[0];
+      const m = ultimoDiaCorreo_({ nombre: t.correos.length > 1 ? "" : sanitizarNombre(f[0]), correo: t.correos[0], hoy: t.hoy,
+        libros: librosRecibidos_(f, enc, indice, IDIOMA_ENVIO_ACTUAL === "en") });
+      GmailApp.sendEmail(t.correos.join(","), m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
+      r.enviados++;
+      if (!col) { col = Math.max(1, sheet.getLastColumn()) + 1; sheet.getRange(1, col).setValue(FIN_PRUEBA_HEADER); }
+      sheet.getRange(t.i + 1, col).setValue(diaLocal_(new Date()));
+    } catch (e) { r.errores++; Logger.log("⚠️ Último día de la prueba, fila " + (t.i + 1) + ": " + e.message); }
+  });
+  IDIOMA_ENVIO_ACTUAL = sv[0]; PERFIL_ENVIO_ACTUAL = sv[1]; EMAIL_ENVIO_ACTUAL = sv[2];
+  Logger.log("🕊️ Último día de la prueba: " + r.enviados + " de " + r.tocan + (r.errores ? "; con error: " + r.errores : "") + (r.pendientes ? "; sin cuota: " + r.pendientes : ""));
+  return r;
+}
+
 function enviarTrigguiLunes() {
   PERFIL_ENVIO_ACTUAL = "adultos";   // C477: el correo base de arriba (prep) es el de adultos
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
@@ -4349,6 +4036,9 @@ function enviarTrigguiLunes() {
     const candado = LockService.getScriptLock();
     if (typeof stripeEnEspera_ === "function" && candado.tryLock(10000)) { try { stripeEnEspera_(); } finally { candado.releaseLock(); } }
   } catch (e) { Logger.log("⚠️ Altas en espera de Stripe: " + e.message); }
+
+  // 🕊️ Quien hoy termina su prueba recibe su despedida (o su manera de seguir) antes de que su fila se marque vencida.
+  try { enviarUltimosDias_(sheet); } catch (e) { Logger.log("⚠️ Último día de la prueba: " + e.message); }
   PERFIL_ENVIO_ACTUAL = "adultos"; IDIOMA_ENVIO_ACTUAL = "es"; EMAIL_ENVIO_ACTUAL = "";   // el correo base no es de nadie
 
   // ════════════════════════════════════════════════════════════════════════
@@ -4603,52 +4293,10 @@ function sendToRow(row, batchInfo) {
   const kidsFila = (PERFIL_ENVIO_ACTUAL === "kids");
   const subjectFila = _base.subject;  // ya viene como "Edición #043 · Tu paz tiene precio"
 
-    // V18i: link de unsubscribe personalizado por fila
-    const primerEmailFila = row.emails[0] || "";
-    const unsubLinkFila = primerEmailFila ? generarUrlUnsub(primerEmailFila) : "https://triggui.com";
-
-    // V19.2.2: por fila — saludo aleatorio + trial banner top + WhatsApp arriba aleatorio (footer siempre fijo)
-    const cFila = TRIGGUI_STYLE_CONFIG;
-    const saludoHTMLFila = generarSaludoHTML(nombreFila, cFila.sans, cFila.background, cFila.cardWidth);
-    const saludoPlainFila = generarSaludoTexto(nombreFila) + (nombreFila ? "\n\n" : "\n");
-    const trialTopHTMLFila = generarTrialBannerTopHTML(data[i], cFila.sans, cFila.background, cFila.cardWidth);
-    const trialTopPlainFila = generarTrialBannerTopPlain(data[i]);
-
-    const mostrarWaArribaFila = Math.random() < 0.5;
-    const waTopHTMLFila = mostrarWaArribaFila ? generarWhatsAppPromoTopHTML(cFila.cardWidth, data[i], data[0]) : "";
-    const waTopPlainFila = mostrarWaArribaFila ? aInglesCascara(whatsappPromoTopPlain_(data[i], data[0])) : "";
-
-    // V23 — accent del libro para los banners (por fila)
-    const _accFila = (libroFila && libroFila.tarjeta && libroFila.tarjeta.style && libroFila.tarjeta.style.accent) || "";
-    // V22 — ESPIRAL PROMO por fila (asiento de honor)
-    // C839: «Tu Espiral» es de la app de adultos; el correo Kids no la promueve
-    // C843: la Espiral según quién es: miembro (adultos o Kids), promoción a adultos que aún no lo son, nada a Kids sin serlo
-    const _modoEspFila = espiralModoCorreo_(data[i], kidsFila);
-    const espiralTopHTMLFila = _modoEspFila ? generarEspiralPromoTopHTML(cFila.cardWidth, _accFila, _modoEspFila) : "";
-    // V20: KIDS PROMO banner por fila (si KIDS_PROMO_ENABLED); C477: no en el correo Kids
-    const kidsTopHTMLFila = (KIDS_PROMO_ENABLED && !kidsFila) ? generarKidsPromoTopHTML(cFila.cardWidth, _accFila) : "";
-    const kidsTopPlainFila = (KIDS_PROMO_ENABLED && !kidsFila) ? aInglesCascara(KIDS_PROMO_TOP_PLAIN) : "";
-
-    /* 🎧🎬 V24 — las cuatro puertas de la edición (edición · melodía · video · kids), en sus colores, con melodía/video repartidos por persona */
-    const mediosHTMLFila  = generarMediosTopHTML(libroFila, cFila.cardWidth, IDIOMA_ENVIO_ACTUAL, semillaMedios_(row.emails[0] || "", libroFila));
-    const mediosPlainFila = generarMediosTopPlain(libroFila, IDIOMA_ENVIO_ACTUAL, semillaMedios_(row.emails[0] || "", libroFila));
-    let htmlPersonalizado  = _base.finalHTML
-      .replace(/\{\{UNSUB_LINK\}\}/g, unsubLinkFila)
-      .replace(/\{\{MEDIOS_TOP\}\}/g, mediosHTMLFila)
-      .replace(/\{\{GREETING_BLOCK\}\}/g, saludoHTMLFila)
-      .replace(/\{\{TRIAL_BANNER_TOP\}\}/g, trialTopHTMLFila)
-      .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, espiralTopHTMLFila)
-      .replace(/\{\{KIDS_PROMO_BOTTOM\}\}/g, kidsTopHTMLFila)
-      .replace(/\{\{WHATSAPP_PROMO_TOP\}\}/g, waTopHTMLFila)
-      .replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(cFila.cardWidth, _accFila))
-      .replace(/\{\{PERFIL_BAR\}\}/g, generarPerfilBarHTML_(cFila.cardWidth, _accFila));
-    let plainPersonalizado = _base.finalPlain
-      .replace(/\{\{UNSUB_LINK\}\}/g, unsubLinkFila)
-      .replace(/\{\{MEDIOS_PLAIN\}\}/g, mediosPlainFila)
-      .replace(/\{\{GREETING_PLAIN\}\}/g, saludoPlainFila)
-      .replace(/\{\{TRIAL_BANNER_TOP_PLAIN\}\}/g, trialTopPlainFila)
-      .replace(/\{\{KIDS_PROMO_TOP_PLAIN\}\}/g, kidsTopPlainFila)
-      .replace(/\{\{WHATSAPP_PROMO_TOP_PLAIN\}\}/g, waTopPlainFila);
+    // ✉️ Lo de esta persona: su saludo, sus puertas, su caja y sus ajustes, con sus ligas firmadas (piezasDeFila_).
+    const piezas = piezasDeFila_({ fila: data[i], enc: data[0], correo: row.emails[0] || "", nombre: nombreFila, libro: libroFila });
+    let htmlPersonalizado = ponerPiezas_(_base.finalHTML, piezas.html);
+    let plainPersonalizado = ponerPiezas_(_base.finalPlain, piezas.plano);
 
     try {
       // V18h: headers anti-spam nivel dios
@@ -5064,7 +4712,7 @@ function correrSegundo_(hoy, ensayo) {
     if (!elegido || !elegido.libro) { if (cayeron) r.sinPagina++; else r.sinLibro++; continue; }
     if (ensayo) { r.plan.push({ fila: c.i + 1, perfil: elegido.perfil, libro: fichaLibro_(elegido.libro), grupo: elegido.grupo, segundo: c.segundo }); continue; }
     const envio = enviarTrigguiAUno(c.correos[0], c.i + 1, c.correos.length > 1 ? "" : String(fila[0] || ""),
-      { libro: elegido.libro, etiqueta: SEGUNDO_ETIQUETA, para: c.correos.join(","), sinNombre: c.correos.length > 1, soloHistoria: true, segundo: c.segundo });
+      { libro: elegido.libro, etiqueta: SEGUNDO_ETIQUETA, para: c.correos.join(","), sinNombre: c.correos.length > 1, soloHistoria: true, motivo: c.segundo ? "segundo" : "" });
     if (envio && envio.ok) {
       r.filas++;
       r.enviados += c.correos.length;
@@ -5290,7 +4938,7 @@ function guardarTarjetaEnDrive() {
     } catch (e) { Logger.log("⚠️ No se pudo embeber portada: " + e.message); }
   }
 
-  let html = renderTarjetaEditorial(libro, portadaRef);
+  let html = renderTarjetaEditorial(libro, portadaRef).replace(/\{\{[A-Z_]+\}\}/g, "");
 
   // Logo Triggui como data URI (preview Drive necesita data URI, no cid:)
   try {
@@ -5324,35 +4972,6 @@ function guardarTarjetaEnDrive() {
 }
 
 /* ═════════════════════ FUNCIONES AUXILIARES NIVEL DIOS ══════════════════ */
-
-function resetearContadorIntro() {
-  PropertiesService.getScriptProperties().setProperty("INTRO_COUNTER", "0");
-  Logger.log("🔄 Contador de intro reseteado a 0");
-}
-
-function verEstadoIntro() {
-  const props = PropertiesService.getScriptProperties();
-  const counter = parseInt(props.getProperty("INTRO_COUNTER") || "0");
-  const proximaIntro = INTRO_MESSAGES.frequency - (counter % INTRO_MESSAGES.frequency);
-  Logger.log("📊 ESTADO DEL SISTEMA DE INTROS");
-  Logger.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-  Logger.log(`Envíos totales: ${counter}`);
-  Logger.log(`Frecuencia: 1 de cada ${INTRO_MESSAGES.frequency} envíos`);
-  Logger.log(`Próxima intro en: ${proximaIntro} envío${proximaIntro !== 1 ? "s" : ""}`);
-  Logger.log(`Variaciones de intro: ${INTRO_MESSAGES.texts.length}`);
-  Logger.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-}
-
-function testEnviarConIntro() {
-  const props = PropertiesService.getScriptProperties();
-  const currentCounter = parseInt(props.getProperty("INTRO_COUNTER") || "0");
-  props.setProperty(
-    "INTRO_COUNTER",
-    ((Math.floor(currentCounter / INTRO_MESSAGES.frequency) + 1) * INTRO_MESSAGES.frequency - 1).toString()
-  );
-  Logger.log("🧪 Próximo envío mostrará intro");
-  enviarTrigguiLunes();
-}
 
 /**
  * V18 NUEVO: test rápido sin enviar emails. Genera HTML preview en Drive.
@@ -5531,100 +5150,6 @@ function previewMasivo() {
 }
 
 
-/* ════════════════════════════════════════════════════════════════════════
- * V20 — TEST KIDS BANNER (envia solo a tu email)
- * ════════════════════════════════════════════════════════════════════════
- *
- * Como usar:
- *   1. Push del codigo (clasp push)
- *   2. Abre el editor Apps Script
- *   3. Dropdown de funciones → testKidsBannerAMi
- *   4. Click Run (boton ▶)
- *   5. Autorizar permisos si los pide (primera vez)
- *   6. Revisa tu Gmail: badir@triggui.com
- *
- * Que hace:
- *   - Busca tu email en la sheet para obtener rowIdx valida
- *   - Si lo encuentra: usa esa fila (greeting, trial, etc. realistas)
- *   - Si no lo encuentra: usa fila 2 como template
- *   - Llama enviarTrigguiAUno() SOLO a tu email (no toca el resto de la base)
- *   - El email incluye el banner KIDS recien agregado
- *
- * ⚠ Sigue el flujo NORMAL del email: greeting + trial + kids + WA random + tarjeta
- * ⚠ NO modifica la sheet (no marca col J/K/L/M/N como enviado)
- * ⚠ NO incrementa contador del lunes
- * ════════════════════════════════════════════════════════════════════════ */
-function testKidsBannerAMi() {
-  const MY_EMAIL = "badir@triggui.com";
-
-  Logger.log("══════════════════════════════════════════════════════════════");
-  Logger.log("🧪 TEST KIDS BANNER → " + MY_EMAIL);
-  Logger.log("══════════════════════════════════════════════════════════════");
-
-  // Verificar que KIDS_PROMO_ENABLED esta activo
-  Logger.log("KIDS_PROMO_ENABLED: " + KIDS_PROMO_ENABLED);
-  Logger.log("KIDS_URL_TARGET:    " + KIDS_URL_TARGET);
-
-  if (!KIDS_PROMO_ENABLED) {
-    Logger.log("⚠ KIDS_PROMO_ENABLED es false — el banner NO aparecera");
-    Logger.log("  Activa KIDS_PROMO_ENABLED = true en linea ~100 del script");
-    return;
-  }
-
-  // Buscar mi email en la sheet
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    Logger.log("❌ No existe la hoja: " + SHEET_NAME);
-    return;
-  }
-  const data = sheet.getDataRange().getValues();
-
-  let rowIdx = -1;
-  let nombre = "Badir";
-
-  for (let i = 1; i < data.length; i++) {
-    const cellC = (data[i][2] || "").toString().toLowerCase();
-    if (cellC.includes(MY_EMAIL.toLowerCase())) {
-      rowIdx = i + 1; // 1-based para enviarTrigguiAUno
-      nombre = sanitizarNombre(data[i][0]) || nombre;
-      Logger.log("✓ Encontrado " + MY_EMAIL + " en fila " + rowIdx + " (nombre: " + nombre + ")");
-      break;
-    }
-  }
-
-  if (rowIdx === -1) {
-    Logger.log("⚠ Tu email no está en la sheet. Usando fila 2 como template.");
-    rowIdx = 2;
-  }
-
-  Logger.log("📨 Enviando email REAL a " + MY_EMAIL + " usando fila " + rowIdx);
-  Logger.log("   (el resto de la base NO recibe nada)");
-  Logger.log("");
-
-  try {
-    const r = enviarTrigguiAUno(MY_EMAIL, rowIdx, nombre);
-    if (r && r.ok === false) {
-      Logger.log("");
-      Logger.log("❌ NO se envió — razón real: " + (r.reason || "desconocida"));
-      return;
-    }
-    Logger.log("");
-    Logger.log("✅ Email de test enviado");
-    Logger.log("   Revisa tu inbox: " + MY_EMAIL);
-    Logger.log("");
-    Logger.log("CHECKLIST visual del email:");
-    Logger.log("   ✓ Banner 'ALGO NUEVO · Conoce Triggui Kids' arriba");
-    Logger.log("   ✓ Boton naranja [Conocer →] clickeable");
-    Logger.log("   ✓ Click abre app.triggui.com/kids");
-    Logger.log("   ✓ Tarjeta del libro intacta");
-    Logger.log("   ✓ Footer intacto");
-  } catch (e) {
-    Logger.log("❌ Error: " + e.message);
-    Logger.log(e.stack);
-  }
-}
-
-
 /* ══════════════════════════════════════════════════════════════════════════
  * 🔬 RUTA DE DIAGNÓSTICO — arma el correo SIN enviarlo y reporta su anatomía.
  * Protegida por la propiedad de script DIAG_TOKEN (jamás vive en el repo).
@@ -5635,62 +5160,6 @@ function testKidsBannerAMi() {
  * ══════════════════════════════════════════════════════════════════════════ */
 const DIAG_EMAIL = "badir@triggui.com";
 
-
-/* ════════════════════════════════════════════════════════════════════════
- * 🌐 D4 v3 — CÁSCARA DEL CORREO EN INGLÉS INTERNACIONAL
- * Capa ADITIVA: si el suscriptor no es "en", devuelve el texto intacto —
- * el camino en español no cambia ni una partícula.
- * Moneda explícita (MXN) para que nadie lea "$129" como dólares.
- * ════════════════════════════════════════════════════════════════════════ */
-/* 🌐 Ancla de moneda: el precio real es MXN; la referencia en USD ayuda a que
-   cualquier lector del mundo sepa de qué tamaño es. Ajusta aquí si el tipo de
-   cambio se mueve — es el ÚNICO lugar donde vive. */
-const USD_APROX_129 = "8";
-const USD_APROX_149 = "9";
-const DIC_CASCARA_EN = [
-  ["Recíbelo en tu WhatsApp por $149 al mes", "Get it on your WhatsApp for MXN $149/month (about USD $" + USD_APROX_149 + ")"],
-  ["Tu periodo gratis terminó, pero la barra mágica sigue gratis.", "Your free period has ended. The magic bar is still free."],
-  ["¿Aún no quieres suscribirte? La barra mágica está en la app, gratis.", "Not ready to subscribe? The magic bar is in the app, free."],
-  ["La barra mágica está en la app, gratis.", "The magic bar is in the app, free."],
-  ["Descárgala:", "Download it:"],
-  ["o recibe tu libro cada semana: ", "or receive your book every week: "],
-  ["suscríbete desde $129/mes", "subscribe from MXN $129/month (about USD $" + USD_APROX_129 + ")"],
-  ["Continúa por $149/mes", "Continue for MXN $149/month (about USD $" + USD_APROX_149 + ")"],
-  ["o una versión más ligera, uno a la semana: ", "or a lighter version, one a week: "],
-  ["o una versión más ligera: ", "or a lighter version: "],
-  ["desde $129/mes", "from MXN $129/month (about USD $" + USD_APROX_129 + ")"],
-  ["$149/mes", "MXN $149/month"],
-  ["$129/mes", "MXN $129/month"],
-  ["Recibe también Triggui en tu WhatsApp", "Get Triggui on WhatsApp too"],
-  ["RECIBE TAMBIÉN TRIGGUI EN TU WHATSAPP", "GET TRIGGUI ON WHATSAPP TOO"],
-  ["Una tarjeta como esta en el momento exacto que mejore un poco tu ánimo.", "A card like this one, at the exact moment it lifts your mood a little."],
-  ["ALGO NUEVO", "SOMETHING NEW"],
-  ["CONOCE TRIGGUI KIDS", "MEET TRIGGUI KIDS"],
-  [": un valor en 30 segundos para los niños.", ": one value in 30 seconds, for children."],
-  ["Un valor en 30 segundos para los niños.", "One value in 30 seconds, for children."],
-  [": los libros que mejoraron tu ánimo se quedan contigo.", ": the books that lifted your mood stay with you."],
-  ["Los libros que mejoraron tu ánimo se quedan contigo.", "The books that lifted your mood stay with you."],
-  ["Tu Espiral", "Your Spiral"],
-  ["TU ESPIRAL", "YOUR SPIRAL"],
-  ["Conocer &rarr;", "See it &rarr;"],
-  ["Conocer →", "See it →"],
-  ["o por WhatsApp al", "or on WhatsApp at"],
-  ["o WhatsApp", "or WhatsApp"],
-  ["Cancelar suscripción", "Unsubscribe"]
-];
-const DIC_CASCARA_EN_RX = [
-  [/Te quedan (\d+) días de tus dos libros a la semana\./g, "You have $1 days left of your two books a week."],
-  [/Quedan <strong([^>]*)>(\d+) días<\/strong> de tus dos libros a la semana\./g, "You have <strong$1>$2 days</strong> left of your two books a week."],
-  [/(\d+) días de tus dos libros a la semana/g, "$1 days left of your two books a week"],
-  [/\b1 days\b/g, "1 day"]
-];
-function aInglesCascara(txt) {
-  if (IDIOMA_ENVIO_ACTUAL !== "en" || !txt) return txt;
-  var out = String(txt);
-  for (var i = 0; i < DIC_CASCARA_EN.length; i++) out = out.split(DIC_CASCARA_EN[i][0]).join(DIC_CASCARA_EN[i][1]);
-  for (var j = 0; j < DIC_CASCARA_EN_RX.length; j++) out = out.replace(DIC_CASCARA_EN_RX[j][0], DIC_CASCARA_EN_RX[j][1]);
-  return out;
-}
 
 function rutaDiagnostico(params) {
   const json = function (o) {
@@ -5724,21 +5193,18 @@ function rutaDiagnostico(params) {
     PERFIL_ENVIO_ACTUAL = leerPerfilFila_(sh, fila);   // C477: el diagnóstico arma el correo del perfil de la fila
     out.perfilFila = PERFIL_ENVIO_ACTUAL;
 
-    var prep = prepararEmailParaEnvio(nombre, DIAG_EMAIL, fila);
+    var prep = prepararEmailParaEnvio();
     if (!prep || !prep.ok) { out.ok = false; out.error = (prep && prep.reason) || "prep falló"; return json(out); }
-    var accDiag = (prep.libro && prep.libro.tarjeta && prep.libro.tarjeta.style && prep.libro.tarjeta.style.accent) || "";
-    var h = (prep.finalHTML || "").replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(TRIGGUI_STYLE_CONFIG.cardWidth, accDiag))
-      .replace(/\{\{PERFIL_BAR\}\}/g, generarPerfilBarHTML_(TRIGGUI_STYLE_CONFIG.cardWidth, accDiag));
-    var low = h.toLowerCase();
+    var piezas = piezasDeFila_({ fila: data[fila - 1] || null, enc: data[0] || [], correo: DIAG_EMAIL, nombre: sanitizarNombre(nombre), libro: prep.libro });
+    var h = ponerPiezas_(prep.finalHTML, piezas.html), plano = ponerPiezas_(prep.finalPlain, piezas.plano), low = h.toLowerCase();
     out.htmlChars = h.length;
     out.subject = prep.subject;
     out.tieneDocumento = /<body[^>]*>/i.test(h);
     var mm = h.match(/<html[^>]*lang="([^"]+)"/i);
     out.htmlLang = mm ? mm[1] : null;
-    out.barraIdioma = (h.indexOf("Prefer English") >= 0 || h.indexOf("Prefieres espa") >= 0);
-    out.bannerKids = (h.indexOf("Kids") >= 0);
-    out.promoWhatsApp = (low.indexOf("whatsapp") >= 0 || h.indexOf("wa.me") >= 0);
-    out.footerCta = (h.indexOf("triggui.com") >= 0);
+    out.lugaresSinLlenar = (h + plano).match(/\{\{[A-Z_]+\}\}/g) || [];
+    out.caja = piezas.plano.CAJA.trim().split("\n")[0] || "";
+    out.aviso = piezas.plano.AVISO.trim().split("\n")[0] || "";
     out.botones = {
       // 🛒 B417: los botones pasan por /ir/; las tiendas viejas ya no deben aparecer (se esperan en false).
       ir: h.indexOf(URL_IR) >= 0,
@@ -5747,83 +5213,7 @@ function rutaDiagnostico(params) {
       amazon: low.indexOf("amazon") >= 0,
       tiendasViejas: low.indexOf("busca" + "libre") >= 0 || low.indexOf("pen" + "guin") >= 0
     };
-    out.placeholdersSinReemplazar = (h.indexOf("{{") >= 0);
-    /* 🔬 Detección EXACTA (nada de regex adivinando): se compara contra los
-       propios arreglos del script, sobre el texto plano (sin etiquetas). */
-    var plano = prep.finalPlain || "";
-    var enArr = function (arr) {
-      for (var q = 0; q < arr.length; q++) {
-        var t = String(arr[q]).replace(/\{NOMBRE\}/g, nombre);
-        if (t && plano.indexOf(t) >= 0) return true;
-      }
-      return false;
-    };
-    out.saludo = {
-      es: enArr(SALUDOS_CON_NOMBRE) || enArr(SALUDOS_SIN_NOMBRE),
-      en: enArr(SALUDOS_CON_NOMBRE_EN) || enArr(SALUDOS_SIN_NOMBRE_EN)
-    };
-    var planosIntro = function (arr) {
-      for (var q = 0; q < arr.length; q++) {
-        var t = String(arr[q].plain || "").trim();
-        if (t && plano.indexOf(t.slice(0, 40)) >= 0) return true;
-      }
-      return false;
-    };
-    out.intro = { es: planosIntro(INTRO_MESSAGES.texts), en: planosIntro(INTRO_MESSAGES_EN) };
-    out.trial = {
-      es: (h.indexOf("periodo gratis") >= 0 || h.indexOf("barra mágica") >= 0),
-      en: (h.indexOf("free period") >= 0 || h.indexOf("magic bar") >= 0)
-    };
-    /* 🕵️ Cazador de restos: en modo EN, ninguna de estas cadenas debe existir. */
-    if (IDIOMA_ENVIO_ACTUAL === "en") {
-      var marcasES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer &rarr;", "Conocer →",
-        "Cancelar suscripción", "Tu Espiral", "Recibe también", "valor en 30 segundos",
-        "o por WhatsApp al", "$129/mes", "$149/mes", "días de tus dos libros",
-        "Te comparto estas tarjetas", "chispas de lectura", "suscríbete", "ALGO NUEVO",
-        "libros que mejoraron tu ánimo"];
-      var restos = [];
-      for (var z = 0; z < marcasES.length; z++) if (h.indexOf(marcasES[z]) >= 0) restos.push(marcasES[z]);
-      out.restosEspanol = restos;
-      out.mezclaIdiomas = (out.saludo.es || out.trial.es || restos.length > 0);
-    }
     if (String(params.html || "") === "1") out.htmlMuestra = h.slice(0, 6000);
-    /* 🔬 SIMULACRO DEL ENVÍO SEMANAL: arma lo que ESTA fila recibiría el lunes,
-       replicando la personalización por fila, SIN enviar nada. */
-    if (String(params.masivo || "") === "1") {
-      var pm = prepararEmailParaEnvio();
-      if (pm && pm.ok) {
-        var c2 = TRIGGUI_STYLE_CONFIG;
-        var acc2 = (pm.libro && pm.libro.tarjeta && pm.libro.tarjeta.style && pm.libro.tarjeta.style.accent) || "";
-        var hm = String(pm.finalHTML || "")
-          .replace(/\{\{UNSUB_LINK\}\}/g, generarUrlUnsub(DIAG_EMAIL))
-          .replace(/\{\{GREETING_BLOCK\}\}/g, generarSaludoHTML(nombre, c2.sans, c2.background, c2.cardWidth))
-          .replace(/\{\{MEDIOS_TOP\}\}/g, generarMediosTopHTML(pm.libro, c2.cardWidth, IDIOMA_ENVIO_ACTUAL, semillaMedios_(DIAG_EMAIL, pm.libro)))
-          .replace(/\{\{TRIAL_BANNER_TOP\}\}/g, generarTrialBannerTopHTML(data[fila - 1], c2.sans, c2.background, c2.cardWidth))
-          .replace(/\{\{ESPIRAL_PROMO_TOP\}\}/g, espiralModoCorreo_(data[fila - 1], PERFIL_ENVIO_ACTUAL === "kids") ? generarEspiralPromoTopHTML(c2.cardWidth, acc2, espiralModoCorreo_(data[fila - 1], PERFIL_ENVIO_ACTUAL === "kids")) : "")
-          .replace(/\{\{KIDS_PROMO_BOTTOM\}\}/g, (KIDS_PROMO_ENABLED && PERFIL_ENVIO_ACTUAL !== "kids") ? generarKidsPromoTopHTML(c2.cardWidth, acc2) : "")
-          .replace(/\{\{WHATSAPP_PROMO_TOP\}\}/g, generarWhatsAppPromoTopHTML(c2.cardWidth))
-          .replace(/\{\{LANG_BAR\}\}/g, generarLangBarTopHTML(c2.cardWidth, acc2))
-          .replace(/\{\{PERFIL_BAR\}\}/g, generarPerfilBarHTML_(c2.cardWidth, acc2));
-        var pmPlain = String(pm.finalPlain || "");
-        var restos2 = [];
-        if (IDIOMA_ENVIO_ACTUAL === "en") {
-          var mES = ["Descárgala:", "periodo gratis", "barra mágica", "Conocer →", "Cancelar suscripción",
-                     "Tu Espiral", "Recibe también", "valor en 30 segundos", "$129/mes", "suscríbete", "libros que mejoraron tu ánimo"];
-          for (var w = 0; w < mES.length; w++) if (hm.indexOf(mES[w]) >= 0) restos2.push(mES[w]);
-        }
-        out.masivo = {
-          idioma: IDIOMA_ENVIO_ACTUAL,
-          chars: hm.length,
-          marcadoresVivos: (hm.match(/\{\{[A-Z_]+\}\}/g) || []),
-          marcadoresVivosPlain: (pmPlain.match(/\{\{[A-Z_]+\}\}/g) || []),
-          barraIdioma: (hm.indexOf("Prefer English") >= 0 || hm.indexOf("Prefieres espa") >= 0),
-          barraConMiEmail: (hm.indexOf(encodeURIComponent(DIAG_EMAIL)) >= 0),
-          restosEspanol: restos2
-        };
-      } else {
-        out.masivo = { ok: false, error: (pm && pm.reason) || "prep masivo falló" };
-      }
-    }
     if (String(params.send || "") === "1") {
       out.envio = enviarTrigguiAUno(DIAG_EMAIL, fila, nombre);
     }
@@ -5858,11 +5248,11 @@ function listaWhatsApp_(clave) {
   return { ok: true, filas: filas, resumen: { total: filas.length, sinTel: sinTel, unsub: unsub, expirados: exp }, generado: new Date().toISOString() };
 }
 
-/* ══════════════════════════════ 🎧🎬 MEDIOS DEL LUNES (V24.1) ══════════════════════════════
- * Cuatro puertas en los colores de la edición (libro.colores / libro.textColors = los bloques de la app),
- * debajo del saludo: edición · melodía · video · kids. Mismo tamaño (alto fijo por celda), título a dos líneas,
- * y una PÍLDORA con verbo dentro de cada ficha para que se lean como botones. Debajo, la promesa de lo que
- * sigue (la tarjeta de hoy) para que el lector siga bajando.
+/* ══════════════════════════════ 🎧🎬 LAS PUERTAS DEL CORREO (V25, 22 de diciembre de 2026) ══════════════════════════════
+ * Cuatro puertas en los colores de la edición (libro.colores / libro.textColors = los bloques de la app), debajo del saludo:
+ * tu libro · su melodía · su video · Kids (en Kids: el cuento · su melodía · su video · más cuentos). Mismo tamaño, título
+ * completo a dos líneas y una PÍLDORA con verbo dentro de cada una, para que se lean como botones. Si faltan la melodía o el
+ * video y quedan tres, la del libro ocupa el renglón entero. Debajo, qué sigue: la tarjeta, con su título.
  * Melodía y video se reparten por persona (semilla = email + número de edición). Solo lectura de `libro`.
  * Compatibilidad: tablas + estilos inline; bgcolor y height como atributos (Outlook); sin flex/grid. */
 function semillaMedios_(email, libro) {
@@ -5887,13 +5277,31 @@ function puertasMedios_(libro, idioma, semilla) {
     try { return (_contrast(pref, bg) >= 4.5) ? pref : _bestInkFor(bg, pref, 4.5); } catch (e) { return pref; } }
   var p = [];
   var tituloEd = en ? (libro.titulo_en || libro.titulo) : libro.titulo;
-  var edTxt = (libro.autor && (tituloEd + " — " + libro.autor).length <= 26) ? (tituloEd + " — " + libro.autor) : tituloEd;
-  p.push({ k: en ? "The edition" : "La edición", t: edTxt, cta: en ? "Open" : "Ver edición", u: base + (en ? "/en/" : "/") + "?w=e", bg: C(0, "#1A1A1A"), fg: T(0, "#FFFFFF") });
-  if (mus.length) p.push({ k: en ? "Its melody" : "Su melodía", t: mus[m].cancion, cta: en ? "Listen" : "Escuchar", u: base + "/pieza/?w=e&m=" + m, bg: C(1, "#2A2A2A"), fg: T(1, "#FFFFFF") });
-  if (vid.length) p.push({ k: en ? "Its video" : "Su video", t: vid[v].titulo || "", cta: en ? "Watch" : "Ver video", u: base + "/video/?w=e&v=" + v, bg: C(2, "#3A3A3A"), fg: T(2, "#FFFFFF") });
-  if (kids) p.push({ k: en ? "More Kids" : "Más Kids", t: en ? "More Kids books" : "Más libros Kids", cta: en ? "Explore" : "Explorar", u: "https://app.triggui.com/kids/?utm_source=email&utm_medium=kids&utm_campaign=" + encodeURIComponent(libro._slug), bg: C(3, "#0B6065"), fg: T(3, "#FFFFFF") });
-  else p.push({ k: "Kids", t: en ? "A value in 30 seconds" : "Un valor en 30 segundos", cta: en ? "Enter" : "Entrar", u: "https://app.triggui.com/kids/?utm_source=email&utm_medium=lunes&utm_campaign=" + encodeURIComponent(libro._slug), bg: C(3, "#0B6065"), fg: T(3, "#FFFFFF") });
+  var edTxt = (libro.autor && (tituloEd + ", " + libro.autor).length <= 36) ? (tituloEd + ", " + libro.autor) : tituloEd;
+  // Los títulos de la melodía y del video vienen de su tienda y de su página: sin paréntesis, rayas largas ni barras.
+  var limpio = function (t) { return String(t || "").replace(/(\S)\s*\([^)]*\)/g, "$1").replace(/\s*[|\u2013\u2014]\s*/g, ": ").replace(/\s+/g, " ").trim(); };
+  p.push({ k: kids ? (en ? "The story" : "El cuento") : (en ? "Your book" : "Tu libro"), t: edTxt, cta: en ? "Open" : "Abrir", u: base + (en ? "/en/" : "/") + "?w=e", bg: C(0, "#1A1A1A"), fg: T(0, "#FFFFFF") });
+  if (mus.length) p.push({ k: en ? "Its melody" : "Su melodía", t: limpio(mus[m].cancion), cta: en ? "Listen" : "Escuchar", u: base + "/pieza/?w=e&m=" + m, bg: C(1, "#2A2A2A"), fg: T(1, "#FFFFFF") });
+  if (vid.length) p.push({ k: en ? "Its video" : "Su video", t: limpio(vid[v].titulo), cta: en ? "Watch" : "Ver", u: base + "/video/?w=e&v=" + v, bg: C(2, "#3A3A3A"), fg: T(2, "#FFFFFF") });
+  if (kids) p.push({ k: "Kids", t: en ? "More stories to read together" : "Más cuentos para leer juntos", cta: en ? "Explore" : "Explorar", u: "https://app.triggui.com/kids/?utm_source=email&utm_medium=kids&utm_campaign=" + encodeURIComponent(libro._slug), bg: C(3, "#0B6065"), fg: T(3, "#FFFFFF") });
+  else p.push({ k: "Kids", t: en ? "A story to read together" : "Un cuento para leer juntos", cta: en ? "Open" : "Abrir", u: "https://app.triggui.com/kids/?utm_source=email&utm_medium=lunes&utm_campaign=" + encodeURIComponent(libro._slug), bg: C(3, "#0B6065"), fg: T(3, "#FFFFFF") });
   return p.slice(0, 4);
+}
+/** Un título que cabe en dos renglones de «ancho» letras, cortado en palabra completa. */
+function enDosRenglones_(t, ancho) {
+  var palabras = String(t || "").split(" "), renglon = "", renglones = 1, r = [];
+  for (var i = 0; i < palabras.length; i++) {
+    var junto = renglon ? renglon + " " + palabras[i] : palabras[i];
+    if (junto.length <= ancho || !renglon) { renglon = junto; r.push(palabras[i]); continue; }
+    if (renglones === 2) return r.join(" ").replace(/[\s,;:\-]+$/, "").replace(/(\s+(de|del|al|la|el|los|las|un|una|y|e|o|u|en|a|con|por|para|sobre|que|su|of|the|and|or|in|on|to|for|from|with|about|an))+$/i, "") + "…";
+    renglones = 2; renglon = palabras[i]; r.push(palabras[i]);
+  }
+  return r.join(" ");
+}
+/** El título de la tarjeta de hoy, en el idioma del correo ("" si no hay). */
+function tituloDeTarjeta_(libro, en) {
+  var tj = (en && libro.tarjeta_en && libro.tarjeta_en.titulo) ? libro.tarjeta_en : (libro.tarjeta || {});
+  return String(tj.titulo || "").replace(/\s+/g, " ").trim();
 }
 function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
   var p = puertasMedios_(libro, idioma, semilla);
@@ -5902,35 +5310,32 @@ function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
   var esc = function (x) { return String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
   var corta = function (t, max) { t = String(t || ""); if (t.length <= max) return t; var c = t.slice(0, max); var i = c.lastIndexOf(" "); return (i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:\-–—]+$/, "") + "…"; };
   var SANS = "Inter,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
-  var ALTO = 104;   /* alto fijo de cada ficha: etiqueta + dos líneas + píldora (calibrado para la letra agrandada de Outlook móvil) */
-  var celda = function (q) {
-    if (!q) return '<td width="50%" style="padding:3px;"></td>';
-    return '<td width="50%" valign="top" style="padding:3px;">' +
+  var ALTO = 84;   /* alto de cada puerta sin su relleno: etiqueta + dos líneas + píldora; con la letra agrandada, crece sola */
+  var celda = function (q, entera) {
+    return '<td ' + (entera ? 'colspan="2"' : 'width="50%"') + ' valign="top" style="padding:3px;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td bgcolor="' + esc(q.bg) + '" height="' + ALTO + '" valign="top" style="background:' + esc(q.bg) + ';height:' + ALTO + 'px;border-radius:10px;padding:11px 12px 10px 12px;">' +
       '<a href="' + esc(q.u) + '" target="_blank" aria-label="' + esc(q.k + ": " + q.t) + '" style="display:block;text-decoration:none;color:' + esc(q.fg) + ';">' +
-      '<div style="font-family:' + SANS + ';font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;opacity:0.82;line-height:1.2;white-space:nowrap;overflow:hidden;mso-line-height-rule:exactly;">' + esc(q.k) + '</div>' +
-      '<div style="font-family:' + SANS + ';font-size:13px;font-weight:600;line-height:16px;height:32px;overflow:hidden;margin-top:4px;mso-line-height-rule:exactly;">' + esc(corta(q.t, 26)) + '</div>' +
-      '<div style="margin-top:8px;white-space:nowrap;"><span style="display:inline-block;font-family:' + SANS + ';font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;color:' + esc(q.fg) + ';border:1.5px solid ' + esc(q.fg) + ';border-radius:999px;padding:5px 9px;line-height:1;mso-line-height-rule:exactly;">' + esc(q.cta) + '</span></div>' +
+      '<div style="font-family:' + SANS + ';font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.85;line-height:1.2;white-space:nowrap;overflow:hidden;mso-line-height-rule:exactly;">' + esc(q.k) + '</div>' +
+      '<div style="font-family:' + SANS + ';font-size:13px;font-weight:600;line-height:16px;height:32px;overflow:hidden;margin-top:4px;mso-line-height-rule:exactly;">' + esc(entera ? corta(q.t, 46) : enDosRenglones_(q.t, 21)) + '</div>' +
+      '<div style="margin-top:8px;white-space:nowrap;"><span style="display:inline-block;font-family:' + SANS + ';font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;color:' + esc(q.fg) + ';border:1.5px solid ' + esc(q.fg) + ';border-radius:999px;padding:5px 9px;line-height:1;mso-line-height-rule:exactly;">' + esc(q.cta) + '</span></div>' +
       '</a></td></tr></table></td>';
   };
-  var filas = "";
-  for (var i = 0; i < p.length; i += 2) filas += "<tr>" + celda(p[i]) + celda(p[i + 1]) + "</tr>";
-  /* 🪜 la promesa: lo que sigue más abajo, con el título real de la tarjeta de hoy */
-  var tj = (en && libro.tarjeta_en && libro.tarjeta_en.titulo) ? libro.tarjeta_en : (libro.tarjeta || {});
-  var tit = String(tj.titulo || libro.titulo || "").replace(/\s+/g, " ").trim();
-  var promesa = tit ? (en ? ("&darr;&nbsp; Keep scrolling &mdash; today&rsquo;s card: &ldquo;" + esc(corta(tit, 70)) + "&rdquo;")
-                          : ("&darr;&nbsp; Sigue bajando &mdash; la tarjeta de hoy: &laquo;" + esc(corta(tit, 70)) + "&raquo;")) : "";
+  var filas = "", i = 0;
+  if (p.length % 2) { filas = "<tr>" + celda(p[0], true) + "</tr>"; i = 1; }   // tres puertas: la del libro, a lo ancho
+  for (; i < p.length; i += 2) filas += "<tr>" + celda(p[i]) + celda(p[i + 1]) + "</tr>";
+  /* 🪜 qué sigue más abajo, con el título real de la tarjeta de hoy */
+  var tit = tituloDeTarjeta_(libro, en);
+  var promesa = tit ? (en ? "And below, its card: &ldquo;" + esc(corta(tit, 70)) + "&rdquo;" : "Y más abajo, su tarjeta: &laquo;" + esc(corta(tit, 70)) + "&raquo;") : "";
   var filaPromesa = promesa ? '<tr><td colspan="2" align="center" style="padding:12px 8px 2px 8px;">' +
-      '<div style="font-family:\'Noto Serif Display\',Georgia,\'Times New Roman\',serif;font-style:italic;font-size:13px;line-height:1.45;color:#4A4A4A;mso-line-height-rule:exactly;">' + promesa + '</div></td></tr>' : "";
+      '<div style="font-family:\'Noto Serif Display\',Georgia,\'Times New Roman\',serif;font-style:italic;font-size:14px;line-height:1.45;color:#4A4A4A;mso-line-height-rule:exactly;">' + promesa + '</div></td></tr>' : "";
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:2px 8px 8px 8px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:' + (cardWidth || 560) + 'px;">' + filas + filaPromesa + '</table></td></tr></table>';
 }
 function generarMediosTopPlain(libro, idioma, semilla) {
   var p = puertasMedios_(libro, idioma, semilla);
   if (!p) return "";
-  var en = (idioma === "en");
-  var tj = (en && libro.tarjeta_en && libro.tarjeta_en.titulo) ? libro.tarjeta_en : (libro.tarjeta || {});
-  var cola = tj.titulo ? "\n" + (en ? "Below, today's card: " : "Más abajo, la tarjeta de hoy: ") + String(tj.titulo).trim() : "";
-  return "\n" + p.map(function (q) { return q.k + " — " + q.t + " · " + q.cta + ": " + q.u; }).join("\n") + cola + "\n\n";
+  var en = (idioma === "en"), tit = tituloDeTarjeta_(libro, en);
+  return "\n" + p.map(function (q) { return q.k + ": " + q.t + ". " + q.cta + ": " + q.u; }).join("\n") +
+    (tit ? "\n\n" + (en ? "And below, its card: \u201C" + tit + "\u201D" : "Y más abajo, su tarjeta: «" + tit + "»") : "") + "\n\n";
 }

@@ -125,14 +125,14 @@ function nuevoMundo(op) {
   if (!op.prepReal) {
     ctx.__anotar = (opciones, perfil) => preparados.push({ libro: opciones && opciones.libro, perfil, opciones });
     vm.runInContext([
-      'prepararEmailParaEnvio = function (nombre, correo, fila, opciones) {',
+      'prepararEmailParaEnvio = function (opciones) {',
       '  __anotar(opciones, PERFIL_ENVIO_ACTUAL);',
       '  var l = (opciones && opciones.libro) || { titulo: "Lunes", autor: "x", tarjeta: { parrafoBot: "", style: {} } };',
-      '  return { ok: true, libro: l, subject: "Asunto", finalHTML: "<html><body>{{GREETING_BLOCK}}<p>" + l.titulo + "</p>{{UNSUB_LINK}}</body></html>", finalPlain: l.titulo, inlineImages: {} };',
+      '  return { ok: true, libro: l, subject: "Asunto", finalHTML: "<html><body>{{SALUDO}}<p>" + l.titulo + "</p>{{AJUSTES}}</body></html>", finalPlain: l.titulo, inlineImages: {} };',
       '};',
     ].join('\n'), ctx);
   } else {
-    vm.runInContext('renderTarjetaEditorial = function (l) { return "<html><body><p>" + l.titulo + "</p></body></html>"; }; generarMediosTopHTML = function () { return ""; }; generarMediosTopPlain = function () { return ""; };', ctx);
+    vm.runInContext('renderTarjetaEditorial = function (l) { return "<html><body>{{SALUDO}}<p>" + l.titulo + "</p>{{AJUSTES}}</body></html>"; }; generarMediosTopHTML = function () { return ""; }; generarMediosTopPlain = function () { return ""; };', ctx);
   }
   vm.runInContext('Math.random = function () { return 0.9; };', ctx);
   return { ctx, datos, enviados, avisos, bitacora, pedidas, preparados, activadores };
@@ -176,7 +176,7 @@ prueba('después de mandar: su tope (P) y su historia (LIBROS) se anotan; J a N,
   assert.strictEqual(f[19], 'e90,t:edicion-90', 'su alta es del 1 de octubre: el archivo anterior a la edición de entonces (la 100) es la 90 (con página); se anotan sus dos fichas');
   assert.deepStrictEqual([f[9], f[13]], [CUR.titulo, '#112']);
   assert.strictEqual(m.preparados[0].opciones.etiqueta, '(segundo de la semana)');
-  assert.ok(m.preparados[0].opciones.segundo && m.preparados[0].opciones.soloHistoria);
+  assert.ok(m.preparados[0].opciones.motivo === 'segundo' && m.preparados[0].opciones.soloHistoria);
   // Correrlo otra vez el mismo día (o el viernes) no repite a nadie: su último envío ya no es el del lunes.
   m.ctx.enviarTrigguiSegundo();
   assert.strictEqual(m.enviados.length, 1);
@@ -272,9 +272,9 @@ prueba('el correo real: «Tu segundo libro de la semana», a todos los correos d
   const mia = m.enviados.find(e => e.para === 'mia@ejemplo.com');
   const par = m.enviados.find(e => e.para === 'a@ejemplo.com,b@ejemplo.com');
   assert.ok(mia && par, JSON.stringify(m.enviados.map(e => e.para)));
-  assert.ok(/Tu segundo libro de la semana/.test(mia.html) && /Tu segundo libro de la semana/.test(mia.texto));
+  assert.ok(/Este es tu segundo libro de la semana\./.test(mia.html) && /Este es tu segundo libro de la semana\./.test(mia.texto));
   assert.ok(/Mia/.test(mia.texto), 'una sola persona: con su nombre');
-  assert.ok(/Your second book of the week/.test(par.html));
+  assert.ok(/Here&#39;s your second book of the week\.|Here's your second book of the week\./.test(par.html));
   assert.ok(!/Pareja/.test(par.texto) && !/Pareja/.test(par.html), 'varios correos: sin el nombre de la fila');
   assert.ok(/email=a%40ejemplo\.com/.test(par.html), 'las ligas son del primer correo, como el lunes');
   assert.ok(!/\{\{[A-Z_]+\}\}/.test(mia.html + par.html));
@@ -345,7 +345,7 @@ prueba('O2: quien ya tenía la edición de esta semana (el lunes lo saltó) reci
     fila('Ana', 'ana@ejemplo.com', { estado: MIEMBRO, alta: '2026-10-01', envios: ['2026-11-09T13:00:00Z', '2026-11-12T15:00:00Z'], libros: 'edicion-actual,t:edicion-actual' })] });
   const r = m.ctx.enviarTrigguiSegundo();
   assert.deepStrictEqual([r.candidatos, r.filas, r.esperanLunes], [1, 1, 0]);
-  assert.ok(!/segundo libro de la semana/.test(m.enviados[0].html), 'es su único correo de la semana');
+  assert.ok(!/segundo libro de la semana/.test(m.enviados[0].html) && /Este es tu libro de esta semana\./.test(m.enviados[0].html), 'es su único correo de la semana');
   assert.strictEqual(m.avisos.length, 0);
   // Y el lunes siguiente no se le bloquea: el jueves queda a 4 días del lunes, y el envío anterior a más de 7.
   const tope = m.datos[1][15].split(',');

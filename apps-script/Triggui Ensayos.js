@@ -7,6 +7,8 @@
  *   ensayoPagoKids()     paga el Completo desde la página de Kids      ensayoPagoAdultos()     desde la de adultos
  *   ensayoPruebaKids()   se apunta en Kids con la casilla marcada      ensayoPruebaAdultos()   en la portada
  *   ensayoLimpiar()      quita de las hojas todo lo que dejaron los ensayos
+ *   ensayoCorreos()      el correo de esta semana como lo ve cada quien (cuatro muestras, con una fila inventada)
+ *   ensayoUltimoDia()    el correo del último día de la prueba (adultos y Kids, en español y en inglés)
  *
  * Mandan mensajes de verdad (a Badir): piden su go. Usan del cartero doPost, DIAG_EMAIL, SHEET_NAME y perfilDeFila_; de
  * Stripe, stripePuente_; y de WhatsApp, waProp_, waTel_, waClaveTel_ y waEstado.
@@ -52,6 +54,50 @@ function ensayoVer_(correo, respuesta) {
     whatsapp: wa ? { edicion: String(wa[1]), que: String(wa[5]), idioma: String(wa[4]), resultado: String(wa[7]), libro: String(wa[8]) } : null,
     cuotaDeCorreo: MailApp.getRemainingDailyQuota() };
   Logger.log(JSON.stringify(r, null, 1));
+  return r;
+}
+
+/** El correo de esta semana como lo ven cuatro personas distintas. Filas inventadas: no toca la hoja ni la semana de nadie. */
+function ensayoCorreos() {
+  const dia = function (n) { return Utilities.formatDate(new Date(Date.now() - n * 86400000), Session.getScriptTimeZone(), "yyyy-MM-dd"); };
+  return ensayoMuestras_([["prueba, le quedan 20 días", "SUBSCRIBED_TRIAL " + dia(8), "adultos", "es"], ["prueba, le quedan 5 días", "SUBSCRIBED_TRIAL " + dia(23), "adultos", "es"],
+    ["miembro de Completo", "SUBSCRIBED_MEMBER " + dia(30), "adultos", "es"], ["Kids, miembro", "SUBSCRIBED_MEMBER " + dia(30), "kids", "es"]].map(function (q) {
+      return { que: q[0], perfil: q[2], idioma: q[3], arma: function () {
+        const base = prepararEmailParaEnvio(), fila = [];
+        if (!base.ok) throw new Error(base.reason);
+        for (let i = 0; i < SENDS_WEEK_COL; i++) fila.push("");
+        fila[0] = "Badir"; fila[2] = DIAG_EMAIL; fila[UNSUBSCRIBE_COL - 1] = q[1];
+        const p = piezasDeFila_({ fila: fila, enc: [], correo: DIAG_EMAIL, nombre: "Badir", libro: base.libro });
+        return { asunto: base.subject, texto: ponerPiezas_(base.finalPlain, p.plano), html: ponerPiezas_(base.finalHTML, p.html), imagenes: base.inlineImages };
+      } };
+    }));
+}
+
+/** El correo del último día, con los libros más recientes de cada catálogo. */
+function ensayoUltimoDia() {
+  const cats = cargarCatalogosSegundo_(), indice = indiceDeLibros_(cats);
+  return ensayoMuestras_([["adultos", "es"], ["kids", "es"], ["adultos", "en"], ["kids", "en"]].map(function (q) {
+    return { que: "último día, " + q[0] + ", " + (q[1] === "en" ? "inglés" : "español"), perfil: q[0], idioma: q[1], arma: function () {
+      const fichas = (q[0] === "kids" ? cats.kids : cats.manual).filter(function (b) { return b && b._slug; }).slice(0, FIN_PRUEBA_LIBROS).map(fichaLibro_).reverse();
+      return ultimoDiaCorreo_({ nombre: "Badir", correo: DIAG_EMAIL, hoy: true, libros: librosRecibidos_([fichas.join(",")], [LIBROS_HEADER], indice, q[1] === "en") });
+    } };
+  }));
+}
+
+function ensayoMuestras_(muestras) {
+  const sv = [IDIOMA_ENVIO_ACTUAL, PERFIL_ENVIO_ACTUAL, EMAIL_ENVIO_ACTUAL], r = [];
+  muestras.forEach(function (m) {
+    try {
+      if (MailApp.getRemainingDailyQuota() < 25) throw new Error("poca cuota de correo hoy");
+      IDIOMA_ENVIO_ACTUAL = m.idioma; PERFIL_ENVIO_ACTUAL = m.perfil; EMAIL_ENVIO_ACTUAL = DIAG_EMAIL;
+      const c = m.arma(), op = { htmlBody: c.html.replace(/\{\{[A-Z_]+\}\}/g, ""), name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO };
+      if (c.imagenes) op.inlineImages = c.imagenes;
+      GmailApp.sendEmail(DIAG_EMAIL, "[Muestra: " + m.que + "] " + c.asunto, c.texto.replace(/\{\{[A-Z_]+\}\}/g, ""), op);
+      r.push(m.que + ": mandada");
+    } catch (e) { r.push(m.que + ": no salió (" + e.message + ")"); }
+  });
+  IDIOMA_ENVIO_ACTUAL = sv[0]; PERFIL_ENVIO_ACTUAL = sv[1]; EMAIL_ENVIO_ACTUAL = sv[2];
+  Logger.log(r.join("\n"));
   return r;
 }
 

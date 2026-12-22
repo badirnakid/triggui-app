@@ -164,7 +164,7 @@ function stripeAlta_(d, previos) {
     if (lang === "en") sheet.getRange(nueva, colIdioma(sheet)).setValue("en");
     if (kids) sheet.getRange(nueva, colPerfil_(sheet, true)).setValue("kids");
     const mismoTel = stripeFilaPorTel_(data, d.tel);
-    const envio = enviarTrigguiAUno(d.email, nueva, partes[0] || "");
+    const envio = enviarTrigguiAUno(d.email, nueva, partes[0] || "", { motivo: "pago" });
     const salio = !!(envio && envio.ok);
     if (salio) recordSend(sheet, nueva);
     const motivo = (envio && envio.reason) || "sin motivo";
@@ -273,6 +273,11 @@ function stripeBaja_(d) {
     "Triggui: la suscripción " + d.suscripcion + " de la fila " + fila + " " + que.replace(" en Stripe", "") + ", pero su suscripción vigente es otra (" +
     subPrevia + "). No le cambié nada.");
   const previo = String(data[fila - 1][UNSUBSCRIBE_COL - 1] || "").trim();
+  if (/^UNSUBSCRIBED\b.*\(era SUBSCRIBED_MEMBER/i.test(previo)) {   // ya había detenido los correos; ahora también su plan
+    sheet.getRange(fila, UNSUBSCRIBE_COL).setValue("UNSUBSCRIBED " + stripeHoy_() + " (" + que + ")");
+    return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; ya no es miembro (" + d.motivo + "); no recibía los correos" },
+      "Triggui: " + (String(data[fila - 1][2] || "").trim() || d.cliente) + " ya no es miembro: " + que + " (fila " + fila + "). Ya había dejado de recibir los correos.");
+  }
   if (!stripeEsMiembro_(previo)) return { ok: true, detalle: "fila " + fila + "; no era miembro" };
   sheet.getRange(fila, UNSUBSCRIBE_COL).setValue("SUBSCRIBED_EXPIRED " + stripeHoy_() + " (" + que + "; era " + previo.slice(0, 60) + ")");
   const correo = String(data[fila - 1][2] || "").trim();
