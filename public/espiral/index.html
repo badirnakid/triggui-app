@@ -43,7 +43,8 @@
 .pide-msg{min-height:16px;font-size:12.5px;color:rgba(255,255,255,.78);margin:10px 0 2px;line-height:1.5}
 .puerta-card input.pide-trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;padding:0;border:0}
 .puerta-pie a.pide-miembro{display:inline-block;margin-top:12px}
-.puerta-pie a#ayudaClave:not([hidden]){display:inline-block;margin-top:6px}
+.puerta-pie #ayudaClave:not([hidden]){display:inline-block;margin-top:6px}
+.puerta-pie a.pide-privacidad{display:block;width:max-content;margin:12px auto 0}
 .puerta-marca{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;opacity:.85;pointer-events:none;transition:opacity .3s ease}
 #puerta:focus-within .puerta-marca{opacity:0}
 .puerta-cierra{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#232838);background:transparent;color:var(--dim,#b8b2a6);font:15px/1 'Manrope',sans-serif;cursor:pointer;z-index:51}
@@ -90,8 +91,14 @@ body.hoja-abierta .puente-pie{display:none}
     <div id="pideMsg" class="pide-msg" role="status" aria-live="polite"></div>
     <a id="ayudaClave" href="https://triggui.com/#form" target="_blank" rel="noopener" hidden>&iquest;No te llega? Escr&iacute;benos &rarr;</a>
   </div>
-  <a id="hazteMiembro" class="pide-miembro" href="https://triggui.com/#espiral" target="_blank" rel="noopener">&iquest;A&uacute;n no eres miembro? Conoce la Espiral &rarr;</a></div>
+  <a id="hazteMiembro" class="pide-miembro" href="https://triggui.com/#espiral" target="_blank" rel="noopener">&iquest;A&uacute;n no eres miembro? Conoce la Espiral &rarr;</a>
+  <a id="privacidadPuerta" class="pide-privacidad" href="https://triggui.com/privacy" target="_blank" rel="noopener">Privacidad</a></div>
 </div><img class="puerta-marca" src="./logo-triggui.png" alt="Triggui"></div>
+<script>
+/* 🏬 Dentro de la app de las tiendas nada lleva a los planes ni al formulario del sitio: App Store (3.1.1(a)) y Google Play (Pagos, 4) no permiten
+   llevar a otro pago desde la app. «Privacidad» va siempre: las dos tiendas la piden también adentro. window.ReactNativeWebView solo existe en la app. */
+if(window.ReactNativeWebView){ var sinPlanes=document.getElementById('hazteMiembro'); if(sinPlanes) sinPlanes.parentNode.removeChild(sinPlanes); }
+</script>
 <script>
 /* ── PUERTA DE MIEMBRO (v15.4) · misma llave y mismo backend que /mi/ ── */
 var EXEC='https://script.google.com/macros/s/AKfycbwWcUceg333PMcmSsLbEUAsx3os8AJ3Wdmjruv7zshHTqNmoxTastOsDU1h7V8qPk0nIQ/exec';
@@ -576,7 +583,9 @@ body.hoja-abierta #vinBarra{display:none !important}
   a.textContent=T('\u00bfEres miembro y no tienes tu clave?','Member without your key?');
   inp.setAttribute('placeholder',T('tu correo de miembro','your member email'));
   btn.textContent=T('M\u00e1ndamela','Send it to me');
-  if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192');
+  if(ayuda&&window.ReactNativeWebView){ var dicho=document.createElement('span'); dicho.id='ayudaClave'; dicho.hidden=true; dicho.textContent=T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'); ayuda.parentNode.replaceChild(dicho,ayuda); ayuda=dicho; }
+  else if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192');
+  var aviso=document.getElementById('privacidadPuerta'); if(aviso){ aviso.textContent=T('Privacidad','Privacy'); aviso.href=T('https://triggui.com/privacy','https://triggui.com/en/privacy'); }
   if(hm){ hm.textContent=deKids?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce la Espiral \u2192','Not a member yet? See the Spiral \u2192');
     hm.href=deKids?'https://triggui.com/kids/':'https://triggui.com/#espiral'; }
   if(deKids){ var h1=document.querySelector('#puerta h1'),sb=document.querySelector('#puerta .sub');
