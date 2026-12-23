@@ -6112,6 +6112,8 @@ BarraMagica.segmentQuestion = function(phrase) {
   }
 };
 
+BarraMagica.DE_MANANA = /amanec|this morning|wake up/i;   // las preguntas que solo van de mañana
+
 // Selecciona una variante aleatoria del idioma activo y la segmenta.
 // Devuelve [w1, w2, w3] o null si algo falla (cae al fallback i18n).
 BarraMagica.pickQuestion = function() {
@@ -6121,7 +6123,9 @@ BarraMagica.pickQuestion = function() {
     if (!Array.isArray(bank) || bank.length === 0) return null;
     // 🌒 v4.4: UNA sola pregunta por apertura de la barra (no cambia al llegar el catalogo); rotarPregunta() la renueva.
     if (BarraMagica._preguntaActual && BarraMagica._preguntaLang === lang) return BarraMagica._preguntaActual;
-    const phrase = bank[Math.floor(Math.random() * bank.length)];
+    // «¿Cómo amaneciste?» solo se pregunta de mañana (de 4 a 12, con la hora del teléfono): de noche desentona.
+    const hora = new Date().getHours(), deDia = (hora >= 4 && hora < 12) ? bank : bank.filter(q => !BarraMagica.DE_MANANA.test(q));
+    const phrase = deDia[Math.floor(Math.random() * deDia.length)];
     BarraMagica._preguntaActual = BarraMagica.segmentQuestion(phrase);
     BarraMagica._preguntaLang = lang;
     return BarraMagica._preguntaActual;
