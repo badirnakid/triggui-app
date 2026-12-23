@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista del Director
-fecha:    2026-12-20 23:31 UTC
-libro:    El hombre en busca de sentido | Viktor E. Frankl (de la lista aprobada)
+fecha:    2026-12-23 23:27 UTC
+libro:    El Alquimista | Paulo Coelho (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   lo lleva el correo diario del cartero (Apps Script, de 7 a 8 de la mañana, hora de México)
