@@ -430,6 +430,7 @@ const TriggguiI18n = {
       'aria.espiral': 'Tu Espiral',
       'aria.kids': 'Cambiar entre adultos y Kids',
       'aria.buscar': 'Buscar libro',
+      'aria.campo': 'Escribe cómo te sientes',
       'tienda.comprar': 'Comprar',
       'tienda.comprarAmazon': 'Comprar en Amazon',
       'tienda.explorar': 'Explorar',
@@ -471,6 +472,7 @@ const TriggguiI18n = {
       'aria.espiral': 'Your Spiral',
       'aria.kids': 'Switch between adults and Kids',
       'aria.buscar': 'Find a book',
+      'aria.campo': 'Type how you feel',
       'tienda.comprar': 'Buy',
       'tienda.comprarAmazon': 'Buy on Amazon',
       'tienda.explorar': 'Explore',
@@ -2710,7 +2712,7 @@ html.kids-mode #tarjetaCard {
     </div>
     <div id="barraInputWrap">
       <label for="barraInput" class="sr-only">Escribe cómo te sientes</label>
-      <input id="barraInput" type="text" autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="false" inputmode="text" enterkeyhint="search" />
+      <input id="barraInput" type="text" aria-label="Escribe cómo te sientes" data-i18n-aria="aria.campo" autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="false" inputmode="text" enterkeyhint="search" />
       <button id="barraSubmit" type="button" aria-label="Buscar libro" data-i18n-aria="aria.buscar">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14"/>
@@ -8688,6 +8690,9 @@ bootTriggui();
   }
 
   // 🎼 C5 v12 — Pool ampliado: lee metadata sinfónica desde _nucleus + retrocompat
+  // Los libros traen el rol en el idioma de la frase: «open» en inglés es «abrir». Sin esto, ninguna frase en inglés ganaba y siempre salía el subtítulo de la tarjeta.
+  var ROL_COMUN = { open: 'abrir', deepen: 'profundizar', land: 'aterrizar', resonate: 'resonar' };
+  function rolComun(r) { return r ? (ROL_COMUN[r] || r) : null; }
   function buildPhrasePool(libros, query) {
     var candidates = getTopKCandidates(libros, query, TOP_K);
     var pool = [];
@@ -8712,7 +8717,7 @@ bootTriggui();
             pool.push({
               text: cleanPh,
               source: libro.titulo || 'unknown',
-              rol_sinfonico: b.rol_sinfonico || b.role_symphonic || null,
+              rol_sinfonico: rolComun(b.rol_sinfonico || b.role_symphonic),
               eje_animo: typeof b.eje_animo === 'number' ? b.eje_animo : (typeof b.mood_axis === 'number' ? b.mood_axis : 0.5),
               eje_valor: b.eje_valor || b.value_axis || null,
               origin: 'edition_block'
@@ -8751,7 +8756,7 @@ bootTriggui();
             ogText = ogItem; ogRol = null; ogAnimo = 0.5; ogValor = null;
           } else if (ogItem && ogItem.phrase) {
             ogText = ogItem.phrase;
-            ogRol = ogItem.rol_sinfonico || ogItem.role_symphonic || null;
+            ogRol = rolComun(ogItem.rol_sinfonico || ogItem.role_symphonic);
             ogAnimo = typeof ogItem.eje_animo === 'number' ? ogItem.eje_animo : (typeof ogItem.mood_axis === 'number' ? ogItem.mood_axis : 0.5);
             ogValor = ogItem.eje_valor || ogItem.value_axis || null;
           } else continue;
