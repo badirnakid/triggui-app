@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista Kids
-fecha:    2026-12-20 22:29 UTC
-libro:    El príncipe feliz | Oscar Wilde (de la lista aprobada)
+fecha:    2026-12-23 22:28 UTC
+libro:    El viento en los sauces | Kenneth Grahame (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   el libro Kids más reciente (arriba de contenido_kids.json)
