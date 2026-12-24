@@ -24,3 +24,4 @@
 | 2026-12-03 | 🔴 2 | 🟠 1 | 🟡 3 | 🟢 21 | C0b, P1·tiendas.yml |
 | 2026-12-10 | 🔴 2 | 🟠 1 | 🟡 3 | 🟢 21 | C0b, P1·tiendas.yml |
 | 2026-12-17 | 🔴 2 | 🟠 1 | 🟡 3 | 🟢 21 | C0b, P1·tiendas.yml |
+| 2026-12-24 | 🔴 4 | 🟠 0 | 🟡 3 | 🟢 22 | C0b, P1·botones-wa.yml, P1·tiendas.yml, P1·vitrina.yml |
