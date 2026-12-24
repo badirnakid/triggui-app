@@ -344,7 +344,7 @@ async function arrancarEspiral(){
     insights:insights
   };
   try{gtag('event','espiral_view',{ediciones:String(insights.length)});}catch(e){}
-  var s=document.createElement('script'); s.src='./spiral.js?v=20261222a';
+  var s=document.createElement('script'); s.src='./spiral.js?v=20261224a';
   s.onload=function(){ try{ var hoja=document.getElementById('hoja'); if(hoja){ var mo=new MutationObserver(function(){ document.body.classList.toggle('hoja-abierta', hoja.classList.contains('ver')); }); mo.observe(hoja,{attributes:true,attributeFilter:['class']}); } }catch(e){} };
   document.body.appendChild(s);
   var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.innerHTML='&#8592;&nbsp; '+((window.PV_LANG==='en')?'BACK':'REGRESAR');
@@ -592,6 +592,9 @@ body.hoja-abierta #vinBarra{display:none !important}
     if(h1) h1.textContent=T('La Espiral de tu familia','Your family\u2019s Spiral');
     if(sb) sb.innerHTML=T('Cuando un cuento les guste, toquen &#128525; y se queda aqu\u00ed con <b>su tarjeta y su melod\u00eda</b>, para volver a leerlo juntos.',
                           'When you like a story, tap &#128525; and it stays here with <b>its card and its melody</b>, to read it together again.'); }
+  else if(window.ReactNativeWebView){ var sv=document.querySelector('#puerta .sub');   /* en la app no hay video: no se promete */
+    if(sv) sv.innerHTML=T('Cuando un libro te guste, toca &#128525; y se queda aqu\u00ed con <b>su tarjeta y su melod\u00eda</b>, para el d\u00eda que lo necesites.',
+                          'When you like a book, tap &#128525; and it stays here with <b>its card and its melody</b>, for the day you need it.'); }
   a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
     try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
   var enviando=false;

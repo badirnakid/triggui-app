@@ -724,8 +724,11 @@ function iniciarPortal() {
   }
   function memGuardar(m) { try { localStorage.setItem(MEM_KEY, JSON.stringify(m)); } catch (e) {} }
 
-  /* candidatos vivos de la edicion, ordenados por rol sinfonico (sin rol: al final, en su orden) */
+  /* candidatos vivos de la edicion, ordenados por rol sinfonico (sin rol: al final, en su orden).
+     Dentro de la app de las tiendas la hoja va sin video: las dos tiendas preguntan por todo lo que se alcanza desde la app, y por las
+     charlas de YouTube no podemos responder palabra por palabra. En la web, como siempre. window.ReactNativeWebView solo existe en la app. */
   function candidatos(it) {
+    if (window.ReactNativeWebView) return [];
     var vs = (it.videos || []).filter(function (v) { return v && VID_RE.test(String(v.id)) && !yt.muertos[v.id]; });
     if (!vs.length && it.video && VID_RE.test(String(it.video)) && !yt.muertos[it.video]) {
       vs = [{ id: it.video, pie: it.pie || '', rol: '', idioma: '', titulo: '' }];
