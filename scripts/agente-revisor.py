@@ -13,7 +13,7 @@ Consistencia semántica. También marca los 🟢 (lo que está bien hecho) para 
 Determinista, sin LLM, sin escritura fuera de docs/. Uso:
   python3 scripts/agente-revisor.py [--content=ruta/triggui-content] [--sin-red] [--out=docs/AUDIT_REPORT.md]
 """
-import os, re, sys, json, glob, hashlib, subprocess, tempfile, datetime, urllib.request
+import os, re, sys, json, glob, hashlib, subprocess, tempfile, datetime, unicodedata, urllib.request
 from html.parser import HTMLParser
 
 class _Scripts(HTMLParser):
@@ -67,6 +67,49 @@ def carga(p):
     except Exception as e:
         hallazgo("C0", "🔴", "Robustez", p, "el catálogo no se pudo leer: %s" % e, "revisar el JSON (¿commit a medias?)")
         return []
+
+# ═════════════════ LO QUE SE DECLARÓ A LAS TIENDAS (25 de diciembre de 2026) ═════════════════
+# Google Play pregunta en su cuestionario de edades si hay groserías, sexo o drogas en cualquier cosa que se alcance desde la app. Se contestó que no.
+# Entran libros nuevos cada semana: aquí se vuelve a comprobar, en todos los textos de cada libro, también en los que no se ven (en uno de esos, «Alicia»
+# traía «mariguana del conejo» por «madriguera»). No se miran la música ni el video, que traen nombres de otros, ni la lista de lo que el libro no es.
+PALABRAS_TIENDA = re.compile(r"\b(mierdas?|cabron(?:es|a|as)?|pendej\w+|put[ao]s?|putadas?|chinga\w*|vergas?|culer\w+|joder|jodid[ao]s?|carajo|gilipollas|fuck\w*|shit\w*|bitch\w*|assholes?|motherfuck\w*"
+                             r"|porno\w*|orgasm\w*|masturba\w*|coito|erotic\w*"
+                             r"|marihuana|mariguana|marijuana|cannabis|cocain[ae]|heroin|metanfetaminas?|narcotrafic\w*|lsd|mdma)\b")
+FUERA_TIENDA = {"_musica", "_video", "anti_patterns", "_inputs_snapshot"}
+
+def palabras_de_tienda(libro):
+    """[(palabra, campo)] que las tiendas preguntan, en cualquier texto del libro."""
+    out = []
+    def anda(x, campo):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k not in FUERA_TIENDA: anda(v, k)
+        elif isinstance(x, list):
+            for v in x: anda(v, campo)
+        elif isinstance(x, str) and not x.startswith(("http", "data:")):
+            t = "".join(c for c in unicodedata.normalize("NFD", x.lower()) if unicodedata.category(c) != "Mn")
+            out.extend((m.group(0), campo) for m in PALABRAS_TIENDA.finditer(t) if (m.group(0), campo) not in out)
+    anda(libro, "")
+    return out
+
+def auditar_lo_declarado(ad, ki):
+    limpio = True
+    for hid, sev, donde, libros in (("T1k", "🔴", "contenido_kids.json", ki), ("T1", "🟠", "contenido.json", ad)):
+        malos = [(b.get("titulo", "?"), palabras_de_tienda(b)) for b in libros]
+        malos = [(t, p) for t, p in malos if p]
+        if malos:
+            limpio = False
+            hallazgo(hid, sev, "Consistencia semántica", "%s · %d libros" % (donde, len(malos)),
+                     "palabras que contradicen lo declarado a Google Play (sin groserías, sexo ni drogas): %s" % "; ".join("«%s»: %s" % (t[:30], ", ".join("%s (%s)" % x for x in p[:3])) for t, p in malos[:6]),
+                     "corregir el texto; si el libro de verdad la necesita, contestar otra vez el cuestionario de edades de la tienda antes de publicarlo")
+    if limpio:
+        bien("los textos de los %d libros sostienen lo declarado a las tiendas: sin groserías, sexo ni drogas" % (len(ad) + len(ki)))
+    js = leer(os.path.join(APP, "public", "espiral", "spiral.js"))
+    if re.search(r"function candidatos\(it\) \{\s*if \(window\.ReactNativeWebView\) return \[\];", js):
+        bien("dentro de la app de las tiendas la Espiral va sin video, como se declaró")
+    else:
+        hallazgo("T2", "🔴", "Consistencia semántica", "public/espiral/spiral.js", "dentro de la app de las tiendas volvieron los videos de YouTube, y a Google Play se le declaró que no hay contenido sin revisar",
+                 "devolver la línea de `candidatos()` (la cuida `scripts/test-app-sin-videos.mjs`) o contestar otra vez el cuestionario de edades")
 
 # ═══════════════════════════════ A · CATÁLOGO ═══════════════════════════════
 def auditar_catalogo():
@@ -172,6 +215,7 @@ def auditar_catalogo():
         hallazgo("C9", "🔴", "Idempotencia", "contenido.json", "slugs duplicados: %s" % ", ".join(dup), "fusionar fichas; el builder escribe una carpeta por slug")
     else:
         bien("slugs de edición únicos")
+    auditar_lo_declarado(ad, ki)
     return eds, edk
 
 # ═══════════════════════════════ B · SUPERFICIES ═══════════════════════════════
