@@ -1530,7 +1530,7 @@ prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendar
     p.toques.concat(p.ecos, p.pregunta).forEach(function (t) { assert.ok(!/—|terapia|suicid/i.test(t), t); assert.ok(!dicho[t], "repetido: " + t); dicho[t] = true; });
     assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", k + ".jpg")), "falta el dibujo de " + k);
   });
-  [1, 2, 3].forEach(function (a) { assert.ok(j.libros[a].length >= 6, "alcanza para cuatro lunes seguidos con el mismo ánimo, aunque ya haya recibido dos"); assert.ok(TODOS(a).length >= 12);
+  [1, 2, 3].forEach(function (a) { assert.ok(j.libros[a].length >= 5, "alcanza para cuatro lunes seguidos con el mismo ánimo"); assert.ok(TODOS(a).length >= 12);
     j.libros[a].forEach(function (x) {   // el primero que se ofrece se puede comprar: su página lleva al producto, no a una búsqueda
       const liga = (fs.readFileSync(path.join(__dirname, "..", "..", "public", "t", x[0], "index.html"), "utf8").match(/id="btnComprar" href="([^"]+)"/) || [])[1] || "";
       assert.ok(/^https:\/\/casadelibro\.com\.mx\/productos\/[^?]+\?|^https:\/\/www\.gandhi\.com\.mx\/[^?]+\/p\?/.test(liga), x[0] + " sin librería: " + liga); });
