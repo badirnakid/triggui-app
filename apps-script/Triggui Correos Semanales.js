@@ -554,7 +554,7 @@ function cajaDeFila_(fila, enc, kids, en) {
           botones: [{ t: en ? "Open my Spiral" : "Entrar a mi Espiral", u: ESPIRAL_URL + "?utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro" }] };
     if (isRowSubscribedMember129(fila)) {
       caja.nota = { antes: en ? "Want Thursday's too, and Monday's on WhatsApp? Reply to this email and we'll move you to Complete."
-        : "¿Quieres también el del jueves, y el del lunes por WhatsApp? Contesta este correo y te pasamos a Completo." };
+        : "¿Quieres también el del jueves, y " + (kids ? "el del lunes" : "uno cada lunes") + " por WhatsApp? Contesta este correo y te pasamos a Completo." };
     }
     return caja;
   }
@@ -584,7 +584,7 @@ function cajaDeFila_(fila, enc, kids, en) {
     texto: en
       ? "With Complete you get another " + (kids ? "story" : "book") + " every Thursday" + (conWa ? "" : ", Monday's also on WhatsApp") + ", and " +
         (kids ? "your family's Spiral keeps the ones your kids love most." : "your Spiral keeps the ones that lift your mood.")
-      : "Con Completo te llega otro " + (kids ? "cuento" : "libro") + " cada jueves" + (conWa ? "" : ", el del lunes también por WhatsApp") + ", y " +
+      : "Con Completo te llega otro " + (kids ? "cuento" : "libro") + " cada jueves" + (conWa ? "" : kids ? ", el del lunes también por WhatsApp" : ", uno más cada lunes por WhatsApp") + ", y " +
         (kids ? "la Espiral de tu familia guarda los que más les gusten." : "tu Espiral guarda los que mejoren tu ánimo."),
     botones: [{ t: en ? "I want Complete · $149 MXN a month" : "Quiero Completo · $149 al mes", u: ligaPago_(STRIPE_LINK_PREMIUM_149, true) }] };
 }
@@ -3937,7 +3937,7 @@ function ultimoDiaCorreo_(op) {
     sigue: kids ? (n ? "Si quieres que sigan llegando:" : "Si quieres que los cuentos sigan llegando:") : (n ? "Si quieres que te sigan encontrando:" : "Si quieres que los libros te sigan encontrando:"),
     boton: "Seguir con Completo · $149 al mes",
     completo: kids ? "Dos cuentos a la semana, lunes y jueves; el del lunes, también por WhatsApp. Y la Espiral de tu familia, donde se quedan los que más les gustaron."
-      : "Dos libros a la semana, lunes y jueves; el del lunes, también por WhatsApp. Y tu Espiral, donde se quedan los que mejoraron tu ánimo.",
+      : "Dos libros a la semana, lunes y jueves, y cada lunes, por WhatsApp, uno para cómo llegas. Y tu Espiral, donde se quedan los que mejoraron tu ánimo.",
     otros: [["También está ", ""], ["Básico", L129], [kids ? ", un cuento cada lunes por $129 al mes, y " : ", un libro cada lunes por $129 al mes, y ", ""], ["Anual", L1490], [", todo lo de Completo por $1,490 al año, con dos meses gratis.", ""]],
     siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app." : "La app sigue siendo gratis: dile cómo te sientes y te da un libro."),
     gracias: "Gracias por estos 28 días."

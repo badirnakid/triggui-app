@@ -165,7 +165,7 @@ prueba('la prueba, día por día: de 28 a 8, cuántos quedan y los planes; de 7 
 
 prueba('al gratis se le dice qué cambia; si ya recibe el WhatsApp de los lunes, no se le ofrece', () => {
   const sin = correoDe('SUBSCRIBED_FREE'), con = correoDe('SUBSCRIBED_FREE', { whatsapp: 'sí 2026-11-15' });
-  assert.ok(/otro libro cada jueves, el del lunes también por WhatsApp, y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
+  assert.ok(/otro libro cada jueves, uno más cada lunes por WhatsApp, y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
   assert.ok(/otro libro cada jueves, y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(con.html)));
   for (const e of [sin, con]) assert.ok(/buy\.stripe\.com\/8x2dRb4Zw6YkcuIbzf24003/.test(e.html) && !/7sYeVfgIebeAbqEdHn24007/.test(e.html));
 });
