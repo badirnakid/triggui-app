@@ -1524,6 +1524,8 @@ prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendar
     assert.strictEqual(new Set(p.toques.map(function (t) { return t.toLowerCase(); })).size, 3, k);
     p.toques.forEach(function (t) { assert.ok(t.length <= 25 && !/[{}*_~`\n]|\p{Extended_Pictographic}/u.test(t), k + ": " + t); });
     assert.strictEqual(p.ecos.length, 3);
+    (p.regalos || j.regalos).forEach(function (r) { assert.ok(j.regalos.indexOf(r) !== -1); });
+    j.calendario.filter(function (x) { return x.puerta === k; }).forEach(function (x) { assert.ok((p.regalos || j.regalos).indexOf(x.regalo) !== -1, k + " no va con " + x.regalo); });
     p.toques.concat(p.ecos, p.pregunta).forEach(function (t) { assert.ok(!/—|terapia|suicid/i.test(t), t); assert.ok(!dicho[t], "repetido: " + t); dicho[t] = true; });
     assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", k + ".jpg")), "falta el dibujo de " + k);
   });
@@ -1572,8 +1574,9 @@ prueba("cada lunes otra puerta, cada vuelta otro regalo, y nunca el mismo libro 
     if (i < 12) { const s = E.ctx.puLibroPara_(PUERTAS_JSON, 1, "525511111111", lunes, tuvo, cat, []); assert.ok(!tuvo[s], "repitió " + s); tuvo[s] = true; }
   }
   assert.strictEqual(new Set(vistas.slice(0, 12).map(function (x) { return x.split("+")[0]; })).size, 12, "doce lunes, doce puertas");
-  assert.strictEqual(new Set(vistas).size, 36, "36 lunes sin repetir la misma mezcla");
-  assert.deepStrictEqual(vistas.slice(0, 4), ["como-llegas+frase", "cancion+melodia", "cabeza+reto", "clima+frase"]);
+  assert.ok(new Set(vistas).size >= 35, "casi nueve meses sin repetir la misma mezcla: " + new Set(vistas).size);
+  assert.deepStrictEqual(vistas.slice(0, 4), ["como-llegas+frase", "clima+melodia", "cabeza+reto", "cancion+frase"]);
+  assert.ok(!vistas.some(function (x) { return x === "cancion+melodia"; }), "«Una para bailar» con una melodía lenta desentona");
   const l = ["525511111111", "525522222222", "525533333333", "525544444444", "525555555555"].map(function (k) { return E.ctx.puLibroPara_(PUERTAS_JSON, 2, k, "2027-01-04", {}, cat, []); });
   assert.ok(new Set(l).size >= 3, "la misma respuesta no le da a todos el mismo libro: " + l.join(", "));
   assert.strictEqual(E.ctx.puLunes_(new Date("2027-01-05T18:00:00Z")), "2027-01-04"); assert.strictEqual(E.ctx.puLunes_(new Date("2027-01-10T18:00:00Z")), "2027-01-04"); assert.strictEqual(E.ctx.puLunes_(new Date("2027-01-11T18:00:00Z")), "2027-01-11");
@@ -1628,6 +1631,12 @@ prueba("el resumen de la noche dice cuántos contestaron y cómo llegaron", func
   tocar(E, { wamid: w, toque: "wamid.a", animo: "2", slug: "esencialismo" }); tocar(E, { wamid: w, toque: "wamid.b", animo: "3" }); const r = E.ctx.waResumenDelLunes();
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.puerta)), { salieron: 1, contestaron: 1, animos: { 1: 0, 2: 1, 3: 0 } });
   assert.ok(/Contestaron la pregunta: 1 de 1 \(con poca energía 0 · con la cabeza revuelta 1 · con ganas 0\)/.test(E.correos[E.correos.length - 1].texto));
+});
+
+prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar nada", function () {
+  const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"], ["triggui_puerta_mar", "es_MX", "PENDING"], ["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_libro_a_juntos", "es_MX", "REJECTED"]] }), r = E.ctx.puEstado();
+  assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.lasDemas)), { APPROVED: ["lunes_v2|es_MX"], REJECTED: ["libro_a_juntos|es_MX"] }); assert.strictEqual(mensajes(E).length, 0);
 });
 
 prueba("a revisión de Meta: cada puerta que falta, con su dibujo, su ejemplo y sin variables al principio ni al final; ninguna dos veces", function () {

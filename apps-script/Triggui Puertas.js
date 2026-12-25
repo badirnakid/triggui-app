@@ -62,7 +62,7 @@ function puProbarConmigo() { return puProbar_(1); }
 /** La misma, como si fuera el cuarto lunes: al tocar un botón llega también la Espiral. */
 function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
 
-/** Cómo está todo: si está prendida, qué puertas aprobó Meta, cuál toca y cuántas respuestas van en el mes. Solo lee. */
+/** Cómo está todo: si está prendida, qué puertas aprobó Meta, cuál toca, cuántas respuestas van en el mes y cómo van las demás plantillas. Solo lee. */
 function puEstado() {
   const cfg = waConfig_(), datos = puDatos_(), enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
   const r = { prendida: puPrendida_(), respuestasDelMes: puCuenta_(0).ahora, puertas: {} };
@@ -71,6 +71,10 @@ function puEstado() {
     const toca = puDelLunes_(datos, puLunes_(new Date()), enMeta, cfg);
     r.esteLunes = toca ? toca.puerta + " · " + toca.regalo : "la de siempre";
   }
+  r.lasDemas = {};
+  Object.keys(enMeta || {}).filter(function (k) { return k.indexOf(PU_PLANTILLA) !== 0; }).sort().forEach(function (k) {
+    (r.lasDemas[enMeta[k]] = r.lasDemas[enMeta[k]] || []).push(k.replace(/^triggui_/, ""));
+  });
   Logger.log("Puertas: " + JSON.stringify(r));
   return r;
 }
@@ -109,7 +113,8 @@ function puLunes_(fecha) {
 }
 
 /** La puerta de ese lunes: la del calendario y, cuando se acaba, la que sigue en la lista; el regalo se recorre en cada vuelta para que la
- *  misma puerta no traiga siempre lo mismo. Si Meta no aprobó la que toca, la siguiente que sí. null si no hay ninguna aprobada. */
+ *  misma puerta no traiga siempre lo mismo (algunas no van con todos: «¿Qué canción suena hoy en tu cabeza?» no lleva melodía). Si Meta no
+ *  aprobó la que toca, la siguiente que sí. null si no hay ninguna aprobada. */
 function puDelLunes_(datos, lunes, enMeta, cfg) {
   const claves = Object.keys(datos.puertas), cal = datos.calendario || [];
   const vale = function (k) { return !!(enMeta && enMeta[puNombre_(k) + "|" + cfg.idioma.es] === "APPROVED"); };
@@ -119,7 +124,9 @@ function puDelLunes_(datos, lunes, enMeta, cfg) {
   const semana = Math.max(0, Math.round((new Date(lunes + "T12:00:00Z") - new Date(inicio + "T12:00:00Z")) / 604800000));
   for (let i = 0; i < claves.length; i++) {
     const k = claves[(semana + i) % claves.length];
-    if (vale(k)) return { puerta: k, regalo: fijo ? fijo.regalo : datos.regalos[(semana + Math.floor(semana / claves.length)) % datos.regalos.length] };
+    if (!vale(k)) continue;
+    const caben = datos.puertas[k].regalos || datos.regalos, regalo = fijo ? fijo.regalo : datos.regalos[(semana + Math.floor(semana / claves.length)) % datos.regalos.length];
+    return { puerta: k, regalo: caben.indexOf(regalo) !== -1 ? regalo : caben[0] };
   }
   return null;
 }
