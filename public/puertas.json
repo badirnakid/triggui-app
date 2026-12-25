@@ -102,8 +102,7 @@
    ["en-pocas-palabras", 2],
    ["el-obstaculo-es-el-camino", 1],
    ["12-reglas-para-vivir-un-antidoto-al-caos", 3],
-   ["conciencia", 2],
-   ["piensalo-otra-vez", 0]
+   ["conciencia", 2]
   ],
   "3": [
    ["el-alquimista", 0],
@@ -111,7 +110,7 @@
    ["la-ciencia-del-exito", 0],
    ["los-habitos-secretos-de-los-genios", 2],
    ["el-cisne-negro", 0],
-   ["grit", 1],
+   ["grit", 2],
    ["despertando-al-gigante-interior", 2],
    ["el-libro-de-elon", 2]
   ]
@@ -140,7 +139,8 @@
    ["a-thousand-brains", 0],
    ["what-we-owe-the-future", 3],
    ["words-that-work", 0],
-   ["networking-for-introverts", 2]
+   ["networking-for-introverts", 2],
+   ["piensalo-otra-vez", 1]
   ]
  }
 }
