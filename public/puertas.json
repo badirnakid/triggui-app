@@ -89,32 +89,21 @@
  "regalos": ["frase", "melodia", "reto"],
  "libros": {
   "1": [
-   ["why-we-sleep", 0],
    ["carta-desde-japon", 0],
    ["el-gato-que-amaba-los-libros", 2],
-   ["ganbatte", 0],
    ["el-poder-del-ahora", 2],
    ["las-cuatro-puertas", 0],
-   ["natural-questions", 0],
    ["el-hombre-en-busca-de-sentido", 3],
    ["excelencia-interior", 3],
-   ["the-last-lecture", 2],
-   ["tiende-tu-cama", 2],
-   ["frida-para-apasionados", 2]
+   ["tiende-tu-cama", 2]
   ],
   "2": [
    ["esencialismo", 0],
    ["en-pocas-palabras", 2],
-   ["las-leyes-de-la-simplicidad", 3],
-   ["the-5-resets", 3],
-   ["don-t-believe-everything-you-think", 1],
-   ["goodbye-things", 1],
-   ["conciencia", 2],
    ["el-obstaculo-es-el-camino", 1],
    ["12-reglas-para-vivir-un-antidoto-al-caos", 3],
-   ["take-nothing-personally", 3],
-   ["the-next-conversation", 1],
-   ["the-algorithm", 2]
+   ["conciencia", 2],
+   ["piensalo-otra-vez", 0]
   ],
   "3": [
    ["el-alquimista", 0],
@@ -122,11 +111,33 @@
    ["la-ciencia-del-exito", 0],
    ["los-habitos-secretos-de-los-genios", 2],
    ["el-cisne-negro", 0],
-   ["the-5-types-of-wealth", 2],
-   ["bruce-lee", 1],
-   ["a-thousand-brains", 0],
    ["grit", 1],
+   ["despertando-al-gigante-interior", 2],
+   ["el-libro-de-elon", 2]
+  ]
+ },
+ "reserva": {
+  "1": [
+   ["ganbatte", 0],
+   ["frida-para-apasionados", 2],
+   ["why-we-sleep", 0],
+   ["the-last-lecture", 2],
+   ["natural-questions", 0]
+  ],
+  "2": [
+   ["las-leyes-de-la-simplicidad", 3],
+   ["the-next-conversation", 1],
+   ["goodbye-things", 1],
+   ["the-5-resets", 3],
+   ["don-t-believe-everything-you-think", 1],
+   ["take-nothing-personally", 3],
+   ["the-algorithm", 2]
+  ],
+  "3": [
    ["rafa", 2],
+   ["bruce-lee", 1],
+   ["the-5-types-of-wealth", 2],
+   ["a-thousand-brains", 0],
    ["what-we-owe-the-future", 3],
    ["words-that-work", 0],
    ["networking-for-introverts", 2]
