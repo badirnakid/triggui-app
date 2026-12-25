@@ -1535,6 +1535,7 @@ prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendar
       const liga = (fs.readFileSync(path.join(__dirname, "..", "..", "public", "t", x[0], "index.html"), "utf8").match(/id="btnComprar" href="([^"]+)"/) || [])[1] || "";
       assert.ok(/^https:\/\/casadelibro\.com\.mx\/productos\/[^?]+\?|^https:\/\/www\.gandhi\.com\.mx\/[^?]+\/p\?/.test(liga), x[0] + " sin librería: " + liga); });
     TODOS(a).forEach(function (x) { assert.ok(!dicho[x[0]], "libro repetido: " + x[0]); dicho[x[0]] = true; assert.ok(x[1] >= 0 && x[1] <= 3);
+      if (x[2]) { assert.ok(/^(og|f)[0-3]$/.test(x[2]) && x[2] !== "f" + x[1], x[0] + ": la imagen dice otra cosa que el texto"); assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", "libros", x[0] + ".jpg")), x[0] + " sin su imagen"); }
     ["index.html", "og.jpg", "pieza/index.html"].forEach(function (f) { assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "t", x[0], f)), x[0] + " sin " + f); }); }); });
   for (let n = 2; n <= 4; n++) for (let i = 0; i < Math.pow(3, n); i++) { const k = i.toString(3).padStart(n, "0").replace(/\d/g, function (d) { return String(Number(d) + 1); }); assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", "espiral", k + ".jpg")), "falta la Espiral " + k); }
 });
