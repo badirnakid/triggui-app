@@ -134,11 +134,12 @@ function puDelLunes_(datos, lunes, enMeta, cfg) {
 /** Un número que siempre es el mismo para la misma persona, lunes y ánimo: así cada quien recibe otro libro con la misma respuesta. */
 function puSemilla_(texto) { let h = 0; for (let i = 0; i < texto.length; i++) { h = ((h << 5) - h + texto.charCodeAt(i)) | 0; } return Math.abs(h); }
 
-/** El libro de un ánimo para una persona: de la lista de ese ánimo, uno que esté en el catálogo y que no le haya llegado por aquí. Si ya los
- *  tuvo todos, vuelve a empezar. Devuelve su slug, o "" si no hay ninguno. */
+/** El libro de un ánimo para una persona: uno que esté en el catálogo y que no le haya llegado por aquí. Primero los de «libros» (en español y con
+ *  librería en México), luego los de «reserva»; si ya los tuvo todos, vuelve a empezar. Devuelve su slug, o "" si no hay ninguno. */
 function puLibroPara_(datos, animo, clave, lunes, tuvo, catalogo, fuera) {
-  const hay = datos.libros[animo].map(function (x) { return x[0]; }).filter(function (s) { return catalogo[s] && fuera.indexOf(s) === -1; });
-  const nuevos = hay.filter(function (s) { return !tuvo[s]; }), lista = nuevos.length ? nuevos : hay;
+  const de = function (listas) { return (((listas || {})[animo]) || []).map(function (x) { return x[0]; }).filter(function (s) { return catalogo[s] && fuera.indexOf(s) === -1; }); };
+  const nuevo = function (s) { return !tuvo[s]; }, a = de(datos.libros), b = de(datos.reserva), na = a.filter(nuevo), nb = b.filter(nuevo);
+  const lista = na.length ? na : (nb.length ? nb : (a.length ? a : b));
   return lista.length ? lista[puSemilla_(clave + "|" + lunes + "|" + animo) % lista.length] : "";
 }
 

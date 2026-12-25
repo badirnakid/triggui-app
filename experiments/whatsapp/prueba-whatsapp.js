@@ -1503,7 +1503,8 @@ prueba("el menú del chat: si Meta dice que sí y no lo guarda, no da el listo; 
 /* ─────────────────────────────── las puertas del lunes (C1030) ─────────────────────────────── */
 
 const LUNES = (function () { const d = new Date(HOY_TXT + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
-const CATALOGO = [1, 2, 3].reduce(function (l, a) { return l.concat(PUERTAS_JSON.libros[a].map(function (x) { return { _slug: x[0], titulo: x[0], frases: ["a", "b", "c", "d"] }; })); }, []);
+const TODOS = function (a) { return PUERTAS_JSON.libros[a].concat(PUERTAS_JSON.reserva[a]); };
+const CATALOGO = [1, 2, 3].reduce(function (l, a) { return l.concat(TODOS(a).map(function (x) { return { _slug: x[0], titulo: x[0], frases: ["a", "b", "c", "d"] }; })); }, []);
 const NOMBRE = function (k) { return "triggui_puerta_" + k.replace(/-/g, "_"); };
 const APROBADAS = Object.keys(PUERTAS_JSON.puertas).map(function (k) { return [NOMBRE(k), "es_MX", "APPROVED"]; }).concat([["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_lunes_v2", "en_US", "APPROVED"], ["triggui_lunes_kids_v2", "es_MX", "APPROVED"], ["triggui_lunes", "es_MX", "APPROVED"]]);
 const PROPS_PU = Object.assign({ WA_PUERTAS: "sí", WA_WABA_ID: "999", WA_APP_ID: "888" }, PROPS_OK);
@@ -1529,7 +1530,11 @@ prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendar
     p.toques.concat(p.ecos, p.pregunta).forEach(function (t) { assert.ok(!/—|terapia|suicid/i.test(t), t); assert.ok(!dicho[t], "repetido: " + t); dicho[t] = true; });
     assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", k + ".jpg")), "falta el dibujo de " + k);
   });
-  [1, 2, 3].forEach(function (a) { assert.ok(j.libros[a].length >= 12); j.libros[a].forEach(function (x) { assert.ok(!dicho[x[0]], "libro repetido: " + x[0]); dicho[x[0]] = true; assert.ok(x[1] >= 0 && x[1] <= 3);
+  [1, 2, 3].forEach(function (a) { assert.ok(j.libros[a].length >= 6, "alcanza para cuatro lunes seguidos con el mismo ánimo, aunque ya haya recibido dos"); assert.ok(TODOS(a).length >= 12);
+    j.libros[a].forEach(function (x) {   // el primero que se ofrece se puede comprar: su página lleva al producto, no a una búsqueda
+      const liga = (fs.readFileSync(path.join(__dirname, "..", "..", "public", "t", x[0], "index.html"), "utf8").match(/id="btnComprar" href="([^"]+)"/) || [])[1] || "";
+      assert.ok(/^https:\/\/casadelibro\.com\.mx\/productos\/[^?]+\?|^https:\/\/www\.gandhi\.com\.mx\/[^?]+\/p\?/.test(liga), x[0] + " sin librería: " + liga); });
+    TODOS(a).forEach(function (x) { assert.ok(!dicho[x[0]], "libro repetido: " + x[0]); dicho[x[0]] = true; assert.ok(x[1] >= 0 && x[1] <= 3);
     ["index.html", "og.jpg", "pieza/index.html"].forEach(function (f) { assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "t", x[0], f)), x[0] + " sin " + f); }); }); });
   for (let n = 2; n <= 4; n++) for (let i = 0; i < Math.pow(3, n); i++) { const k = i.toString(3).padStart(n, "0").replace(/\d/g, function (d) { return String(Number(d) + 1); }); assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", "espiral", k + ".jpg")), "falta la Espiral " + k); }
 });
@@ -1585,10 +1590,10 @@ prueba("cada lunes otra puerta, cada vuelta otro regalo, y nunca el mismo libro 
 prueba("lo que ya le llegó no se le repite, y el cuarto lunes lo dice la carga", function () {
   const E = conPuertas(); const h = E.ctx.waHoja_("WA envíos", E.run("WA_ENC_ENVIOS")), tel = "'525511111111";
   ["2027-01-04", "2027-01-11", "2027-01-18"].forEach(function (d, i) { h.appendRow([new Date(), "puerta:x" + i + ":" + d, tel, "Ana", "es", "adultos", "wamid.V" + i, "aceptado", ""]); });
-  PUERTAS_JSON.libros[1].slice(0, 11).forEach(function (x) { h.appendRow([new Date(), x[0], tel, "Ana", "es", "adultos", "wamid.W" + x[0], "aceptado", ""]); });
+  TODOS(1).slice(0, 11).forEach(function (x) { h.appendRow([new Date(), x[0], tel, "Ana", "es", "adultos", "wamid.W" + x[0], "aceptado", ""]); });
   E.ctx.waHoja_("WA eventos", E.run("WA_ENC_EVENTOS")).appendRow([new Date(), "puerta", "wamid.V0", tel, "2 · clima", PUERTAS_JSON.libros[2][0][0] + " · wamid.z"]);
   E.ctx.waEnviarLunes(); const c = cargasDe(cuerpos(E).filter(function (x) { return x.to === "525511111111"; })[0]).map(function (x) { return x.split("|"); });
-  assert.strictEqual(c[0][4], PUERTAS_JSON.libros[1][11][0], "solo quedaba uno"); assert.notStrictEqual(c[1][4], PUERTAS_JSON.libros[2][0][0]); c.forEach(function (x) { assert.strictEqual(x[5], "4"); });
+  assert.strictEqual(c[0][4], TODOS(1)[11][0], "solo quedaba uno, de la reserva"); assert.notStrictEqual(c[1][4], PUERTAS_JSON.libros[2][0][0]); c.forEach(function (x) { assert.strictEqual(x[5], "4"); });
 });
 
 prueba("el saludo: por la hora y solo con un nombre que se entiende", function () {
