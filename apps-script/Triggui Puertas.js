@@ -16,7 +16,7 @@
  *   · Tope del mes: Meta regala 1,000 respuestas. A las 700 le llega un correo a Badir; a las 900 el robot deja de contestar y avisa.
  *
  * Lo que se corre a mano: puCrearPlantillas() (las manda a revisión de Meta), puProbarConmigo() (la de este lunes, solo a WA_PRUEBA_TEL),
- * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes) y puEstado().
+ * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes), puEstado() y, con el go de Badir, puPrender() o puApagar().
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const PU_URL = "https://app.triggui.com/puertas.json";
@@ -62,14 +62,22 @@ function puProbarConmigo() { return puProbar_(1); }
 /** La misma, como si fuera el cuarto lunes: al tocar un botón llega también la Espiral. */
 function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
 
+/** Prende o apaga las puertas: desde ahí, el lunes que sigue sale la pregunta en vez del libro de la semana. Pide el go de Badir. No se prende si
+ *  Meta no ha aprobado ninguna. */
+function puPrender() {
+  if (puEstado().elQueSigue === "la de siempre") return waAviso_("No las prendí: Meta todavía no aprueba ninguna pregunta.", false);
+  PropertiesService.getScriptProperties().setProperty("WA_PUERTAS", "si"); return puEstado();
+}
+function puApagar() { PropertiesService.getScriptProperties().setProperty("WA_PUERTAS", "no"); return puEstado(); }
+
 /** Cómo está todo: si está prendida, qué puertas aprobó Meta, cuál toca, cuántas respuestas van en el mes y cómo van las demás plantillas. Solo lee. */
 function puEstado() {
   const cfg = waConfig_(), datos = puDatos_(), enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
   const r = { prendida: puPrendida_(), respuestasDelMes: puCuenta_(0).ahora, puertas: {} };
   if (datos) {
     Object.keys(datos.puertas).forEach(function (k) { r.puertas[k] = enMeta ? (enMeta[puNombre_(k) + "|" + cfg.idioma.es] || "no está en Meta") : "no pude leer Meta"; });
-    const toca = puDelLunes_(datos, puLunes_(new Date()), enMeta, cfg);
-    r.esteLunes = toca ? toca.puerta + " · " + toca.regalo : "la de siempre";
+    const de = function (dias) { const t = puDelLunes_(datos, puLunes_(new Date(Date.now() + dias * 864e5)), enMeta, cfg); return t ? t.puerta + " · " + t.regalo : "la de siempre"; };
+    r.esteLunes = de(0); r.elQueSigue = de(7);
   }
   r.lasDemas = {};
   Object.keys(enMeta || {}).filter(function (k) { return k.indexOf(PU_PLANTILLA) !== 0; }).sort().forEach(function (k) {

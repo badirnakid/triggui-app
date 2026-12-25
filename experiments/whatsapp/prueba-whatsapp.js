@@ -1645,6 +1645,13 @@ prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar 
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.lasDemas)), { APPROVED: ["lunes_v2|es_MX"], REJECTED: ["libro_a_juntos|es_MX"] }); assert.strictEqual(mensajes(E).length, 0);
 });
 
+prueba("puPrender: solo si Meta ya aprobó alguna; puApagar la quita, y el lunes sale como siempre", function () {
+  const sin = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PUERTAS: "" }), enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }); sin.ctx.puPrender();
+  assert.strictEqual(sin.ctx.puEstado().prendida, false); assert.strictEqual(sin.ctx.waEnviarLunes().conPuerta, 0);
+  const E = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PUERTAS: "" }) }); assert.strictEqual(E.ctx.puEstado().prendida, false); assert.strictEqual(E.ctx.puPrender().prendida, true); assert.notStrictEqual(E.ctx.puEstado().elQueSigue, "la de siempre");
+  assert.strictEqual(E.ctx.puApagar().prendida, false); assert.strictEqual(mensajes(E).length, 0); assert.strictEqual(E.ctx.waEnviarLunes().conPuerta, 0);
+});
+
 prueba("a revisión de Meta: cada puerta que falta, con su dibujo, su ejemplo y sin variables al principio ni al final; ninguna dos veces", function () {
   const altas = []; const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"]], alta: function (b) { altas.push(b); return { code: 200, body: { id: "t" + altas.length, status: "PENDING" } }; } });
   const r = E.ctx.puCrearPlantillas(); assert.strictEqual(r.length, 12); assert.strictEqual(altas.length, 11); assert.ok(!altas.some(function (a) { return a.name === "triggui_puerta_clima"; }));
