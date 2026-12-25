@@ -2733,6 +2733,24 @@ html.kids-mode #tarjetaCard {
   </div>
 </div>
 
+<!-- 🤍 25 de diciembre de 2026 · Cuando alguien escribe que ya no quiere vivir, Triggui no contesta con un libro: contesta con alguien que escucha.
+     Lo que escribió no se guarda ni se mide. Dentro de la app de las tiendas el número va como texto (el WebView no abre tel:). Lo cuida scripts/test-ayuda.mjs -->
+<style>
+#ayudaTriggui{position:fixed;inset:0;z-index:2147483600;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;background:#0b0c10;color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));font-family:-apple-system,'SF Pro Text','Archivo',BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+#ayudaTriggui[hidden]{display:none}
+#ayudaTriggui .ay-caja{width:100%;max-width:420px;margin:auto;text-align:center}
+#ayudaTriggui h2{margin:0 0 16px;font-size:clamp(26px,7.4vw,33px);font-weight:500;line-height:1.14;letter-spacing:-.6px;text-wrap:balance;outline:none}
+#ayudaTriggui p{margin:0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.84);text-wrap:pretty}
+#ayudaTriggui .ay-llamar{display:block;margin:28px 0 24px;padding:19px 18px 20px;border-radius:22px;background:#fff;color:#0b0c10;text-decoration:none}
+#ayudaTriggui .ay-llamar span{display:block;font-size:15px;line-height:1.4}
+#ayudaTriggui .ay-llamar b{display:block;margin:3px 0 4px;font-size:clamp(29px,8.6vw,36px);font-weight:600;line-height:1.15;letter-spacing:-.5px;white-space:nowrap;-webkit-user-select:all;user-select:all}
+#ayudaTriggui a.ay-llamar:focus-visible,#ayudaTriggui .ay-volver:focus-visible,#ayudaTriggui .ay-nota a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3px;border-radius:12px}
+#ayudaTriggui .ay-nota{margin-top:14px;font-size:15px;color:rgba(255,255,255,.76)}
+#ayudaTriggui .ay-nota a{color:#fff;text-underline-offset:3px}
+#ayudaTriggui .ay-volver{margin-top:26px;min-height:48px;padding:0 18px;border:0;background:none;color:rgba(255,255,255,.76);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+</style>
+<div id="ayudaTriggui" role="dialog" aria-modal="true" aria-labelledby="ayudaTitulo" aria-describedby="ayudaTexto" hidden></div>
+
 <button id="barraLupaBtn" type="button" aria-label="¿Cómo está tu ánimo? Buscar otro libro" data-i18n-aria="aria.abrirBarra">
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="11" cy="11" r="7"/>
@@ -6419,7 +6437,63 @@ BarraMagica.respiroEnvio = function() {
   }
 };
 
+// 🤍 TRIGGUI AYUDA (25 de diciembre de 2026): ¿lo que escribió dice que ya no quiere vivir o que quiere hacerse daño? Entonces no hay libro: hay alguien que
+// escucha. Se prefiere enseñarlo de más que de menos, y siempre se puede volver. Nada de esto se guarda, se mide ni sale del teléfono.
+const TrigguiAyuda = {
+  norma: function(t) { return ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; },
+  // de risa, de hambre, de sueño… no es lo mismo
+  _broma: / (morir|morirme|muero|die|dying) (de |of |from )?(la |el |tanta |tanto |puro |pura )?(risa|hambre|sueno|calor|frio|pena|verguenza|amor|aburrimiento|felicidad|sed|emocion|nervios|cansancio|coraje|antojo|ternura|laughing|laughter|hunger|boredom|embarrassment|cuteness) | escuadron suicida | suicide squad /g,
+  _senales: (function() {
+    // «no quiero vivir aquí» habla de una casa; «no quiero vivir con este dolor», no. Solo se deja fuera lo que es claro.
+    const CASA = '(?! (aqui|alli|ahi|cerca|lejos|sol[oa]|en(?! este mundo)|con (miedo|prisa|estres|el|ella|ellos|mi (ex|familia|suegra|mama|papa)|mis (papas|padres|suegros))) )';
+    const HOME = '(?! (here(?! anymore)|there|near|at|alone|in(?! this world)|with (him|her|them|fear|my (ex|parents|mom|dad|family|roommates?))) )';
+    return [
+      / [sz]u[iy][csz]id/,
+      / (quiero|kiero|qiero|kero|quisiera|queria|gustaria|deseo|deseara|prefiero|preferiria|necesito|ganas de|pienso en|pienso|pensando en|pensado en|voy a|intente|intentado|trate de) (ya )?(morir|morirme|desaparecer(?! (un|unos|unas|el fin|este fin|por (un|una|unos|unas|el|la)) )|desaparecerme|no despertar|no existir|dejar de existir|dejar de vivir|dormir para siempre|estar muert[oa]|hacerme dano|lastimarme|herirme|cortarme(?! (el |mi )?(pelo|cabello|fleco)| las unas)) /,
+      / (matarme|me (quiero|quisiera|queria|gustaria|voy a) matar)(?! (estudiando|trabajando|haciendo|leyendo|corriendo|entrenando|a (trabajar|estudiar)|en el (gym|gimnasio|trabajo)) ) | (si|mejor) me mato (?!(estudiando|trabajando) )/,
+      / (quitarme la vida|me (quiero|quisiera|voy a) (quitar la vida|hacer dano|lastimar)|autolesion[a-z]*|(acabar|terminar) con mi vida|(acabar|terminar) con todo(?= (ya )?$)|(irme|ir) de este mundo(?= (ya |para siempre )?$)|dejar este mundo(?= (ya |para siempre )?$)) /,
+      new RegExp(' no (quiero|kiero|quisiera|deseo|tengo ganas de) (ya |mas )?(seguir )?((vivir|viviendo)' + CASA + '|existir|existiendo|(despertar|despertarme)(?= $| nunca| jamas| mas | manana $| ya $)|estar viv[oa]|(estar|seguir) (con vida|en este mundo)) '),
+      new RegExp(' (cansad[oa]|hart[oa]) de (la vida|esta vida|existir|estar viv[oa]|vivir' + CASA + ') '),
+      / ya no quiero (seguir|(estar|seguir) aqui) $| (ya no puedo mas|no aguanto mas|ya no aguanto) $| no aguanto (mas )?(la|mi|esta) vida | odio (mi vida|estar viv[oa]) /,
+      / no (vale|tiene) (ya )?(la pena|sentido|caso) (vivir|la vida|mi vida|seguir viviendo|seguir viv[oa]|seguir(?= $)) | (la|mi) vida (ya )?no (vale|tiene) (la pena|sentido|nada|caso) | ya nada (tiene sentido|vale la pena|me importa) /,
+      / mejor sin mi (?=$|y |porque |aqui )| (mejor|ojala|si|que) (yo )?(me muera|me muriera|no existiera|no hubiera nacido|estuviera muert[oa]) | (ojala|espero) (ya )?no (despierte|despertar) | soy (solo |nada mas )?una? (carga|estorbo) | nadie me extranaria /,
+      / quiero que (ya )?(todo (ya )?(se )?(acabe|termine)|se (acabe|termine) todo) /,
+      / (kill|killing|unalive|unaliving) myself (?!(at (the gym|work)|laughing|trying to|working|studying) )| (end|ending|take|taking) my (own )?life (?!(to|back|in|seriously) )| self harm| better off (dead|without me) | (no|any) reason to live | nothing to live for | no point (in )?(living|going on) /,
+      / (want|wanna|wish|going|gonna|ready|trying|tried|plan|planning|thinking|feel like|need) (to |of |about |i (could|was|were) )?(just )?(die|dying|be dead|dead|kms|end it all|ending it all|end it(?= $)|(disappear|disappearing)(?! (for (a|the|some|one|two)|from work) )|not exist|not wake up|never wake up|sleep forever|(hurt|hurting|harm|harming|cut|cutting) myself(?! (some|a|off) )) /,
+      new RegExp(' (dont|do not|didnt|never) (want to|wanna) (live' + HOME + '|be alive|exist|wake up(?! (early|at|so|for) )|keep living|go on living|go on(?= $)|be here(?= (anymore )?$)) '),
+      new RegExp(' (tired|sick) of (life|existing|being alive|living' + HOME + ') '),
+      / life (is not|isnt|aint) worth (living|it) | (cant|cannot|can not) (go on|take it|do this|keep going)( anymore| any longer)? $| (im|i am) (just |such )?a burden | (nobody|no one) would miss me | hate (my life|being alive) /
+    ];
+  })(),
+  pide: function(texto) { const t = this.norma(texto).replace(this._broma, '  '); return this._senales.some(function(r) { return r.test(t); }); },
+  textos: {
+    es: { titulo: 'Qué bueno que lo escribiste', texto: 'Lo que sientes importa, y no tienes que cargarlo a solas. Hay alguien que te puede escuchar ahora mismo.', quien: 'Llama a la Línea de la Vida', numero: '800 911 2000', tel: 'tel:+528009112000', cuando: 'Gratis, las 24 horas, en México',
+      cerca: 'También ayuda decirle a alguien de confianza que hoy quieres compañía.', cercaKids: 'Cuéntale ahora mismo a un adulto en quien confíes.', nota: 'Si estás en peligro en este momento, marca 911. En Estados Unidos, marca 988. En otro país, busca tu línea en ', volver: 'Volver a Triggui' },
+    en: { titulo: 'We’re glad you wrote it', texto: 'What you feel matters, and you don’t have to carry it alone. Someone can listen to you right now.', quien: 'Call or text', numero: '988', tel: 'tel:988', cuando: 'Free, 24 hours a day, in the United States and Canada',
+      cerca: 'It also helps to tell someone you trust that you’d like company today.', cercaKids: 'Tell an adult you trust, right now.', nota: 'If you’re in danger right now, call 911. In Mexico, call 800 911 2000. Anywhere else, find a line at ', volver: 'Back to Triggui' }
+  },
+  mostrar: function() {
+    const d = document.getElementById('ayudaTriggui'); if (!d) return false;
+    const L = TriggguiI18n.lang === 'en' ? 'en' : 'es', x = this.textos[L], kids = window.TRIGGUI_MODE === 'kids', app = !!window.ReactNativeWebView, yo = this;
+    const pieza = '<span>' + x.quien + '</span><b>' + x.numero + '</b><span>' + x.cuando + '</span>';
+    d.lang = L;
+    d.innerHTML = '<div class="ay-caja"><h2 id="ayudaTitulo" tabindex="-1">' + x.titulo + '</h2><p id="ayudaTexto">' + x.texto + '</p>' +
+      (app ? '<div class="ay-llamar">' + pieza + '</div>' : '<a class="ay-llamar" href="' + x.tel + '">' + pieza + '</a>') +
+      '<p>' + (kids ? x.cercaKids : x.cerca) + '</p><p class="ay-nota">' + x.nota + '<a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.</p>' +
+      '<button class="ay-volver" type="button">' + x.volver + '</button></div>';
+    d.querySelector('.ay-volver').addEventListener('click', function() { yo.cerrar(); });
+    d.onkeydown = function(e) { if (e.key === 'Escape') { e.preventDefault(); yo.cerrar(); } };
+    const i = document.getElementById('barraInput'); if (i) { i.value = ''; try { i.blur(); } catch (_) {} }
+    d.hidden = false; d.scrollTop = 0; try { d.querySelector('#ayudaTitulo').focus({ preventScroll: true }); } catch (_) {}
+    return true;
+  },
+  cerrar: function() { const d = document.getElementById('ayudaTriggui'); if (d) { d.hidden = true; d.innerHTML = ''; } },
+  // true si se enseñó la ayuda: quien llama no sigue
+  atiende: function(texto) { try { return this.pide(texto) && this.mostrar(); } catch (_) { return false; } }
+};
+
 BarraMagica.submit = function(query) {
+  if (TrigguiAyuda.atiende(query)) return;
   // 🌒 v10: Nueva arquitectura del submit — simple, robusta, sin bugs.
   //
   // Problema del v9: token se incrementaba en closeOverlay Y en submit,
@@ -6540,6 +6614,7 @@ function wireBarraMagicaEvents() {
       if (now - lastSubmitTime < 600) return; // debounce
       lastSubmitTime = now;
       const q = input.value;
+      if (TrigguiAyuda.atiende(q)) return;   // 🤍 antes que nada: ni se guarda, ni se mide, ni espera a ningún catálogo
       // 🌒 v4.17: si el catálogo del otro modo todavía está llegando, el envío espera y se hace con él (jamás con el anterior); gana el último
       const espera = window.__TRIGGUI_CAMBIO_LISTO__;
       if (espera) {
