@@ -392,6 +392,7 @@ const TriggguiI18n = {
     // Mejora SEO, screen readers, y Safari reader mode.
     try { document.documentElement.lang = newLang; } catch(_) {}
     track('lang_changed', { lang: newLang });
+    try { TrigguiAyuda.refrescar(); } catch (_) {}   // 🤍 el renglón, si está, en el idioma nuevo
   },
   strings: {
     es: {
@@ -2732,6 +2733,18 @@ html.kids-mode #tarjetaCard {
     </div>
   </div>
 </div>
+
+<!-- 🤍 25 de diciembre de 2026 · El renglón de abajo cuando alguien escribe que ya no quiere vivir: su libro sale como siempre, y aquí, quién sí sabe escuchar.
+     Dentro de la app de las tiendas el número va como texto (el WebView no abre tel:). Lo cuida scripts/test-libro-correcto.mjs -->
+<style>
+#renglonTriggui{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:140;box-sizing:border-box;width:fit-content;max-width:min(92vw,336px);margin:0 auto;padding:9px 18px 10px;border-radius:22px;background:rgba(20,24,38,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font:500 14px/1.4 -apple-system,'SF Pro Text','Archivo',BlinkMacSystemFont,sans-serif;text-align:center;text-wrap:balance;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+#renglonTriggui.visible{opacity:1;visibility:visible;transition:opacity .8s ease}
+#renglonTriggui b{font-weight:700;white-space:nowrap;-webkit-user-select:all;user-select:all}
+#renglonTriggui:focus-visible{outline:3px solid #8ab4ff;outline-offset:2px}
+@media (max-height:640px){#renglonTriggui{bottom:auto;top:max(8px,env(safe-area-inset-top,8px));z-index:151;padding:6px 16px 7px;font-size:13px}body:has(#renglonTriggui.visible) #progressBadge{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#renglonTriggui,#renglonTriggui.visible{transition:none}}
+</style>
+<a id="renglonTriggui" aria-live="polite"></a>
 
 <button id="barraLupaBtn" type="button" aria-label="¿Cómo está tu ánimo? Buscar otro libro" data-i18n-aria="aria.abrirBarra">
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -5614,6 +5627,8 @@ function inferPuntoCiclo(date) {
   //   'whisper'   — ningún match claro; elige con semilla diaria del top
   filter: function(libros, query) {
     if (!libros || libros.length === 0) return null;
+    const calido = TrigguiAyuda.elegir(libros, query);   // 🤍 el libro correcto (25 dic 2026)
+    if (calido) { this._lastQueryTokens = []; return calido; }
     if (libros.length === 1) {
       this._lastQueryTokens = [];
       return { libro: libros[0], index: 0, score: 0, reason: 'solo' };
@@ -6280,6 +6295,7 @@ BarraMagica.openOverlay = function(force) {
   if (!force && !this.shouldShowToday()) return false;
   const overlay = document.getElementById('barraMagicaOverlay');
   if (!overlay) return false;
+  TrigguiAyuda.quitar();   // 🤍 busca otro libro: el renglón de antes ya no va
 
   // 🌒 v19.2: REGLA ABSOLUTA — booting solo primer paint, mood-active para todo
   // lo demás. Aquí en reapertura usamos SOLO mood-active porque:
@@ -6419,7 +6435,65 @@ BarraMagica.respiroEnvio = function() {
   }
 };
 
+// 🤍 EL LIBRO CORRECTO (25 de diciembre de 2026). Triggui es un detonante: siempre da un libro, y no hace terapia. Pero cuando alguien escribe que ya no quiere
+// vivir, el motor no lo entendía (leía «quiero» como deseo) y salía cualquiera. Aquí sale uno cálido y, abajo, un renglón con quien sí sabe escuchar.
+// Lo que escribió no se guarda ni se mide. Se prefiere de más que de menos: si no era para tanto, solo es un libro cálido.
+const TrigguiAyuda = {
+  norma: function(t) { return ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; },
+  // de risa, de hambre, de sueño… no es lo mismo
+  _broma: / (morir|morirme|muero|die|dying) (de |of |from )?(la |el |tanta |tanto |puro |pura )?(risa|hambre|sueno|calor|frio|pena|verguenza|amor|aburrimiento|felicidad|sed|emocion|nervios|cansancio|coraje|antojo|ternura|laughing|laughter|hunger|boredom|embarrassment|cuteness) | escuadron suicida | suicide squad /g,
+  _senales: (function() {
+    // «no quiero vivir aquí» habla de una casa; «no quiero vivir con este dolor», no. Solo se deja fuera lo que es claro.
+    const CASA = '(?! (aqui|alli|ahi|cerca|lejos|sol[oa]|en(?! este mundo)|con (miedo|prisa|estres|el|ella|ellos|mi (ex|familia|suegra|mama|papa)|mis (papas|padres|suegros))) )';
+    const HOME = '(?! (here(?! anymore)|there|near|at|alone|in(?! this world)|with (him|her|them|fear|my (ex|parents|mom|dad|family|roommates?))) )';
+    return [
+      / [sz]u[iy][csz]id/,
+      / (quiero|kiero|qiero|kero|quisiera|queria|gustaria|deseo|deseara|prefiero|preferiria|necesito|ganas de|pienso en|pienso|pensando en|pensado en|voy a|intente|intentado|trate de) (ya )?(morir|morirme|desaparecer(?! (un|unos|unas|el fin|este fin|por (un|una|unos|unas|el|la)) )|desaparecerme|no despertar|no existir|dejar de existir|dejar de vivir|dormir para siempre|estar muert[oa]|hacerme dano|lastimarme|herirme|cortarme(?! (el |mi )?(pelo|cabello|fleco)| las unas)) /,
+      / (matarme|me (quiero|quisiera|queria|gustaria|voy a) matar)(?! (estudiando|trabajando|haciendo|leyendo|corriendo|entrenando|a (trabajar|estudiar)|en el (gym|gimnasio|trabajo)) ) | (si|mejor) me mato (?!(estudiando|trabajando) )/,
+      / (quitarme la vida|me (quiero|quisiera|voy a) (quitar la vida|hacer dano|lastimar)|autolesion[a-z]*|(acabar|terminar) con mi vida|(acabar|terminar) con todo(?= (ya )?$)|(irme|ir) de este mundo(?= (ya |para siempre )?$)|dejar este mundo(?= (ya |para siempre )?$)) /,
+      new RegExp(' no (quiero|kiero|quisiera|deseo|tengo ganas de) (ya |mas )?(seguir )?((vivir|viviendo)' + CASA + '|existir|existiendo|(despertar|despertarme)(?= $| nunca| jamas| mas | manana $| ya $)|estar viv[oa]|(estar|seguir) (con vida|en este mundo)) '),
+      new RegExp(' (cansad[oa]|hart[oa]) de (la vida|esta vida|existir|estar viv[oa]|vivir' + CASA + ') '),
+      / ya no quiero (seguir|(estar|seguir) aqui) $| (ya no puedo mas|no aguanto mas|ya no aguanto) $| no aguanto (mas )?(la|mi|esta) vida | odio (mi vida|estar viv[oa]) /,
+      / no (vale|tiene) (ya )?(la pena|sentido|caso) (vivir|la vida|mi vida|seguir viviendo|seguir viv[oa]|seguir(?= $)) | (la|mi) vida (ya )?no (vale|tiene) (la pena|sentido|nada|caso) | ya nada (tiene sentido|vale la pena|me importa) /,
+      / mejor sin mi (?=$|y |porque |aqui )| (mejor|ojala|si|que) (yo )?(me muera|me muriera|no existiera|no hubiera nacido|estuviera muert[oa]) | (ojala|espero) (ya )?no (despierte|despertar) | soy (solo |nada mas )?una? (carga|estorbo) | nadie me extranaria /,
+      / quiero que (ya )?(todo (ya )?(se )?(acabe|termine)|se (acabe|termine) todo) /,
+      / (kill|killing|unalive|unaliving) myself (?!(at (the gym|work)|laughing|trying to|working|studying) )| (end|ending|take|taking) my (own )?life (?!(to|back|in|seriously) )| self harm| better off (dead|without me) | (no|any) reason to live | nothing to live for | no point (in )?(living|going on) /,
+      / (want|wanna|wish|going|gonna|ready|trying|tried|plan|planning|thinking|feel like|need) (to |of |about |i (could|was|were) )?(just )?(die|dying|be dead|dead|kms|end it all|ending it all|end it(?= $)|(disappear|disappearing)(?! (for (a|the|some|one|two)|from work) )|not exist|not wake up|never wake up|sleep forever|(hurt|hurting|harm|harming|cut|cutting) myself(?! (some|a|off) )) /,
+      new RegExp(' (dont|do not|didnt|never) (want to|wanna) (live' + HOME + '|be alive|exist|wake up(?! (early|at|so|for) )|keep living|go on living|go on(?= $)|be here(?= (anymore )?$)) '),
+      new RegExp(' (tired|sick) of (life|existing|being alive|living' + HOME + ') '),
+      / life (is not|isnt|aint) worth (living|it) | (cant|cannot|can not) (go on|take it|do this|keep going)( anymore| any longer)? $| (im|i am) (just |such )?a burden | (nobody|no one) would miss me | hate (my life|being alive) /
+    ];
+  })(),
+  pide: function(texto) { const t = this.norma(texto).replace(this._broma, '  '); return this._senales.some(function(r) { return r.test(t); }); },
+  _calidos: { adult: ['The Gifts Of Imperfection', 'Carta desde Japón'], kids: ['Adivina cuánto te quiero'] },
+  // El libro cálido del día, si lo escrito lo pide y está en el catálogo. Si no, null: elige el motor, como siempre.
+  elegir: function(libros, texto) {
+    try {
+      if (!libros || !libros.length || !this.pide(texto)) return null;
+      const lista = this._calidos[window.TRIGGUI_MODE === 'kids' ? 'kids' : 'adult'].map(function(t) { return libros.findIndex(function(b) { return b && b.titulo === t; }); }).filter(function(i) { return i >= 0; });
+      if (!lista.length) return null;
+      const i = lista[new Date().getDate() % lista.length];
+      return { libro: libros[i], index: i, score: 1, reason: 'calido' };
+    } catch (_) { return null; }
+  },
+  _renglon: {
+    es: { adult: '¿Hoy pesa mucho? Aquí te escuchan gratis: <b>800 911 2000</b>', kids: 'Cuéntaselo hoy a un adulto que te quiera. También te escuchan aquí: <b>800 911 2000</b>', tel: 'tel:+528009112000' },
+    en: { adult: 'Heavy day? Someone listens, free: <b>988</b> (US, Canada), <b>800 911 2000</b> (Mexico)', kids: 'Tell an adult who loves you, today. Someone listens here too: <b>988</b>', tel: 'tel:988' }
+  },
+  poner: function() {
+    const r = document.getElementById('renglonTriggui'); if (!r) return;
+    const x = this._renglon[TriggguiI18n.lang === 'en' ? 'en' : 'es'];
+    r.innerHTML = x[window.TRIGGUI_MODE === 'kids' ? 'kids' : 'adult'];
+    if (window.ReactNativeWebView) r.removeAttribute('href'); else r.setAttribute('href', x.tel);
+    r.classList.add('visible');
+  },
+  quitar: function() { const r = document.getElementById('renglonTriggui'); if (r) { r.classList.remove('visible'); r.removeAttribute('href'); r.textContent = ''; } },
+  refrescar: function() { const r = document.getElementById('renglonTriggui'); if (r && r.classList.contains('visible')) this.poner(); }   // cambió el idioma
+};
+
 BarraMagica.submit = function(query) {
+  const cuida = TrigguiAyuda.pide(query);
+  TrigguiAyuda.quitar();
   // 🌒 v10: Nueva arquitectura del submit — simple, robusta, sin bugs.
   //
   // Problema del v9: token se incrementaba en closeOverlay Y en submit,
@@ -6451,7 +6525,9 @@ BarraMagica.submit = function(query) {
     result = null;
   }
 
-  if (q) {
+  if (cuida) {
+    // 🤍 ni se guarda ni se mide
+  } else if (q) {
     try {
       const hist = getLocal('queries_history', []);
       hist.push({ q: q.slice(0, 140), t: Date.now(), lang: TriggguiI18n.lang, dow: new Date().getDay(), hour: new Date().getHours() });
@@ -6485,6 +6561,7 @@ BarraMagica.submit = function(query) {
   this._submitTimers.push(setTimeout(() => {
     if (myToken !== self._submitToken) return;
     self.closeOverlay(!q, /*skipRender=*/ true);
+    if (cuida) TrigguiAyuda.poner();   // 🤍 queda debajo de la frase y se ve cuando salen los bloques
   }, 900));
 
   // Paso 4: First-visit hint si aplica
