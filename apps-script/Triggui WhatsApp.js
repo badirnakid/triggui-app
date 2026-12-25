@@ -30,6 +30,9 @@
  *     tiene bloqueado o si no se pudo leer, ese envío no sale y llega el aviso; con verde, o sin calificación
  *     todavía (número nuevo), sí. El resumen de la noche dice cómo quedó.
  *
+ * Las puertas del lunes (C1030, «Triggui Puertas»): con WA_PUERTAS en «si», a los adultos en español les llega una pregunta con tres
+ * botones en lugar del libro de la semana. Si algo falta (la plantilla, el archivo o los libros), sale lo de siempre.
+ *
  * Lo que avisa Meta por triggui.com/api/wa además de los mensajes (C485):
  *   · user_preferences: alguien dejó de aceptar el marketing desde el menú de WhatsApp → «baja» en la hoja.
  *     Si lo vuelve a aceptar, se anota y su columna no cambia: volver a mandarle es decisión de Badir.
@@ -283,6 +286,7 @@ function waCorrer_(ensayo, continuacion) {
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
     const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
     const fichas = enMeta ? waFichas_() : null;
+    const puerta = puPreparar_(cfg, enMeta, String(ed.adultos._slug));   // C1030: null si está apagada o si este lunes sale como siempre
     const armados = personas.map(function (p) {
       const libro = ed[p.cat];
       const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
@@ -290,17 +294,21 @@ function waCorrer_(ensayo, continuacion) {
       const cuerpo = waPayload_(p, libro, cfg, "", formas[0]);
       resumen.porIdioma[cuerpo._lang]++;
       resumen.porCatalogo[p.cat]++;
-      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas };
+      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: puerta ? puerta(p) : null };
     });
+    resumen.conPuerta = armados.filter(function (a) { return a.puerta; }).length;
     resumen.plantillas = {};
     // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite.
     const imagenes = {};
-    armados.forEach(function (a) { imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true; });
+    armados.forEach(function (a) {
+      imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true;
+      if (a.puerta) imagenes[a.puerta.imagen] = true;
+    });
     const faltan = Object.keys(imagenes).filter(function (u) {
       try { return UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getResponseCode() !== 200; } catch (e) { return true; }
     });
     if (faltan.length) return waAviso_("No encuentro la imagen de la edición (" + faltan.join(", ") + "): no mandé nada.", !ensayo);
-    const slugs = Object.keys(armados.reduce(function (s, a) { s[a.libro._slug] = true; return s; }, {})).sort();
+    const slugs = Object.keys(armados.reduce(function (s, a) { s[a.puerta ? a.puerta.edicion : a.libro._slug] = true; return s; }, {})).sort();
     if (continuacion) {
       const motivo = waContinuacionVale_(slugs);
       if (motivo) { waOlvidarContinuacion_(); return waAviso_("No seguí el envío: " + motivo, true); }
@@ -320,7 +328,7 @@ function waCorrer_(ensayo, continuacion) {
     }
     if (ensayo) {
       const a = armados[0];
-      const copia = JSON.parse(JSON.stringify(a.cuerpo));
+      const copia = JSON.parse(JSON.stringify(a.puerta ? a.puerta.cuerpo : a.cuerpo));
       copia.to = waTapa_(copia.to);
       resumen.muestra = copia;
       Logger.log("Ensayo: " + JSON.stringify(resumen));
@@ -331,13 +339,23 @@ function waCorrer_(ensayo, continuacion) {
     const ya = {}, sinUsar = {};
     for (let i = 0; i < armados.length; i++) {
       const a = armados[i];
-      const slug = a.libro._slug;
+      let slug = a.puerta ? a.puerta.edicion : a.libro._slug;
       if (!ya[slug]) ya[slug] = waYaEnviados_(hoja, slug);
       if (ya[slug][a.p.clave]) { resumen.yaTenian++; continue; }
       if (resumen.aceptados >= presupuesto) { resumen.pendientes++; continue; }   // no cupo hoy: sigue mañana
       // Si Meta dice que esa plantilla no se puede usar (sin aprobar, pausada o desactivada), sale la que sigue: el lunes no se detiene.
       let r = null, usada = "";
-      for (let j = 0; j < a.formas.length; j++) {
+      if (a.puerta && !sinUsar[a.puerta.nombre]) {
+        usada = a.puerta.nombre;
+        r = waMandar_(cfg, a.puerta.cuerpo);
+        if (!r.ok && WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) !== -1) { sinUsar[usada] = true; r = null; }
+      }
+      if (!r) {   // sin puerta, o Meta no la deja usar: el libro de la semana
+        slug = a.libro._slug;
+        if (!ya[slug]) ya[slug] = waYaEnviados_(hoja, slug);
+        if (ya[slug][a.p.clave]) { resumen.yaTenian++; continue; }
+      }
+      for (let j = 0; !r && j < a.formas.length; j++) {
         usada = a.formas[j].nombre;
         if (sinUsar[usada + "|" + a.cuerpo._lang] && j < a.formas.length - 1) continue;
         const envio = waPayload_(a.p, a.libro, cfg, "", a.formas[j]);
@@ -345,6 +363,7 @@ function waCorrer_(ensayo, continuacion) {
         r = waMandar_(cfg, envio);
         if (r.ok || WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) === -1) break;
         sinUsar[usada + "|" + a.cuerpo._lang] = true;
+        if (j < a.formas.length - 1) r = null;
       }
       if (r.ok) {   // se cuenta antes de anotar: si la hoja falla, el aviso no miente
         resumen.aceptados++; ya[slug][a.p.clave] = true;
@@ -585,11 +604,12 @@ function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
 
 /** «Botones: los de este libro, 25 · los de siempre, 2», para el correo del lunes. */
 function waQuePlantillas_(cuenta) {
-  const n = { libro: 0, siempre: 0, antes: 0 };
+  const n = { puerta: 0, libro: 0, siempre: 0, antes: 0 };
   Object.keys(cuenta || {}).forEach(function (k) {
-    n[/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes")] += cuenta[k];
+    n[/^triggui_puerta_/.test(k) ? "puerta" : (/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes"))] += cuenta[k];
   });
   const partes = [];
+  if (n.puerta) partes.push("la pregunta de este lunes, " + n.puerta);
   if (n.libro) partes.push("los de este libro, " + n.libro);
   if (n.siempre) partes.push("los de siempre, " + n.siempre);
   if (n.antes) partes.push("los de antes, " + n.antes + " (Meta todavía no aprueba los nuevos)");
@@ -645,7 +665,9 @@ function waResumenDelLunes() {
   const orden = { aceptado: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
   const botones = { tarjeta: 0, melodia: 0, video: 0, libro: 0 };
   let bajas = 0, bajasMenu = 0, pausas = 0, volvieron = 0;
+  const conPuerta = envios.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]) && String(f[7]) === "aceptado" && String(f[1]).indexOf(PU_EDICION) === 0; }).length;
   const ev = ss.getSheetByName(WA_HOJA_EVENTOS);
+  const puertas = puResumen_(ev ? ev.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]); }) : [], wamids, conPuerta);
   if (ev) ev.getDataRange().getValues().slice(1).forEach(function (f) {
     if (!deHoy(f[0])) return;
     const tipo = String(f[1]);
@@ -666,6 +688,7 @@ function waResumenDelLunes() {
   Object.keys(wamids).forEach(function (k) { cuenta[wamids[k]]++; });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
     sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, pausas: pausas, volvieron: volvieron, bienvenidas: bienvenidas, pruebas: pruebas };
+  if (conPuerta) r.puerta = { salieron: conPuerta, contestaron: puertas.n, animos: puertas.cuenta };
   const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
     .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué"); });
   if (!enviados) { Logger.log("Hoy no salió nada: no mando resumen."); return r; }
@@ -676,7 +699,7 @@ function waResumenDelLunes() {
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
     " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
     "\nSin noticia todavía: " + r.sinNoticia +
-    "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
+    (conPuerta ? "\n\n" + puertas.texto : "") + "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
     "\nBajas: " + bajas + (pausas ? "\nPausas de un mes: " + pausas : "") + (volvieron ? "\nVolvieron («fue sin querer» o «seguir ya»): " + volvieron : "") + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
     "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
     "\n\nCalidad del número ahora: " + r.calidad +
@@ -740,8 +763,12 @@ function waPuente_(p) {
     if (WA_ACCIONES.concat("libro").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "boton", String(p.wamid || "").slice(0, 200), "'" + tel,
       accion, String(p.slug || "").replace(/[^a-z0-9-]/g, "").slice(0, 120)]);
+    puCuenta_(2);   // la pieza y los botones que siguen
     return { ok: true };
   }
+  // C1030 · el toque de la pregunta del lunes, y la cuenta de respuestas del mes (sin decir de quién).
+  if (tipo === "puerta") return puContesta_(p);
+  if (tipo === "cuenta") return { ok: true, tope: puCuenta_(Math.min(10, Math.max(0, parseInt(p.n, 10) || 0))).ahora >= PU_TOPE_DEL_MES };
   // C485 · user_preferences: dejó de aceptar el marketing desde el menú de WhatsApp («stop») o lo volvió a aceptar («resume»).
   if (tipo === "preferencia") {
     const valor = String(p.valor || "");
@@ -840,7 +867,8 @@ function waCambiarPerfil_(clave, perfil) {
 /** Lo que de verdad pasa con cada aviso de plantilla, en una frase (vacía si no hay nada que añadir). */
 function waConsecuenciaPlantilla_(evento, nombre) {
   const sigue = /^triggui_libro_/.test(nombre) ? "Ese libro sale con los botones de siempre: no hay nada que hacer. "
-    : (/_v2$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : "");
+    : (/^triggui_puerta_/.test(nombre) ? "Ese lunes sale otra pregunta aprobada o el libro de la semana: no hay nada que hacer. "
+    : (/_v2$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
   if (sigue && ["PAUSED", "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION"].indexOf(evento) !== -1) return sigue;
   if (evento === "PAUSED" || evento === "DISABLED") {
     if (nombre === WA_PLANTILLA_ADULTOS || nombre === WA_PLANTILLA_NINOS) return "Mientras esté así, el envío del lunes se detiene en el primer mensaje y te avisa. ";
