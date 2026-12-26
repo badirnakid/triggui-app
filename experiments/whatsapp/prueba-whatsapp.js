@@ -1655,11 +1655,21 @@ prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar 
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.lasDemas)), { APPROVED: ["lunes_v2|es_MX"], REJECTED: ["libro_a_juntos|es_MX"] }); assert.strictEqual(mensajes(E).length, 0);
 });
 
-prueba("puPrender: solo si Meta ya aprobó alguna; puApagar la quita, y el lunes sale como siempre", function () {
-  const sin = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PUERTAS: "" }), enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }); sin.ctx.puPrender();
-  assert.strictEqual(sin.ctx.puEstado().prendida, false); assert.strictEqual(sin.ctx.waEnviarLunes().conPuerta, 0);
-  const E = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PUERTAS: "" }) }); assert.strictEqual(E.ctx.puEstado().prendida, false); assert.strictEqual(E.ctx.puPrender().prendida, true); assert.notStrictEqual(E.ctx.puEstado().elQueSigue, "la de siempre");
+prueba("puPrender: se puede prender mientras Meta revisa y la pregunta entra sola cuando la aprueba; puApagar la quita, y el lunes sale como siempre", function () {
+  const apagada = Object.assign({}, PROPS_PU, { WA_PUERTAS: "" }), sin = conPuertas({ props: apagada, enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }), r = sin.ctx.puPrender();
+  assert.strictEqual(r.prendida, true); assert.strictEqual(r.esteLunes, "la de siempre (Meta no ha aprobado «clima»)"); assert.strictEqual(sin.ctx.waEnviarLunes().conPuerta, 0); assert.ok(plantillas(sin).every(function (n) { return !/puerta/.test(n); }));
+  const nada = conPuertas({ props: apagada, puertas: null }); nada.ctx.puPrender(); assert.strictEqual(nada.ctx.puEstado().prendida, false, "sin su archivo no se prende");
+  const E = conPuertas({ props: apagada }); assert.strictEqual(E.ctx.puEstado().prendida, false); assert.strictEqual(E.ctx.puPrender().prendida, true); assert.strictEqual(E.ctx.puEstado().esteLunes, "clima · melodia");
   assert.strictEqual(E.ctx.puApagar().prendida, false); assert.strictEqual(mensajes(E).length, 0); assert.strictEqual(E.ctx.waEnviarLunes().conPuerta, 0);
+});
+
+prueba("nunca pregunta otra cosa que la app: si Meta aprobó otras y no la de esa semana, sale el libro de la semana; y antes de empezar, ninguna", function () {
+  const E = conPuertas({ enMeta: APROBADAS.map(function (x) { return x[0] === "triggui_puerta_clima" ? [x[0], x[1], "REJECTED"] : x; }) }), r = E.ctx.waEnviarLunes();
+  assert.strictEqual(r.conPuerta, 0); assert.strictEqual(r.aceptados, 3); assert.ok(plantillas(E).every(function (n) { return !/puerta/.test(n); }));
+  const cfg = E.run("waConfig_()"), todas = {}; APROBADAS.forEach(function (x) { todas[x[0] + "|" + x[1]] = x[2]; });
+  assert.strictEqual(E.ctx.puDelLunes_(PUERTAS_JSON, "2026-12-28", todas, cfg), null, "la semana de antes, ninguna");
+  const antes = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5215599999999" }), puertas: Object.assign({}, PUERTAS_JSON, { calendario: [{ lunes: "2099-01-05", puerta: "mar", regalo: "frase" }] }) }); assert.strictEqual(antes.ctx.waEnviarLunes().conPuerta, 0);
+  const antesPrueba = antes.ctx.puProbarConmigo(); assert.ok(antesPrueba.ok, JSON.stringify(antesPrueba)); assert.ok(plantillas(antes).some(function (n) { return n === "triggui_puerta_mar"; }), "la prueba, antes de empezar, es la primera");
 });
 
 prueba("a revisión de Meta: cada puerta que falta, con su dibujo, su ejemplo y sin variables al principio ni al final; ninguna dos veces", function () {

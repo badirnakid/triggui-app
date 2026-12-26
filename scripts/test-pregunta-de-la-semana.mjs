@@ -14,8 +14,8 @@ const gemelo = path.join(AQUI, '..', '..', 'triggui-content', 'contenido.json'),
 if (CAT) { const l = JSON.parse(fs.readFileSync(CAT, 'utf8')).libros; for (const g of [P.libros, P.reserva]) for (const k of '123') for (const s of g[k]) { const b = l.find((x) => x._slug === s); assert.ok(b && b.palabras.length === 4, 'no está en el catálogo: ' + s); n++; } }
 // La semana: la misma pregunta que manda el WhatsApp, 70 lunes seguidos.
 const gs = path.join(AQUI, '..', 'apps-script', 'Triggui Puertas.js'), lunesDe = (i) => new Date(Date.parse('2027-01-04T12:00:00Z') + i * 6048e5).toISOString().slice(0, 10);
-const enWhats = {}; { const src = fs.readFileSync(gs, 'utf8'), m = src.match(/function puDelLunes_\([\s\S]*?\n\}/); assert.ok(m, 'cambió puDelLunes_'); const c = vm.createContext({ Math, Date, Object, JSON, puNombre_: (k) => k }); vm.runInContext(m[0], c); const todas = new Proxy({}, { get: () => 'APPROVED' }); const j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'puertas.json'), 'utf8'));
-  for (let i = 0; i < 70; i++) { enWhats[lunesDe(i)] = vm.runInContext('puDelLunes_', c)(j, lunesDe(i), todas, { idioma: { es: 'es_MX' } }).puerta; } }
+const enWhats = {}; { const c = vm.createContext({ Utilities: { formatDate: (d) => new Date(d).toISOString().slice(0, 10) }, Session: { getScriptTimeZone: () => 'UTC' } }); vm.runInContext(fs.readFileSync(gs, 'utf8') + ';this.cual=puDelLunes_;', c); const todas = new Proxy({}, { get: () => 'APPROVED' }), j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'puertas.json'), 'utf8'));
+  for (let i = 0; i < 70; i++) enWhats[lunesDe(i)] = c.cual(j, lunesDe(i), todas, { idioma: { es: 'es_MX' } }).puerta; }
 
 const motor = process.argv[2] || 'chromium', pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright');
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp' };

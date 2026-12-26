@@ -11,12 +11,14 @@
  * Candados:
  *   · Apagada mientras la propiedad WA_PUERTAS no diga «si»: el lunes sale como siempre.
  *   · Sin la plantilla aprobada por Meta, sin leer puertas.json o sin libros: el lunes sale como siempre.
+ *   · Nunca pregunta otra cosa que la app, el correo, triggui.com y las redes esa semana: es la misma pregunta o el libro de la semana.
  *   · Una puerta por persona y por lunes («WA envíos», columna Edición: «puerta:clima:2027-01-25»).
  *   · Una respuesta por persona y por lunes; al segundo toque se le recuerda cuál fue, y ya.
  *   · Tope del mes: Meta regala 1,000 respuestas. A las 700 le llega un correo a Badir; a las 900 el robot deja de contestar y avisa.
  *
  * Lo que se corre a mano: puCrearPlantillas() (las manda a revisión de Meta), puProbarConmigo() (la de este lunes, solo a WA_PRUEBA_TEL),
- * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes), puEstado() y, con el go de Badir, puPrender() o puApagar().
+ * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes), puProbarCorreo() (el correo del lunes que viene con su pregunta, solo a Badir), puEstado() y,
+ * con el go de Badir, puPrender() o puApagar().
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const PU_URL = "https://app.triggui.com/puertas.json";
@@ -61,11 +63,16 @@ function puCrearPlantillas() {
 function puProbarConmigo() { return puProbar_(1); }
 /** La misma, como si fuera el cuarto lunes: al tocar un botón llega también la Espiral. */
 function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
+/** El correo del lunes que viene, con su pregunta y el libro de hoy, solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llega solo. */
+function puProbarCorreo() {
+  const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: "adultos", pregunta: new Date(Date.now() + 7 * 864e5) });
+  Logger.log("Puertas: la muestra del correo " + (r.ok ? "salió a Badir." : "no salió: " + r.reason)); return r;
+}
 
-/** Prende o apaga las puertas: desde ahí, el lunes que sigue sale la pregunta en vez del libro de la semana. Pide el go de Badir. No se prende si
- *  Meta no ha aprobado ninguna. */
+/** Prende o apaga las puertas. Prendida, cada lunes sale la pregunta de esa semana si Meta ya la aprobó; si no, el libro de la semana, como siempre: por eso se
+ *  puede prender mientras Meta revisa. Pide el go de Badir. */
 function puPrender() {
-  if (puEstado().elQueSigue === "la de siempre") return waAviso_("No las prendí: Meta todavía no aprueba ninguna pregunta.", false);
+  if (!puDatos_()) return waAviso_("No las prendí: no pude leer " + PU_URL + ".", false);
   PropertiesService.getScriptProperties().setProperty("WA_PUERTAS", "si"); return puEstado();
 }
 function puApagar() { PropertiesService.getScriptProperties().setProperty("WA_PUERTAS", "no"); return puEstado(); }
@@ -76,7 +83,10 @@ function puEstado() {
   const r = { prendida: puPrendida_(), respuestasDelMes: puCuenta_(0).ahora, puertas: {} };
   if (datos) {
     Object.keys(datos.puertas).forEach(function (k) { r.puertas[k] = enMeta ? (enMeta[puNombre_(k) + "|" + cfg.idioma.es] || "no está en Meta") : "no pude leer Meta"; });
-    const de = function (dias) { const t = puDelLunes_(datos, puLunes_(new Date(Date.now() + dias * 864e5)), enMeta, cfg); return t ? t.puerta + " · " + t.regalo : "la de siempre"; };
+    const de = function (dias) {
+      const dia = new Date(Date.now() + dias * 864e5), t = puDelLunes_(datos, puLunes_(dia), enMeta, cfg), k = puDeLaSemana_(datos, dia);
+      return t ? t.puerta + " · " + t.regalo : "la de siempre" + (k ? " (Meta no ha aprobado «" + k + "»)" : "");
+    };
     r.esteLunes = de(0); r.elQueSigue = de(7);
   }
   r.lasDemas = {};
@@ -129,23 +139,17 @@ function puDeLaSemana_(datos, fecha) {
   return fijo ? fijo.puerta : claves[Math.round((new Date(lunes + "T12:00:00Z") - new Date(cal[0].lunes + "T12:00:00Z")) / 604800000) % claves.length];
 }
 
-/** La puerta de ese lunes: la del calendario y, cuando se acaba, la que sigue en la lista; el regalo se recorre en cada vuelta para que la
- *  misma puerta no traiga siempre lo mismo (algunas no van con todos: «¿Qué canción suena hoy en tu cabeza?» no lleva melodía). Si Meta no
- *  aprobó la que toca, la siguiente que sí. null si no hay ninguna aprobada. */
+/** La puerta de ese lunes: la misma pregunta que esa semana está en la app, en el correo, en triggui.com y en las redes (puDeLaSemana_). Su regalo es el del
+ *  calendario y, cuando se acaba, uno que se recorre en cada vuelta para que la misma puerta no traiga siempre lo mismo (algunas no van con todos: «¿Qué
+ *  canción suena hoy en tu cabeza?» no lleva melodía). null si Meta no la ha aprobado: ese lunes sale el libro de la semana, nunca otra pregunta. */
 function puDelLunes_(datos, lunes, enMeta, cfg) {
-  const claves = Object.keys(datos.puertas), cal = datos.calendario || [];
-  const vale = function (k) { return !!(enMeta && enMeta[puNombre_(k) + "|" + cfg.idioma.es] === "APPROVED"); };
-  const fijo = cal.filter(function (c) { return c.lunes === lunes && datos.puertas[c.puerta]; })[0];
-  if (fijo && vale(fijo.puerta)) return { puerta: fijo.puerta, regalo: fijo.regalo };
-  const inicio = cal.length ? cal[0].lunes : "2027-01-04";
-  const semana = Math.max(0, Math.round((new Date(lunes + "T12:00:00Z") - new Date(inicio + "T12:00:00Z")) / 604800000));
-  for (let i = 0; i < claves.length; i++) {
-    const k = claves[(semana + i) % claves.length];
-    if (!vale(k)) continue;
-    const caben = datos.puertas[k].regalos || datos.regalos, regalo = fijo ? fijo.regalo : datos.regalos[(semana + Math.floor(semana / claves.length)) % datos.regalos.length];
-    return { puerta: k, regalo: caben.indexOf(regalo) !== -1 ? regalo : caben[0] };
-  }
-  return null;
+  const k = puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")), cal = datos.calendario || [];
+  if (!k || !enMeta || enMeta[puNombre_(k) + "|" + cfg.idioma.es] !== "APPROVED") return null;
+  const fijo = cal.filter(function (c) { return c.lunes === lunes && c.puerta === k; })[0];
+  if (fijo) return { puerta: k, regalo: fijo.regalo };
+  const semana = Math.round((new Date(lunes + "T12:00:00Z") - new Date(cal[0].lunes + "T12:00:00Z")) / 604800000), vuelta = Math.floor(semana / Object.keys(datos.puertas).length);
+  const caben = datos.puertas[k].regalos || datos.regalos, regalo = datos.regalos[(semana + vuelta) % datos.regalos.length];
+  return { puerta: k, regalo: caben.indexOf(regalo) !== -1 ? regalo : caben[0] };
 }
 
 /** Un número que siempre es el mismo para la misma persona, lunes y ánimo: así cada quien recibe otro libro con la misma respuesta. */
@@ -219,8 +223,9 @@ function puProbar_(cual) {
   const cfg = waConfig_(), datos = puDatos_(), tel = waTel_(cfg.pruebaTel);
   if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
   if (!datos) return waAviso_("No pude leer " + PU_URL + ".", false);
-  const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, lunes = puLunes_(new Date()), toca = puDelLunes_(datos, lunes, enMeta, cfg);
-  if (!toca) return waAviso_("Meta todavía no aprueba ninguna puerta.", false);
+  const hoy = puLunes_(new Date()), inicio = ((datos.calendario || [])[0] || {}).lunes || hoy, lunes = hoy < inicio ? inicio : hoy;   // antes de empezar, la primera
+  const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, toca = puDelLunes_(datos, lunes, enMeta, cfg);
+  if (!toca) return waAviso_("Meta todavía no aprueba «" + puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")) + "».", false);
   const catalogo = {};
   waLeerLibros_(CONTENIDO_URL).forEach(function (b) { if (b && b._slug) catalogo[b._slug] = true; });
   const clave = waClaveTel_(tel), m = puMensaje_({ tel: tel, clave: clave, nombre: "", cat: "adultos", lang: "es" }, toca, lunes, cual, datos, {}, catalogo, [], cfg);
