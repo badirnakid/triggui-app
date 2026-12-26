@@ -1,4 +1,4 @@
-/* 🚪 LA PREGUNTA DE LA SEMANA (C1036, 26 de diciembre de 2026). La primera pantalla de adultos en español: la pregunta y tres bloques. Tocas uno y llega un
+/* 🚪 LA PREGUNTA DE LA SEMANA (C1036, 26 de diciembre de 2026). La primera pantalla de adultos, en español y en inglés: la pregunta y tres bloques. Tocas uno y llega un
    libro para cómo vienes, por el camino de siempre: su frase, tus cuatro bloques, su tarjeta. Escribir sigue ahí, abajo.
    Este bloque y el de abajo los escribe scripts/puertas/app.mjs: se editan en scripts/puertas/pregunta.css y pregunta.js, no aquí.
    Las medidas entre llaves son la REGLA de scripts/puertas/bloques.mjs (el número áureo); --s es el lado corto de un bloque, y --bw y --bh, su ancho y su alto: los pone mide(). */

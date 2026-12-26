@@ -4,7 +4,7 @@ import fs from 'node:fs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } f
 const RAIZ = new URL('../../', import.meta.url).pathname, aqui = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8').trim();
 export function datos() {
   const j = JSON.parse(fs.readFileSync(RAIZ + 'public/puertas.json', 'utf8')), solo = (x) => Object.fromEntries(Object.entries(x).map(([a, l]) => [a, l.map((b) => b[0])]));
-  return { calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })), puertas: Object.fromEntries(Object.entries(j.puertas).map(([k, p]) => [k, { q: p.pregunta, t: p.toques, e: p.ecos, c: C[k].map((t, i) => [t[0], t[1], tinta(t), dibujo(k, i)]) }])), libros: solo(j.libros), reserva: solo(j.reserva) };
+  return { calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })), puertas: Object.fromEntries(Object.entries(j.puertas).map(([k, p]) => [k, { q: p.pregunta, t: p.toques, e: p.ecos, en: { q: p.en.pregunta, a: p.en.acento || 0, t: p.en.toques, e: p.en.ecos }, c: C[k].map((t, i) => [t[0], t[1], tinta(t), dibujo(k, i)]) }])), libros: solo(j.libros), reserva: solo(j.reserva), en: { libros: solo(j.en.libros), reserva: solo(j.en.reserva) } };
 }
 const MEDIDAS = { ...REGLA, f: F, f2: F * F, tres: 3 + 2 * REGLA.aire, pinta: PINTA, trazos: TRAZOS.replace(/(^|\})\./g, '$1.tp-ico .') };
 const conMedidas = (css) => css.replace(/\{([a-z]\w*)\}/g, (t, k) => { if (!(k in MEDIDAS)) throw new Error('No hay medida ' + t); return typeof MEDIDAS[k] === 'number' ? String(Math.round(MEDIDAS[k] * 1e6) / 1e6) : MEDIDAS[k]; });
