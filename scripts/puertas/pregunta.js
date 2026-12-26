@@ -29,6 +29,20 @@ window.TrigguiPregunta = (function () {
   function dibujo(c) { return '<svg class="tp-ico" viewBox="0 0 240 240" aria-hidden="true">' + c[3] + '</svg>'; }
   function tonos(e, c) { e.style.setProperty('--a', c[0]); e.style.setProperty('--b', c[1]); e.style.setProperty('--t', c[2]); }
 
+  /** La medida de los bloques en esta pantalla: el alto es 2F, F² (o √5, 2 o F) veces el ancho, el mayor que quepa; en una pantalla ancha y baja, F² y más angostos. */
+  function mide() {
+    var o = $('barraMagicaOverlay'), d = o && o.querySelector('.barra-magica-inner'), b = $('barraBloques'); if (!b || !d || !d.clientHeight || !o.classList.contains('con-pregunta')) return;
+    var F = (1 + Math.sqrt(5)) / 2, aire = Math.pow(F, -5), W = d.clientWidth, H = d.clientHeight, px = window.devicePixelRatio || 1, s, r, acostado = innerHeight <= 500;
+    if (acostado) { s = Math.min(H - 126, W / (3 * F + 2 * aire)); r = 1 / F; }
+    else {
+      [].forEach.call(d.children, function (n) { var c = getComputedStyle(n); if (n !== b && c.display !== 'none') H -= n.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); });
+      s = W / (3 + 2 * aire); r = [2 * F, F * F, Math.sqrt(5), 2, F].filter(function (x) { return x * s <= H; })[0] || 0;
+      if (r < F * F && H / (F * F) >= 96) { r = F * F; s = H / r; } else if (!r) { r = F; s = H / r; }
+    }
+    var fino = function (x) { return Math.floor(x * px) / px + 'px'; }, corto = Math.floor(s * px) / px, e = b.style;
+    e.setProperty('--s', corto + 'px'); e.setProperty('--bw', acostado ? fino(corto * F) : corto + 'px'); e.setProperty('--bh', acostado ? corto + 'px' : fino(corto * r));
+  }
+
   /** Pone o quita la pregunta en la primera pantalla. La llama applyStrings, en cada apertura y en cada cambio de idioma. */
   function vestir() {
     var o = $('barraMagicaOverlay'), b = $('barraBloques'), p = $('barraPuerta'); if (!o || !b || !p) return;
@@ -41,6 +55,7 @@ window.TrigguiPregunta = (function () {
     }
     p.textContent = escribe ? 'o toca la pregunta de la semana' : 'o escríbelo con tus palabras';
     [['c', x.c[2][0]], ['t', x.c[2][2]], ['1', x.c[0][0] + '57'], ['2', x.c[1][0] + '42'], ['3', x.c[2][0] + '3d']].forEach(function (v) { o.style.setProperty('--tp-' + v[0], v[1]); });   // el acento y el fondo de su pantalla
+    if (con) mide();
   }
   /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y de adultos a Kids. */
   function reescribe() {
@@ -58,10 +73,15 @@ window.TrigguiPregunta = (function () {
     if (ocupado) return; ocupado = true; cual = c;
     var x = P.puertas[c], l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
     tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(x.e[k - 1]) + '</p>';
-    if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); }
-    l.className = desde ? 'va crece' : 'va'; t0 = Date.now(); pendiente = MARCA + k + '.' + (++cuenta); vigila = setTimeout(quitar, 15000);
+    if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); s.setProperty('--esq', getComputedStyle(desde).borderTopLeftRadius); }
+    l.className = 'va'; if (desde) { viaja(desde, l); l.className = 'va crece'; } t0 = Date.now(); pendiente = MARCA + k + '.' + (++cuenta); vigila = setTimeout(quitar, 15000);
     var espera = window.__TRIGGUI_CAMBIO_LISTO__;   // venía de Kids y el catálogo de adultos todavía está llegando
     if (espera) espera.then(function (ok) { if (ok) entrega(); else quitar(); }); else if (hayLibros()) entrega();
+  }
+  /** De dónde sale el dibujo: su lugar y su tamaño en el bloque, contra los que tendrá en la pantalla. */
+  function viaja(desde, l) {
+    var a = desde.querySelector('svg'), z = l.querySelector('svg'); if (!a || !z) return; a = a.getBoundingClientRect(); z = z.getBoundingClientRect(); if (!z.width) return;
+    l.style.setProperty('--dx', (a.left + a.width / 2 - z.left - z.width / 2) + 'px'); l.style.setProperty('--dy', (a.top + a.height / 2 - z.top - z.height / 2) + 'px'); l.style.setProperty('--dz', String(a.width / z.width));
   }
   function entrega() {
     if (!pendiente) return; var q = pendiente; pendiente = ''; clearTimeout(vigila);
@@ -71,7 +91,7 @@ window.TrigguiPregunta = (function () {
   }
   function quitar() {
     pendiente = ''; clearTimeout(vigila); ocupado = false; var l = $('preguntaLienzo'); if (!l || !l.classList.contains('va')) return;
-    l.classList.add('fuera'); reloj = setTimeout(function () { l.className = ''; l.textContent = ''; }, 600);
+    l.classList.add('fuera'); reloj = setTimeout(function () { l.className = ''; l.textContent = ''; }, 720);
   }
 
   function es(q) { return String(q || '').indexOf(MARCA) === 0; }
@@ -102,6 +122,7 @@ window.TrigguiPregunta = (function () {
     clave = deLaSemana(lunes()); escribe = !!clave && !toque && lee('pregunta_escribe') === lunes();
     vestir();
     $('barraPuerta').addEventListener('click', cambiaDePuerta);
+    addEventListener('resize', mide); if (window.ResizeObserver) new ResizeObserver(mide).observe($('barraMagicaOverlay').querySelector('.barra-magica-inner')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(mide);
     new MutationObserver(function () { var o = $('barraMagicaOverlay'), antes = o.classList.contains('con-pregunta'); vestir(); if (antes !== o.classList.contains('con-pregunta')) reescribe(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
     if (toque >= 1 && toque <= 3 && vale()) { toca(clave, toque); setTimeout(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }, 5000); }   // viene de un correo o de una red: ya tocó
     if (ver && !toque) { try { sessionStorage.setItem('pregunta_ver', ver); } catch (e) {} }

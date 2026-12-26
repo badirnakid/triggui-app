@@ -1,6 +1,8 @@
 // Las doce puertas del lunes (C1030): su pregunta, sus tres botones (1 poca energía · 2 la cabeza revuelta · 3 con ganas) y lo primero que contesta Triggui.
 // Para sumar una: escríbela aquí (el eco tiene que ir bien con la frase, la melodía y el reto; si no, dile sus `regalos`), dibuja sus tres bloques en
-// dibuja.mjs, corre los tres guiones de esta carpeta, y en el Apps Script puCrearPlantillas() para que Meta la revise. Lo cuida experiments/whatsapp/prueba-whatsapp.js.
+// bloques.mjs (I y C) y corre, en este orden: mide-dibujos.mjs (y pega su tabla), arma.mjs, app.mjs, imagenes.mjs whatsapp e imagenes.mjs correo. En el Apps Script,
+// puCrearPlantillas() para que Meta la revise; en triggui.com, node scripts/construye.mjs --preguntas. Lo cuidan experiments/whatsapp/prueba-whatsapp.js y
+// scripts/test-pregunta-de-la-semana.mjs.
 export const PUERTAS = {
   'como-llegas': { pregunta: '¿Cómo llegas hoy?', toques: ['Con cansancio', 'Con mil cosas', 'Con ganas'], ecos: ['Entonces hoy va despacio.', 'Entonces hoy va una sola.', 'Entonces va con todo.'] },
   'clima': { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] },

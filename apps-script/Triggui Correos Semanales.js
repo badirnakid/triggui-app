@@ -522,7 +522,7 @@ function saludoHTML_(saludo, nombre, linea) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${c.background};">
     <tr><td align="center" style="padding:20px 12px 0 12px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
-        <tr><td style="font-family:${c.sans};font-size:16px;line-height:1.55;color:#4A4A4A;padding:0 4px 10px 4px;">${s}<br>${_esc(linea)}</td></tr>
+        <tr><td style="font-family:${c.sans};font-size:16px;line-height:1.55;color:#4A4A4A;padding:0 0 10px 0;">${s}<br>${_esc(linea)}</td></tr>
       </table>
     </td></tr>
   </table>`;
@@ -614,21 +614,25 @@ function preguntaDeFila_(op, kids, en) {
   return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date());
 }
 function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
+/** Los tres bloques van de orilla a orilla de la tarjeta, con la proporción de siempre (triggui-app, scripts/puertas/bloques.mjs): el ancho de cada uno, 31.44 %, y el
+ *  aire entre ellos, 2.84 %, salen del número áureo, igual que la esquina (23.6 % del ancho). Las esquinas también vienen pintadas de blanco en la imagen. */
 function preguntaHTML_(p) {
   if (!p) return "";
   const c = TRIGGUI_STYLE_CONFIG;
   const bloque = function (t, i) {
-    const fondo = p.tonos[i][1], tinta = p.tonos[i][2];
-    return `<td width="33%" valign="top" style="width:33.33%;padding:0 4px;"><a href="${_esc(ligaPregunta_(p, i + 1))}" target="_blank" style="display:block;color:${tinta};text-decoration:none;"><img src="${URL_PREGUNTA}lunes/b/${p.clave}-${i + 1}.jpg" width="160" border="0" alt="${_esc(t)}" style="display:block;width:100%;height:auto;border:0;border-radius:16px;background:${fondo};color:${tinta};font-family:${c.sans};font-size:15px;line-height:1.4;font-weight:600;text-align:center;"></a></td>`;
+    const claro = p.tonos[i][0], fondo = p.tonos[i][1], tinta = p.tonos[i][2];
+    return `<td width="31.44%" valign="top" style="width:31.44%;padding:0;"><a href="${_esc(ligaPregunta_(p, i + 1))}" target="_blank" style="display:block;color:${tinta};text-decoration:none;"><img src="${URL_PREGUNTA}lunes/b/${p.clave}-${i + 1}.jpg" width="163" border="0" alt="${_esc(t)}" style="display:block;width:100%;height:auto;border:0;border-radius:23.6068% / 14.5898%;background-color:${fondo};background-image:linear-gradient(158deg,${claro},${fondo} 66%);color:${tinta};font-family:${c.sans};font-size:15px;line-height:1.6;font-weight:600;text-align:center;"></a></td>`;
   };
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:28px 8px 14px 8px;">
+    <tr><td align="center" style="padding:26px 12px 16px 12px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
-        <tr><td colspan="3" style="text-align:center;padding:0 12px 16px 12px;">
+        <tr><td style="text-align:center;padding:0 12px 16px 12px;">
           <div style="font-family:${c.serif};font-size:23px;line-height:1.3;font-weight:700;color:#1A1A1A;margin:0 0 4px 0;mso-line-height-rule:exactly;">${_esc(p.pregunta)}</div>
           <div style="font-family:${c.sans};font-size:15px;line-height:1.5;color:#4A4A4A;mso-line-height-rule:exactly;">Toca uno y mira qué libro te encuentra.</div>
         </td></tr>
-        <tr>${p.toques.map(bloque).join("")}</tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
+        <tr>${p.toques.map(bloque).join('<td width="2.84%" style="width:2.84%;padding:0;font-size:0;line-height:0;">&nbsp;</td>')}</tr>
       </table>
     </td></tr>
   </table>`;
@@ -1754,11 +1758,11 @@ function renderTarjetaCard(libro, portadaRef, tarjetaKey, idioma, palabrasKey) {
     </td></tr>
 
     <!-- Eyebrow afuera del contenedor visual -->
-    <tr><td style="padding:${c.spaceAfterEyebrow} 4px ${c.spaceAfterEyebrow} 4px;">
+    <tr><td style="padding:${c.spaceAfterEyebrow} 0;">
       ${eyebrowHTML}
     </td></tr>
     <!-- Botones afuera del contenedor -->
-    <tr><td style="padding:0 4px;">
+    <tr><td style="padding:0;">
       ${botonesHTML}
     </td></tr>
   </table>`.trim();
@@ -1838,7 +1842,7 @@ function renderEcoSinfonico(frase, cardWidth) {
   const c = TRIGGUI_STYLE_CONFIG;
 
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:20px 12px 8px 12px;">
+    <tr><td align="center" style="padding:20px 0 8px 0;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${cardWidth}px;">
         <tr><td style="text-align:center;padding:20px 24px 8px 24px;border-top:1px solid #EBEBEB;">
           <div style="
@@ -5361,8 +5365,8 @@ function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
   var corta = function (t, max) { t = String(t || ""); if (t.length <= max) return t; var c = t.slice(0, max); var i = c.lastIndexOf(" "); return (i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:\-–—]+$/, "") + "…"; };
   var SANS = "Inter,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
   var ALTO = 84;   /* alto de cada puerta sin su relleno: etiqueta + dos líneas + píldora; con la letra agrandada, crece sola */
-  var celda = function (q, entera) {
-    return '<td ' + (entera ? 'colspan="2"' : 'width="50%"') + ' valign="top" style="padding:3px;">' +
+  var celda = function (q, entera, derecha) {   // sin relleno en las orillas de afuera: las puertas miden lo mismo que la tarjeta
+    return '<td ' + (entera ? 'colspan="2"' : 'width="50%"') + ' valign="top" style="padding:' + (entera ? '3px 0' : derecha ? '3px 0 3px 3px' : '3px 3px 3px 0') + ';">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td bgcolor="' + esc(q.bg) + '" height="' + ALTO + '" valign="top" style="background:' + esc(q.bg) + ';height:' + ALTO + 'px;border-radius:10px;padding:11px 12px 10px 12px;">' +
       '<a href="' + esc(q.u) + '" target="_blank" aria-label="' + esc(q.k + ": " + q.t) + '" style="display:block;text-decoration:none;color:' + esc(q.fg) + ';">' +
@@ -5373,13 +5377,13 @@ function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
   };
   var filas = "", i = 0;
   if (p.length % 2) { filas = "<tr>" + celda(p[0], true) + "</tr>"; i = 1; }   // tres puertas: la del libro, a lo ancho
-  for (; i < p.length; i += 2) filas += "<tr>" + celda(p[i]) + celda(p[i + 1]) + "</tr>";
+  for (; i < p.length; i += 2) filas += "<tr>" + celda(p[i]) + celda(p[i + 1], false, true) + "</tr>";
   /* 🪜 qué sigue más abajo, con el título real de la tarjeta de hoy */
   var tit = tituloDeTarjeta_(libro, en);
   var promesa = tit ? (en ? "And below, its card: &ldquo;" + esc(corta(tit, 70)) + "&rdquo;" : "Y más abajo, su tarjeta: &laquo;" + esc(corta(tit, 70)) + "&raquo;") : "";
   var filaPromesa = promesa ? '<tr><td colspan="2" align="center" style="padding:12px 8px 2px 8px;">' +
       '<div style="font-family:\'Noto Serif Display\',Georgia,\'Times New Roman\',serif;font-style:italic;font-size:14px;line-height:1.45;color:#4A4A4A;mso-line-height-rule:exactly;">' + promesa + '</div></td></tr>' : "";
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:2px 8px 8px 8px;">' +
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:2px 12px 8px 12px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:' + (cardWidth || 560) + 'px;">' + filas + filaPromesa + '</table></td></tr></table>';
 }
 function generarMediosTopPlain(libro, idioma, semilla) {
