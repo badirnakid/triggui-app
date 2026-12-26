@@ -592,22 +592,26 @@ function cajaDeFila_(fila, enc, kids, en) {
 /* ═════════════════ 🚪 LA PREGUNTA DE LA SEMANA, EN EL CORREO DEL LUNES (C1036, 26 de diciembre de 2026) ═════════════════
  * «adaptar la app a esta nueva dinámica… whatsapp, correos, redes» (Badir, 25 de diciembre, 23:26 y 23:48): la misma pregunta que esa semana está en la
  * app, en WhatsApp, en triggui.com y en las redes (puertas.json; «Triggui Puertas» la lee). Va después del libro, y cada color abre la app ya contestada,
- * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos en español, y a quien ya le llega por WhatsApp no se la repite.
+ * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos en español, y a quien ya le llega por WhatsApp no se la repite. La muestra que
+ * le llega a Badir el domingo en la noche (correrVispera_) la lleva también, con la del lunes que viene: así la ve antes de que salga.
  * Si no se puede leer, o si el calendario todavía no empieza, el correo sale como siempre. */
 const URL_PREGUNTA = "https://app.triggui.com/";
-let PREGUNTA_LEIDA = null;   // una sola lectura por corrida
-function preguntaDeLaSemana_() {
-  if (PREGUNTA_LEIDA) return PREGUNTA_LEIDA.p;
-  PREGUNTA_LEIDA = { p: null };
+let PREGUNTA_LEIDA = null;   // una sola lectura por corrida y semana
+function preguntaDeLaSemana_(fecha) {
+  const semana = typeof puLunes_ === "function" ? puLunes_(fecha) : "";
+  if (PREGUNTA_LEIDA && PREGUNTA_LEIDA.semana === semana) return PREGUNTA_LEIDA.p;
+  PREGUNTA_LEIDA = { semana: semana, p: null };
   try {
-    const datos = typeof puDatos_ === "function" && typeof puDeLaSemana_ === "function" ? puDatos_() : null;
-    const clave = datos ? puDeLaSemana_(datos, new Date()) : "", p = clave ? datos.puertas[clave] : null;
+    const datos = semana && typeof puDatos_ === "function" && typeof puDeLaSemana_ === "function" ? puDatos_() : null;
+    const clave = datos ? puDeLaSemana_(datos, fecha) : "", p = clave ? datos.puertas[clave] : null;
     if (p && Array.isArray(p.tonos) && p.tonos.length === 3) PREGUNTA_LEIDA.p = { clave: clave, pregunta: p.pregunta, toques: p.toques, tonos: p.tonos };
   } catch (e) { Logger.log("⚠️ La pregunta de la semana no salió en el correo: " + e.message); }
   return PREGUNTA_LEIDA.p;
 }
 function preguntaDeFila_(op, kids, en) {
-  return kids || en || op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_();
+  if (kids || en) return null;
+  if (op.pregunta) return preguntaDeLaSemana_(op.pregunta);   // la muestra del domingo: la del día siguiente
+  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date());
 }
 function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
 function preguntaHTML_(p) {
@@ -700,7 +704,7 @@ function ajustesHTML_(ajustes) {
 }
 
 /** Todas las piezas de una persona: { html: { LUGAR: … }, plano: { LUGAR: … } }. Usa el idioma, el perfil y el correo del envío.
- *  op: { fila, enc, correo, nombre, libro, motivo }; fila null: la víspera o un ensayo, sin caja ni aviso. */
+ *  op: { fila, enc, correo, nombre, libro, motivo, pregunta }; fila null: la víspera o un ensayo, sin caja ni aviso; pregunta: la fecha de la que toca, para la muestra del domingo. */
 function piezasDeFila_(op) {
   const en = IDIOMA_ENVIO_ACTUAL === "en", kids = PERFIL_ENVIO_ACTUAL === "kids";
   const fila = op.fila || null, correo = String(op.correo || ""), nombre = op.nombre || "", libro = op.libro || {};
@@ -3118,7 +3122,7 @@ function enviarTrigguiAUno(email, rowIdx, nombreDestinatario, opciones) {
   if (!prep.ok) return prep;
   const varios = op.sinNombre || (fila && parseEmailsFromCell(fila[2]).length > 1);
   const nombre = varios ? "" : sanitizarNombre((fila && fila[0]) || nombreDestinatario);
-  const piezas = piezasDeFila_({ fila: fila, enc: enc, correo: email, nombre: nombre, libro: prep.libro, motivo: op.motivo || "" });
+  const piezas = piezasDeFila_({ fila: fila, enc: enc, correo: email, nombre: nombre, libro: prep.libro, motivo: op.motivo || "", pregunta: op.pregunta || null });
 
   // 3. Enviar con headers nivel dios deliverability
   try {
@@ -4879,7 +4883,7 @@ function correrVispera_(ahora, ensayo) {
       let envio = null;
       try {
         if (MailApp.getRemainingDailyQuota() < 5) envio = { ok: false, reason: "sin cuota de correo hoy" };
-        else envio = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { libro: s.libro, perfil: s.perfil });
+        else envio = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { libro: s.libro, perfil: s.perfil, pregunta: domingo ? new Date(ahora.getTime() + 86400000) : null });
       } catch (e) { envio = { ok: false, reason: e.message }; }
       if (envio && envio.ok) r.correos++;
       previas.push({ nombre: s.nombre, ok: !!(envio && envio.ok), motivo: (envio && envio.reason) || "sin motivo" });
