@@ -1,6 +1,6 @@
 /* 🚪 LA PREGUNTA DE LA SEMANA (C1036). Todo vive aquí; la app solo le pregunta. Si algo falla, no hay pregunta y la app es la de siempre.
-   · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo, que empiezan el primer lunes de su calendario. La app se adelantó: en vivo
-     desde el 26 de diciembre de 2026 (Badir quiso verla ya), con la primera pregunta hasta ese lunes.
+   · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo, que empiezan el primer lunes de su calendario
+     (28 de diciembre de 2026). La app, desde el sábado 26, con esa misma pregunta (go de Badir: «desde ya»).
    · Adultos en español. Kids e inglés siguen con su primera pantalla.
    · ?pregunta=clima enseña esa pregunta cuando sea; ?pregunta=no, la app sin pregunta (la usan las pruebas de lo demás). ?pregunta=clima&toque=2 abre ya con su respuesta: lo usan el correo y las redes.
    · De quien toca solo se mide que tocó y en cuál pregunta, nunca cuál bloque. Los libros que ya le salieron se recuerdan en su aparato, para no repetirle. */
