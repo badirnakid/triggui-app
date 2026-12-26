@@ -1514,10 +1514,10 @@ const cuerpos = function (E) { return mensajes(E).map(function (m) { return JSON
 const cargasDe = function (m) { return m.template.components.filter(function (x) { return x.type === "button"; }).map(function (x) { return x.parameters[0].payload; }); };
 const tocar = function (E, o) { return JSON.parse(JSON.stringify(E.ctx.waPuente_(Object.assign({ clave: PROPS_OK.WA_PUENTE_CLAVE, tipo: "puerta", tel: "5215511111111", animo: "1", puerta: "clima", slug: "why-we-sleep", wamid: "wamid.L1", toque: "wamid.t1", cual: "1" }, o || {})))); };
 
-prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendario empieza el 4 de enero y cada libro existe con su página", function () {
+prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendario empieza el 28 de diciembre y cada libro existe con su página", function () {
   const j = PUERTAS_JSON, claves = Object.keys(j.puertas), dicho = {};
   assert.strictEqual(claves.length, 12);
-  assert.deepStrictEqual(j.calendario.map(function (x) { return x.lunes; }), ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"]);
+  assert.deepStrictEqual(j.calendario.map(function (x) { return x.lunes; }), ["2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18"]);
   j.calendario.forEach(function (x) { assert.strictEqual(new Date(x.lunes + "T12:00:00Z").getUTCDay(), 1, x.lunes + " es lunes"); assert.ok(j.puertas[x.puerta] && j.regalos.indexOf(x.regalo) !== -1); });
   claves.forEach(function (k) {
     const p = j.puertas[k];
@@ -1575,7 +1575,7 @@ prueba("cada lunes otra puerta, cada vuelta otro regalo, y nunca el mismo libro 
   const cat = {}; CATALOGO.forEach(function (b) { cat[b._slug] = true; });
   const vistas = [], tuvo = {}; let anterior = "";
   for (let i = 0; i < 36; i++) {
-    const lunes = new Date(Date.UTC(2027, 0, 4 + 7 * i, 12)).toISOString().slice(0, 10), t = E.ctx.puDelLunes_(PUERTAS_JSON, lunes, meta, cfg);
+    const lunes = new Date(Date.UTC(2026, 11, 28 + 7 * i, 12)).toISOString().slice(0, 10), t = E.ctx.puDelLunes_(PUERTAS_JSON, lunes, meta, cfg);
     assert.notStrictEqual(t.puerta, anterior, lunes); anterior = t.puerta; vistas.push(t.puerta + "+" + t.regalo);
     if (i < 12) { const s = E.ctx.puLibroPara_(PUERTAS_JSON, 1, "525511111111", lunes, tuvo, cat, []); assert.ok(!tuvo[s], "repitió " + s); tuvo[s] = true; }
   }
@@ -1640,7 +1640,7 @@ prueba("el resumen de la noche dice cuántos contestaron y cómo llegaron", func
 });
 
 prueba("nadie lleva la cuenta: el resumen avisa cuando quedan cuatro lunes con pregunta nueva, y dice cómo pedir más", function () {
-  const E = conPuertas({ puertas: PUERTAS_JSON }), j = PUERTAS_JSON, lunes = function (n) { return new Date(Date.parse("2027-01-04T12:00:00Z") + n * 7 * 864e5).toISOString().slice(0, 10); };
+  const E = conPuertas({ puertas: PUERTAS_JSON }), j = PUERTAS_JSON, lunes = function (n) { return new Date(Date.parse("2026-12-28T12:00:00Z") + n * 7 * 864e5).toISOString().slice(0, 10); };
   assert.deepStrictEqual([0, 6, 7, 10, 11, 12, 40].map(function (n) { return E.ctx.puQuedan_(j, lunes(n)); }), [11, 5, 4, 1, 0, 0, 0]);
   assert.strictEqual(E.ctx.puAviso_(lunes(0)), ""); assert.strictEqual(E.ctx.puAviso_(lunes(6)), ""); assert.ok(/^Quedan 4 lunes con pregunta nueva\. Para hacer/.test(E.ctx.puAviso_(lunes(7))));
   assert.ok(/^Queda un lunes/.test(E.ctx.puAviso_(lunes(10)))); assert.ok(/ya se acabaron/.test(E.ctx.puAviso_(lunes(11))));
@@ -1667,7 +1667,7 @@ prueba("nunca pregunta otra cosa que la app: si Meta aprobó otras y no la de es
   const E = conPuertas({ enMeta: APROBADAS.map(function (x) { return x[0] === "triggui_puerta_clima" ? [x[0], x[1], "REJECTED"] : x; }) }), r = E.ctx.waEnviarLunes();
   assert.strictEqual(r.conPuerta, 0); assert.strictEqual(r.aceptados, 3); assert.ok(plantillas(E).every(function (n) { return !/puerta/.test(n); }));
   const cfg = E.run("waConfig_()"), todas = {}; APROBADAS.forEach(function (x) { todas[x[0] + "|" + x[1]] = x[2]; });
-  assert.strictEqual(E.ctx.puDelLunes_(PUERTAS_JSON, "2026-12-28", todas, cfg), null, "la semana de antes, ninguna");
+  assert.strictEqual(E.ctx.puDelLunes_(PUERTAS_JSON, "2026-12-21", todas, cfg), null, "la semana de antes, ninguna");
   const antes = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5215599999999" }), puertas: Object.assign({}, PUERTAS_JSON, { calendario: [{ lunes: "2099-01-05", puerta: "mar", regalo: "frase" }] }) }); assert.strictEqual(antes.ctx.waEnviarLunes().conPuerta, 0);
   const antesPrueba = antes.ctx.puProbarConmigo(); assert.ok(antesPrueba.ok, JSON.stringify(antesPrueba)); assert.ok(plantillas(antes).some(function (n) { return n === "triggui_puerta_mar"; }), "la prueba, antes de empezar, es la primera");
 });
