@@ -15,8 +15,9 @@ const pagina = (css, html) => `<!doctype html><meta charset="utf-8"><style>${LET
 const SW = 1200 / (3 + 4 * REGLA.aire), AW = SW * REGLA.aire;
 export const whatsapp = (k) => pagina(estilo(SW, (628 - 2 * AW) / SW, true) + `.f{display:flex;gap:${n(AW)}px;width:1200px;height:628px;box-sizing:border-box;padding:${n(AW)}px;background:#07080C}`, `<div class="f">${[0, 1, 2].map((i) => bloque(k, i, true)).join('')}</div>`);
 
-// Correo: cada color por separado, F veces más alto que ancho, con las esquinas pintadas del blanco de la página: se ve igual donde el correo no redondea.
-export const correo = (k, i) => pagina(estilo(360, 582 / 360) + 'body{width:360px;height:582px;background:#fff}', bloque(k, i));
+// Correo: cada color por separado, F veces más alto que ancho, con las esquinas pintadas del blanco de la página: se ve igual donde el correo no redondea. Donde sí redondea,
+// la esquina la corta el correo; la pintada es 6 px más chica para que ese corte caiga siempre sobre el color y, en modo oscuro, no asome un hilo blanco.
+export const correo = (k, i) => pagina(estilo(360, 582 / 360) + `body{width:360px;height:582px;background:#fff}.b{border-radius:${n(360 * REGLA.esquina - 6)}px}`, bloque(k, i));
 
 // Redes. Los bloques son los mismos en las dos piezas (F² de alto) y empiezan en la sección áurea de la página: 38.2 % de 1350 y de 1920. En la historia, todo cae
 // dentro de lo que Instagram no tapa (250 px arriba y 340 abajo). La pregunta mide F⁻⁵ del ancho de la página y el cierre, F⁻¹·⁵ de la pregunta.
