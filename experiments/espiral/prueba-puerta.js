@@ -62,8 +62,8 @@ async function prueba(nombre, fn) {
       const s = await pagina(ruta);
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "¿Eres miembro y no tienes tu clave?");
-      assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Tu espiral", "la puerta de adultos sigue igual");
-      assert.ok(/edición viva y su video/.test(await p.textContent("#puerta .sub")));
+      assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Tu Espiral", "la puerta de adultos sigue igual");
+      assert.ok(/su tarjeta, su melodía y su video/.test(await p.textContent("#puerta .sub")));
       assert.strictEqual(await p.isVisible("#pideClave"), false);
       await p.click("#manijaClave");
       assert.strictEqual(await p.isVisible("#pideCorreo"), true);
@@ -97,8 +97,8 @@ async function prueba(nombre, fn) {
       const s = await pagina(ruta + "?de=kids", { lang: "en" });
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "Member without your key?");
-      assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Your family\u2019s spiral");
-      assert.strictEqual((await p.textContent("#puerta .sub")).trim(), "Save the stories your kids love most with \ud83d\ude0d in the Kids app: they stay here, to read together again.");
+      assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Your family\u2019s Spiral");
+      assert.strictEqual((await p.textContent("#puerta .sub")).trim(), "When you like a story, tap \ud83d\ude0d and it stays here with its card and its melody, to read it together again.");
       await p.click("#manijaClave");
       assert.strictEqual(await p.getAttribute("#pideCorreo", "placeholder"), "your member email");
       assert.strictEqual((await p.textContent("#pideBtn")).trim(), "Send it to me");
@@ -112,12 +112,12 @@ async function prueba(nombre, fn) {
   for (const ruta of ["/espiral/", "/mi/"]) {
     await prueba(ruta + "?de=kids en español: la puerta habla de la familia y de sus cuentos; el inglés de siempre ya no lleva raya larga", async function () {
       const s = await pagina(ruta + "?de=kids");
-      assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), "La espiral de tu familia");
-      assert.strictEqual((await s.p.textContent("#puerta .sub")).trim(), "Los cuentos que más les gustan a tus niños los guardas con \ud83d\ude0d en la app de Kids y quedan aquí, para volver a leerlos juntos.");
+      assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), "La Espiral de tu familia");
+      assert.strictEqual((await s.p.textContent("#puerta .sub")).trim(), "Cuando un cuento les guste, toquen \ud83d\ude0d y se queda aquí con su tarjeta y su melodía, para volver a leerlo juntos.");
       assert.strictEqual((await s.p.textContent("#hazteMiembro")).trim(), "¿Aún no eres miembro? Conoce Triggui Kids →");
       await s.ctx.close();
       const e = await pagina(ruta, { lang: "en" });
-      assert.strictEqual((await e.p.textContent("#puerta .sub")).trim(), "Every Monday we activate you with a living edition and its video. Whatever you love, save it with \ud83d\ude0d and it stays here, for whenever you need it.");
+      assert.strictEqual((await e.p.textContent("#puerta .sub")).trim(), "When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it.");
       assert.deepStrictEqual(e.errores, []);
       await e.ctx.close();
     });
