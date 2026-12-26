@@ -699,7 +699,7 @@ function waResumenDelLunes() {
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
     " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
     "\nSin noticia todavía: " + r.sinNoticia +
-    (conPuerta ? "\n\n" + puertas.texto : "") + "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
+    (conPuerta ? "\n\n" + [puertas.texto, puAviso_(puLunes_(new Date()))].filter(Boolean).join("\n\n") : "") + "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
     "\nBajas: " + bajas + (pausas ? "\nPausas de un mes: " + pausas : "") + (volvieron ? "\nVolvieron («fue sin querer» o «seguir ya»): " + volvieron : "") + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
     "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
     "\n\nCalidad del número ahora: " + r.calidad +

@@ -285,6 +285,20 @@ function puCuenta_(n) {
   return { antes: antes, ahora: ahora };
 }
 
+/** Cuántos lunes faltan con una pregunta que nadie ha visto, sin contar el de esa fecha. */
+function puQuedan_(datos, lunes) {
+  const cal = datos.calendario || [], semana = cal.length ? Math.max(0, Math.round((new Date(lunes + "T12:00:00Z") - new Date(cal[0].lunes + "T12:00:00Z")) / 604800000)) : 0;
+  return Math.max(0, Object.keys(datos.puertas).length - semana - 1);
+}
+
+/** El aviso para que nadie lleve la cuenta: cuando faltan cuatro lunes o menos, el resumen de la noche lo dice y dice cómo pedir los que siguen. */
+function puAviso_(lunes) {
+  const datos = puDatos_(), n = datos ? puQuedan_(datos, lunes) : 9;
+  if (n > 4) return "";
+  return (n > 1 ? "Quedan " + n + " lunes con pregunta nueva." : n ? "Queda un lunes con pregunta nueva." : "Las preguntas nuevas ya se acabaron: desde el próximo lunes se repiten, con otro regalo y otro libro.") +
+    " Para hacer las que siguen, abre un chat de Triggui y escribe «sigue con C1035».";
+}
+
 /** Un renglón para el resumen de la noche: «Contestaron la pregunta: 9 de 28 (con poca energía 4 · con la cabeza revuelta 3 · con ganas 2)». */
 function puResumen_(eventosDeHoy, wamidsDeHoy, enviados) {
   const cuenta = { 1: 0, 2: 0, 3: 0 }, vistos = {};

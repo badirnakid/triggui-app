@@ -1639,6 +1639,16 @@ prueba("el resumen de la noche dice cuántos contestaron y cómo llegaron", func
   assert.ok(/Contestaron la pregunta: 1 de 1 \(con poca energía 0 · con la cabeza revuelta 1 · con ganas 0\)/.test(E.correos[E.correos.length - 1].texto));
 });
 
+prueba("nadie lleva la cuenta: el resumen avisa cuando quedan cuatro lunes con pregunta nueva, y dice cómo pedir más", function () {
+  const E = conPuertas({ puertas: PUERTAS_JSON }), j = PUERTAS_JSON, lunes = function (n) { return new Date(Date.parse("2027-01-04T12:00:00Z") + n * 7 * 864e5).toISOString().slice(0, 10); };
+  assert.deepStrictEqual([0, 6, 7, 10, 11, 12, 40].map(function (n) { return E.ctx.puQuedan_(j, lunes(n)); }), [11, 5, 4, 1, 0, 0, 0]);
+  assert.strictEqual(E.ctx.puAviso_(lunes(0)), ""); assert.strictEqual(E.ctx.puAviso_(lunes(6)), ""); assert.ok(/^Quedan 4 lunes con pregunta nueva\. Para hacer/.test(E.ctx.puAviso_(lunes(7))));
+  assert.ok(/^Queda un lunes/.test(E.ctx.puAviso_(lunes(10)))); assert.ok(/ya se acabaron/.test(E.ctx.puAviso_(lunes(11))));
+  const mas = JSON.parse(JSON.stringify(j)); for (let i = 0; i < 12; i++) mas.puertas["nueva" + i] = j.puertas.mar;   // al sumar doce, siguen ellas y no se repite ninguna
+  const meta = {}; Object.keys(mas.puertas).forEach(function (k) { meta[E.ctx.puNombre_(k) + "|es_MX"] = "APPROVED"; });
+  assert.strictEqual(E.ctx.puQuedan_(mas, lunes(11)), 12); assert.strictEqual(E.ctx.puDelLunes_(mas, lunes(12), meta, { idioma: { es: "es_MX" } }).puerta, "nueva0"); assert.strictEqual(E.ctx.puDelLunes_(mas, lunes(23), meta, { idioma: { es: "es_MX" } }).puerta, "nueva11");
+});
+
 prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar nada", function () {
   const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"], ["triggui_puerta_mar", "es_MX", "PENDING"], ["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_libro_a_juntos", "es_MX", "REJECTED"]] }), r = E.ctx.puEstado();
   assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta");
