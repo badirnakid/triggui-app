@@ -40,7 +40,7 @@ window.TrigguiPregunta = (function () {
       x.t.forEach(function (t, i) { var n = document.createElement('button'); n.type = 'button'; tonos(n, x.c[i]); if (x.c[i][2] === '#FFFFFF') n.setAttribute('data-claro', ''); n.innerHTML = dibujo(x.c[i]) + '<span>' + esc(t) + '</span>'; n.addEventListener('click', function () { toca(clave, i + 1, n); }); b.appendChild(n); });
     }
     p.textContent = escribe ? 'o toca la pregunta de la semana' : 'o escríbelo con tus palabras';
-    o.style.setProperty('--tp-c', x.c[2][0]); o.style.setProperty('--tp-t', x.c[2][2]);   // el acento de su pantalla; el fondo vivo sigue siendo el de la app
+    [['c', x.c[2][0]], ['t', x.c[2][2]], ['1', x.c[0][0] + '57'], ['2', x.c[1][0] + '42'], ['3', x.c[2][0] + '3d']].forEach(function (v) { o.style.setProperty('--tp-' + v[0], v[1]); });   // el acento y el fondo de su pantalla
   }
   /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y de adultos a Kids. */
   function reescribe() {
