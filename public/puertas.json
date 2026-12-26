@@ -5,63 +5,123 @@
   "como-llegas": {
    "pregunta": "¿Cómo llegas hoy?",
    "toques": ["Con cansancio", "Con mil cosas", "Con ganas"],
-   "ecos": ["Entonces hoy va despacio.", "Entonces hoy va una sola.", "Entonces va con todo."]
+   "ecos": ["Entonces hoy va despacio.", "Entonces hoy va una sola.", "Entonces va con todo."],
+   "tonos": [
+    ["#3A6BFF", "#1B2A9E", "#FFFFFF"],
+    ["#FF5C7A", "#C2185B", "#FFFFFF"],
+    ["#FFE14D", "#FFA62B", "#14120B"]
+   ]
   },
   "clima": {
    "pregunta": "¿Qué clima traes por dentro?",
    "toques": ["Nublado", "Con mucho viento", "Soleado"],
-   "ecos": ["Con nubes se lee más rico.", "Que el viento te pase la página.", "Buen día para abrir algo."]
+   "ecos": ["Con nubes se lee más rico.", "Que el viento te pase la página.", "Buen día para abrir algo."],
+   "tonos": [
+    ["#6E8BB8", "#33487A", "#FFFFFF"],
+    ["#F2694E", "#B22C5E", "#FFFFFF"],
+    ["#FFE866", "#FFB52E", "#14120B"]
+   ]
   },
   "cabeza": {
    "pregunta": "¿Cómo está tu cabeza hoy?",
    "toques": ["En modo avión", "Con veinte pestañas", "Despejada"],
-   "ecos": ["Buen modo para leer.", "Cierra diecinueve.", "Aprovecha la vista."]
+   "ecos": ["Buen modo para leer.", "Cierra diecinueve.", "Aprovecha la vista."],
+   "tonos": [
+    ["#2FA8F5", "#12479C", "#FFFFFF"],
+    ["#FF4FA3", "#A3159A", "#FFFFFF"],
+    ["#FFD24A", "#FF9447", "#14120B"]
+   ]
   },
   "cancion": {
    "pregunta": "¿Qué canción suena hoy en tu cabeza?",
    "toques": ["Una muy lenta", "Tres a la vez", "Una para bailar"],
    "ecos": ["Entonces sin prisa.", "Bájale a dos.", "Súbele."],
-   "regalos": ["frase", "reto"]
+   "regalos": ["frase", "reto"],
+   "tonos": [
+    ["#7C5CFF", "#33208F", "#FFFFFF"],
+    ["#FF7A45", "#D62F4B", "#FFFFFF"],
+    ["#B8F24A", "#35C46A", "#14120B"]
+   ]
   },
   "cafe": {
    "pregunta": "¿Cómo va tu café?",
    "toques": ["Ya van tres", "Se me enfrió", "Recién hecho"],
-   "ecos": ["Que el cuarto sea un libro.", "Caliéntalo. Esto dura treinta segundos.", "Ya solo falta el libro."]
+   "ecos": ["Que el cuarto sea un libro.", "Caliéntalo. Esto dura treinta segundos.", "Ya solo falta el libro."],
+   "tonos": [
+    ["#5A6BD8", "#2B2F78", "#FFFFFF"],
+    ["#F0705A", "#A83248", "#FFFFFF"],
+    ["#FFD777", "#F2994A", "#14120B"]
+   ]
   },
   "color": {
    "pregunta": "¿De qué color amaneciste?",
    "toques": ["De azul", "De rojo", "De amarillo"],
-   "ecos": ["Al azul le va bien esto.", "Para bajarle un tono.", "Se te nota."]
+   "ecos": ["Al azul le va bien esto.", "Para bajarle un tono.", "Se te nota."],
+   "tonos": [
+    ["#3D8BFF", "#1546D6", "#FFFFFF"],
+    ["#FF5A4E", "#D3152F", "#FFFFFF"],
+    ["#FFE94A", "#FFC21A", "#14120B"]
+   ]
   },
   "pila": {
    "pregunta": "¿Cuánta pila traes hoy?",
    "toques": ["Casi nada", "Se me va muy rápido", "Completa"],
-   "ecos": ["Esto no gasta: carga.", "Cierra lo que no estás usando.", "Úsala en algo tuyo."]
+   "ecos": ["Esto no gasta: carga.", "Cierra lo que no estás usando.", "Úsala en algo tuyo."],
+   "tonos": [
+    ["#4C7DF0", "#24308E", "#FFFFFF"],
+    ["#FF6A5C", "#C7255A", "#FFFFFF"],
+    ["#A6F05A", "#2FB65A", "#14120B"]
+   ]
   },
   "animal": {
    "pregunta": "¿Qué animal eres hoy?",
    "toques": ["Un oso con sueño", "Un colibrí", "Un león"],
-   "ecos": ["Los osos saben lo que hacen.", "Hasta el colibrí se posa.", "Ruge bajito: hay quien está leyendo."]
+   "ecos": ["Los osos saben lo que hacen.", "Hasta el colibrí se posa.", "Ruge bajito: hay quien está leyendo."],
+   "tonos": [
+    ["#6D6BD6", "#322E80", "#FFFFFF"],
+    ["#FF6F91", "#C0297A", "#FFFFFF"],
+    ["#FFD85A", "#F59A35", "#14120B"]
+   ]
   },
   "mar": {
    "pregunta": "Si hoy fueras el mar, ¿cómo estarías?",
    "toques": ["En calma y hondo", "Con mucho oleaje", "Con buen viento"],
-   "ecos": ["En lo hondo está lo bueno.", "Abajo de las olas hay calma.", "Levanta la vela."]
+   "ecos": ["En lo hondo está lo bueno.", "Abajo de las olas hay calma.", "Levanta la vela."],
+   "tonos": [
+    ["#2B7FD6", "#10346F", "#FFFFFF"],
+    ["#F4645F", "#9B2468", "#FFFFFF"],
+    ["#7FF0C8", "#23B79B", "#14120B"]
+   ]
   },
   "camino": {
    "pregunta": "¿Por qué camino vas hoy?",
    "toques": ["Cuesta arriba", "Dando vueltas", "Derecho, sin tráfico"],
-   "ecos": ["Descansa tantito en esta piedra.", "Dando vueltas también se conoce.", "Disfrútalo: casi nunca pasa."]
+   "ecos": ["Descansa tantito en esta piedra.", "Dando vueltas también se conoce.", "Disfrútalo: casi nunca pasa."],
+   "tonos": [
+    ["#5677E0", "#28357F", "#FFFFFF"],
+    ["#FF7B54", "#C4314F", "#FFFFFF"],
+    ["#D6F25A", "#6CC24A", "#14120B"]
+   ]
   },
   "hora": {
    "pregunta": "¿Qué hora es adentro de ti?",
    "toques": ["Las tres de la mañana", "Hora pico", "Las diez de la mañana"],
-   "ecos": ["Baja la luz. Con esto basta.", "Oríllate treinta segundos.", "Tu mejor hora. Dásela a esto."]
+   "ecos": ["Baja la luz. Con esto basta.", "Oríllate treinta segundos.", "Tu mejor hora. Dásela a esto."],
+   "tonos": [
+    ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
+    ["#FF6B4A", "#C42A3E", "#FFFFFF"],
+    ["#FFE36A", "#FFAF3F", "#14120B"]
+   ]
   },
   "regalo": {
    "pregunta": "¿Qué te caería bien hoy?",
    "toques": ["Una pausa", "Un poco de orden", "Un empujón"],
-   "ecos": ["Concedida.", "Empieza por una cosa.", "Va."]
+   "ecos": ["Concedida.", "Empieza por una cosa.", "Va."],
+   "tonos": [
+    ["#3F9BE8", "#1C4DA0", "#FFFFFF"],
+    ["#F55F8D", "#A62A86", "#FFFFFF"],
+    ["#FFDB4F", "#FF9F2F", "#14120B"]
+   ]
   }
  },
  "calendario": [

@@ -1,0 +1,14 @@
+// Pone la pregunta de la semana en la primera pantalla de la app: escribe pregunta.css, pregunta.js y lo que necesita de public/puertas.json entre las marcas de
+// public/index.html, y deja su gemela de Kids idéntica. Correr después de arma.mjs: node scripts/puertas/app.mjs. Lo cuida scripts/test-pregunta-de-la-semana.mjs.
+import fs from 'node:fs'; import { I, C, tinta } from './bloques.mjs';
+const RAIZ = new URL('../../', import.meta.url).pathname, aqui = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8').trim();
+export function datos() {
+  const j = JSON.parse(fs.readFileSync(RAIZ + 'public/puertas.json', 'utf8')), solo = (x) => Object.fromEntries(Object.entries(x).map(([a, l]) => [a, l.map((b) => b[0])]));
+  return { calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })), puertas: Object.fromEntries(Object.entries(j.puertas).map(([k, p]) => [k, { q: p.pregunta, t: p.toques, e: p.ecos, c: C[k].map((t, i) => [t[0], t[1], tinta(t), I[k][i]]) }])), libros: solo(j.libros), reserva: solo(j.reserva) };
+}
+export function piezas() { return { CSS: '<style id="pregunta-css">\n' + aqui('pregunta.css') + '\n</style>', JS: '<script id="pregunta-js">\n' + aqui('pregunta.js').replace('/*DATOS*/null', () => JSON.stringify(datos()).replace(/<\//g, '<\\/')) + '\n</script>' }; }
+if (process.argv[1] && process.argv[1].endsWith('puertas/app.mjs')) {
+  const f = RAIZ + 'public/index.html'; let h = fs.readFileSync(f, 'utf8');
+  for (const [k, v] of Object.entries(piezas())) { const re = new RegExp(`<!--PREGUNTA:${k}-->[\\s\\S]*?<!--/PREGUNTA:${k}-->`, 'g'); if ((h.match(re) || []).length !== 1) throw new Error('Falta la marca ' + k); h = h.replace(re, () => `<!--PREGUNTA:${k}-->${v}<!--/PREGUNTA:${k}-->`); }
+  fs.writeFileSync(f, h); fs.writeFileSync(RAIZ + 'public/kids/index.html', h); console.log('La app y su gemela, con', Object.keys(datos().puertas).length, 'preguntas:', Math.round(h.length / 1024), 'K');
+}

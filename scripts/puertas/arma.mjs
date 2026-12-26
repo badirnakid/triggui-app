@@ -1,5 +1,7 @@
-// Arma public/puertas.json. Correr: node scripts/puertas/arma.mjs
-import fs from 'node:fs'; import { PUERTAS } from './puertas.mjs';
+// Arma public/puertas.json (la leen el Apps Script, el robot de WhatsApp y la app) y public/puertas-sitio.json (la portada de triggui.com: las preguntas y, de
+// cada libro de las listas principales, su título, su autor, su frase y su imagen, como los manda el robot). Correr, con triggui-content al lado:
+//   node scripts/puertas/arma.mjs [otra carpeta de salida]      y después node scripts/puertas/app.mjs (y scripts/puertas/imagenes.mjs correo, si cambió un texto)
+import fs from 'node:fs'; import { PUERTAS } from './puertas.mjs'; import { C, tinta } from './bloques.mjs';
 // Los libros de cada ánimo: [libro, frase del texto (0 a 3 de sus `frases`), frase de la imagen]. La de la imagen es lo primero que se lee, así que tiene que
 // levantar: si la que ya trae su imagen para compartir no va con ese ánimo, se dice cuál otra de las suyas («og2» = frases_og[2], «f3» = frases[3]) y
 // libros.mjs la dibuja. Las dos frases dicen cosas distintas. Ningún título le pone una etiqueta a quien contesta (por eso no está «Ansiedad»):
@@ -17,6 +19,15 @@ const RESERVA = {
   3: [['rafa', 2, 'og0'], ['bruce-lee', 1, 'og3'], ['the-5-types-of-wealth', 2], ['a-thousand-brains', 0], ['what-we-owe-the-future', 3, 'og3'], ['words-that-work', 0], ['networking-for-introverts', 2], ['piensalo-otra-vez', 1, 'og2']]
 };
 const j = { version: 1, nota: 'Las puertas del lunes por WhatsApp (C1030). La puerta cambia; el gesto no: un toque, un libro. 1 = poca energía, 2 = la cabeza revuelta, 3 = con ganas. La leen el Apps Script (qué mandar) y triggui.com/api/wa (qué contestar). La arma scripts/puertas/arma.mjs y la cuida experiments/whatsapp/prueba-whatsapp.js.',
-  puertas: PUERTAS, calendario: [{ lunes: '2027-01-04', puerta: 'como-llegas', regalo: 'frase' }, { lunes: '2027-01-11', puerta: 'clima', regalo: 'melodia' }, { lunes: '2027-01-18', puerta: 'cabeza', regalo: 'reto' }, { lunes: '2027-01-25', puerta: 'cancion', regalo: 'frase' }],
+  puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, { ...p, tonos: C[k].map((t) => [t[0], t[1], tinta(t)]) }])), calendario: [{ lunes: '2027-01-04', puerta: 'como-llegas', regalo: 'frase' }, { lunes: '2027-01-11', puerta: 'clima', regalo: 'melodia' }, { lunes: '2027-01-18', puerta: 'cabeza', regalo: 'reto' }, { lunes: '2027-01-25', puerta: 'cancion', regalo: 'frase' }],
   regalos: ['frase', 'melodia', 'reto'], libros: LIBROS, reserva: RESERVA };
-fs.writeFileSync(process.argv[2] || new URL('../../public/puertas.json', import.meta.url), JSON.stringify(j, null, 1).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => m.replace(/\s*\n\s*/g, ' ').replace('[ ', '[').replace(' ]', ']')).replace(/\[\s+("[a-z0-9-]+"),\s+(\d)(?:,\s+("[a-z0-9]+"))?\s+\]/g, (m, x, n, d) => '[' + x + ', ' + n + (d ? ', ' + d : '') + ']') + '\n');
+const SALE = process.argv[2] ? process.argv[2].replace(/\/?$/, '/') : new URL('../../public/', import.meta.url).pathname;
+fs.writeFileSync(SALE + 'puertas.json', JSON.stringify(j, null, 1).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => m.replace(/\s*\n\s*/g, ' ').replace('[ ', '[').replace(' ]', ']')).replace(/\[\s+("[a-z0-9-]+"),\s+(\d)(?:,\s+("[a-z0-9]+"))?\s+\]/g, (m, x, n, d) => '[' + x + ', ' + n + (d ? ', ' + d : '') + ']') + '\n');
+const CATALOGO = [process.env.CATALOGO, new URL('../../../triggui-content/contenido_manual.json', import.meta.url).pathname, '/home/claude/triggui-content/contenido_manual.json'].filter(Boolean).find((f) => fs.existsSync(f));
+if (!CATALOGO) console.log('⚠️ sin triggui-content al lado: puertas-sitio.json no se rehízo'); else {
+  const L = JSON.parse(fs.readFileSync(CATALOGO, 'utf8')).libros, de = (s) => L.find((x) => x._slug === s);
+  const ficha = ([s, f, d]) => { const b = de(s); if (!b || !(b.frases || [])[f]) throw new Error('No está en el catálogo: ' + s); return [s, b.titulo, b.autor, b.frases[f], d ? 'lunes/libros/' + s + '.jpg' : 't/' + s + '/og.jpg']; };
+  const sitio = { version: 1, nota: 'La pregunta de la semana para la portada de triggui.com. La arma scripts/puertas/arma.mjs.', calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })),
+    puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, [p.pregunta, p.toques, p.ecos]])), libros: Object.fromEntries(Object.entries(LIBROS).map(([a, l]) => [a, l.map(ficha)])) };
+  fs.writeFileSync(SALE + 'puertas-sitio.json', JSON.stringify(sitio).replace(/,"(calendario|puertas|libros)"/g, ',\n"$1"') + '\n');
+}

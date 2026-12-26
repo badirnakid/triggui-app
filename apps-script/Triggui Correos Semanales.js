@@ -456,7 +456,7 @@ function yaRecibeWhatsApp_(rowData, encabezados) {
  * cada quien, una sola vez, para todos los envíos: el del lunes (sendToRow), el de uno (enviarTrigguiAUno: bienvenida, jueves,
  * cambio de idioma o de perfil, víspera) y el diagnóstico.
  *
- * El orden es la idea: primero el libro. Saludo → las puertas → la tarjeta → UNA caja con lo que a esa persona le sirve hoy →
+ * El orden es la idea: primero el libro. Saludo → las puertas → la tarjeta → el lunes, la pregunta de la semana → UNA caja con lo que a esa persona le sirve hoy →
  * Kids → la casa y sus ajustes. Antes había hasta cinco recuadros encima de la tarjeta, y el primero venía en inglés.
  *   miembro             su Espiral, y «Mi plan» en los ajustes; nunca una venta
  *   Básico              su Espiral, y cómo pasar a Completo contestando el correo (con la liga de pago tendría dos suscripciones)
@@ -589,6 +589,51 @@ function cajaDeFila_(fila, enc, kids, en) {
     botones: [{ t: en ? "I want Complete · $149 MXN a month" : "Quiero Completo · $149 al mes", u: ligaPago_(STRIPE_LINK_PREMIUM_149, true) }] };
 }
 
+/* ═════════════════ 🚪 LA PREGUNTA DE LA SEMANA, EN EL CORREO DEL LUNES (C1036, 26 de diciembre de 2026) ═════════════════
+ * «adaptar la app a esta nueva dinámica… whatsapp, correos, redes» (Badir, 25 de diciembre, 23:26 y 23:48): la misma pregunta que esa semana está en la
+ * app, en WhatsApp, en triggui.com y en las redes (puertas.json; «Triggui Puertas» la lee). Va después del libro, y cada color abre la app ya contestada,
+ * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos en español, y a quien ya le llega por WhatsApp no se la repite.
+ * Si no se puede leer, o si el calendario todavía no empieza, el correo sale como siempre. */
+const URL_PREGUNTA = "https://app.triggui.com/";
+let PREGUNTA_LEIDA = null;   // una sola lectura por corrida
+function preguntaDeLaSemana_() {
+  if (PREGUNTA_LEIDA) return PREGUNTA_LEIDA.p;
+  PREGUNTA_LEIDA = { p: null };
+  try {
+    const datos = typeof puDatos_ === "function" && typeof puDeLaSemana_ === "function" ? puDatos_() : null;
+    const clave = datos ? puDeLaSemana_(datos, new Date()) : "", p = clave ? datos.puertas[clave] : null;
+    if (p && Array.isArray(p.tonos) && p.tonos.length === 3) PREGUNTA_LEIDA.p = { clave: clave, pregunta: p.pregunta, toques: p.toques, tonos: p.tonos };
+  } catch (e) { Logger.log("⚠️ La pregunta de la semana no salió en el correo: " + e.message); }
+  return PREGUNTA_LEIDA.p;
+}
+function preguntaDeFila_(op, kids, en) {
+  return kids || en || op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_();
+}
+function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
+function preguntaHTML_(p) {
+  if (!p) return "";
+  const c = TRIGGUI_STYLE_CONFIG;
+  const bloque = function (t, i) {
+    const fondo = p.tonos[i][1], tinta = p.tonos[i][2];
+    return `<td width="33%" valign="top" style="width:33.33%;padding:0 4px;"><a href="${_esc(ligaPregunta_(p, i + 1))}" target="_blank" style="display:block;color:${tinta};text-decoration:none;"><img src="${URL_PREGUNTA}lunes/b/${p.clave}-${i + 1}.jpg" width="160" border="0" alt="${_esc(t)}" style="display:block;width:100%;height:auto;border:0;border-radius:16px;background:${fondo};color:${tinta};font-family:${c.sans};font-size:15px;line-height:1.4;font-weight:600;text-align:center;"></a></td>`;
+  };
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="padding:28px 8px 14px 8px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
+        <tr><td colspan="3" style="text-align:center;padding:0 12px 16px 12px;">
+          <div style="font-family:${c.serif};font-size:23px;line-height:1.3;font-weight:700;color:#1A1A1A;margin:0 0 4px 0;mso-line-height-rule:exactly;">${_esc(p.pregunta)}</div>
+          <div style="font-family:${c.sans};font-size:15px;line-height:1.5;color:#4A4A4A;mso-line-height-rule:exactly;">Toca uno y mira qué libro te encuentra.</div>
+        </td></tr>
+        <tr>${p.toques.map(bloque).join("")}</tr>
+      </table>
+    </td></tr>
+  </table>`;
+}
+function preguntaPlano_(p) {
+  if (!p) return "";
+  return "\n\n" + p.pregunta + "\nToca uno y mira qué libro te encuentra.\n" + p.toques.map(function (t, i) { return t + ": " + ligaPregunta_(p, i + 1); }).join("\n") + "\n";
+}
+
 /** En el correo de adultos, una sola frase para quien tiene niños en casa. */
 function lineaKids_(kids, en) {
   return kids ? null : { antes: en ? "Kids at home? A story that opens a book, to read aloud: " : "¿Hay niños en casa? Un cuento que abre un libro, para leer en voz alta: ",
@@ -663,15 +708,15 @@ function piezasDeFila_(op) {
   const saludo = saludoDe_(nombre, op.motivo || "", en), linea = lineaDeSaludo_(op.motivo || "", fila, kids, en);
   const semilla = semillaMedios_(correo, libro);
   const aviso = avisoDePrueba_(fila, kids, en), caja = aviso ? null : cajaDeFila_(fila, op.enc || [], kids, en);
-  const lk = lineaKids_(kids, en), ajustes = ajustesDeFila_(fila, correo, kids, en);
+  const lk = lineaKids_(kids, en), ajustes = ajustesDeFila_(fila, correo, kids, en), pregunta = preguntaDeFila_(op, kids, en);
   return {
     html: {
       SALUDO: saludoHTML_(saludo, nombre, linea), PUERTAS: generarMediosTopHTML(libro, TRIGGUI_STYLE_CONFIG.cardWidth, IDIOMA_ENVIO_ACTUAL, semilla),
-      AVISO: cajaHTML_(aviso, acento, true), CAJA: cajaHTML_(caja, acento, false), KIDS: lineaKidsHTML_(lk, acento), AJUSTES: ajustesHTML_(ajustes)
+      AVISO: cajaHTML_(aviso, acento, true), PREGUNTA: preguntaHTML_(pregunta), CAJA: cajaHTML_(caja, acento, false), KIDS: lineaKidsHTML_(lk, acento), AJUSTES: ajustesHTML_(ajustes)
     },
     plano: {
       SALUDO: saludo + "\n" + linea + "\n", PUERTAS: generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
-      AVISO: aviso ? cajaPlano_(aviso).replace(/^\n+/, "") + "\n" : "", CAJA: cajaPlano_(caja), KIDS: lk ? "\n\n" + lk.antes + lk.t + "\n" + lk.u : "",
+      AVISO: aviso ? cajaPlano_(aviso).replace(/^\n+/, "") + "\n" : "", PREGUNTA: preguntaPlano_(pregunta), CAJA: cajaPlano_(caja), KIDS: lk ? "\n\n" + lk.antes + lk.t + "\n" + lk.u : "",
       AJUSTES: ajustes.map(function (a) { return a.t + ": " + a.u; }).join("\n")
     }
   };
@@ -1868,6 +1913,7 @@ function renderTarjetaEditorial(libro, portadaRef, frases) {
 
     </td></tr>
   </table>
+  {{PREGUNTA}}
   {{CAJA}}
   {{KIDS}}
   ${renderPie_()}
@@ -3019,7 +3065,7 @@ function prepararEmailParaEnvio(opciones) {
     libro,
     subject,
     finalHTML: renderTarjetaEditorial(libro, portadaRef, frases),
-    finalPlain: "{{SALUDO}}{{PUERTAS}}{{AVISO}}" + buildPlainTextBody(libro) + "{{CAJA}}{{KIDS}}" + piePlano_(),
+    finalPlain: "{{SALUDO}}{{PUERTAS}}{{AVISO}}" + buildPlainTextBody(libro) + "{{PREGUNTA}}{{CAJA}}{{KIDS}}" + piePlano_(),
     inlineImages
   };
 }

@@ -120,6 +120,15 @@ function puLunes_(fecha) {
   return d.toISOString().slice(0, 10);
 }
 
+/** La pregunta de la semana de esa fecha, la misma que esa semana está en la app, en triggui.com y en las redes: la del calendario y, cuando se acaba,
+ *  la que sigue en la lista. "" antes del primer lunes. La usa el correo del lunes; el WhatsApp, además, revisa que Meta la haya aprobado (puDelLunes_). */
+function puDeLaSemana_(datos, fecha) {
+  const lunes = puLunes_(fecha), cal = datos.calendario || [], claves = Object.keys(datos.puertas);
+  if (!cal.length || lunes < cal[0].lunes) return "";
+  const fijo = cal.filter(function (c) { return c.lunes === lunes && datos.puertas[c.puerta]; })[0];
+  return fijo ? fijo.puerta : claves[Math.round((new Date(lunes + "T12:00:00Z") - new Date(cal[0].lunes + "T12:00:00Z")) / 604800000) % claves.length];
+}
+
 /** La puerta de ese lunes: la del calendario y, cuando se acaba, la que sigue en la lista; el regalo se recorre en cada vuelta para que la
  *  misma puerta no traiga siempre lo mismo (algunas no van con todos: «¿Qué canción suena hoy en tu cabeza?» no lleva melodía). Si Meta no
  *  aprobó la que toca, la siguiente que sí. null si no hay ninguna aprobada. */

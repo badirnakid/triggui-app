@@ -1,0 +1,26 @@
+// Las imágenes de la pregunta de la semana fuera de la app (C1036), con los mismos dibujos, colores y textos: puertas.mjs, bloques.mjs.
+//   NODE_PATH=<carpeta con playwright> node scripts/puertas/imagenes.mjs correo           36 bloques en public/lunes/b/<pregunta>-<1|2|3>.jpg (el correo y triggui.com)
+//   NODE_PATH=<carpeta con playwright> node scripts/puertas/imagenes.mjs redes <carpeta>  por pregunta, historia (1080 x 1920) y publicación (1080 x 1350)
+// La letra es Archivo (archivo.woff2, licencia SIL OFL 1.1).
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import { PUERTAS } from './puertas.mjs'; import { I, C, tinta } from './bloques.mjs';
+const pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright'), AQUI = new URL('.', import.meta.url).pathname;
+const LETRA = `@font-face{font-family:Archivo;font-weight:100 900;src:url(data:font/woff2;base64,${fs.readFileSync(AQUI + 'archivo.woff2').toString('base64')}) format('woff2')}`;
+const ICO = '.ico{overflow:visible;flex:none}.ico .t{fill:none;stroke:var(--t);stroke-width:15;stroke-linecap:round;stroke-linejoin:round}.ico .r{fill:var(--t)}.ico .gordo{stroke-width:30}.ico .ojo{fill:var(--b)}.ico .tapa{fill:var(--a)}.ico .tapa path{fill:var(--b)}';
+const BLOQUE = '.b{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;font-family:Archivo;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-align:center;color:var(--t);background:radial-gradient(120% 60% at 25% 8%,rgba(255,255,255,.28),rgba(255,255,255,0) 54%),linear-gradient(158deg,var(--a),var(--b) 66%)}.b span{display:grid;place-items:center;text-wrap:balance}';
+const bloque = (k, i, clase = '') => { const [a, b] = C[k][i], t = tinta(C[k][i]); return `<div class="b ${clase}" style="--a:${a};--b:${b};--t:${t}"><svg class="ico" viewBox="0 0 240 240">${I[k][i]}</svg><span>${PUERTAS[k].toques[i]}</span></div>`; };
+// La pregunta, con sus últimas palabras en el color de la semana, como en la app (BarraMagica.segmentQuestion).
+const pregunta = (q) => { const w = q.replace('¿Por qué camino', '¿Por\u00a0qué\u00a0camino').split(' '), n = w.length <= 4 ? 1 : 2; return `${w.slice(0, -n).join(' ')} <em>${w.slice(-n).join(' ')}</em>`; };
+const pagina = (css, html) => `<!doctype html><meta charset="utf-8"><style>${LETRA}*{margin:0;padding:0}${ICO}${BLOQUE}${css}</style>${html}`;
+const pieza = (k, alto) => { const h = alto === 1920, c = C[k];
+  return pagina(`.p{position:relative;width:1080px;height:${alto}px;box-sizing:border-box;padding:${h ? '250px 62px 330px' : '84px 62px 78px'};display:flex;flex-direction:column;align-items:center;font-family:Archivo;color:#fff;background:radial-gradient(70% 38% at 0% 4%,${c[0][0]}4d,transparent),radial-gradient(70% 40% at 100% 34%,${c[1][0]}38,transparent),radial-gradient(80% 36% at 46% 100%,${c[2][0]}30,transparent),#050507}
+    .p>img{width:${h ? 270 : 236}px;height:auto}h1{font-weight:500;font-size:${h ? 104 : 96}px;line-height:1.06;letter-spacing:-.035em;text-align:center;text-wrap:balance;margin:${h ? '74px 0 70px' : '58px 0 56px'}}h1 em{font-style:normal;color:${c[2][0]}}
+    .c{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.b{border-radius:66px;font-size:51px;gap:${h ? 74 : 58}px;padding:0 14px}.b svg{width:${h ? 178 : 160}px}.b span{min-height:2.24em}
+    p{font-weight:500;font-size:${h ? 54 : 50}px;line-height:1.2;color:#ffffffd6;margin-top:${h ? 62 : 52}px;text-align:center}`,
+  `<div class="p"><img src="data:image/webp;base64,${LOGO}"><h1>${pregunta(PUERTAS[k].pregunta)}</h1><div class="c">${[0, 1, 2].map((i) => bloque(k, i)).join('')}</div><p>${h ? 'Toca uno en app.triggui.com' : k === 'regalo' ? '¿Cuál escoges?' : '¿Cuál eres hoy?'}</p></div>`); };
+const LOGO = fs.existsSync(process.env.LOGO || '') ? fs.readFileSync(process.env.LOGO).toString('base64') : '';
+const que = process.argv[2]; if (que) {
+  const b = await pw.chromium.launch(), p = await b.newPage(), hechas = []; const foto = async (html, w, h, f, q) => { await p.setViewportSize({ width: w, height: h }); await p.setContent(html); await p.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode())))); await p.screenshot({ path: f, type: 'jpeg', quality: q }); hechas.push(fs.statSync(f).size); };
+  if (que === 'correo') { const D = AQUI + '../../public/lunes/b/'; fs.mkdirSync(D, { recursive: true }); for (const k of Object.keys(PUERTAS)) for (const i of [0, 1, 2]) await foto(pagina('body{width:360px;height:450px}.b{width:360px;height:450px;font-size:45px;gap:34px;padding:0 18px}.b svg{width:136px}.b span{min-height:2.24em}', bloque(k, i)), 360, 450, `${D}${k}-${i + 1}.jpg`, 86); }
+  if (que === 'redes') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = process.argv[3].replace(/\/?$/, '/'); fs.mkdirSync(D, { recursive: true }); for (const k of (process.argv[4] ? process.argv[4].split(',') : Object.keys(PUERTAS))) { await foto(pieza(k, 1920), 1080, 1920, `${D}${k}-historia.jpg`, 92); await foto(pieza(k, 1350), 1080, 1350, `${D}${k}-publicacion.jpg`, 92); } }
+  await b.close(); console.log(hechas.length, 'imágenes,', Math.round(hechas.reduce((a, x) => a + x, 0) / 1024), 'K');
+}
