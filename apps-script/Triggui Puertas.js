@@ -63,6 +63,12 @@ function puCrearPlantillas() {
 function puProbarConmigo() { return puProbar_(1); }
 /** La misma, como si fuera el cuarto lunes: al tocar un botón llega también la Espiral. */
 function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
+/** La muestra del domingo a las 19:00: la pregunta del lunes que viene, a WA_PRUEBA_TEL, para que Badir la toque antes que nadie. null si está apagada o si
+ *  Meta no la ha aprobado: ese lunes sale el libro de la semana y es lo que le llega. La llama correrVispera_ («Triggui Correos Semanales»). */
+function puMuestra_(dia) {
+  const cfg = waConfig_(), datos = puPrendida_() ? puDatos_() : null, enMeta = datos && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
+  return datos && puDelLunes_(datos, puLunes_(dia), enMeta, cfg) ? puProbar_(1, dia) : null;
+}
 /** El correo del lunes que viene, con su pregunta y el libro de hoy, solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llega solo. */
 function puProbarCorreo() {
   const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: "adultos", pregunta: new Date(Date.now() + 7 * 864e5) });
@@ -219,11 +225,11 @@ function puMensaje_(p, toca, lunes, cual, datos, tuvo, catalogo, fuera, cfg) {
     ].concat(cargas.map(function (c, i) { return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: c }] }; })) } } };
 }
 
-function puProbar_(cual) {
+function puProbar_(cual, dia) {
   const cfg = waConfig_(), datos = puDatos_(), tel = waTel_(cfg.pruebaTel);
   if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
   if (!datos) return waAviso_("No pude leer " + PU_URL + ".", false);
-  const hoy = puLunes_(new Date()), inicio = ((datos.calendario || [])[0] || {}).lunes || hoy, lunes = hoy < inicio ? inicio : hoy;   // antes de empezar, la primera
+  const hoy = puLunes_(dia || new Date()), inicio = ((datos.calendario || [])[0] || {}).lunes || hoy, lunes = hoy < inicio ? inicio : hoy;   // antes de empezar, la primera
   const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, toca = puDelLunes_(datos, lunes, enMeta, cfg);
   if (!toca) return waAviso_("Meta todavía no aprueba «" + puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")) + "».", false);
   const catalogo = {};

@@ -146,6 +146,13 @@ prueba('el domingo, con todo nuevo y el WhatsApp prendido: dos correos de muestr
   assert.strictEqual(r.correos, 3);
 });
 
+prueba('con la pregunta de los lunes prendida, el WhatsApp de prueba de adultos es la pregunta de mañana; si no toca, el libro; el de Kids no cambia', () => {
+  const con = (dice) => { const m = nuevoMundo({ props: { WA_ACTIVO: 'si' } }), dias = []; m.ctx.__puerta = d => { dias.push(new Date(d).getTime()); return dice; }; vm.runInContext('var puMuestra_ = function (d) { return __puerta(d); };', m.ctx); m.ctx.avisoVispera(); return { m, dias }; };
+  const a = con({ ok: true }); assert.deepStrictEqual(a.dias, [DOMINGO_19 + 864e5], 'una vez, con la fecha del lunes'); assert.deepStrictEqual(a.m.whatsapp, [['es', 'kids']]); assert.ok(/Adultos: te llegó a tu WhatsApp de prueba; Kids: te llegó/.test(a.m.avisos[0].texto));
+  const b = con(null); assert.deepStrictEqual(b.m.whatsapp, [['es', 'adultos'], ['es', 'kids']]);
+  const c = con({ ok: false, codigo: 131026, detalle: 'no se pudo entregar' }); assert.deepStrictEqual(c.m.whatsapp, [['es', 'kids']]); assert.ok(/Adultos: no salió \(131026: no se pudo entregar\)/.test(c.m.avisos[0].texto), c.m.avisos[0].texto);
+});
+
 prueba('el miércoles no hay WhatsApp de prueba (el del jueves todavía no existe) ni se promete', () => {
   const del = (b, iso) => Object.assign({}, b, { _manual_generated_at: iso });
   const m = nuevoMundo({ hoy: MIERCOLES_19, props: { WA_ACTIVO: 'si' },

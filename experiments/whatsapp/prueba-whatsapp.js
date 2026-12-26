@@ -1692,4 +1692,12 @@ prueba("la prueba solo le llega a WA_PRUEBA_TEL, y la de la Espiral dice que es 
   assert.strictEqual(entorno({ props: PROPS_PU }).ctx.puProbarConmigo().ok, false);
 });
 
+prueba("la muestra del domingo: la pregunta del lunes que viene, solo al teléfono de prueba; apagada o sin aprobar, ninguna (y sale la del libro)", function () {
+  const P = Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }), dom = new Date("2027-01-04T01:05:00Z"), lun = new Date(dom.getTime() + 864e5);   // domingo 3 de enero, 19:05
+  const E = conPuertas({ props: P, puertas: PUERTAS_JSON }); assert.strictEqual(E.ctx.puMuestra_(lun).ok, true); assert.deepStrictEqual(plantillas(E), ["triggui_puerta_clima"]); assert.deepStrictEqual(cuerpos(E).map(function (x) { return x.to; }), ["525512345678"]); assert.ok(!E.hojas["WA envíos"], "no se anota como envío");
+  const antes = conPuertas({ props: P, puertas: PUERTAS_JSON }); assert.strictEqual(antes.ctx.puMuestra_(new Date("2026-12-29T01:05:00Z")).ok, true); assert.deepStrictEqual(plantillas(antes), ["triggui_puerta_como_llegas"], "el domingo 27, la del lunes 28");
+  const off = conPuertas({ props: Object.assign({}, P, { WA_PUERTAS: "no" }), puertas: PUERTAS_JSON }); assert.strictEqual(off.ctx.puMuestra_(lun), null); assert.strictEqual(mensajes(off).length, 0);
+  const sin = conPuertas({ props: P, puertas: PUERTAS_JSON, enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }); assert.strictEqual(sin.ctx.puMuestra_(lun), null); assert.strictEqual(mensajes(sin).length, 0);
+});
+
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");
