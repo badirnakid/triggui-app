@@ -4903,7 +4903,8 @@ function correrVispera_(ahora, ensayo) {
     else if (!ensayo) {
       nuevas.forEach(function (s) {
         let w = null;
-        try { w = waProbar_("es", s.perfil === "kids" ? "kids" : "adultos"); } catch (e) { w = { ok: false, detalle: e.message }; }
+        // Lo mismo que va a salir a las 9: a los adultos, la pregunta del lunes si está prendida y Meta ya la aprobó; si no, el libro de la semana.
+        try { w = (s.perfil !== "kids" && typeof puMuestra_ === "function" && puMuestra_(new Date(ahora.getTime() + 86400000))) || waProbar_("es", s.perfil === "kids" ? "kids" : "adultos"); } catch (e) { w = { ok: false, detalle: e.message }; }
         const motivo = w ? (w.aviso || [w.codigo || w.http, w.detalle].filter(function (x) { return !!x; }).join(": ")) : "";
         r.whatsapp.push(s.nombre + ": " + (w && w.ok ? "te llegó a tu WhatsApp de prueba" : "no salió (" + (motivo || "sin motivo") + ")"));
       });
