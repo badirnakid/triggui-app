@@ -93,16 +93,6 @@
     ["#7FF0C8", "#23B79B", "#14120B"]
    ]
   },
-  "camino": {
-   "pregunta": "¿Por qué camino vas hoy?",
-   "toques": ["Cuesta arriba", "Dando vueltas", "Derecho, sin tráfico"],
-   "ecos": ["Descansa tantito en esta piedra.", "Dando vueltas también se conoce.", "Disfrútalo: casi nunca pasa."],
-   "tonos": [
-    ["#5677E0", "#28357F", "#FFFFFF"],
-    ["#FF7B54", "#C4314F", "#FFFFFF"],
-    ["#D6F25A", "#6CC24A", "#14120B"]
-   ]
-  },
   "hora": {
    "pregunta": "¿Qué hora es adentro de ti?",
    "toques": ["Las tres de la mañana", "Hora pico", "Las diez de la mañana"],
@@ -111,6 +101,16 @@
     ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
     ["#FF6B4A", "#C42A3E", "#FFFFFF"],
     ["#FFE36A", "#FFAF3F", "#14120B"]
+   ]
+  },
+  "camino": {
+   "pregunta": "¿Por qué camino vas hoy?",
+   "toques": ["Cuesta arriba", "Dando vueltas", "Derecho, sin tráfico"],
+   "ecos": ["Descansa tantito en esta piedra.", "Dando vueltas también se conoce.", "Disfrútalo: casi nunca pasa."],
+   "tonos": [
+    ["#5677E0", "#28357F", "#FFFFFF"],
+    ["#FF7B54", "#C4314F", "#FFFFFF"],
+    ["#D6F25A", "#6CC24A", "#14120B"]
    ]
   },
   "regalo": {
