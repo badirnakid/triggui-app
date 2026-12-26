@@ -1,5 +1,5 @@
-// Arma public/puertas.json (la leen el Apps Script, el robot de WhatsApp y la app) y public/puertas-sitio.json (la portada de triggui.com: las preguntas y, de
-// cada libro de las listas principales, su título, su autor, su frase y su imagen, como los manda el robot). Correr, con triggui-content al lado:
+// Arma public/puertas.json (la leen el Apps Script, el robot de WhatsApp y la app) y public/puertas-sitio.json y puertas-sitio-en.json (la portada de triggui.com en
+// cada idioma: las preguntas y, de cada libro de las listas principales, su título, su autor, su frase y su imagen, como los manda el robot). Correr, con triggui-content al lado:
 //   node scripts/puertas/arma.mjs [otra carpeta de salida]      y después node scripts/puertas/app.mjs (y scripts/puertas/imagenes.mjs correo, si cambió un texto)
 import fs from 'node:fs'; import { PUERTAS } from './puertas.mjs'; import { C, tinta } from './bloques.mjs';
 // Los libros de cada ánimo: [libro, frase del texto (0 a 3 de sus `frases`), frase de la imagen]. La de la imagen es lo primero que se lee, así que tiene que
@@ -38,10 +38,14 @@ const j = { version: 1, nota: 'Las puertas del lunes por WhatsApp (C1030). La pu
 const SALE = process.argv[2] ? process.argv[2].replace(/\/?$/, '/') : new URL('../../public/', import.meta.url).pathname;
 fs.writeFileSync(SALE + 'puertas.json', JSON.stringify(j, null, 1).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => m.replace(/\s*\n\s*/g, ' ').replace('[ ', '[').replace(' ]', ']')).replace(/\[\s+("[a-z0-9-]+"),\s+(\d)(?:,\s+("[a-z0-9]+"))?\s+\]/g, (m, x, n, d) => '[' + x + ', ' + n + (d ? ', ' + d : '') + ']') + '\n');
 const CATALOGO = [process.env.CATALOGO, new URL('../../../triggui-content/contenido_manual.json', import.meta.url).pathname, '/home/claude/triggui-content/contenido_manual.json'].filter(Boolean).find((f) => fs.existsSync(f));
-if (!CATALOGO) console.log('⚠️ sin triggui-content al lado: puertas-sitio.json no se rehízo'); else {
+if (!CATALOGO) console.log('⚠️ sin triggui-content al lado: puertas-sitio.json y puertas-sitio-en.json no se rehicieron'); else {
   const L = JSON.parse(fs.readFileSync(CATALOGO, 'utf8')).libros, de = (s) => L.find((x) => x._slug === s);
-  const ficha = ([s, f, d]) => { const b = de(s); if (!b || !(b.frases || [])[f]) throw new Error('No está en el catálogo: ' + s); return [s, b.titulo, b.autor, b.frases[f], d ? 'lunes/libros/' + s + '.jpg' : 't/' + s + '/og.jpg']; };
-  const sitio = { version: 1, nota: 'La pregunta de la semana para la portada de triggui.com. La arma scripts/puertas/arma.mjs.', calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })),
-    puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, [p.pregunta, p.toques, p.ecos]])), libros: Object.fromEntries(Object.entries(LIBROS).map(([a, l]) => [a, l.map(ficha)])) };
-  fs.writeFileSync(SALE + 'puertas-sitio.json', JSON.stringify(sitio).replace(/,"(calendario|puertas|libros)"/g, ',\n"$1"') + '\n');
+  // Los dos archivos tienen la misma forma: la portada en inglés lee el suyo con el mismo código.
+  const deIdioma = (en) => {
+    const ficha = ([s, f, d]) => { const b = de(s), frases = (b && (en ? b.frases_en : b.frases)) || [], titulo = b && (en ? b.titulo_en : b.titulo); if (!frases[f] || !titulo) throw new Error('No está en el catálogo: ' + s); return [s, titulo, b.autor, frases[f], d ? 'lunes/libros/' + (en ? 'en/' : '') + s + '.jpg' : 't/' + s + (en ? '/og_en.jpg' : '/og.jpg')]; };
+    const sitio = { version: 1, nota: 'La pregunta de la semana para la portada de triggui.com' + (en ? ' en inglés' : '') + '. La arma scripts/puertas/arma.mjs.', calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })),
+      puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => { const x = en ? p.en : p; return [k, [x.pregunta, x.toques, x.ecos]]; })), libros: Object.fromEntries(Object.entries(en ? LIBROS_EN : LIBROS).map(([a, l]) => [a, l.map(ficha)])) };
+    fs.writeFileSync(SALE + 'puertas-sitio' + (en ? '-en' : '') + '.json', JSON.stringify(sitio).replace(/,"(calendario|puertas|libros)"/g, ',\n"$1"') + '\n');
+  };
+  deIdioma(false); deIdioma(true);
 }

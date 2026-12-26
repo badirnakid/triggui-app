@@ -1,12 +1,14 @@
 // «Tu Espiral»: cuatro lunes, cuatro vueltas que suben. Un dibujo por combinación de ánimos (1 poca energía · 2 cabeza revuelta · 3 con ganas), de dos a cuatro lunes.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/puertas/espiral.mjs si (escribe los 117 en public/lunes/espiral) o con otra carpeta y, si quieres, solo unos: 1223,31
+// En inglés, los mismos dibujos con sus dos letreros en inglés: IDIOMA=en node scripts/puertas/espiral.mjs si (los escribe en public/lunes/espiral/en).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import { C, tinta, dibujo, REGLA } from './bloques.mjs';
 const pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright'), PUBLICO = new URL('../../public/lunes/', import.meta.url).pathname;
 // Los bloquecitos son los de «¿Cómo llegas hoy?» (luna, remolino, sol), con la misma regla que los grandes: la esquina, el trazo y la letra de bloques.mjs.
 const LETRA = `@font-face{font-family:Archivo;font-weight:100 900;src:url(data:font/woff2;base64,${fs.readFileSync(new URL('archivo.woff2', import.meta.url)).toString('base64')}) format('woff2')}`;
 const ICONO = { 1: dibujo('como-llegas', 0), 2: dibujo('como-llegas', 1), 3: dibujo('como-llegas', 2) }, COLOR = Object.fromEntries([1, 2, 3].map((e) => [e, [...C['como-llegas'][e - 1], tinta(C['como-llegas'][e - 1])]]));
 const W = 1080, H = 1350;
-export function svg(combo) {
+const DICE = { es: { titulo: 'Tu Espiral', pie: { 2: 'Dos lunes, dos libros', 3: 'Tres lunes, tres libros', 4: 'Cuatro lunes, cuatro libros' } }, en: { titulo: 'Your Spiral', pie: { 2: 'Two Mondays, two books', 3: 'Three Mondays, three books', 4: 'Four Mondays, four books' } } };
+export function svg(combo, lang = 'es') {
   const n = combo.length, paso = n === 4 ? 232 : n === 3 ? 292 : 380, base = n === 4 ? 1072 : n === 3 ? 1030 : 960;
   const en = (t) => { const a = 2 * Math.PI * t + Math.PI / 2, r = 178 + 62 * t; return [W / 2 + r * Math.cos(a), base - paso * t + r * .3 * Math.sin(a), Math.sin(a)]; };
   let atras = '', delante = ''; const fin = n - 1 + .46, N = Math.round(fin * 90 + .52 * 90);
@@ -14,13 +16,13 @@ export function svg(combo) {
     const l = `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="rgb(${col.map((v, z) => Math.round(fondo[z] + (v - fondo[z]) * o))})" stroke-width="${(5 + 11 * f).toFixed(1)}"/>`; if (p[2] < 0) atras += l; else delante += l; }
   const bloques = [...combo].map((e, i) => { const [x, y] = en(i), l = 124 + i * 14, u = i === n - 1; return (u ? `<circle cx="${x}" cy="${y}" r="${l * 1.15}" fill="url(#brillo${e})"/>` : '') + `<g transform="translate(${(x - l / 2).toFixed(1)} ${(y - l / 2).toFixed(1)})"><rect width="${l}" height="${l}" rx="${(l * REGLA.esquina).toFixed(2)}" fill="url(#b${e})" stroke="#08090D" stroke-width="10"/><g class="i${e}" transform="translate(${(l * (1 - .6180339887) / 2).toFixed(2)} ${(l * (1 - .6180339887) / 2).toFixed(2)}) scale(${l * .6180339887 / 240})">${ICONO[e]}</g></g>`; }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${[1, 2, 3].map((e) => `<linearGradient id="b${e}" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${COLOR[e][0]}"/><stop offset="1" stop-color="${COLOR[e][1]}"/></linearGradient><radialGradient id="brillo${e}"><stop offset="0" stop-color="${COLOR[e][0]}" stop-opacity=".55"/><stop offset="1" stop-color="${COLOR[e][0]}" stop-opacity="0"/></radialGradient>`).join('')}<radialGradient id="cielo" cx=".5" cy=".16" r=".9"><stop offset="0" stop-color="#1B1838"/><stop offset=".55" stop-color="#0C0C18"/><stop offset="1" stop-color="#08090D"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#cielo)"/>` +
-    `<text x="${W / 2}" y="${n === 4 ? 134 : 150}" text-anchor="middle" font-family="Archivo" font-size="76" font-weight="600" letter-spacing="-2" fill="#fff">Tu Espiral</text><g stroke-linecap="round" fill="none">${atras}</g><g stroke-linecap="round" fill="none">${delante}</g>${bloques}` +
-    `<text x="${W / 2}" y="1290" text-anchor="middle" font-family="Archivo" font-size="34" font-weight="500" fill="#fff" fill-opacity=".72">${{ 2: 'Dos', 3: 'Tres', 4: 'Cuatro' }[n]} lunes, ${{ 2: 'dos', 3: 'tres', 4: 'cuatro' }[n]} libros</text></svg>`;
+    `<text x="${W / 2}" y="${n === 4 ? 134 : 150}" text-anchor="middle" font-family="Archivo" font-size="76" font-weight="600" letter-spacing="-2" fill="#fff">${DICE[lang].titulo}</text><g stroke-linecap="round" fill="none">${atras}</g><g stroke-linecap="round" fill="none">${delante}</g>${bloques}` +
+    `<text x="${W / 2}" y="1290" text-anchor="middle" font-family="Archivo" font-size="34" font-weight="500" fill="#fff" fill-opacity=".72">${DICE[lang].pie[n]}</text></svg>`;
 }
 const combos = []; for (let n = 2; n <= 4; n++) for (let i = 0; i < 3 ** n; i++) combos.push(i.toString(3).padStart(n, '0').split('').map((d) => Number(d) + 1).join(''));
 if (process.argv[2]) {
-const sale = process.argv[2] === 'si' ? PUBLICO + 'espiral' : process.argv[2], cuales = process.argv[3] ? process.argv[3].split(',') : combos; fs.mkdirSync(sale, { recursive: true });
+const lang = process.env.IDIOMA === 'en' ? 'en' : 'es', sale = process.argv[2] === 'si' ? PUBLICO + 'espiral' + (lang === 'en' ? '/en' : '') : process.argv[2], cuales = process.argv[3] ? process.argv[3].split(',') : combos; fs.mkdirSync(sale, { recursive: true });
 const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: .8 });
-for (const c of cuales) { await p.setContent(`<style>${LETRA}*{margin:0}svg{display:block}${[1, 2, 3].map((e) => `.i${e} .t{fill:none;stroke:${COLOR[e][2]};stroke-linecap:round;stroke-linejoin:round}.i${e} .r{fill:${COLOR[e][2]}}`).join('')}</style>${svg(c)}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${sale}/${c}.jpg`, type: 'jpeg', quality: 84 }); }
+for (const c of cuales) { await p.setContent(`<style>${LETRA}*{margin:0}svg{display:block}${[1, 2, 3].map((e) => `.i${e} .t{fill:none;stroke:${COLOR[e][2]};stroke-linecap:round;stroke-linejoin:round}.i${e} .r{fill:${COLOR[e][2]}}`).join('')}</style>${svg(c, lang)}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${sale}/${c}.jpg`, type: 'jpeg', quality: 84 }); }
 await b.close(); console.log(cuales.length, 'dibujos,', Math.round(cuales.reduce((s, c) => s + fs.statSync(`${sale}/${c}.jpg`).size, 0) / 1024), 'K');
 }

@@ -1540,7 +1540,31 @@ prueba("puertas.json: doce puertas con tres botones que Meta acepta, el calendar
   for (let n = 2; n <= 4; n++) for (let i = 0; i < Math.pow(3, n); i++) { const k = i.toString(3).padStart(n, "0").replace(/\d/g, function (d) { return String(Number(d) + 1); }); assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "public", "lunes", "espiral", k + ".jpg")), "falta la Espiral " + k); }
 });
 
-prueba("la puerta: a los adultos en español les llega la pregunta con tres botones; Kids e inglés, lo de siempre", function () {
+prueba("puertas.json en inglés: las doce, dichas en inglés, con botones que Meta acepta; sus listas, con libros que tienen su página, su imagen y su Espiral en inglés", function () {
+  const j = PUERTAS_JSON, dicho = {}, pub = function () { return path.join.apply(null, [__dirname, "..", "..", "public"].concat([].slice.call(arguments))); };
+  Object.keys(j.puertas).forEach(function (k) { const p = j.puertas[k].en; assert.ok(/\?$/.test(p.pregunta), k); assert.strictEqual(p.toques.length, 3); assert.strictEqual(p.ecos.length, 3);
+    p.toques.forEach(function (t) { assert.ok(t.length <= 20 && !/[{}*_~`\n]|\p{Extended_Pictographic}/u.test(t), k + ": " + t); });
+    p.toques.concat(p.ecos, p.pregunta).forEach(function (t) { assert.ok(!/[¿¡áéíóúñ—–’]|therapy|suicid/i.test(t), t); assert.ok(!dicho[t], "repetido: " + t); dicho[t] = true; }); });
+  [1, 2, 3].forEach(function (a) { const l = j.en.libros[a].concat(j.en.reserva[a]); assert.ok(j.en.libros[a].length >= 5 && l.length >= 8, "alcanza para dos meses con el mismo ánimo");
+    l.forEach(function (x) { assert.ok(!dicho[x[0]], "libro repetido: " + x[0]); dicho[x[0]] = true; assert.ok(x[1] >= 0 && x[1] <= 3); assert.ok(TODOS(a).some(function (y) { return y[0] === x[0]; }), x[0] + ": en español es de otro ánimo");
+      if (x[2]) { assert.ok(/^(og|f)[0-3]$/.test(x[2]) && x[2] !== "f" + x[1], x[0]); assert.ok(fs.existsSync(pub("lunes", "libros", "en", x[0] + ".jpg")), x[0] + " sin su imagen en inglés"); }
+      ["en/index.html", "og_en.jpg", "pieza/index.html"].forEach(function (f) { assert.ok(fs.existsSync(pub("t", x[0], f)), x[0] + " sin " + f); }); }); });
+  for (let n = 2; n <= 4; n++) for (let i = 0; i < Math.pow(3, n); i++) { const k = i.toString(3).padStart(n, "0").replace(/\d/g, function (d) { return String(Number(d) + 1); }); assert.ok(fs.existsSync(pub("lunes", "espiral", "en", k + ".jpg")), "falta la Espiral en inglés " + k); }
+});
+
+const EN_INGLES = Object.keys(PUERTAS_JSON.puertas).map(function (k) { return [NOMBRE(k), "en_US", "APPROVED"]; });
+prueba("la puerta en inglés: la misma pregunta en inglés, con sus libros; cada idioma sale cuando Meta aprueba el suyo", function () {
+  const E = conPuertas({ enMeta: APROBADAS.concat(EN_INGLES) }), r = E.ctx.waEnviarLunes(), de = function (e, tel) { return cuerpos(e).filter(function (x) { return x.to === tel; })[0]; }, bob = de(E, "15125550101"), ana = de(E, "525511111111");
+  assert.strictEqual(r.conPuerta, 2); assert.strictEqual(r.aceptados, 3); assert.deepStrictEqual([bob.template.name, bob.template.language.code, ana.template.language.code], ["triggui_puerta_clima", "en_US", "es_MX"]);
+  assert.deepStrictEqual(bob.template.components[1].parameters, [{ type: "text", text: "Bob" }]); assert.strictEqual(bob.template.components[0].parameters[0].image.link, "https://app.triggui.com/lunes/clima.jpg");
+  cargasDe(bob).forEach(function (x, i) { const p = x.split("|"); assert.deepStrictEqual([p[0], p[1], p[2], p[3], p[5], p[6], p.length], ["tp1", String(i + 1), "clima", "melodia", "1", "en", 7]); assert.ok(PUERTAS_JSON.en.libros[i + 1].some(function (l) { return l[0] === p[4]; }), p[4]); assert.ok(x.length <= 128); });
+  cargasDe(ana).forEach(function (x) { assert.strictEqual(x.split("|").length, 6, "en español, la carga de siempre"); });
+  assert.strictEqual(E.hojas["WA envíos"].filas.filter(function (f) { return f[3] === "Bob"; })[0][1], "puerta:clima:" + LUNES);
+  const soloEn = conPuertas({ enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }).concat(EN_INGLES) }); assert.strictEqual(soloEn.ctx.waEnviarLunes().conPuerta, 1); assert.deepStrictEqual([de(soloEn, "15125550101").template.name, de(soloEn, "525511111111").template.name], ["triggui_puerta_clima", "triggui_lunes_v2"]);
+  const roto = Object.assign({}, DE_HOY, { en: { libros: {} } }), sin = conPuertas({ enMeta: APROBADAS.concat(EN_INGLES), puertas: roto }); assert.strictEqual(sin.ctx.waEnviarLunes().conPuerta, 1, "sin sus listas, el inglés sale como siempre y el español no se entera"); assert.strictEqual(de(sin, "15125550101").template.name, "triggui_lunes_v2");
+});
+
+prueba("la puerta: a los adultos en español les llega la pregunta con tres botones; Kids y el inglés sin aprobar, lo de siempre", function () {
   const E = conPuertas(), r = E.ctx.waEnviarLunes(), m = cuerpos(E);
   assert.strictEqual(r.conPuerta, 1); assert.strictEqual(r.aceptados, 3);
   const ana = m.filter(function (x) { return x.to === "525511111111"; })[0], bob = m.filter(function (x) { return x.to === "15125550101"; })[0], carla = m.filter(function (x) { return x.to === "525522222222"; })[0];
@@ -1600,6 +1624,7 @@ prueba("lo que ya le llegó no se le repite, y el cuarto lunes lo dice la carga"
 prueba("el saludo: por la hora y solo con un nombre que se entiende", function () {
   const s = function (hora, nombre) { return entorno({ hora: hora }).ctx.puSaludo_(nombre, new Date()); };
   assert.strictEqual(s(9, "Ana María López"), "Buenos días, Ana"); assert.strictEqual(s(13, "José"), "Buenas tardes, José"); assert.strictEqual(s(20, "Ñu"), "Buenas noches, Ñu"); assert.strictEqual(s(9, ""), "Buenos días"); assert.strictEqual(s(9, "5512345678"), "Buenos días");
+  const i = function (nombre) { return entorno({ hora: 9 }).ctx.puSaludo_(nombre, new Date(), "en"); }; assert.deepStrictEqual([i("Bob Smith"), i(""), i("123")], ["Bob", "friend", "friend"]);
 });
 
 prueba("el toque: una respuesta por lunes, al segundo se le recuerda, al tercero nada; Meta repetido no cuenta", function () {
@@ -1651,7 +1676,7 @@ prueba("nadie lleva la cuenta: el resumen avisa cuando quedan cuatro lunes con p
 
 prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar nada", function () {
   const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"], ["triggui_puerta_mar", "es_MX", "PENDING"], ["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_libro_a_juntos", "es_MX", "REJECTED"]] }), r = E.ctx.puEstado();
-  assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta");
+  assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta"); assert.strictEqual(r.enIngles.clima, "no está en Meta"); assert.ok(/^la de siempre/.test(r.elQueSigueEnIngles));
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.lasDemas)), { APPROVED: ["lunes_v2|es_MX"], REJECTED: ["libro_a_juntos|es_MX"] }); assert.strictEqual(mensajes(E).length, 0);
 });
 
@@ -1674,12 +1699,12 @@ prueba("nunca pregunta otra cosa que la app: si Meta aprobó otras y no la de es
 
 prueba("a revisión de Meta: cada puerta que falta, con su dibujo, su ejemplo y sin variables al principio ni al final; ninguna dos veces", function () {
   const altas = []; const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"]], alta: function (b) { altas.push(b); return { code: 200, body: { id: "t" + altas.length, status: "PENDING" } }; } });
-  const r = E.ctx.puCrearPlantillas(); assert.strictEqual(r.length, 12); assert.strictEqual(altas.length, 11); assert.ok(!altas.some(function (a) { return a.name === "triggui_puerta_clima"; }));
+  const r = E.ctx.puCrearPlantillas(); assert.strictEqual(r.length, 24); assert.strictEqual(altas.length, 23); assert.ok(!altas.some(function (a) { return a.name === "triggui_puerta_clima" && a.language === "es_MX"; })); assert.strictEqual(altas.filter(function (a) { return a.language === "en_US"; }).length, 12, "las doce en inglés");
   const cuerposVistos = {};
   altas.forEach(function (a) {
-    assert.strictEqual(a.category, "MARKETING"); assert.strictEqual(a.language, "es_MX"); assert.ok(/^[a-z0-9_]{1,512}$/.test(a.name));
+    const en = a.language === "en_US"; assert.strictEqual(a.category, "MARKETING"); assert.ok(en || a.language === "es_MX"); assert.ok(/^[a-z0-9_]{1,512}$/.test(a.name));
     const b = a.components.filter(function (x) { return x.type === "BODY"; })[0], p = a.components.filter(function (x) { return x.type === "FOOTER"; })[0], t = a.components.filter(function (x) { return x.type === "BUTTONS"; })[0].buttons;
-    assert.ok(/^¡\{\{1\}\}! .+\?\n\nToca uno y mira qué libro te encuentra\.\n\nCambios, una pausa o ya no recibirlos: escribe AJUSTES\.$/.test(b.text), b.text); assert.deepStrictEqual(b.example.body_text, [["Buenos días, Ana"]]);
+    assert.ok((en ? /^Hi, \{\{1\}\}! [^¿¡áéíóúñ]+\?\n\nTap one and see which book finds you\.\n\nChanges, a break or no more messages: write SETTINGS\.$/ : /^¡\{\{1\}\}! .+\?\n\nToca uno y mira qué libro te encuentra\.\n\nCambios, una pausa o ya no recibirlos: escribe AJUSTES\.$/).test(b.text), b.text); assert.deepStrictEqual(b.example.body_text, [[en ? "Ana" : "Buenos días, Ana"]]); assert.strictEqual(p.text, en ? "A signal to lift your mood" : "Una señal para mejorar tu ánimo");
     assert.ok(!cuerposVistos[b.text]); cuerposVistos[b.text] = true; assert.ok(p.text.length <= 60); assert.strictEqual(t.length, 3); t.forEach(function (x) { assert.strictEqual(x.type, "QUICK_REPLY"); assert.ok(x.text.length <= 25); });
     assert.strictEqual(a.components[0].example.header_handle[0], "HANDLE1");
   });
@@ -1690,6 +1715,7 @@ prueba("la prueba solo le llega a WA_PRUEBA_TEL, y la de la Espiral dice que es 
   const E = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }) }); assert.strictEqual(E.ctx.puProbarConmigo().ok, true); assert.strictEqual(E.ctx.puProbarMiEspiral().ok, true);
   const m = cuerpos(E); assert.deepStrictEqual(m.map(function (x) { return x.to; }), ["525512345678", "525512345678"]); assert.ok(/\|1$/.test(cargasDe(m[0])[0])); assert.ok(/\|4$/.test(cargasDe(m[1])[0])); assert.ok(!E.hojas["WA envíos"]);
   assert.strictEqual(entorno({ props: PROPS_PU }).ctx.puProbarConmigo().ok, false);
+  assert.strictEqual(E.ctx.puProbarEnIngles().ok, false, "sin aprobar en inglés, no sale"); const I = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }), enMeta: APROBADAS.concat(EN_INGLES) }); assert.ok(I.ctx.puProbarEnIngles().ok && I.ctx.puProbarMiEspiralEnIngles().ok); const w = cuerpos(I); assert.deepStrictEqual(w.map(function (x) { return x.to + " " + x.template.language.code; }), ["525512345678 en_US", "525512345678 en_US"]); assert.ok(/\|1\|en$/.test(cargasDe(w[0])[0]) && /\|4\|en$/.test(cargasDe(w[1])[0]));
 });
 
 prueba("la muestra del domingo: la pregunta del lunes que viene, solo al teléfono de prueba; apagada o sin aprobar, ninguna (y sale la del libro)", function () {

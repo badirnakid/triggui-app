@@ -592,28 +592,33 @@ function cajaDeFila_(fila, enc, kids, en) {
 /* ═════════════════ 🚪 LA PREGUNTA DE LA SEMANA, EN EL CORREO DEL LUNES (C1036, 26 de diciembre de 2026) ═════════════════
  * «adaptar la app a esta nueva dinámica… whatsapp, correos, redes» (Badir, 25 de diciembre, 23:26 y 23:48): la misma pregunta que esa semana está en la
  * app, en WhatsApp, en triggui.com y en las redes (puertas.json; «Triggui Puertas» la lee). Va después del libro, y cada color abre la app ya contestada,
- * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos en español, y a quien ya le llega por WhatsApp no se la repite. La muestra que
+ * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos (en español o en inglés), y a quien ya le llega por WhatsApp no se la repite. La muestra que
  * le llega a Badir el domingo en la noche (correrVispera_) la lleva también, con la del lunes que viene: así la ve antes de que salga.
  * Si no se puede leer, o si el calendario todavía no empieza, el correo sale como siempre. */
 const URL_PREGUNTA = "https://app.triggui.com/";
-let PREGUNTA_LEIDA = null;   // una sola lectura por corrida y semana
-function preguntaDeLaSemana_(fecha) {
+let PREGUNTA_LEIDA = null;   // una sola lectura por corrida y semana, para los dos idiomas
+function preguntaDeLaSemana_(fecha, en) {
   const semana = typeof puLunes_ === "function" ? puLunes_(fecha) : "";
-  if (PREGUNTA_LEIDA && PREGUNTA_LEIDA.semana === semana) return PREGUNTA_LEIDA.p;
-  PREGUNTA_LEIDA = { semana: semana, p: null };
+  if (PREGUNTA_LEIDA && PREGUNTA_LEIDA.semana === semana) return PREGUNTA_LEIDA[en ? "en" : "es"];
+  PREGUNTA_LEIDA = { semana: semana, es: null, en: null };
   try {
     const datos = semana && typeof puDatos_ === "function" && typeof puDeLaSemana_ === "function" ? puDatos_() : null;
     const clave = datos ? puDeLaSemana_(datos, fecha) : "", p = clave ? datos.puertas[clave] : null;
-    if (p && Array.isArray(p.tonos) && p.tonos.length === 3) PREGUNTA_LEIDA.p = { clave: clave, pregunta: p.pregunta, toques: p.toques, tonos: p.tonos };
+    if (p && Array.isArray(p.tonos) && p.tonos.length === 3) {
+      PREGUNTA_LEIDA.es = { clave: clave, pregunta: p.pregunta, toques: p.toques, tonos: p.tonos };
+      if (p.en && p.en.pregunta && Array.isArray(p.en.toques) && p.en.toques.length === 3) PREGUNTA_LEIDA.en = { clave: clave, en: true, pregunta: p.en.pregunta, toques: p.en.toques, tonos: p.tonos };
+    }
   } catch (e) { Logger.log("⚠️ La pregunta de la semana no salió en el correo: " + e.message); }
-  return PREGUNTA_LEIDA.p;
+  return PREGUNTA_LEIDA[en ? "en" : "es"];
 }
 function preguntaDeFila_(op, kids, en) {
-  if (kids || en) return null;
-  if (op.pregunta) return preguntaDeLaSemana_(op.pregunta);   // la muestra del domingo: la del día siguiente
-  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date());
+  if (kids) return null;
+  if (op.pregunta) return preguntaDeLaSemana_(op.pregunta, en);   // la muestra del domingo: la del día siguiente
+  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date(), en);
 }
-function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
+function preguntaToca_(p) { return p.en ? "Tap one and see which book finds you." : "Toca uno y mira qué libro te encuentra."; }
+/** En inglés, la liga le pide a la app que abra en inglés, aunque el teléfono esté en español. */
+function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + (p.en ? "&lang=en" : "") + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
 /** Los tres bloques van de orilla a orilla de la tarjeta, con la proporción de siempre (triggui-app, scripts/puertas/bloques.mjs): el ancho de cada uno, 31.44 %, y el
  *  aire entre ellos, 2.84 %, salen del número áureo, igual que la esquina (23.6 % del ancho). Las esquinas también vienen pintadas de blanco en la imagen. */
 function preguntaHTML_(p) {
@@ -628,7 +633,7 @@ function preguntaHTML_(p) {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
         <tr><td style="text-align:center;padding:0 12px 16px 12px;">
           <div style="font-family:${c.serif};font-size:23px;line-height:1.3;font-weight:700;color:#1A1A1A;margin:0 0 4px 0;mso-line-height-rule:exactly;">${_esc(p.pregunta)}</div>
-          <div style="font-family:${c.sans};font-size:15px;line-height:1.5;color:#4A4A4A;mso-line-height-rule:exactly;">Toca uno y mira qué libro te encuentra.</div>
+          <div style="font-family:${c.sans};font-size:15px;line-height:1.5;color:#4A4A4A;mso-line-height-rule:exactly;">${preguntaToca_(p)}</div>
         </td></tr>
       </table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
@@ -639,7 +644,7 @@ function preguntaHTML_(p) {
 }
 function preguntaPlano_(p) {
   if (!p) return "";
-  return "\n\n" + p.pregunta + "\nToca uno y mira qué libro te encuentra.\n" + p.toques.map(function (t, i) { return t + ": " + ligaPregunta_(p, i + 1); }).join("\n") + "\n";
+  return "\n\n" + p.pregunta + "\n" + preguntaToca_(p) + "\n" + p.toques.map(function (t, i) { return t + ": " + ligaPregunta_(p, i + 1); }).join("\n") + "\n";
 }
 
 /** En el correo de adultos, una sola frase para quien tiene niños en casa. */
