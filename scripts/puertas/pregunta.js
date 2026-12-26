@@ -1,7 +1,8 @@
 /* 🚪 LA PREGUNTA DE LA SEMANA (C1036). Todo vive aquí; la app solo le pregunta. Si algo falla, no hay pregunta y la app es la de siempre.
-   · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo. Empieza el primer lunes de su calendario.
+   · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo, que empiezan el primer lunes de su calendario. La app se adelantó: en vivo
+     desde el 26 de diciembre de 2026 (Badir quiso verla ya), con la primera pregunta hasta ese lunes.
    · Adultos en español. Kids e inglés siguen con su primera pantalla.
-   · ?pregunta=clima enseña esa pregunta cuando sea (así se ve antes de que empiece); ?pregunta=no, la app sin pregunta (la usan las pruebas de lo demás). ?pregunta=clima&toque=2 abre ya con su respuesta: lo usan el correo y las redes.
+   · ?pregunta=clima enseña esa pregunta cuando sea; ?pregunta=no, la app sin pregunta (la usan las pruebas de lo demás). ?pregunta=clima&toque=2 abre ya con su respuesta: lo usan el correo y las redes.
    · De quien toca solo se mide que tocó y en cuál pregunta, nunca cuál bloque. Los libros que ya le salieron se recuerdan en su aparato, para no repetirle. */
 window.TrigguiPregunta = (function () {
   'use strict';
@@ -16,11 +17,11 @@ window.TrigguiPregunta = (function () {
 
   /** El lunes de esta semana, con la hora del teléfono: «2027-01-11». */
   function lunes() { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  /** La pregunta que toca: la del calendario y, cuando se acaba, la que sigue en la lista. La misma cuenta que hace el WhatsApp (puDelLunes_). "" antes de empezar. */
+  /** La pregunta que toca: la del calendario y, cuando se acaba, la que sigue en la lista. La misma cuenta que hace el WhatsApp (puDelLunes_). Antes del primer lunes, la primera. */
   function deLaSemana(l) {
     var claves = Object.keys(P.puertas), cal = P.calendario, ini = cal[0].lunes;
     if (ver === 'no') return ''; if (ver && P.puertas[ver]) return ver;
-    if (l < ini && !ver) return '';
+    if (l < ini) return cal[0].puerta;
     for (var i = 0; i < cal.length; i++) if (cal[i].lunes === l) return cal[i].puerta;
     return claves[Math.max(0, Math.round((Date.parse(l) - Date.parse(ini)) / 6048e5)) % claves.length];
   }
