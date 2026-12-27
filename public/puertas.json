@@ -6,6 +6,12 @@
    "pregunta": "¿Cómo llegas hoy?",
    "toques": ["Con cansancio", "Con mil cosas", "Con ganas"],
    "ecos": ["Entonces hoy va despacio.", "Entonces hoy va una sola.", "Entonces va con todo."],
+   "en": {
+    "pregunta": "How are you showing up today?",
+    "acento": 1,
+    "toques": ["Tired", "Juggling a lot", "Ready to go"],
+    "ecos": ["Then let's go slow today.", "Then just one thing today.", "Then let's go all in."]
+   },
    "tonos": [
     ["#3A6BFF", "#1B2A9E", "#FFFFFF"],
     ["#FF5C7A", "#C2185B", "#FFFFFF"],
@@ -16,6 +22,11 @@
    "pregunta": "¿Qué clima traes por dentro?",
    "toques": ["Nublado", "Con mucho viento", "Soleado"],
    "ecos": ["Con nubes se lee más rico.", "Que el viento te pase la página.", "Buen día para abrir algo."],
+   "en": {
+    "pregunta": "What's the weather like inside you?",
+    "toques": ["Cloudy", "Very windy", "Sunny"],
+    "ecos": ["Clouds make reading cozier.", "Let the wind turn the page.", "A good day to open something."]
+   },
    "tonos": [
     ["#6E8BB8", "#33487A", "#FFFFFF"],
     ["#F2694E", "#B22C5E", "#FFFFFF"],
@@ -26,6 +37,11 @@
    "pregunta": "¿Cómo está tu cabeza hoy?",
    "toques": ["En modo avión", "Con veinte pestañas", "Despejada"],
    "ecos": ["Buen modo para leer.", "Cierra diecinueve.", "Aprovecha la vista."],
+   "en": {
+    "pregunta": "How's your mind today?",
+    "toques": ["In airplane mode", "Twenty tabs open", "Clear skies"],
+    "ecos": ["Good mode for reading.", "Close nineteen.", "Enjoy the view."]
+   },
    "tonos": [
     ["#2FA8F5", "#12479C", "#FFFFFF"],
     ["#FF4FA3", "#A3159A", "#FFFFFF"],
@@ -37,6 +53,11 @@
    "toques": ["Una muy lenta", "Tres a la vez", "Una para bailar"],
    "ecos": ["Entonces sin prisa.", "Bájale a dos.", "Súbele."],
    "regalos": ["frase", "reto"],
+   "en": {
+    "pregunta": "What song is stuck in your head?",
+    "toques": ["A really slow one", "Three at once", "One to dance to"],
+    "ecos": ["No rush, then.", "Turn two of them down.", "Turn it up."]
+   },
    "tonos": [
     ["#7C5CFF", "#33208F", "#FFFFFF"],
     ["#FF7A45", "#D62F4B", "#FFFFFF"],
@@ -47,6 +68,12 @@
    "pregunta": "¿Cómo va tu café?",
    "toques": ["Ya van tres", "Se me enfrió", "Recién hecho"],
    "ecos": ["Que el cuarto sea un libro.", "Caliéntalo. Esto dura treinta segundos.", "Ya solo falta el libro."],
+   "en": {
+    "pregunta": "How's your coffee going?",
+    "acento": 2,
+    "toques": ["On my third", "Gone cold", "Freshly made"],
+    "ecos": ["Make the fourth one a book.", "Warm it up. This takes thirty seconds.", "All it needs is a book."]
+   },
    "tonos": [
     ["#5A6BD8", "#2B2F78", "#FFFFFF"],
     ["#F0705A", "#A83248", "#FFFFFF"],
@@ -57,6 +84,11 @@
    "pregunta": "¿De qué color amaneciste?",
    "toques": ["De azul", "De rojo", "De amarillo"],
    "ecos": ["Al azul le va bien esto.", "Para bajarle un tono.", "Se te nota."],
+   "en": {
+    "pregunta": "What color is your mood today?",
+    "toques": ["Blue", "Red", "Yellow"],
+    "ecos": ["Blue and books go well together.", "Let's bring it down a shade.", "It shows."]
+   },
    "tonos": [
     ["#3D8BFF", "#1546D6", "#FFFFFF"],
     ["#FF5A4E", "#D3152F", "#FFFFFF"],
@@ -67,6 +99,11 @@
    "pregunta": "¿Cuánta pila traes hoy?",
    "toques": ["Casi nada", "Se me va muy rápido", "Completa"],
    "ecos": ["Esto no gasta: carga.", "Cierra lo que no estás usando.", "Úsala en algo tuyo."],
+   "en": {
+    "pregunta": "How's your battery today?",
+    "toques": ["Almost empty", "Draining fast", "Fully charged"],
+    "ecos": ["This doesn't use battery. It charges you.", "Close what you're not using.", "Use it on something of your own."]
+   },
    "tonos": [
     ["#4C7DF0", "#24308E", "#FFFFFF"],
     ["#FF6A5C", "#C7255A", "#FFFFFF"],
@@ -77,6 +114,12 @@
    "pregunta": "¿Qué animal eres hoy?",
    "toques": ["Un oso con sueño", "Un colibrí", "Un león"],
    "ecos": ["Los osos saben lo que hacen.", "Hasta el colibrí se posa.", "Ruge bajito: hay quien está leyendo."],
+   "en": {
+    "pregunta": "What animal are you today?",
+    "acento": 1,
+    "toques": ["A sleepy bear", "A busy bird", "A lion"],
+    "ecos": ["Bears know what they're doing.", "Even hummingbirds stop to rest.", "Roar softly: someone is reading."]
+   },
    "tonos": [
     ["#6D6BD6", "#322E80", "#FFFFFF"],
     ["#FF6F91", "#C0297A", "#FFFFFF"],
@@ -87,36 +130,59 @@
    "pregunta": "Si hoy fueras el mar, ¿cómo estarías?",
    "toques": ["En calma y hondo", "Con mucho oleaje", "Con buen viento"],
    "ecos": ["En lo hondo está lo bueno.", "Abajo de las olas hay calma.", "Levanta la vela."],
+   "en": {
+    "pregunta": "If you were the sea today, how would you be?",
+    "acento": 4,
+    "toques": ["Calm and deep", "Lots of waves", "With a good wind"],
+    "ecos": ["The good stuff is deep down.", "Below the waves, it's calm.", "Raise the sail."]
+   },
    "tonos": [
     ["#2B7FD6", "#10346F", "#FFFFFF"],
     ["#F4645F", "#9B2468", "#FFFFFF"],
     ["#7FF0C8", "#23B79B", "#14120B"]
    ]
   },
-  "hora": {
-   "pregunta": "¿Qué hora es adentro de ti?",
-   "toques": ["Las tres de la mañana", "Hora pico", "Las diez de la mañana"],
-   "ecos": ["Baja la luz. Con esto basta.", "Oríllate treinta segundos.", "Tu mejor hora. Dásela a esto."],
-   "tonos": [
-    ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
-    ["#FF6B4A", "#C42A3E", "#FFFFFF"],
-    ["#FFE36A", "#FFAF3F", "#14120B"]
-   ]
-  },
   "camino": {
    "pregunta": "¿Por qué camino vas hoy?",
    "toques": ["Cuesta arriba", "Dando vueltas", "Derecho, sin tráfico"],
    "ecos": ["Descansa tantito en esta piedra.", "Dando vueltas también se conoce.", "Disfrútalo: casi nunca pasa."],
+   "en": {
+    "pregunta": "What road are you on today?",
+    "acento": 1,
+    "toques": ["Uphill", "Going in circles", "Straight, no traffic"],
+    "ecos": ["Sit on this rock for a bit.", "You see more going in circles.", "Enjoy it: it hardly ever happens."]
+   },
    "tonos": [
     ["#5677E0", "#28357F", "#FFFFFF"],
     ["#FF7B54", "#C4314F", "#FFFFFF"],
     ["#D6F25A", "#6CC24A", "#14120B"]
    ]
   },
+  "hora": {
+   "pregunta": "¿Qué hora es adentro de ti?",
+   "toques": ["Las tres de la mañana", "Hora pico", "Las diez de la mañana"],
+   "ecos": ["Baja la luz. Con esto basta.", "Oríllate treinta segundos.", "Tu mejor hora. Dásela a esto."],
+   "en": {
+    "pregunta": "What time is it inside you?",
+    "toques": ["Three in the morning", "Rush hour", "Ten in the morning"],
+    "ecos": ["Dim the lights. This is enough.", "Pull over for thirty seconds.", "Your best hour. Give it to this."]
+   },
+   "tonos": [
+    ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
+    ["#FF6B4A", "#C42A3E", "#FFFFFF"],
+    ["#FFE36A", "#FFAF3F", "#14120B"]
+   ]
+  },
   "regalo": {
    "pregunta": "¿Qué te caería bien hoy?",
    "toques": ["Una pausa", "Un poco de orden", "Un empujón"],
    "ecos": ["Concedida.", "Empieza por una cosa.", "Va."],
+   "en": {
+    "pregunta": "What would do you good today?",
+    "acento": 1,
+    "toques": ["A pause", "A bit of order", "A little push"],
+    "ecos": ["Granted.", "Start with one thing.", "You got it."]
+   },
    "tonos": [
     ["#3F9BE8", "#1C4DA0", "#FFFFFF"],
     ["#F55F8D", "#A62A86", "#FFFFFF"],
@@ -202,5 +268,54 @@
    ["networking-for-introverts", 2],
    ["piensalo-otra-vez", 1, "og2"]
   ]
+ },
+ "en": {
+  "libros": {
+   "1": [
+    ["carta-desde-japon", 0, "og3"],
+    ["el-gato-que-amaba-los-libros", 0],
+    ["el-poder-del-ahora", 1],
+    ["tiende-tu-cama", 2],
+    ["the-last-lecture", 0]
+   ],
+   "2": [
+    ["esencialismo", 2, "og2"],
+    ["el-obstaculo-es-el-camino", 1, "og0"],
+    ["12-reglas-para-vivir-un-antidoto-al-caos", 3, "og2"],
+    ["conciencia", 2],
+    ["goodbye-things", 3],
+    ["the-next-conversation", 0, "og0"]
+   ],
+   "3": [
+    ["el-alquimista", 0],
+    ["principios", 0, "og3"],
+    ["la-ciencia-del-exito", 0],
+    ["el-cisne-negro", 3],
+    ["grit", 3],
+    ["a-thousand-brains", 0],
+    ["words-that-work", 0]
+   ]
+  },
+  "reserva": {
+   "1": [
+    ["why-we-sleep", 2, "f3"],
+    ["ganbatte", 0, "og3"],
+    ["el-hombre-en-busca-de-sentido", 3, "og0"]
+   ],
+   "2": [
+    ["the-5-resets", 0],
+    ["don-t-believe-everything-you-think", 1, "og3"],
+    ["take-nothing-personally", 0, "f3"],
+    ["the-algorithm", 2, "og2"]
+   ],
+   "3": [
+    ["despertando-al-gigante-interior", 3],
+    ["what-we-owe-the-future", 0, "og3"],
+    ["the-5-types-of-wealth", 3, "og2"],
+    ["rafa", 2, "og0"],
+    ["networking-for-introverts", 0],
+    ["piensalo-otra-vez", 3]
+   ]
+  }
  }
 }

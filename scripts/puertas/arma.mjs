@@ -18,9 +18,23 @@ const RESERVA = {
   2: [['las-leyes-de-la-simplicidad', 3], ['the-next-conversation', 1, 'og0'], ['goodbye-things', 1], ['the-5-resets', 0], ['don-t-believe-everything-you-think', 1], ['take-nothing-personally', 3, 'og2'], ['the-algorithm', 2, 'og2']],
   3: [['rafa', 2, 'og0'], ['bruce-lee', 1, 'og3'], ['the-5-types-of-wealth', 2], ['a-thousand-brains', 0], ['what-we-owe-the-future', 3, 'og3'], ['words-that-work', 0], ['networking-for-introverts', 2], ['piensalo-otra-vez', 1, 'og2']]
 };
+// En inglés, sus propias listas: las frases del catálogo no son la traducción una de otra, así que aquí se escogen otra vez, leídas en inglés. No están los que
+// no tienen edición en inglés («Las cuatro puertas», «Frida para apasionados»), los que en inglés dicen otra cosa que su ánimo («Excelencia interior», «Las leyes
+// de la simplicidad», «Bruce Lee») ni los cuatro cuyo título en inglés está mal en el catálogo y se corrige en C1043 («En pocas palabras», «Los hábitos secretos
+// de los genios», «Natural Questions» y «El libro de Elon»). El segundo número es de `frases_en`; «og2», de `frases_og_en`, y «f3», de `frases_en`.
+const LIBROS_EN = {
+  1: [['carta-desde-japon', 0, 'og3'], ['el-gato-que-amaba-los-libros', 0], ['el-poder-del-ahora', 1], ['tiende-tu-cama', 2], ['the-last-lecture', 0]],
+  2: [['esencialismo', 2, 'og2'], ['el-obstaculo-es-el-camino', 1, 'og0'], ['12-reglas-para-vivir-un-antidoto-al-caos', 3, 'og2'], ['conciencia', 2], ['goodbye-things', 3], ['the-next-conversation', 0, 'og0']],
+  3: [['el-alquimista', 0], ['principios', 0, 'og3'], ['la-ciencia-del-exito', 0], ['el-cisne-negro', 3], ['grit', 3], ['a-thousand-brains', 0], ['words-that-work', 0]]
+};
+const RESERVA_EN = {
+  1: [['why-we-sleep', 2, 'f3'], ['ganbatte', 0, 'og3'], ['el-hombre-en-busca-de-sentido', 3, 'og0']],
+  2: [['the-5-resets', 0], ['don-t-believe-everything-you-think', 1, 'og3'], ['take-nothing-personally', 0, 'f3'], ['the-algorithm', 2, 'og2']],
+  3: [['despertando-al-gigante-interior', 3], ['what-we-owe-the-future', 0, 'og3'], ['the-5-types-of-wealth', 3, 'og2'], ['rafa', 2, 'og0'], ['networking-for-introverts', 0], ['piensalo-otra-vez', 3]]
+};
 const j = { version: 1, nota: 'Las puertas del lunes por WhatsApp (C1030). La puerta cambia; el gesto no: un toque, un libro. 1 = poca energía, 2 = la cabeza revuelta, 3 = con ganas. La leen el Apps Script (qué mandar) y triggui.com/api/wa (qué contestar). La arma scripts/puertas/arma.mjs y la cuida experiments/whatsapp/prueba-whatsapp.js.',
   puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, { ...p, tonos: C[k].map((t) => [t[0], t[1], tinta(t)]) }])), calendario: [{ lunes: '2026-12-28', puerta: 'como-llegas', regalo: 'frase' }, { lunes: '2027-01-04', puerta: 'clima', regalo: 'melodia' }, { lunes: '2027-01-11', puerta: 'cabeza', regalo: 'reto' }, { lunes: '2027-01-18', puerta: 'cancion', regalo: 'frase' }],
-  regalos: ['frase', 'melodia', 'reto'], libros: LIBROS, reserva: RESERVA };
+  regalos: ['frase', 'melodia', 'reto'], libros: LIBROS, reserva: RESERVA, en: { libros: LIBROS_EN, reserva: RESERVA_EN } };
 const SALE = process.argv[2] ? process.argv[2].replace(/\/?$/, '/') : new URL('../../public/', import.meta.url).pathname;
 fs.writeFileSync(SALE + 'puertas.json', JSON.stringify(j, null, 1).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => m.replace(/\s*\n\s*/g, ' ').replace('[ ', '[').replace(' ]', ']')).replace(/\[\s+("[a-z0-9-]+"),\s+(\d)(?:,\s+("[a-z0-9]+"))?\s+\]/g, (m, x, n, d) => '[' + x + ', ' + n + (d ? ', ' + d : '') + ']') + '\n');
 const CATALOGO = [process.env.CATALOGO, new URL('../../../triggui-content/contenido_manual.json', import.meta.url).pathname, '/home/claude/triggui-content/contenido_manual.json'].filter(Boolean).find((f) => fs.existsSync(f));
