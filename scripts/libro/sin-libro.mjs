@@ -1,0 +1,2 @@
+// Para las pruebas de los cuatro bloques, que son la red de «Abre tu libro»: el navegador abre la app sin esa capa, como si alguien entrara con ?libro=no.
+export const sinLibro = (nav) => { const crea = nav.newContext.bind(nav); nav.newContext = async (o) => { const c = await crea(o); await c.addInitScript(() => { try { sessionStorage.setItem('libro_ver', 'no'); } catch (e) {} }); return c; }; return nav; };

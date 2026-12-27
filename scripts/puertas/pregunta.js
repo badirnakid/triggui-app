@@ -35,6 +35,8 @@ window.TrigguiPregunta = (function () {
   function dice(k) { return ingles() ? mia(k).en : mia(k); }
   /** Quien prefiere escribir lo prefiere en su lista: que los adultos escriban no le quita la pregunta a Kids. */
   function escribeAqui() { return 'pregunta_escribe' + (kids() ? '_kids' : ''); }
+  /** Lo que contesta al tocar: lo de esta hora, si lo tiene (scripts/puertas/horas.mjs); si no, lo de siempre. */
+  function eco(c, k) { var x = dice(c), h = new Date().getHours(), d = (x.h || {})[h >= 5 && h < 12 ? 'm' : h >= 12 && h < 19 ? 't' : 'n']; return (d && d[k - 1]) || x.e[k - 1]; }
   function nombre(k) { return (kids() ? 'kids-' : '') + k; }   // con el que se mide
   function hayLibros() { var d = window.__TRIGGUI_DATA__; return !!(d && d.libros && d.libros.length); }
   function dibujo(c) { return '<svg class="tp-ico" viewBox="0 0 240 240" aria-hidden="true">' + c[3] + '</svg>'; }
@@ -83,7 +85,7 @@ window.TrigguiPregunta = (function () {
   function toca(c, k, desde) {
     if (ocupado) return; ocupado = true; cual = nombre(c);
     var x = mia(c), l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
-    tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(dice(c).e[k - 1]) + '</p>';
+    tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(eco(c, k)) + '</p>';
     if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); s.setProperty('--esq', getComputedStyle(desde).borderTopLeftRadius); }
     l.className = 'va'; if (desde) { viaja(desde, l); l.className = 'va crece'; } t0 = Date.now(); pendiente = MARCA + k + '.' + (++cuenta); vigila = setTimeout(quitar, 15000);
     var espera = window.__TRIGGUI_CAMBIO_LISTO__;   // acaba de cambiar entre adultos y Kids, y el otro catálogo todavía está llegando
@@ -106,17 +108,20 @@ window.TrigguiPregunta = (function () {
   }
 
   function es(q) { return String(q || '').indexOf(MARCA) === 0; }
+  /** Con qué nombre está cada libro en las listas: el de su página o, si no tiene, su título hecho clave (el mismo de «Abre tu libro»). */
+  function clave_(b) { return (b && b._slug) || String((b && b.titulo) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   /** ¿Hoy se puede comprar? (public/tiendas.js). Mientras ese archivo no llega, sí. */
   function hay(b) { try { return !window.TrigguiTiendas || !TrigguiTiendas.seConsigue || TrigguiTiendas.seConsigue(b); } catch (e) { return true; } }
   /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que hoy se consiguen y no traen ninguna palabra que pese; luego los demás.
+   *  Cuando ya le tocaron los de las listas, sigue el resto del catálogo de ese ánimo: cada día hay uno nuevo.
    *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. En Kids, sus cuentos. */
   function lista(libros, k) {
-    var en = {}; libros.forEach(function (b, i) { if (b && b._slug) en[b._slug] = i; });
-    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), vistos = lee('pregunta_vistos') || [];
+    var en = {}; libros.forEach(function (b, i) { if (b) en[clave_(b)] = i; });
+    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), z = de(g.resto), vistos = lee('pregunta_vistos') || [];
     var ligero = function (s) { return !(libros[en[s]].palabras || []).some(function (w) { return LENTAS.test(w); }); }, nuevo = function (s) { return vistos.indexOf(s) < 0; };
     var revuelve = function (g) { g = g.slice(); for (var i = g.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = g[i]; g[i] = g[j]; g[j] = t; } return g; };
-    var todos = a.concat(r), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo));
-    var orden = a1.filter(venta).concat(r1.filter(venta), a1.filter(falta), r1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
+    var todos = a.concat(r, z), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo)), z1 = revuelve(z.filter(ligero).filter(nuevo));
+    var orden = a1.filter(venta).concat(r1.filter(venta), z1.filter(venta), a1.filter(falta), r1.filter(falta), z1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
     return orden.concat(todos.filter(function (s) { return !nuevo(s); }).sort(function (x, y) { return vistos.indexOf(x) - vistos.indexOf(y); })).map(function (s) { return en[s]; });
   }
   /** Lo que el filtro pregunta primero. Contesta lo mismo las veces que le pregunten por el mismo toque; null si no es un toque o no hay libros de la lista. */
@@ -126,7 +131,7 @@ window.TrigguiPregunta = (function () {
     try {
       var l = lista(libros, Number(String(q).charAt(MARCA.length))); if (!l.length) return null;
       hecho = { q: q, libro: libros[l[0]], index: l[0], score: 1, reason: 'pregunta', otros: l.slice(1).map(function (i) { return libros[i]; }) };
-      var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== hecho.libro._slug; }); v.push(hecho.libro._slug); guarda('pregunta_vistos', v.slice(-120));
+      var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== clave_(hecho.libro); }); v.push(clave_(hecho.libro)); guarda('pregunta_vistos', v.slice(-300));
       return hecho;
     } catch (e) { return null; }
   }
@@ -145,7 +150,7 @@ window.TrigguiPregunta = (function () {
   } catch (e) { clave = ''; }
   return {
     texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
-    /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== b._slug; }); v.push(b._slug); guarda('pregunta_vistos', v.slice(-120)); } catch (e) {} },
+    /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== clave_(b); }); v.push(clave_(b)); guarda('pregunta_vistos', v.slice(-300)); } catch (e) {} },
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };
 })();

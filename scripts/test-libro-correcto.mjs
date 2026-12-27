@@ -3,7 +3,7 @@
 //   · En pantalla: sale el libro cálido (de adultos o de Kids), el renglón en su idioma y sin tapar nada; nada se guarda ni se mide; al buscar otro libro, se va.
 //   · En la app de las tiendas el número va como texto; en el navegador, como liga para llamar.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-libro-correcto.mjs [chromium,webkit,firefox]
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { atrasadas } from './gemelas.mjs';
+import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { atrasadas } from './gemelas.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 assert.deepEqual(atrasadas(), [], 'las gemelas de la portada van al día: node scripts/gemelas.mjs');
 const m = html.match(/const TrigguiAyuda = \{[\s\S]*?\n\};\n/); assert.ok(m, 'falta TrigguiAyuda'); const A = new Function(m[0] + 'return TrigguiAyuda;')();
@@ -22,7 +22,7 @@ let n = 0; if (process.argv[2] !== 'solo-frases') {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port;
   const libro = (t) => ({ titulo: t, titulo_en: t, autor: 'Autora', tagline: '', portada: 'https://x.test/p.jpg', palabras: ['calma', 'valor', 'pausa', 'luz'], palabras_en: ['calm', 'courage', 'pause', 'light'], frases: ['Dedica unos minutos a observar tu entorno. ¿Qué pequeños detalles te traen alegría?', '¿Cómo puedes incorporar más rituales de gratitud en tu vida diaria?', 'Imagina un jardín cuidado con amor, donde cada planta crece en armonía. ¿Cómo se siente ese espacio?', 'La serenidad se cultiva en los pequeños momentos, como un jardín floreciente.'], frases_en: ['A quiet phrase.', 'Another quiet phrase.', 'One more quiet phrase.', 'The fourth quiet phrase.'], colores: ['#1F5C46', '#E8A838', '#D5462B', '#23407A'], textColors: ['#fff', '#000', '#fff', '#fff'], fondo: '#111', dimension: 'Bienestar', punto: 'Cero', tarjeta: { titulo: 'T', parrafoTop: 'P', subtitulo: 'S', parrafoBot: 'B', style: {} }, tarjeta_en: { titulo: 'T', parrafoTop: 'P', subtitulo: 'S', parrafoBot: 'B', style: {} } });
   const datos = JSON.stringify({ libros: ['365 Days With Self Discipline', 'Principios', 'The Gifts Of Imperfection', 'Carta desde Japón', 'Adivina cuánto te quiero', 'Las Intermitencias De La Muerte', 'Grit'].map(libro) });
-  for (const motor of (process.argv[2] || 'chromium').split(',')) { const b = await pw[motor].launch();
+  for (const motor of (process.argv[2] || 'chromium').split(',')) { const b = sinLibro(await pw[motor].launch());
     for (const ruta of ['/', '/kids/']) for (const lang of ['es', 'en']) for (const app of [false, true]) for (const [w, h] of app ? [[390, 844]] : [[320, 568], [1280, 800]]) {
       const que = `${motor} · ${ruta} · ${lang} · ${app ? 'app' : 'web'} · ${w}`, c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = [], fuera = []; p.on('pageerror', (e) => errores.push(e.message));
       if (app) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });

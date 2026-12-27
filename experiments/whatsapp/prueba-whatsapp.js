@@ -1777,4 +1777,21 @@ prueba("la muestra del domingo: la pregunta del lunes que viene, solo al teléfo
   const sin = conPuertas({ props: P, puertas: PUERTAS_JSON, enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }); assert.strictEqual(sin.ctx.puMuestra_(lun), null); assert.strictEqual(mensajes(sin).length, 0);
 });
 
+prueba("la foto de un libro: el puente dice si quien la manda dirige Triggui, sin anotarlo ni decir su número (C1060)", function () {
+  const C = "k".repeat(40), E = entorno({ props: Object.assign({}, PROPS_OK, { WA_PRUEBA_TEL: "55 1234 5678" }) }), pide = function (tel, k) { return JSON.parse(JSON.stringify(E.ctx.waPuente_({ clave: k || C, tipo: "director", tel: tel }))); };
+  ["5215512345678", "525512345678", "5512345678"].forEach(function (t) { assert.deepStrictEqual(pide(t), { ok: true, es: true }, t); }); ["5215512345679", "", "1"].forEach(function (t) { assert.deepStrictEqual(pide(t), { ok: true, es: false }, t); });
+  assert.strictEqual(pide("5215512345678", "mala").error, "clave"); assert.ok(JSON.stringify(E.hojas).indexOf("director") < 0, "no se anota");
+  assert.strictEqual(entorno({ props: PROPS_OK }).ctx.waPuente_({ clave: C, tipo: "director", tel: "" }).es, false, "sin número de pruebas, nadie");
+});
+
+prueba("abre tu libro: el lugar que escogió se anota una vez, cuenta para el mes, y el resumen dice cuántos lo abrieron (C1059)", function () {
+  const C = "k".repeat(40), E = conPuertas({ props: Object.assign({}, PROPS_PU, PROPS_OK) }), pide = function (x) { return JSON.parse(JSON.stringify(E.ctx.waPuente_(Object.assign({ clave: C, tipo: "hoja", tel: "5215511112222", wamid: "wamid.A", toque: "wamid.T1", hoja: 2, slug: "grit" }, x)))); };
+  const antes = E.ctx.puCuenta_(0).ahora; assert.deepStrictEqual(pide({}), { ok: true, vez: 1 }); assert.deepStrictEqual(pide({}), { ok: true, repetido: true, vez: 1 }, "Meta repite el aviso"); assert.strictEqual(pide({ toque: "wamid.T2" }).repetido, true, "el mismo lugar otra vez"); assert.deepStrictEqual(pide({ toque: "wamid.T3", hoja: 4 }), { ok: true, vez: 2 }); assert.deepStrictEqual(pide({ tel: "5215533334444", toque: "wamid.T4" }), { ok: true, vez: 1 }, "otra persona");
+  { const S = conPuertas({ props: Object.assign({}, PROPS_PU, PROPS_OK) }), sin = function (toque) { return JSON.parse(JSON.stringify(S.ctx.waPuente_({ clave: C, tipo: "hoja", tel: "5215511112222", wamid: "", toque: toque, hoja: 2, slug: "grit" }))); }; assert.strictEqual(sin("wamid.S1").vez, 1); assert.strictEqual(sin("wamid.S1").repetido, true); assert.strictEqual(sin("wamid.S2").repetido, undefined, "sin saber de qué mensaje viene, no se calla"); }
+  assert.strictEqual(E.ctx.puCuenta_(0).ahora - antes, 3, "cuenta las que se contestaron"); ["5", "0", "x", ""].forEach(function (h) { assert.strictEqual(pide({ hoja: h, toque: "wamid.X" }).error, "hoja"); }); assert.strictEqual(pide({ slug: "../x", toque: "wamid.X" }).error, "hoja"); assert.strictEqual(pide({ tel: "" }).error, "hoja"); assert.strictEqual(pide({ clave: "mala" }).error, "clave");
+  const filas = E.hojas["WA eventos"].filas || E.hojas["WA eventos"], mias = JSON.parse(JSON.stringify(filas)).filter(function (f) { return f && f[1] === "hoja"; }); assert.strictEqual(mias.length, 3); assert.ok(!/ánimo|cansancio|ganas/.test(JSON.stringify(mias)), "no se anota cómo venía");
+  const r = E.ctx.puResumen_(mias, {}, 27); assert.strictEqual(r.abrieron, 2); assert.ok(/\nAbrieron su libro: 2 \(3 páginas\)$/.test(r.texto), r.texto); assert.ok(!/Abrieron/.test(E.ctx.puResumen_([], {}, 27).texto));
+  const lleno = conPuertas({ props: Object.assign({}, PROPS_PU, PROPS_OK) }); lleno.ctx.puCuenta_(900); assert.strictEqual(lleno.ctx.waPuente_({ clave: C, tipo: "hoja", tel: "5215511112222", wamid: "wamid.A", toque: "wamid.T1", hoja: 1, slug: "grit" }).tope, true, "a las 900, se calla");
+});
+
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

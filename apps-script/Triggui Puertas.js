@@ -237,6 +237,45 @@ function puSaludo_(nombre, fecha, lang) {
   return lang === "en" ? suyo || "friend" : hola + (suyo ? ", " + suyo : "");
 }
 
+/* ─────────────────────────────── abre tu libro, en el correo (C1059) ─────────────────────────────── */
+
+/** Dónde se puede abrir un libro, con la página que toca: los mismos tres lugares del robot de WhatsApp (triggui.com, api/wa.js, `lugares`), que tampoco abren una página
+ *  con una palabra que pesa: aquí no se ve antes de tocar. Regresa [[página, español, inglés]]; menos de dos, si al libro le falta algo. */
+const PU_PESAN = /ansiedad|sufrimiento|culpa|soledad|depresi|muerte|miedo|triste|anxiety|suffering|guilt|lonel|depress|death|fear|sad/i;
+function puLugares_(libro, en) {
+  const p = en ? libro.palabras_en : libro.palabras, llena = function (l) { return Array.isArray(l) && l.length === 4 && l.every(function (x) { return !!String(x || "").trim(); }); };
+  if (!/^[a-z0-9-]{1,90}$/.test(String(libro._slug || "")) || !llena(p) || !llena(en ? libro.frases_en : libro.frases) || !llena(libro.colores)) return [];
+  const n = [1, 2, 3, 4].filter(function (k) { return !PU_PESAN.test(String(p[k - 1])); }), medio = n.slice(1, -1)[0];
+  return [[n[0], "Al principio", "At the start"], [medio, "A la mitad", "In the middle"], [n.length > 1 ? n[n.length - 1] : 0, "Casi al final", "Near the end"]].filter(function (x) { return !!x[0]; });
+}
+/** El libro de la semana, cerrado, con los lugares donde se puede abrir: { html, plano }. Va después del saludo. Cada lugar abre la app en esa página, y el libro, la app con el libro cerrado,
+ *  para pasarle el dedo. Adultos, en el negro de la app; Kids, en su hoja blanca con orilla negra. Lo llama piezasDeFila_ («Triggui Correos Semanales»); vacío si al libro le falta algo. */
+function puAbre_(libro, kids, en) {
+  const l = puLugares_(libro || {}, en);
+  if (l.length < 2) return { html: "", plano: "" };
+  const c = TRIGGUI_STYLE_CONFIG, liga = function (h) { return "https://app.triggui.com/" + (kids ? "kids/" : "") + "?libro=" + libro._slug + (h ? "&hoja=" + h : "") + "&de=correo&lang=" + (en ? "en" : "es") + "&utm_source=triggui&utm_medium=email&utm_campaign=abre_tu_libro" + (kids ? "_kids" : ""); };
+  const pide = kids ? (en ? "Where should we open it?" : "¿Dónde lo abrimos?") : (en ? "Where should I open it?" : "¿Dónde lo abro?"), como = en ? "Tap a spot and see which page you get." : (kids ? "Toquen un lugar y miren qué les toca." : "Toca un lugar y te digo qué te tocó.");
+  const imagen = "https://triggui.com/api/hoja?b=" + libro._slug + "&p=0" + (en ? "&i=en" : "") + (kids ? "&k=1" : "&m=1"), dice = kids ? (en ? "Your story, closed, its edge painted in four colors" : "Su cuento, cerrado, con el canto pintado de cuatro colores") : (en ? "Your book, closed, its edge painted in four colors" : "Tu libro, cerrado, con el canto pintado de cuatro colores");
+  const z = kids ? { fondo: "#FFFFFF", orla: "border:3px solid #000000;", titulo: "#000000", peso: 700, texto: "#474747", boton: "#FFD60A", orilla: "border:3px solid #000000;", aire: 12 } : { fondo: "#08080C", orla: "", titulo: "#FFFFFF", peso: 300, texto: "#C9C9CE", boton: "#FFFFFF", orilla: "", aire: 15 };
+  const ancho = Math.floor((100 - 2.6 * (l.length - 1)) / l.length * 100) / 100;
+  const boton = function (x) { return `<td width="${ancho}%" align="center" valign="middle" bgcolor="${z.boton}" style="width:${ancho}%;background:${z.boton};border-radius:15px;${z.orilla}padding:0;"><a href="${_esc(liga(x[0]))}" target="_blank" style="display:block;padding:${z.aire}px 3px;font-family:${c.sans};font-size:14px;line-height:20px;font-weight:600;color:#111111;text-decoration:none;text-align:center;mso-line-height-rule:exactly;">${x[en ? 2 : 1]}</a></td>`; };
+  return {
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="padding:8px 12px 13px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
+        <tr><td align="center" bgcolor="${z.fondo}" style="background:${z.fondo};border-radius:20px;${z.orla}padding:26px 13px 13px 13px;text-align:center;">
+          <div style="font-family:${c.sans};font-size:28px;line-height:34px;font-weight:${z.peso};letter-spacing:-0.5px;color:${z.titulo};mso-line-height-rule:exactly;">${pide}</div>
+          <div style="font-family:${c.sans};font-size:15px;line-height:22px;color:${z.texto};padding:5px 8px 8px 8px;mso-line-height-rule:exactly;">${como}</div>
+          <a href="${_esc(liga(0))}" target="_blank" style="display:block;color:${z.titulo};text-decoration:none;"><img src="${_esc(imagen)}" width="494" border="0" alt="${dice}" style="display:block;width:100%;height:auto;border:0;border-radius:13px;color:${z.texto};font-family:${c.sans};font-size:15px;line-height:22px;text-align:center;"></a>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:8px;border-collapse:separate;"><tr>${l.map(boton).join('<td width="2.6%" style="width:2.6%;padding:0;font-size:0;line-height:0;">&nbsp;</td>')}</tr></table>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`,
+    plano: "\n" + pide + " " + como + "\n" + l.map(function (x) { return x[en ? 2 : 1] + ": " + liga(x[0]); }).join("\n") + "\n"
+  };
+}
+
 /** Los libros que existen en un catálogo: { slug: true }. */
 function puCatalogo_(kids) {
   const c = {};
@@ -330,6 +369,23 @@ function puContesta_(p) {
   } finally { candado.releaseLock(); }
 }
 
+/** Escogió dónde abrir su libro (C1059): se anota la página, no quién es ni cómo venía, y cuenta como una respuesta del mes. Cada lugar se contesta una vez. */
+function puHoja_(p) {
+  const tel = waTel_(p.tel), hoja = String(p.hoja || ""), slug = String(p.slug || ""), wamid = String(p.wamid || "").slice(0, 200), toque = String(p.toque || "").slice(0, 200);
+  if (!tel || !/^[1-4]$/.test(hoja) || !/^[a-z0-9-]{1,90}$/.test(slug)) return { ok: false, error: "hoja" };
+  const candado = LockService.getScriptLock();
+  try { candado.waitLock(4000); } catch (e) { return { ok: false, error: "" }; }   // pasajero: su página sale igual
+  try {
+    const clave = waClaveTel_(tel), hojaDe = waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS);
+    const deEste = hojaDe.getDataRange().getValues().slice(1).filter(function (f) { return String(f[1]) === "hoja" && String(f[2]) === wamid && waClaveTel_(f[3]) === clave; });
+    if (deEste.some(function (f) { return (wamid && String(f[4]) === "página " + hoja) || (toque && puPartes_(f[5])[1] === toque); })) return { ok: true, repetido: true, vez: deEste.length };
+    if (puCuenta_(0).ahora >= PU_TOPE_DEL_MES) return { ok: true, tope: true };
+    hojaDe.appendRow([new Date(), "hoja", wamid, "'" + tel, "página " + hoja, slug + " · " + toque]);
+    puCuenta_(1);
+    return { ok: true, vez: deEste.length + 1 };
+  } finally { candado.releaseLock(); }
+}
+
 /** Si ese número paga y cómo se llama (solo su primer nombre). */
 function puQuienEs_(clave) {
   const r = { miembro: false, nombre: "" }, sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
@@ -378,6 +434,8 @@ function puResumen_(eventosDeHoy, wamidsDeHoy, enviados) {
     vistos[w] = true;
     cuenta[puPartes_(f[4])[0]]++;
   });
-  const n = cuenta[1] + cuenta[2] + cuenta[3];
-  return { n: n, cuenta: cuenta, texto: "Contestaron la pregunta: " + n + " de " + enviados + (n ? " (" + [1, 2, 3].map(function (a) { return PU_ANIMOS[a] + " " + cuenta[a]; }).join(" · ") + ")" : "") };
+  const n = cuenta[1] + cuenta[2] + cuenta[3], hojas = eventosDeHoy.filter(function (f) { return String(f[1]) === "hoja"; }), quienes = {};
+  hojas.forEach(function (f) { quienes[waClaveTel_(f[3])] = true; });
+  return { n: n, cuenta: cuenta, abrieron: Object.keys(quienes).length, texto: "Contestaron la pregunta: " + n + " de " + enviados + (n ? " (" + [1, 2, 3].map(function (a) { return PU_ANIMOS[a] + " " + cuenta[a]; }).join(" · ") + ")" : "") +
+    (hojas.length ? "\nAbrieron su libro: " + Object.keys(quienes).length + " (" + hojas.length + (hojas.length === 1 ? " página" : " páginas") + ")" : "") };
 }

@@ -733,13 +733,15 @@ function piezasDeFila_(op) {
   const semilla = semillaMedios_(correo, libro);
   const aviso = avisoDePrueba_(fila, kids, en), caja = aviso ? null : cajaDeFila_(fila, op.enc || [], kids, en);
   const lk = lineaKids_(kids, en), ajustes = ajustesDeFila_(fila, correo, kids, en), pregunta = preguntaDeFila_(op, kids, en);
+  let abre = { html: "", plano: "" };   // C1059: su libro, cerrado, y dónde abrirlo («Triggui Puertas»). Si algo falla, el correo sale como siempre
+  try { if (typeof puAbre_ === "function") abre = puAbre_(libro, kids, en); } catch (e) { Logger.log("⚠️ El libro cerrado no salió en el correo: " + e.message); }
   return {
     html: {
-      SALUDO: saludoHTML_(saludo, nombre, linea), PUERTAS: generarMediosTopHTML(libro, TRIGGUI_STYLE_CONFIG.cardWidth, IDIOMA_ENVIO_ACTUAL, semilla),
+      SALUDO: saludoHTML_(saludo, nombre, linea), PUERTAS: abre.html + generarMediosTopHTML(libro, TRIGGUI_STYLE_CONFIG.cardWidth, IDIOMA_ENVIO_ACTUAL, semilla),
       AVISO: cajaHTML_(aviso, acento, true), PREGUNTA: preguntaHTML_(pregunta), CAJA: cajaHTML_(caja, acento, false), KIDS: lineaKidsHTML_(lk, acento), AJUSTES: ajustesHTML_(ajustes)
     },
     plano: {
-      SALUDO: saludo + "\n" + linea + "\n", PUERTAS: generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
+      SALUDO: saludo + "\n" + linea + "\n", PUERTAS: abre.plano + generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
       AVISO: aviso ? cajaPlano_(aviso).replace(/^\n+/, "") + "\n" : "", PREGUNTA: preguntaPlano_(pregunta), CAJA: cajaPlano_(caja), KIDS: lk ? "\n\n" + lk.antes + lk.t + "\n" + lk.u : "",
       AJUSTES: ajustes.map(function (a) { return a.t + ": " + a.u; }).join("\n")
     }

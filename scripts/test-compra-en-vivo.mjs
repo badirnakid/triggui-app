@@ -1,11 +1,11 @@
 // «Comprar» lleva a un libro que sí hay (Badir, 27 de diciembre de 2026, 00:39): la liga se confirma en el momento con triggui.com/api/tienda, y si el libro ya no está donde decía el catálogo,
 // el botón cambia de liga y de logo en la tarjeta de la app (adultos y Kids), en la página de un libro y en /ir/, la liga del correo y de WhatsApp. Si nadie contesta, se queda la marca.
 // Correr: NODE_PATH=<carpeta con playwright> CATALOGO=<contenido.json> node scripts/test-compra-en-vivo.mjs [chromium|webkit|firefox]
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
+import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), motor = process.argv[2] || 'chromium', pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright'); let n = 0;
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
-await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port, b = await pw[motor].launch();
+await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port, b = sinLibro(await pw[motor].launch());
 const GANDHI = 'https://www.gandhi.com.mx/libro-nuevo-9786070000001/p', CASA = 'https://casadelibro.com.mx/productos/libro-nuevo/';
 /** contesta: lo que dice la función en vivo, null si no contesta. */
 async function abre(url, contesta, { zona = 'America/Mexico_City', espera = 60, lang = 'es' } = {}) {

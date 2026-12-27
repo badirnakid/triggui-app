@@ -1,0 +1,11 @@
+// Pone «Abre tu libro» en la app: escribe libro.css, dibujo.js y libro.js entre las marcas LIBRO de public/index.html y deja al día sus gemelas (scripts/gemelas.mjs).
+// Correr después de tocar cualquiera de los tres: node scripts/libro/pon.mjs. Lo cuida scripts/test-abre-tu-libro.mjs.
+import fs from 'node:fs'; import vm from 'node:vm'; import { escribe } from '../gemelas.mjs';
+const RAIZ = new URL('../../', import.meta.url).pathname, aqui = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8').trim();
+export const piezas = () => ({ CSS: '<style id="libro-css">\n' + aqui('libro.css') + '\n</style>', JS: '<script id="libro-js">\n' + aqui('dibujo.js') + '\n' + aqui('libro.js') + '\n</script>' });
+if (process.argv[1] && process.argv[1].endsWith('libro/pon.mjs')) {
+  for (const x of ['dibujo.js', 'libro.js']) new vm.Script(aqui(x), { filename: x });   // que se pueda leer, antes de ponerlo
+  const f = RAIZ + 'public/index.html'; let h = fs.readFileSync(f, 'utf8');
+  for (const [k, v] of Object.entries(piezas())) { const re = new RegExp(`<!--LIBRO:${k}-->[\\s\\S]*?<!--/LIBRO:${k}-->`, 'g'); if ((h.match(re) || []).length !== 1) throw new Error('Falta la marca ' + k); h = h.replace(re, () => `<!--LIBRO:${k}-->${v}<!--/LIBRO:${k}-->`); }
+  escribe(h); console.log('Abre tu libro, en la app y sus gemelas:', Math.round(h.length / 1024), 'K');
+}

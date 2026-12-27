@@ -3,7 +3,7 @@
 //   · Dentro de la app (window.ReactNativeWebView): ninguna liga a triggui.com fuera de «Privacidad»; «¿No te llega?» dice el WhatsApp, sin liga.
 //   · En un navegador: las ligas de siempre, y «Privacidad».
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-app-sin-planes.mjs [chromium,webkit,firefox]
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
+import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url), pw = require('playwright');
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -11,7 +11,7 @@ await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://
 const mira = (p) => p.evaluate(() => { const v = (e) => { if (!e) return false; const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
   const m = document.getElementById('puerta'), a = document.getElementById('ayudaClave'), x = document.getElementById('privacidadPuerta'); return { ligas: [...m.querySelectorAll('a[href]')].filter(v).map((e) => e.getAttribute('href')), ayuda: a && [a.tagName, v(a), a.textContent.trim(), a.getAttribute('href')], aviso: [v(x), x && x.textContent, x && x.getAttribute('href')], fuera: Math.max(...[...m.querySelectorAll('.puerta-card *')].filter(v).map((e) => e.getBoundingClientRect().right)) - innerWidth, bajo: x ? x.getBoundingClientRect().bottom : 0, alto: innerHeight, texto: m.innerText }; });
 for (const motor of (process.argv[2] || 'chromium').split(',')) {
-  const b = await pw[motor].launch();
+  const b = sinLibro(await pw[motor].launch());
   for (const dentro of [true, false]) for (const lang of ['es', 'en']) for (const ruta of ['/espiral/', '/mi/', '/mi/?de=kids']) for (const [w, h] of [[390, 844], [320, 568]]) {
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     if (dentro) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });

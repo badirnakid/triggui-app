@@ -3,7 +3,7 @@
 //   · Dentro de la app (window.ReactNativeWebView): la hoja de un libro abre completa y sin video, nada le pide nada a YouTube, y la puerta no promete video.
 //   · En un navegador: el video de siempre, y la puerta lo dice.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-app-sin-videos.mjs [chromium,webkit,firefox]
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
+import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url), pw = require('playwright');
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -13,7 +13,7 @@ const libro = (k) => ({ titulo: 'Libro ' + k, titulo_en: 'Book ' + k, autor: 'Au
   _video: { candidatos: ['abrir', 'profundizar'].map((rol, i) => ({ id: `video${k}${i}-_aaa`.slice(0, 11), rol, idioma: 'en', titulo: 'Charla', pie: 'Una charla.', pie_en: 'A talk.' })) } });
 const datos = JSON.stringify({ libros: [1, 2, 3].map(libro) });
 for (const motor of (process.argv[2] || 'chromium').split(',')) {
-  const b = await pw[motor].launch();
+  const b = sinLibro(await pw[motor].launch());
   for (const dentro of [true, false]) for (const lang of ['es', 'en']) for (const [w, h] of [[390, 844], [320, 568], [820, 1180]]) {
     const que = `${motor} · ${dentro ? 'en la app' : 'en el navegador'} · ${lang} · ${w}`, abre = async (miembro) => {
       const c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = [], tubo = []; p.on('pageerror', (e) => errores.push(e.message));

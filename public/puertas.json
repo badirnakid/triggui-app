@@ -11,7 +11,15 @@
     "pregunta": "How are you showing up today?",
     "acento": "showing up",
     "toques": ["Tired", "Juggling a lot", "Ready to go"],
-    "ecos": ["Then let's go slow today.", "Then just one thing today.", "Then let's go all in."]
+    "ecos": ["Then let's go slow today.", "Then just one thing today.", "Then let's go all in."],
+    "horas": {
+     "t": ["Almost there. Take a breath.", "Put them down for a minute. They'll wait.", "Nice. Let's go for one more."],
+     "n": ["One page, then, and off to bed.", "Enough for today. Just one line.", "At this hour? Then here's a good one."]
+    }
+   },
+   "horas": {
+    "t": ["Ya falta menos. Respira tantito.", "Suéltalas un minuto. Ahí van a seguir.", "Qué bueno. Vamos por una más."],
+    "n": ["Entonces una página y a dormir.", "Por hoy ya estuvo. Una línea y ya.", "¿A esta hora? Entonces va una buena."]
    },
    "tonos": [
     ["#3A6BFF", "#1B2A9E", "#FFFFFF"],
@@ -27,7 +35,15 @@
      "pregunta": "How are you today?",
      "acento": "are you",
      "toques": ["Sleepy", "Like a whirlwind", "Ready to play"],
-     "ecos": ["Then a story in a soft voice.", "One more spin, then sit right here.", "Then let's play with a story!"]
+     "ecos": ["Then a story in a soft voice.", "One more spin, then sit right here.", "Then let's play with a story!"],
+     "horas": {
+      "m": ["Stretch like a cat. Here we go.", "Good morning, whirlwind. Sit right here.", ""],
+      "n": ["One page, then off to dream.", "Last spin of the day. Sit right here.", "Still going? Then a quiet one."]
+     }
+    },
+    "horas": {
+     "m": ["Estírate como gato. Ya empieza.", "Buenos días, remolino. Siéntate aquí.", ""],
+     "n": ["Una página y a soñar.", "Última vuelta del día. Siéntate aquí.", "¿Todavía? Entonces uno bajito."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],
@@ -45,7 +61,15 @@
     "pregunta": "What's the weather like inside you?",
     "acento": "weather",
     "toques": ["Cloudy", "Very windy", "Sunny"],
-    "ecos": ["Clouds make reading cozier.", "Let the wind turn the page.", "A good day to open something."]
+    "ecos": ["Clouds make reading cozier.", "Let the wind turn the page.", "A good day to open something."],
+    "horas": {
+     "m": ["A cloudy start. Cozy for reading.", "", ""],
+     "n": ["At night, nobody sees the clouds.", "Close the window. It's calm in here.", "Sunshine at this hour. Lucky you."]
+    }
+   },
+   "horas": {
+    "m": ["Amaneció nublado. Se lee rico así.", "", ""],
+    "n": ["De noche las nubes ni se ven.", "Cierra la ventana. Adentro hay calma.", "Sol a esta hora. Qué suerte."]
    },
    "tonos": [
     ["#6E8BB8", "#33487A", "#FFFFFF"],
@@ -61,7 +85,13 @@
      "pregunta": "What's the weather like inside you?",
      "acento": "weather",
      "toques": ["Cloudy", "Very windy", "Sunny"],
-     "ecos": ["Clouds make stories cozier.", "Let the wind turn the page.", "A perfect day to open a story!"]
+     "ecos": ["Clouds make stories cozier.", "Let the wind turn the page.", "A perfect day to open a story!"],
+     "horas": {
+      "n": ["The clouds went to bed already.", "Close the window. No wind in here.", "Sun at night! Now that's a story."]
+     }
+    },
+    "horas": {
+     "n": ["Las nubes ya se acostaron.", "Cierra la ventana: aquí no sopla.", "¡Sol de noche! Eso sí es un cuento."]
     },
     "tonos": [
      ["#14C7DA", "#14C7DA", "#000000"],
@@ -79,7 +109,15 @@
     "pregunta": "How's your mind today?",
     "acento": "your mind",
     "toques": ["In airplane mode", "Twenty tabs open", "Clear skies"],
-    "ecos": ["Good mode for reading.", "Close nineteen.", "Enjoy the view."]
+    "ecos": ["Good mode for reading.", "Close nineteen.", "Enjoy the view."],
+    "horas": {
+     "m": ["Take off slowly.", "This early? Close nineteen.", ""],
+     "n": ["You can land now.", "Close them all. One line left.", "You can see the stars."]
+    }
+   },
+   "horas": {
+    "m": ["Despega despacio.", "¿Tan temprano? Cierra diecinueve.", ""],
+    "n": ["Ya puedes aterrizar.", "Ciérralas todas. Queda una línea.", "Se ven las estrellas."]
    },
    "tonos": [
     ["#2FA8F5", "#12479C", "#FFFFFF"],
@@ -95,7 +133,13 @@
      "pregunta": "Where is your head today?",
      "acento": "your head",
      "toques": ["Up in the clouds", "In a thousand games", "Wide awake"],
-     "ecos": ["You can read up there too.", "Catch one. The rest will wait.", "That's a great light to read by."]
+     "ecos": ["You can read up there too.", "Catch one. The rest will wait.", "That's a great light to read by."],
+     "horas": {
+      "n": ["Stay on your cloud. Here comes a story.", "Put the games away. One story left.", "Wide awake? Then a short one."]
+     }
+    },
+    "horas": {
+     "n": ["Quédate en tu nube. Ahí va un cuento.", "Guarda los juegos. Falta un cuento.", "¿Tan despierta? Entonces uno cortito."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],
@@ -114,7 +158,15 @@
     "pregunta": "What song is stuck in your head?",
     "acento": "song",
     "toques": ["A really slow one", "Three at once", "One to dance to"],
-    "ecos": ["No rush, then.", "Turn two of them down.", "Turn it up."]
+    "ecos": ["No rush, then.", "Turn two of them down.", "Turn it up."],
+    "horas": {
+     "m": ["Good for waking up slowly.", "", "Now that's a way to get up."],
+     "n": ["Perfect for lights out.", "Turn them all off. This one you read.", "Turn it up, with headphones."]
+    }
+   },
+   "horas": {
+    "m": ["Buena para despertar despacio.", "", "Así sí dan ganas de levantarse."],
+    "n": ["Perfecta para apagar la luz.", "Apágalas todas. Esta se lee.", "Súbele, pero con audífonos."]
    },
    "tonos": [
     ["#7C5CFF", "#33208F", "#FFFFFF"],
@@ -130,7 +182,13 @@
      "pregunta": "What song is playing in your head?",
      "acento": "song",
      "toques": ["A lullaby", "Three at once", "One to dance to"],
-     "ecos": ["Shhh, let the book hear it too.", "Pick one and sing it.", "Turn it up and take a spin!"]
+     "ecos": ["Shhh, let the book hear it too.", "Pick one and sing it.", "Turn it up and take a spin!"],
+     "horas": {
+      "n": ["Shhh, the book is yawning.", "Pick the quietest one.", "One last dance, on tiptoe."]
+     }
+    },
+    "horas": {
+     "n": ["Shhh, el libro ya bosteza.", "Escoge la más quedita.", "Un último baile, y de puntitas."]
     },
     "tonos": [
      ["#14C7DA", "#14C7DA", "#000000"],
@@ -148,7 +206,15 @@
     "pregunta": "How's your coffee going?",
     "acento": "your coffee",
     "toques": ["On my third", "Gone cold", "Freshly made"],
-    "ecos": ["Make the fourth one a book.", "Warm it up. This takes thirty seconds.", "All it needs is a book."]
+    "ecos": ["Make the fourth one a book.", "Warm it up. This takes thirty seconds.", "All it needs is a book."],
+    "horas": {
+     "m": ["And it's still morning. Have a book.", "", ""],
+     "n": ["It's late. Have a book instead.", "At this hour, cold is fine.", "Coffee at this hour? I'll join you."]
+    }
+   },
+   "horas": {
+    "m": ["Y apenas empieza el día. Va un libro.", "", ""],
+    "n": ["Ya es de noche. Mejor un libro.", "A esta hora, mejor así: frío.", "¿Café a esta hora? Te acompaño."]
    },
    "tonos": [
     ["#5A6BD8", "#2B2F78", "#FFFFFF"],
@@ -164,7 +230,13 @@
      "pregunta": "What does your day taste like?",
      "acento": "taste",
      "toques": ["Warm milk", "Super sour lemon", "Ice cream"],
-     "ecos": ["Just right for snuggling.", "Ooh, tangy! Take a sip of story.", "Open it before it melts!"]
+     "ecos": ["Just right for snuggling.", "Ooh, tangy! Take a sip of story.", "Open it before it melts!"],
+     "horas": {
+      "n": ["Warm milk, a story and bed.", "Ooh, tangy! A story will fix it.", "For dessert, a story."]
+     }
+    },
+    "horas": {
+     "n": ["Leche tibia, cuento y cama.", "Uy, pica. Se quita con un cuento.", "De postre, un cuento."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],
@@ -182,7 +254,15 @@
     "pregunta": "What color is your mood today?",
     "acento": "color",
     "toques": ["Blue", "Red", "Yellow"],
-    "ecos": ["Blue and books go well together.", "Let's bring it down a shade.", "It shows."]
+    "ecos": ["Blue and books go well together.", "Let's bring it down a shade.", "It shows."],
+    "horas": {
+     "t": ["", "", "It still shows."],
+     "n": ["Midnight blue. It suits you.", "The sun is down. Dim it a shade.", "And it lasted all day."]
+    }
+   },
+   "horas": {
+    "t": ["", "", "Y todavía se te nota."],
+    "n": ["Azul de noche. Combina.", "Ya se metió el sol. Bájale un tono.", "Y te duró todo el día."]
    },
    "tonos": [
     ["#3D8BFF", "#1546D6", "#FFFFFF"],
@@ -198,7 +278,13 @@
      "pregunta": "What color are you today?",
      "acento": "color",
      "toques": ["Blue", "Red", "Yellow"],
-     "ecos": ["Blue, like the sea when it sleeps.", "Volcano red. Blow on it slowly.", "Sunny yellow. It shows!"]
+     "ecos": ["Blue, like the sea when it sleeps.", "Volcano red. Blow on it slowly.", "Sunny yellow. It shows!"],
+     "horas": {
+      "n": ["Blue, like the night outside.", "Volcano red. It's going to sleep.", "Yellow, like a full moon."]
+     }
+    },
+    "horas": {
+     "n": ["Azul, como la noche de afuera.", "Rojo volcán: ya se va a dormir.", "Amarillo, como la luna llena."]
     },
     "tonos": [
      ["#3D9BFF", "#3D9BFF", "#000000"],
@@ -216,7 +302,15 @@
     "pregunta": "How's your battery today?",
     "acento": "your battery",
     "toques": ["Almost empty", "Draining fast", "Fully charged"],
-    "ecos": ["This doesn't use battery. It charges you.", "Close what you're not using.", "Use it on something of your own."]
+    "ecos": ["This doesn't use battery. It charges you.", "Close what you're not using.", "Use it on something of your own."],
+    "horas": {
+     "m": ["This early? This charges you.", "", ""],
+     "n": ["One line, then go recharge.", "Time to shut down. Just this left.", "At this hour? Use it on something yours."]
+    }
+   },
+   "horas": {
+    "m": ["¿Tan temprano? Esto te carga.", "", ""],
+    "n": ["Una línea, y a cargar.", "Ya es hora de apagar. Falta esto.", "¿A esta hora? Úsala en algo tuyo."]
    },
    "tonos": [
     ["#4C7DF0", "#24308E", "#FFFFFF"],
@@ -232,7 +326,13 @@
      "pregunta": "How much battery do you have today?",
      "acento": "battery",
      "toques": ["Almost none", "It keeps jumping", "All of it"],
-     "ecos": ["Stories recharge you too.", "Let it jump here, page by page.", "Lend a little to the book!"]
+     "ecos": ["Stories recharge you too.", "Let it jump here, page by page.", "Lend a little to the book!"],
+     "horas": {
+      "n": ["One story, then recharge.", "Last jump: into this story.", "Save a little for tomorrow."]
+     }
+    },
+    "horas": {
+     "n": ["Un cuento, y a recargar.", "Último brinco: a este cuento.", "Guarda tantita para mañana."]
     },
     "tonos": [
      ["#14C7DA", "#14C7DA", "#000000"],
@@ -250,7 +350,15 @@
     "pregunta": "What animal are you today?",
     "acento": "animal",
     "toques": ["A sleepy bear", "A busy bird", "A lion"],
-    "ecos": ["Bears know what they're doing.", "Even hummingbirds stop to rest.", "Roar softly: someone is reading."]
+    "ecos": ["Bears know what they're doing.", "Even hummingbirds stop to rest.", "Roar softly: someone is reading."],
+    "horas": {
+     "m": ["Come out of the cave slowly.", "", ""],
+     "n": ["You may hibernate now.", "At night, even hummingbirds sleep.", "Roar softly: everyone is asleep."]
+    }
+   },
+   "horas": {
+    "m": ["Sal despacio de la cueva.", "", ""],
+    "n": ["Ya puedes hibernar.", "De noche, hasta el colibrí duerme.", "Ruge bajito: ya se durmieron."]
    },
    "tonos": [
     ["#6D6BD6", "#322E80", "#FFFFFF"],
@@ -266,7 +374,13 @@
      "pregunta": "What animal are you today?",
      "acento": "animal",
      "toques": ["A sleepy bear", "A busy bird", "A lion"],
-     "ecos": ["Make room in your cave for a book.", "Even hummingbirds stop to rest.", "Roar softly: the story is about to start."]
+     "ecos": ["Make room in your cave for a book.", "Even hummingbirds stop to rest.", "Roar softly: the story is about to start."],
+     "horas": {
+      "n": ["One story before you hibernate.", "The hummingbird is looking for its branch.", "Roar softly: the moon is up."]
+     }
+    },
+    "horas": {
+     "n": ["Un cuento antes de hibernar.", "El colibrí ya busca su rama.", "Ruge bajito: la luna ya salió."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],
@@ -284,7 +398,13 @@
     "pregunta": "If you were the sea today, how would you be?",
     "acento": "the sea",
     "toques": ["Calm and deep", "Lots of waves", "With a good wind"],
-    "ecos": ["The good stuff is deep down.", "Below the waves, it's calm.", "Raise the sail."]
+    "ecos": ["The good stuff is deep down.", "Below the waves, it's calm.", "Raise the sail."],
+    "horas": {
+     "n": ["At night, the sea reads too.", "The tide is going out.", "At night, you sail by the stars."]
+    }
+   },
+   "horas": {
+    "n": ["De noche, el mar también lee.", "Ya va bajando la marea.", "De noche se navega con estrellas."]
    },
    "tonos": [
     ["#2B7FD6", "#10346F", "#FFFFFF"],
@@ -300,7 +420,13 @@
      "pregunta": "If you were the sea, how would you be?",
      "acento": "the sea",
      "toques": ["Very still", "Full of waves", "Ready to sail"],
-     "ecos": ["Shhh, the fish are reading.", "Hop on one. It goes to a story.", "All aboard!"]
+     "ecos": ["Shhh, the fish are reading.", "Hop on one. It goes to a story.", "All aboard!"],
+     "horas": {
+      "n": ["Shhh, the fish are asleep.", "Waves go to bed too.", "Sail all the way to bed."]
+     }
+    },
+    "horas": {
+     "n": ["Shhh, los peces ya se durmieron.", "Las olas también se acuestan.", "Navega hasta tu cama."]
     },
     "tonos": [
      ["#14C7DA", "#14C7DA", "#000000"],
@@ -318,7 +444,13 @@
     "pregunta": "What road are you on today?",
     "acento": "road",
     "toques": ["Uphill", "Going in circles", "Straight, no traffic"],
-    "ecos": ["Sit on this rock for a bit.", "You see more going in circles.", "Enjoy it: it hardly ever happens."]
+    "ecos": ["Sit on this rock for a bit.", "You see more going in circles.", "Enjoy it: it hardly ever happens."],
+    "horas": {
+     "n": ["This is as far as today goes. It's a lot.", "Park here. It'll be clearer tomorrow.", "And you're almost home."]
+    }
+   },
+   "horas": {
+    "n": ["Por hoy, hasta aquí llegaste. Es mucho.", "Estaciónate. Mañana se ve mejor.", "Y ya casi llegas a tu casa."]
    },
    "tonos": [
     ["#5677E0", "#28357F", "#FFFFFF"],
@@ -334,7 +466,13 @@
      "pregunta": "What road are you on today?",
      "acento": "road",
      "toques": ["Up the mountain", "Round and round", "Straight to playtime"],
-     "ecos": ["Here's a rock to sit on.", "You find things going round and round.", "Pack a book in your backpack!"]
+     "ecos": ["Here's a rock to sit on.", "You find things going round and round.", "Pack a book in your backpack!"],
+     "horas": {
+      "n": ["You made it to the top: your bed.", "The last lap ends in your bed.", "Straight to bed, with a story."]
+     }
+    },
+    "horas": {
+     "n": ["Ya llegaste a la cima: es tu cama.", "La última vuelta termina en tu cama.", "Derechito a la cama, con un cuento."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],
@@ -352,7 +490,15 @@
     "pregunta": "What time is it inside you?",
     "acento": "inside you",
     "toques": ["Three in the morning", "Rush hour", "Ten in the morning"],
-    "ecos": ["Dim the lights. This is enough.", "Pull over for thirty seconds.", "Your best hour. Give it to this."]
+    "ecos": ["Dim the lights. This is enough.", "Pull over for thirty seconds.", "Your best hour. Give it to this."],
+    "horas": {
+     "m": ["The sun is up out here. No rush.", "", "Inside and out: your best hour."],
+     "n": ["", "It's night out here. Pull over.", "It's night out here. You still glow."]
+    }
+   },
+   "horas": {
+    "m": ["Afuera ya salió el sol. Sin prisa.", "", "Adentro y afuera: tu mejor hora."],
+    "n": ["", "Afuera ya es de noche. Oríllate.", "Afuera ya es de noche. Te queda luz."]
    },
    "tonos": [
     ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
@@ -368,7 +514,13 @@
      "pregunta": "What time is it inside you?",
      "acento": "inside you",
      "toques": ["Nap time", "Rush time", "Recess"],
-     "ecos": ["Five more minutes, with a story.", "Even clocks sit down to read.", "The bell just rang!"]
+     "ecos": ["Five more minutes, with a story.", "Even clocks sit down to read.", "The bell just rang!"],
+     "horas": {
+      "n": ["Time for the long nap: the night one.", "No more rushing. Just a story.", "Nighttime recess is called dreaming."]
+     }
+    },
+    "horas": {
+     "n": ["La siesta larga: la de la noche.", "Ya no hay prisa. Solo un cuento.", "El recreo de la noche es soñar."]
     },
     "tonos": [
      ["#14C7DA", "#14C7DA", "#000000"],
@@ -386,7 +538,13 @@
     "pregunta": "What would do you good today?",
     "acento": "do you good",
     "toques": ["A pause", "A bit of order", "A little push"],
-    "ecos": ["Granted.", "Start with one thing.", "You got it."]
+    "ecos": ["Granted.", "Start with one thing.", "You got it."],
+    "horas": {
+     "n": ["Granted. Lights out, too.", "Tidy up tomorrow. Tonight, one line.", "You got it. Another one tomorrow."]
+    }
+   },
+   "horas": {
+    "n": ["Concedida. Y apaga la luz.", "Mañana ordenas. Hoy, una línea.", "Va. Y mañana, otro."]
    },
    "tonos": [
     ["#3F9BE8", "#1C4DA0", "#FFFFFF"],
@@ -402,7 +560,13 @@
      "pregunta": "What would you like today?",
      "acento": "would you like",
      "toques": ["A hug", "A hiding place", "An adventure"],
-     "ecos": ["Here's one made of words.", "An open book makes a good roof.", "It starts on page one."]
+     "ecos": ["Here's one made of words.", "An open book makes a good roof.", "It starts on page one."],
+     "horas": {
+      "n": ["Here's one, for good night.", "A story fits under the covers.", "At night, adventures happen in dreams."]
+     }
+    },
+    "horas": {
+     "n": ["Aquí va uno, de buenas noches.", "Debajo de las cobijas cabe un cuento.", "De noche, las aventuras son soñando."]
     },
     "tonos": [
      ["#9B6BFF", "#9B6BFF", "#000000"],

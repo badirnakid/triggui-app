@@ -5,7 +5,7 @@
 //   · En pantalla: al cambiar de idioma con el libro a la vista cambian portada, título, frases y colores, la portada sigue a la vista, y al regresar queda igual. La tarjeta, con el color de esa edición.
 //   · Su página y su gemela en inglés: cada una con su portada; el selector pasa de una a otra. Las imágenes para compartir son dos.
 // Correr: CATALOGO=<contenido.json> NODE_PATH=<carpeta con playwright> node scripts/test-dos-ediciones.mjs [chromium,webkit,firefox | solo-datos]
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { enSuEdicion } from './libro-de-la-edicion.mjs';
+import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { enSuEdicion } from './libro-de-la-edicion.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), lee = (f) => JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8')).libros, L = { '/': lee('catalogo.json'), '/kids/': lee('catalogo-kids.json') }, arch = (u) => String(u || '').split('/').pop(); let n = 0;
 const dos = Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.filter((b) => b.edicion_en)])); assert.ok(dos['/'].length >= 10 && dos['/kids/'].length >= 3, 'hay libros con dos ediciones');
 for (const [ruta, l] of Object.entries(dos)) for (const b of l) { const e = b.edicion_en, q = b.titulo;
@@ -23,7 +23,7 @@ const pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/
 const disco = (u) => { let p = decodeURIComponent(u); if (p.endsWith('/')) p += 'index.html'; const f = path.join(RAIZ, p); return f.startsWith(RAIZ) && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? [T[path.extname(f)] || 'application/octet-stream', fs.readFileSync(f)] : null; };
 const srv = http.createServer((q, r) => { const x = disco(q.url.split('?')[0]); if (!x) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': x[0] }); r.end(x[1]); }); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port;
 const limpio = (t) => t.replace(/\s+/g, ' ').trim();
-for (const motor of (process.argv[2] || 'chromium').split(',')) { const nav = await pw[motor].launch();
+for (const motor of (process.argv[2] || 'chromium').split(',')) { const nav = sinLibro(await pw[motor].launch());
   const abre = async (ruta, idioma) => { const c = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     await c.route((u) => u.origin !== base, (r) => { const u = new URL(r.request().url()), x = u.hostname === 'app.triggui.com' && disco(u.pathname); return x ? r.fulfill({ status: 200, contentType: x[0], headers: { 'access-control-allow-origin': '*' }, body: x[1] }) : r.abort(); });
     await p.goto(base + ruta, { waitUntil: 'load' }); return { c, p, errores }; };

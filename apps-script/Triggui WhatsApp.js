@@ -768,7 +768,10 @@ function waPuente_(p) {
   }
   // C1030 · el toque de la pregunta del lunes, y la cuenta de respuestas del mes (sin decir de quién).
   if (tipo === "puerta") return puContesta_(p);
+  if (tipo === "hoja") return puHoja_(p);   // C1059 · dónde quiso abrir su libro
   if (tipo === "cuenta") return { ok: true, tope: puCuenta_(Math.min(10, Math.max(0, parseInt(p.n, 10) || 0))).ahora >= PU_TOPE_DEL_MES };
+  // C1060 · ¿quien manda la foto de un libro dirige Triggui? Es el número de las pruebas (WA_PRUEBA_TEL). Solo contesta sí o no, y no lo anota.
+  if (tipo === "director") { const suyo = waClaveTel_(waProp_("WA_PRUEBA_TEL", "")); return { ok: true, es: !!tel && !!suyo && waClaveTel_(tel) === suyo }; }
   // C485 · user_preferences: dejó de aceptar el marketing desde el menú de WhatsApp («stop») o lo volvió a aceptar («resume»).
   if (tipo === "preferencia") {
     const valor = String(p.valor || "");
