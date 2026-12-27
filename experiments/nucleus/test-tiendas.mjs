@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import {
   normalizar, tituloCorto, coincideTitulo, coincideAutor, clavesDeAutor, autorEnTexto, esIsbn13,
   candidatoGandhi, esFisico, elegirGandhi, tarjetasCasaDelLibro, fichaCasaDelLibro, revisarLibro,
-  claveLibro, destinoComprar, TIENDAS, crearLector, nombresDe, delCatalogo, conSusNombres,
+  claveLibro, destinoComprar, TIENDAS, crearLector, nombresDe, delCatalogo, conSusNombres, esAcompanante,
 } from './tiendas.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
@@ -208,6 +208,14 @@ async function pruebasConRed() {
     pruebas++;
   }
 
+  // Dos con el mismo nombre y el mismo autor, y el primero es un journal: gana el libro. También cuando Gandhi manda por el ISBN del journal (27 de diciembre de 2026).
+  const NO_TE = 'No te creas todo lo que piensas', conTexto = (isbn, texto) => ficha(NO_TE, isbn, 3).replace('De J. M. Barrie', texto), JOURNAL = 'Del autor del bestseller Joseph Nguyen. Este es un journal con ejercicios diseñados para trabajar', LIBRO = 'Joseph Nguyen explica por qué pensar de más es la raíz del sufrimiento';
+  const conJournal = lectorFalso([[/casadelibro\.com\.mx\/search\/\?q=9786073847391/, tarjeta('no-te-creas1', NO_TE, 3)], [/casadelibro\.com\.mx\/search/, tarjeta('no-te-creas1', NO_TE, 3) + tarjeta('no-te-creas-el-libro', NO_TE, 3)],
+    [/no-te-creas1\/$/, conTexto('9786073847391', JOURNAL)], [/no-te-creas-el-libro\/$/, conTexto('9786073853033', LIBRO)],
+    [/api\.empathy\.co/, JSON.stringify({ catalog: { content: [{ name: NO_TE, facet_Autor: ['Joseph Nguyen'], skuEan: '9786073847391', __url: '/9786073847391/p', facet_Tipo: ['Tapa blanda'], offers: [{ OffersPerSalesChannel: [{ IsAvailable: true, AvailableQuantity: 3 }] }] }] } })]]);
+  const r6 = await revisarLibro({ titulo: "Don't Believe Everything You Think", autor: 'Joseph Nguyen', titulos_tienda: [NO_TE] }, conJournal, { hoy: '2026-12-27' });
+  assert.deepEqual([r6.tienda, r6.isbn], ['casadelibro', '9786073853033']); pruebas++;
+
   // Los nombres con que se vende un libro (27 de diciembre de 2026): se prueba cada uno, y el primero que está a la venta gana. Lo que se guarda es el libro del catálogo.
   const enGandhi = (nombre, autor, isbn, hay = true, tipo = 'Tapa blanda') => ({ name: nombre, facet_Autor: [autor], skuEan: isbn, __url: `/${isbn}/p`, facet_Tipo: [tipo], offers: [{ OffersPerSalesChannel: [{ IsAvailable: hay, AvailableQuantity: hay ? 3 : 0 }] }] });
   const vende = (...libros) => lectorFalso([[/api\.empathy\.co/, JSON.stringify({ catalog: { content: libros } })]]);
@@ -404,6 +412,17 @@ await pruebasConRed();
     'print(json.dumps([be.tienda_marca(*c) for c in casos]))',
   ].join('\n')], { input: JSON.stringify(casos), encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] });
   assert.deepEqual(JSON.parse(py), casos.map((c) => T.marcar(...c)));
+  pruebas++;
+}
+
+// Se llama igual y no es el libro: lo dice su ficha (27 de diciembre de 2026: «No te creas todo lo que piensas» llevaba al «journal con ejercicios»).
+{
+  const J = 'DEL AUTOR DEL BESTSELLER NO TE CREAS TODO LO QUE PIENSAS Este es un journal con ejercicios diseñados para trabajar de una forma simple';
+  assert.equal(esAcompanante('No te creas todo lo que piensas', J), true);
+  assert.equal(esAcompanante('No te creas todo lo que piensas', '<p>Pensar es la raíz del sufrimiento. ¿Por qué creemos lo que creemos?</p>'), false);
+  assert.equal(esAcompanante('Diario emprendedor', 'Este es un diario de ejercicios para emprender'), false);
+  assert.equal(esAcompanante('El diario de Ana Frank', 'El diario que escribió Ana Frank es un libro que se lee de un tirón'), false);
+  assert.equal(esAcompanante('Cómo dibujar', 'Es un cuaderno de actividades para toda la familia'), true);
   pruebas++;
 }
 
