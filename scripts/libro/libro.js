@@ -1,12 +1,12 @@
 /* 📖 ABRE TU LIBRO (C1059). La app solo le avisa: abre() cuando ya hay libro; él pone el libro cerrado, la página que te tocó y tu librero.
    · Los cuatro bloques se siguen pintando debajo, con su portada, su música y su tarjeta: esta capa los tapa. Si algo de aquí falla, se quita sola y se ven ellos, como siempre.
    · ?libro=no enseña la app sin esta capa (la usan las pruebas de lo demás). ?libro=<libro> abre ya con ese libro cerrado: es la liga que se le manda a un amigo; con &hoja=1 a 4, ya en esa
-     página: la usan el WhatsApp y el correo. `de` dice de dónde viene.
+     página: la usan el WhatsApp, el correo y el teléfono de triggui.com. `de` dice de dónde viene.
    · Se mide que alguien abrió, siguió, mandó y cerró, y con cuál libro; nunca con cuál ánimo. El librero vive en el aparato de cada quien. */
 window.TrigguiLibro = (function () {
   'use strict';
   var L = LibroDibujo, F = L.F, MARCA = '§libro:', QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches, RATON = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var ir = new URLSearchParams(location.search), pide = ir.get('libro') || '', pideHoja = Math.max(0, Math.min(4, Number(ir.get('hoja')) || 0)), viene = /^(amigo|whatsapp|correo|redes)$/.test(ir.get('de')) ? ir.get('de') : '';
+  var ir = new URLSearchParams(location.search), pide = ir.get('libro') || '', pideHoja = Math.max(0, Math.min(4, Number(ir.get('hoja')) || 0)), viene = /^(amigo|whatsapp|correo|sitio|redes)$/.test(ir.get('de')) ? ir.get('de') : '';
   try { if (!pide) pide = sessionStorage.getItem('libro_ver') === 'no' ? 'no' : ''; else if (pide === 'no') sessionStorage.setItem('libro_ver', 'no'); } catch (e) {}
   var vivo = pide !== 'no'; if (!vivo) pide = '';
   var html = document.documentElement, raiz = null, $ = {}, E = { libro: null, abiertas: [], k: 0, vista: '', de: viene || 'app', amigo: false, nuevo: '' };
