@@ -75,7 +75,7 @@ body.hoja-abierta #hud-volver,body.hoja-abierta #hud-salir{display:none}   /* so
 body.hoja-abierta .puente-pie{display:none}
 </style>
 <a id="puenteGuardados" class="puente-pie" href="/mi/" aria-label="Ir a guardados" onclick="try{gtag('event','puente_guardados',{})}catch(e){}">&#128525;</a>
-<a id="puenteBarra" class="puente-pie" href="https://app.triggui.com/?barra=1" aria-label="Abrir la barra m&aacute;gica" onclick="try{gtag('event','puente_barra',{})}catch(e){}">&#128269;</a>
+<a id="puenteBarra" class="puente-pie" href="https://app.triggui.com/?barra=1" aria-label="Buscar otro libro" onclick="try{gtag('event','puente_barra',{})}catch(e){}">&#128269;</a>
 <div id="puerta"><div class="puerta-aurora a1"></div><div class="puerta-aurora a2"></div><button class="puerta-cierra" id="puertaCierra" type="button" aria-label="Volver">&#10005;</button><div class="puerta-card">
   <div class="glifo" aria-hidden="true"><span>&#127744;</span></div>
   <h1>Tu Espiral</h1>
@@ -260,9 +260,9 @@ try{
   var __pg2=document.getElementById('puenteGuardados');
   if(__pg2) __pg2.setAttribute('data-nombre', window.pvT('Guardados','Saved'));
   var __pb2=document.getElementById('puenteBarra');
-  if(__pb2) __pb2.setAttribute('data-nombre', window.pvT('Barra','Bar'));
+  if(__pb2) __pb2.setAttribute('data-nombre', window.pvT('Inicio','Home'));
 }catch(e){}
-if(window.PV_LANG==='en'){try{var _pg=document.getElementById('puenteGuardados'); if(_pg)_pg.setAttribute('aria-label','Go to saved'); var _pb=document.getElementById('puenteBarra'); if(_pb)_pb.setAttribute('aria-label','Open the magic bar');}catch(e){}}
+if(window.PV_LANG==='en'){try{var _pg=document.getElementById('puenteGuardados'); if(_pg)_pg.setAttribute('aria-label','Go to saved'); var _pb=document.getElementById('puenteBarra'); if(_pb)_pb.setAttribute('aria-label','Find another book');}catch(e){}}
 window.pvTitulo=function(b){return (PV_LANG==='en'&&b&&b.titulo_en)?b.titulo_en:((b&&b.titulo)||'');};
 window.pvBloques=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.edition_blocks_en&&n.edition_blocks_en.length)?n.edition_blocks_en:(n.edition_blocks_es||[]);};
 window.pvOg=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.og_phrases_en&&n.og_phrases_en.length)?n.og_phrases_en:(n.og_phrases_es||[]);};
@@ -505,7 +505,7 @@ body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
       var g = document.getElementById("puenteGuardados");
       if (g) { g.setAttribute("data-nombre", t("Guardados", "Saved")); g.setAttribute("aria-label", t("Ir a guardados", "Go to saved")); }
       var br = document.getElementById("puenteBarra");
-      if (br) { br.setAttribute("data-nombre", t("Barra", "Bar")); br.setAttribute("aria-label", t("Abrir la barra mágica", "Open the magic bar")); }
+      if (br) { br.setAttribute("data-nombre", t("Inicio", "Home")); br.setAttribute("aria-label", t("Buscar otro libro", "Find another book")); }
     } catch (e) {}
   }
   function arranca() {

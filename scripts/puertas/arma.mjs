@@ -20,16 +20,15 @@ const RESERVA = {
   3: [['rafa', 2, 'og0'], ['bruce-lee', 1, 'og3'], ['the-5-types-of-wealth', 2], ['a-thousand-brains', 0], ['what-we-owe-the-future', 3, 'og3'], ['words-that-work', 0], ['networking-for-introverts', 2], ['piensalo-otra-vez', 1, 'og2']]
 };
 // En inglés, sus propias listas: las frases del catálogo no son la traducción una de otra, así que aquí se escogen otra vez, leídas en inglés. No están los que
-// no tienen edición en inglés («Las cuatro puertas», «Frida para apasionados»), los que en inglés dicen otra cosa que su ánimo («Excelencia interior», «Las leyes
-// de la simplicidad», «Bruce Lee») ni los cuatro cuyo título en inglés está mal en el catálogo y se corrige en C1043 («En pocas palabras», «Los hábitos secretos
-// de los genios», «Natural Questions» y «El libro de Elon»). El segundo número es de `frases_en`; «og2», de `frases_og_en`, y «f3», de `frases_en`.
+// no tienen edición en inglés («Las cuatro puertas», «Frida para apasionados») ni los que en inglés dicen otra cosa que su ánimo («Excelencia interior», «Las leyes
+// de la simplicidad», «Bruce Lee»). El segundo número es de `frases_en`; «og2», de `frases_og_en`, y «f3», de `frases_en`.
 const LIBROS_EN = {
   1: [['carta-desde-japon', 0, 'og3'], ['el-gato-que-amaba-los-libros', 0], ['el-poder-del-ahora', 1], ['tiende-tu-cama', 2], ['the-last-lecture', 0]],
-  2: [['esencialismo', 2, 'og2'], ['el-obstaculo-es-el-camino', 1, 'og0'], ['12-reglas-para-vivir-un-antidoto-al-caos', 3, 'og2'], ['conciencia', 2], ['goodbye-things', 3], ['the-next-conversation', 0, 'og0']],
-  3: [['el-alquimista', 0], ['principios', 0, 'og3'], ['la-ciencia-del-exito', 0], ['el-cisne-negro', 3], ['grit', 3], ['a-thousand-brains', 0], ['words-that-work', 0]]
+  2: [['esencialismo', 2, 'og2'], ['en-pocas-palabras', 3], ['el-obstaculo-es-el-camino', 1, 'og0'], ['12-reglas-para-vivir-un-antidoto-al-caos', 3, 'og2'], ['conciencia', 2], ['goodbye-things', 3], ['the-next-conversation', 0, 'og0']],
+  3: [['el-alquimista', 0], ['principios', 0, 'og3'], ['la-ciencia-del-exito', 0], ['los-habitos-secretos-de-los-genios', 2], ['el-libro-de-elon', 3], ['el-cisne-negro', 3], ['grit', 3], ['a-thousand-brains', 0], ['words-that-work', 0]]
 };
 const RESERVA_EN = {
-  1: [['why-we-sleep', 2, 'f3'], ['ganbatte', 0, 'og3'], ['el-hombre-en-busca-de-sentido', 3, 'og0']],
+  1: [['why-we-sleep', 2, 'f3'], ['ganbatte', 0, 'og3'], ['el-hombre-en-busca-de-sentido', 3, 'og0'], ['natural-questions', 0]],
   2: [['the-5-resets', 0], ['don-t-believe-everything-you-think', 1, 'og3'], ['take-nothing-personally', 0, 'f3'], ['the-algorithm', 2, 'og2']],
   3: [['despertando-al-gigante-interior', 3], ['what-we-owe-the-future', 0, 'og3'], ['the-5-types-of-wealth', 3, 'og2'], ['rafa', 2, 'og0'], ['networking-for-introverts', 0], ['piensalo-otra-vez', 3]]
 };
@@ -45,13 +44,13 @@ const CUENTOS_RESERVA = {
   2: [['olivia', 0], ['el-reino-del-reves', 0], ['cuentos-de-la-selva', 1]],
   3: [['peter-pan', 0], ['el-gato-con-botas', 0], ['matilda', 0], ['james-y-el-melocoton-gigante', 2]]
 };
-// En inglés no están «El reino del revés», que no tiene edición en inglés, ni «Cuentos de la selva», que en el catálogo no trae la suya.
+// En inglés no está «El reino del revés», que no tiene edición en inglés.
 const CUENTOS_EN = {
   1: [['a-que-sabe-la-luna', 3], ['buenas-noches-luna', 3], ['adivina-cuanto-te-quiero', 3], ['frederick', 0], ['el-osito-polar', 0], ['corduroy-el-osito', 3]],
   2: CUENTOS[2],
   3: CUENTOS[3]
 };
-const CUENTOS_RESERVA_EN = { 1: CUENTOS_RESERVA[1], 2: [['olivia', 0]], 3: CUENTOS_RESERVA[3] };
+const CUENTOS_RESERVA_EN = { 1: CUENTOS_RESERVA[1], 2: [['olivia', 0], ['cuentos-de-la-selva', 1]], 3: CUENTOS_RESERVA[3] };
 const deKids = (k) => ({ ...KIDS[k], tonos: CK[k].map((c) => [c, c, TINTA_K]) });
 const j = { version: 1, nota: 'Las puertas del lunes por WhatsApp (C1030). La puerta cambia; el gesto no: un toque, un libro. 1 = poca energía, 2 = la cabeza revuelta, 3 = con ganas. La leen el Apps Script (qué mandar) y triggui.com/api/wa (qué contestar). La arma scripts/puertas/arma.mjs y la cuida experiments/whatsapp/prueba-whatsapp.js.',
   puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, { ...p, tonos: C[k].map((t) => [t[0], t[1], tinta(t)]), kids: deKids(k) }])), calendario: [{ lunes: '2026-12-28', puerta: 'como-llegas', regalo: 'frase' }, { lunes: '2027-01-04', puerta: 'clima', regalo: 'melodia' }, { lunes: '2027-01-11', puerta: 'cabeza', regalo: 'reto' }, { lunes: '2027-01-18', puerta: 'cancion', regalo: 'frase' }],
