@@ -19,17 +19,17 @@
 // --nuevos por corrida (80 al filtrar, 40 al marcar; los que pasen esperan a la siguiente y mientras no se eligen o
 // llevan a la búsqueda de Gandhi), y siempre al revisar. Tres fallas de lectura seguidas detienen las revisiones de
 // la corrida. De los que tienen 25 días o más se revisan, por corrida, solo los --vencidos más viejos (40 al filtrar,
-// 0 al marcar), para que una corrida del horno nunca se alargue. La revisión completa la hace a mano tiendas.yml.
+// 0 al marcar), para que una corrida del horno nunca se alargue. La de los dos catálogos corre sola cada domingo (tiendas.yml).
 // Una falla de red nunca borra una marca buena: se conserva la anterior y se reintenta en la siguiente corrida.
-// Si al revisar de nuevo más de la mitad de los que se conseguían (de 10 o más) dejan de conseguirse, lo más
-// probable es que una tienda cambió su página: no se guarda ese cambio y se avisa.
+// Si al revisar de nuevo una tienda pierde de golpe más de tres de cada diez (de 10 o más), lo más probable es que
+// cambió su página: no se guarda ese cambio y se avisa (candado-tiendas.mjs).
 import { readFileSync, writeFileSync, renameSync, existsSync, realpathSync, lstatSync, unlinkSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'csv-parse/sync';
 import { revisarLibro, crearLector, claveLibro, delCatalogo, conSusNombres, esIsbn13, VERSION_TIENDAS } from './tiendas.mjs';
+import { candado, SE_CONSIGUE } from './candado-tiendas.mjs';
 
 const DIAS_VIGENCIA = 25;
-const SE_CONSIGUE = new Set(['casadelibro', 'gandhi']);
 const isLink = (ruta) => { try { return lstatSync(ruta).isSymbolicLink(); } catch { return false; } };
 
 function argumentos(argv) {
@@ -123,12 +123,9 @@ async function asegurar(d, libros, leer, etiqueta, vencidos = 0, nuevos = Infini
         };
     }
   }
-  // ¿Una tienda cambió su página? Si de 10 o más que se conseguían, más de la mitad dejó de conseguirse, no se guarda.
-  const seConsiguia = Object.keys(antes).filter((k) => antes[k] && SE_CONSIGUE.has(antes[k].tienda));
-  const yaNo = seConsiguia.filter((k) => !SE_CONSIGUE.has(d.libros[k].tienda));
-  if (seConsiguia.length >= 10 && yaNo.length * 2 > seConsiguia.length) {
-    for (const k of yaNo) d.libros[k] = antes[k];
-    console.log(`::warning::🛒 ${yaNo.length} de ${seConsiguia.length} libros que se conseguían dejaron de conseguirse en una sola corrida: lo más probable es que Casa del Libro o Gandhi cambiaron su página. Se conservan las marcas anteriores; hay que revisar experiments/nucleus/tiendas.mjs.`);
+  // ¿Una tienda cambió su página? Si perdió de golpe más de tres de cada diez (de 10 o más), no se guarda (candado-tiendas.mjs).
+  for (const x of candado(antes, d.libros, Object.keys(antes))) {
+    console.log(`::warning::🛒 ${x.perdio} de ${x.tenia} libros menos de golpe (${x.nombre}): lo más probable es que haya cambiado una página, no que se acabaran. Se conservan las marcas anteriores; revisa experiments/nucleus/tiendas.mjs.`);
   }
 }
 

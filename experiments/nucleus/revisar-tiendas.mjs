@@ -6,17 +6,21 @@
 //   node revisar-tiendas.mjs --salida ../../triggui-content/data/tiendas.json \
 //     --contenido ../../triggui-content/contenido.json --contenido ../../triggui-content/contenido_kids.json \
 //     --base ../../triggui-content/data/libros_master.csv --base ../../triggui-content/data/libros_master_kids.csv \
-//     [--previo data/tiendas.json] [--dias 25] [--limite 40] [--trabajadores 3]
+//     [--previo data/tiendas.json] [--dias 25] [--limite 40] [--trabajadores 3] [--resumen resumen.md] [--alarma alarma.txt]
 //
+// --resumen agrega a ese archivo lo que cambió, en palabras de todos. --alarma escribe ahí, solo si hace falta, por qué hay que ver esta corrida: una tienda perdió de
+// golpe más de tres de cada diez libros (candado-tiendas.mjs) o no se pudo leer uno de cada cinco. Sale con 0 si revisó todo, con 2 si algo no se pudo leer.
 // --previo reusa lo revisado hace menos de --dias días (por omisión, 25): así una corrida cortada sigue donde
 // se quedó y la revisión del mes solo vuelve a leer lo vencido. Nada se borra: un libro que ya no está en las
 // bases se conserva en el archivo con su última revisión.
-import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, renameSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { parse } from 'csv-parse/sync';
+import { candado, cambios, resumenDe, SE_CONSIGUE } from './candado-tiendas.mjs';
 import { revisarLibro, crearLector, claveLibro, delCatalogo, conSusNombres, VERSION_TIENDAS } from './tiendas.mjs';
 
 function argumentos(argv) {
-  const a = { contenido: [], base: [], salida: null, previo: null, dias: 25, limite: 0, trabajadores: 3 };
+  const a = { contenido: [], base: [], salida: null, previo: null, dias: 25, limite: 0, trabajadores: 3, resumen: null, alarma: null };
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i];
     const v = argv[i + 1];
@@ -27,6 +31,8 @@ function argumentos(argv) {
     else if (k === '--dias') { a.dias = Number(v); i++; }
     else if (k === '--limite') { a.limite = Number(v); i++; }
     else if (k === '--trabajadores') { a.trabajadores = Math.max(1, Number(v)); i++; }
+    else if (k === '--resumen') { a.resumen = v; i++; }
+    else if (k === '--alarma') { a.alarma = v; i++; }
     else throw new Error(`Argumento desconocido: ${k}`);
   }
   if (!a.salida) throw new Error('Falta --salida');
@@ -55,8 +61,8 @@ function ordenar(obj) {
   return Object.fromEntries(Object.keys(obj).sort().map((k) => [k, obj[k]]));
 }
 
-async function main() {
-  const a = argumentos(process.argv);
+export async function main(argv, { leer: suLector = null } = {}) {
+  const a = argumentos(argv);
   const hoy = new Date().toISOString().slice(0, 10);
 
   // 1) Los libros, sin repetir (misma clave que el horno), con de dónde viene cada uno.
@@ -87,16 +93,15 @@ async function main() {
   console.log(`📚 ${porClave.size} libros distintos (${Object.entries(fuentes).map(([f, n]) => `${f}: ${n}`).join(', ')}); por revisar: ${pendientes.length}`);
 
   // 3) Revisar, con una petición por segundo a cada sitio.
-  const leer = crearLector({ intervaloMs: 1000 });
-  // En los guardados de en medio, un libro que se conseguía y ahora no se conserva como estaba: ese cambio solo se
-  // guarda al final, después de la revisión de «¿una tienda cambió su página?». Así, si la corrida se corta, no
-  // quedan marcas falsas de «no se consigue».
-  const SE_CONSIGUE = new Set(['casadelibro', 'gandhi']);
+  const leer = suLector || crearLector({ intervaloMs: 1000 });
+  // En los guardados de en medio, un libro que su tienda perdió se conserva como estaba: ese cambio solo se guarda
+  // al final, después del candado (¿una tienda cambió su página?). Así, si la corrida se corta, no quedan marcas
+  // falsas de «no se consigue».
   const conservador = () => {
     const out = { ...resultados };
     for (const [k, r] of Object.entries(out)) {
       const p = (previo.libros || {})[k];
-      if (p && SE_CONSIGUE.has(p.tienda) && !SE_CONSIGUE.has(r.tienda)) out[k] = p;
+      if (p && SE_CONSIGUE.has(p.tienda) && r.tienda !== p.tienda && r.tienda !== 'casadelibro') out[k] = p;
     }
     return out;
   };
@@ -141,25 +146,24 @@ async function main() {
       if (hechos % 25 === 0 || hechos === pendientes.length) {
         escribirAtomico(a.salida, armar());
         const min = ((Date.now() - inicio) / 60000).toFixed(1);
-        console.log(`   ${hechos}/${pendientes.length} en ${min} min · ${leer.cuenta()} peticiones · ${errores} errores`);
+        console.log(`   ${hechos}/${pendientes.length} en ${min} min · ${leer.cuenta ? leer.cuenta() : '?'} peticiones · ${errores} errores`);
       }
     }
   }
   await Promise.all(Array.from({ length: a.trabajadores }, trabajador));
-  // ¿Una tienda cambió su página? Si de 10 o más que se conseguían, más de la mitad dejó de conseguirse en esta
-  // corrida, no se guarda ese cambio: se conservan las marcas anteriores y se avisa (hay que revisar tiendas.mjs).
-  const SE = SE_CONSIGUE;
-  const previos = previo.libros || {};
-  const seConsiguia = pendientes.map(([k]) => k).filter((k) => previos[k] && SE.has(previos[k].tienda));
-  const yaNo = seConsiguia.filter((k) => !SE.has(resultados[k].tienda));
-  if (seConsiguia.length >= 10 && yaNo.length * 2 > seConsiguia.length) {
-    for (const k of yaNo) resultados[k] = previos[k];
-    console.log(`::warning::🛒 ${yaNo.length} de ${seConsiguia.length} libros que se conseguían dejaron de conseguirse en esta corrida: lo más probable es que Casa del Libro o Gandhi cambiaron su página. Se conservan las marcas anteriores.`);
-  }
+  // ¿Una tienda cambió su página? Si perdió de golpe más de tres de cada diez, no se guarda ese cambio: sus marcas regresan a como estaban y se avisa.
+  const previos = previo.libros || {}, claves = pendientes.map(([k]) => k), alarmas = candado(previos, resultados, claves);
+  for (const x of alarmas) console.log(`::warning::🛒 ${x.perdio} de ${x.tenia} libros menos de golpe (${x.nombre}): lo más probable es que haya cambiado una página, no que se acabaran. Se conservan las marcas anteriores.`);
   const final = armar(true);
   escribirAtomico(a.salida, final);
   console.log(`✓ ${a.salida}: ${Object.keys(final.libros).length} libros · ${JSON.stringify(final.resumen)}`);
-  if (errores) process.exitCode = 2;
+  if (a.resumen) appendFileSync(a.resumen, `${resumenDe({ total: claves.length, errores, alarmas, c: cambios(previos, resultados, claves) })}\n`);
+  const porque = alarmas.map((x) => `de golpe, ${x.perdio} de ${x.tenia} libros menos en ${x.nombre}`);
+  if (claves.length >= 10 && errores * 5 >= claves.length) porque.push(`no se pudieron leer ${errores} de ${claves.length} libros`);
+  if (a.alarma && porque.length) writeFileSync(a.alarma, `${porque.join('; ')}\n`);
+  return { errores, alarmas, revisados: claves.length };
 }
 
-main().catch((e) => { console.error(`❌ ${e.stack || e}`); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv).then((r) => { if (r.errores) process.exitCode = 2; }).catch((e) => { console.error(`❌ ${e.stack || e}`); process.exit(1); });
+}

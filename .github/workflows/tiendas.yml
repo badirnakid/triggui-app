@@ -1,24 +1,30 @@
-# 🛒 Tiendas (B417, 14 de noviembre de 2026)
+# 🛒 Tiendas (B417, 14 de noviembre de 2026; sola cada domingo desde el 27 de diciembre de 2026, C1052)
 #
-# Revisa en Casa del Libro y en Gandhi los libros de Triggui (las dos bases y los dos catálogos) cuya marca tiene
-# 25 días o más, o todos si se pide, y aplica la marca a los catálogos («tienda_compra»). La marca decide a dónde
-# lleva «Comprar» en México y qué libros puede elegir el horno en el batch, en 💭 y en 🌍.
+# Mira en Casa del Libro y en Gandhi dónde se consigue hoy cada libro de Triggui y lo anota en los catálogos («tienda_compra»). La marca decide qué libros salen
+# primero en la app, en WhatsApp y en triggui.com, qué tienda enseña el correo y qué libros puede elegir el horno. La liga del botón no depende de esto: se confirma
+# en el momento, con triggui.com/api/tienda.
 #
-# Corre solo cada domingo a las 22:23 de México, antes del correo y del WhatsApp del lunes (C1052; el go de Badir va en la nota
-# de ese día): mira los 257 libros de los dos catálogos, unos 11 minutos. Al terminar bien, «🪟 Vitrina» rearma el catálogo
-# ligero de la app con lo que hoy se consigue. Desde Actions se corre a mano, y ahí revisa también las dos bases (unos 40
-# minutos, a una petición por segundo a cada tienda). El horno revisa en cada corrida los libros nuevos y unos cuantos vencidos.
+# Corre sola cada domingo a las 22:23 de México, antes del correo (7:56) y del WhatsApp (de 9 a 10) del lunes: los 257 libros de los dos catálogos, unos 11 minutos, a
+# una petición por segundo a cada tienda. Al terminar, «🪟 Vitrina» rearma lo que lee la app. Desde Actions se corre a mano, y ahí puede revisar también las dos bases
+# (unos 40 minutos). El horno revisa en cada corrida los libros nuevos y unos cuantos vencidos.
+#
+# Si sale en rojo es porque hay que verla: una tienda perdió de golpe más de tres de cada diez libros (casi seguro cambió su página) o no se pudo leer uno de cada
+# cinco. En los dos casos los libros se quedan como estaban: no se rompe nada. Lo que cambió se lee en la página de la corrida, en «Summary».
 name: 🛒 Tiendas
 
 on:
   schedule:
-    - cron: '23 4 * * 1'   # domingo 22:23 de México (04:23 UTC del lunes)
+    - cron: '23 4 * * 1'   # domingo, 22:23 de México (04:23 UTC del lunes)
   workflow_dispatch:
     inputs:
-      todos:
-        description: '🛒 Revisar todos, no solo los de 25 días o más'
-        type: boolean
-        default: false
+      alcance:
+        description: '🛒 ¿Qué se revisa?'
+        type: choice
+        default: 'los libros de la app'
+        options:
+          - 'los libros de la app'
+          - 'también las bases, lo de 25 días o más'
+          - 'también las bases, todo'
 
 # La misma fila que el horno: los dos escriben en triggui-content y nunca al mismo tiempo.
 concurrency:
@@ -55,20 +61,20 @@ jobs:
 
       - name: 🧪 Pruebas de tiendas (sin red)
         working-directory: experiments/nucleus
-        run: node test-tiendas.mjs && node test-tiendas-horno.mjs
+        run: node test-tiendas.mjs && node test-tiendas-horno.mjs && node test-candado-tiendas.mjs
 
       - name: 🛒 Revisar en Casa del Libro y en Gandhi
         working-directory: experiments/nucleus
         env:
-          DIAS: ${{ (inputs.todos || github.event_name == 'schedule') && '0' || '25' }}
-          SOLO_CATALOGOS: ${{ github.event_name == 'schedule' && 'si' || '' }}
+          ALCANCE: ${{ inputs.alcance || 'los libros de la app' }}
         run: |
           set -uo pipefail
           C="$GITHUB_WORKSPACE/triggui-content"
-          args=(--salida "$C/data/tiendas.json" --dias "$DIAS")
+          dias=0; if [ "$ALCANCE" = 'también las bases, lo de 25 días o más' ]; then dias=25; fi
+          args=(--salida "$C/data/tiendas.json" --dias "$dias" --resumen "$GITHUB_STEP_SUMMARY" --alarma "$RUNNER_TEMP/alarma.txt")
           if [ -f "$C/data/tiendas.json" ]; then args+=(--previo "$C/data/tiendas.json"); fi
           for f in contenido.json contenido_kids.json; do if [ -f "$C/$f" ]; then args+=(--contenido "$C/$f"); fi; done
-          if [ -z "$SOLO_CATALOGOS" ]; then for f in libros_master.csv libros_master_kids.csv; do if [ -f "$C/data/$f" ]; then args+=(--base "$C/data/$f"); fi; done; fi
+          if [ "$ALCANCE" != 'los libros de la app' ]; then for f in libros_master.csv libros_master_kids.csv; do if [ -f "$C/data/$f" ]; then args+=(--base "$C/data/$f"); fi; done; fi
           # Lo revisado se guarda cada 25 libros: si hubo fallas de red, lo demás queda y esas se reintentan después.
           node revisar-tiendas.mjs "${args[@]}" || echo "::warning::🛒 Hubo fallas de red: se guardó lo demás y esos libros se reintentan en la siguiente revisión"
 
@@ -100,3 +106,11 @@ jobs:
             sleep $((i * 10))
           done
           echo "❌ No se pudo guardar después de 3 intentos"; exit 1
+
+      - name: 🔔 ¿Hay que verla?
+        run: |
+          if [ -f "$RUNNER_TEMP/alarma.txt" ]; then
+            echo "::error title=Tiendas de Triggui::$(cat "$RUNNER_TEMP/alarma.txt"). Los libros se quedaron como estaban; pídele a Claude: «revisa las tiendas de Triggui»."
+            exit 1
+          fi
+          echo "🟢 Nada raro"

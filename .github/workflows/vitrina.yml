@@ -3,7 +3,7 @@
 # su mensaje de WhatsApp, su tarjeta, su melodía y su video, los que ya llegaron y la Espiral (scripts/vitrina.mjs →
 # public/vitrina.json). triggui.com la lee al abrir, así el sitio nunca se queda atrás. También se corre a mano: «Run workflow».
 # Desde el 27 de diciembre de 2026 (C293) también arma el catálogo ligero que baja la app (scripts/catalogo.mjs → public/catalogo.json, catalogo-kids.json y
-# compras.json): por eso corre después de todo lo que cambia el catálogo. Si una sesión cambia triggui-content a mano, corre ese guion y sube los tres archivos.
+# compras.json): por eso corre después de todo lo que cambia el catálogo. Después de «🛒 Tiendas» corre aunque haya salido en rojo: el rojo avisa, y lo que quedó guardado está bien. Si una sesión cambia triggui-content a mano, corre ese guion y sube los tres archivos.
 name: 🪟 Vitrina de triggui.com
 on:
   workflow_run:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   vitrina:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || ((github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.name == '🛒 Tiendas') && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
