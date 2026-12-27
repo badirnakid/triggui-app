@@ -6,7 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 export const VISTAS = {
   es: { archivo: 'index.html', titulo: 'Triggui · Una señal para mejorar tu ánimo', corta: 'Una pregunta, un toque y un libro. Treinta segundos, gratis.',
-    descripcion: 'Una pregunta, un toque y un libro para mejorar tu ánimo: cuatro palabras, cuatro frases y su tarjeta. Treinta segundos, gratis. También para niños.' },
+    descripcion: 'Una pregunta, un toque y un libro para mejorar tu ánimo. Ábrelo donde quieras y mira qué página te toca. Treinta segundos, gratis. También para niños.' },
   'kids-es': { archivo: 'kids/index.html', titulo: 'Triggui Kids · Un cuento que abre un libro', corta: 'Una pregunta en voz alta, un toque y un cuento para leer con niños de 3 a 8 años.',
     descripcion: 'Una pregunta para hacerla en voz alta, un toque y un cuento para leer con niños de 3 a 8 años. Treinta segundos, gratis y sin anuncios.' }
 };
