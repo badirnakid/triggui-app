@@ -592,33 +592,43 @@ function cajaDeFila_(fila, enc, kids, en) {
 /* ═════════════════ 🚪 LA PREGUNTA DE LA SEMANA, EN EL CORREO DEL LUNES (C1036, 26 de diciembre de 2026) ═════════════════
  * «adaptar la app a esta nueva dinámica… whatsapp, correos, redes» (Badir, 25 de diciembre, 23:26 y 23:48): la misma pregunta que esa semana está en la
  * app, en WhatsApp, en triggui.com y en las redes (puertas.json; «Triggui Puertas» la lee). Va después del libro, y cada color abre la app ya contestada,
- * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos (en español o en inglés), y a quien ya le llega por WhatsApp no se la repite. La muestra que
- * le llega a Badir el domingo en la noche (correrVispera_) la lleva también, con la del lunes que viene: así la ve antes de que salga.
+ * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos y para Kids, en español y en inglés; a quien ya le llega por WhatsApp no se la repite. En Kids
+ * la pregunta es la de los niños, para hacerla en voz alta, con sus colores planos, y cada bloque abre Triggui Kids con su cuento. Las dos muestras que le llegan a Badir
+ * el domingo en la noche (correrVispera_) la llevan también, con la del lunes que viene: así las ve antes de que salgan.
  * Si no se puede leer, o si el calendario todavía no empieza, el correo sale como siempre. */
 const URL_PREGUNTA = "https://app.triggui.com/";
-let PREGUNTA_LEIDA = null;   // una sola lectura por corrida y semana, para los dos idiomas
-function preguntaDeLaSemana_(fecha, en) {
-  const semana = typeof puLunes_ === "function" ? puLunes_(fecha) : "";
-  if (PREGUNTA_LEIDA && PREGUNTA_LEIDA.semana === semana) return PREGUNTA_LEIDA[en ? "en" : "es"];
-  PREGUNTA_LEIDA = { semana: semana, es: null, en: null };
+let PREGUNTA_LEIDA = null;   // una sola lectura por corrida y semana, para adultos y Kids en los dos idiomas
+function preguntaDeLaSemana_(fecha, en, kids) {
+  const semana = typeof puLunes_ === "function" ? puLunes_(fecha) : "", cual = (kids ? "kids_" : "") + (en ? "en" : "es");
+  if (PREGUNTA_LEIDA && PREGUNTA_LEIDA.semana === semana) return PREGUNTA_LEIDA[cual] || null;
+  PREGUNTA_LEIDA = { semana: semana };
   try {
     const datos = semana && typeof puDatos_ === "function" && typeof puDeLaSemana_ === "function" ? puDatos_() : null;
     const clave = datos ? puDeLaSemana_(datos, fecha) : "", p = clave ? datos.puertas[clave] : null;
-    if (p && Array.isArray(p.tonos) && p.tonos.length === 3) {
-      PREGUNTA_LEIDA.es = { clave: clave, pregunta: p.pregunta, toques: p.toques, tonos: p.tonos };
-      if (p.en && p.en.pregunta && Array.isArray(p.en.toques) && p.en.toques.length === 3) PREGUNTA_LEIDA.en = { clave: clave, en: true, pregunta: p.en.pregunta, toques: p.en.toques, tonos: p.tonos };
+    const pon = function (nombre, x, tonos, esEn, esKids) {
+      if (x && x.pregunta && Array.isArray(x.toques) && x.toques.length === 3 && Array.isArray(tonos) && tonos.length === 3)
+        PREGUNTA_LEIDA[nombre] = { clave: clave, en: esEn, kids: esKids, pregunta: x.pregunta, toques: x.toques, tonos: tonos };
+    };
+    if (p) {
+      const k = p.kids || {};
+      pon("es", p, p.tonos, false, false); pon("en", p.en, p.tonos, true, false);
+      pon("kids_es", k, k.tonos, false, true); pon("kids_en", k.en, k.tonos, true, true);
     }
   } catch (e) { Logger.log("⚠️ La pregunta de la semana no salió en el correo: " + e.message); }
-  return PREGUNTA_LEIDA[en ? "en" : "es"];
+  return PREGUNTA_LEIDA[cual] || null;
 }
 function preguntaDeFila_(op, kids, en) {
-  if (kids) return null;
-  if (op.pregunta) return preguntaDeLaSemana_(op.pregunta, en);   // la muestra del domingo: la del día siguiente
-  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date(), en);
+  if (op.pregunta) return preguntaDeLaSemana_(op.pregunta, en, kids);   // la muestra del domingo: la del día siguiente
+  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date(), en, kids);
 }
-function preguntaToca_(p) { return p.en ? "Tap one and see which book finds you." : "Toca uno y mira qué libro te encuentra."; }
-/** En inglés, la liga le pide a la app que abra en inglés, aunque el teléfono esté en español. */
-function ligaPregunta_(p, n) { return URL_PREGUNTA + "?pregunta=" + p.clave + "&toque=" + n + (p.en ? "&lang=en" : "") + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta"; }
+function preguntaToca_(p) {
+  if (p.kids) return p.en ? "Ask it out loud. Tap one and see which story finds you." : "Pregúntalo en voz alta. Toquen uno y miren qué cuento los encuentra.";
+  return p.en ? "Tap one and see which book finds you." : "Toca uno y mira qué libro te encuentra.";
+}
+/** En inglés, la liga le pide a la app que abra en inglés, aunque el teléfono esté en español. En Kids, abre Triggui Kids. */
+function ligaPregunta_(p, n) { return URL_PREGUNTA + (p.kids ? "kids/" : "") + "?pregunta=" + p.clave + "&toque=" + n + (p.en ? "&lang=en" : "") + "&utm_source=triggui&utm_medium=email&utm_campaign=lunes_pregunta" + (p.kids ? "_kids" : ""); }
+/** La palabra va dibujada en la imagen: cada idioma tiene las suyas, y Kids también. */
+function imagenPregunta_(p, n) { return URL_PREGUNTA + "lunes/b/" + (p.kids ? "kids/" : "") + (p.en ? "en/" : "") + p.clave + "-" + n + ".jpg"; }
 /** Los tres bloques van de orilla a orilla de la tarjeta, con la proporción de siempre (triggui-app, scripts/puertas/bloques.mjs): el ancho de cada uno, 31.44 %, y el
  *  aire entre ellos, 2.84 %, salen del número áureo, igual que la esquina (23.6 % del ancho). Las esquinas también vienen pintadas de blanco en la imagen. */
 function preguntaHTML_(p) {
@@ -626,7 +636,7 @@ function preguntaHTML_(p) {
   const c = TRIGGUI_STYLE_CONFIG;
   const bloque = function (t, i) {
     const claro = p.tonos[i][0], fondo = p.tonos[i][1], tinta = p.tonos[i][2];
-    return `<td width="31.44%" valign="top" style="width:31.44%;padding:0;"><a href="${_esc(ligaPregunta_(p, i + 1))}" target="_blank" style="display:block;color:${tinta};text-decoration:none;"><img src="${URL_PREGUNTA}lunes/b/${p.clave}-${i + 1}.jpg" width="163" border="0" alt="${_esc(t)}" style="display:block;width:100%;height:auto;border:0;border-radius:23.6068% / 14.5898%;background-color:${fondo};background-image:linear-gradient(158deg,${claro},${fondo} 66%);color:${tinta};font-family:${c.sans};font-size:15px;line-height:1.6;font-weight:600;text-align:center;"></a></td>`;
+    return `<td width="31.44%" valign="top" style="width:31.44%;padding:0;"><a href="${_esc(ligaPregunta_(p, i + 1))}" target="_blank" style="display:block;color:${tinta};text-decoration:none;"><img src="${imagenPregunta_(p, i + 1)}" width="163" border="0" alt="${_esc(t)}" style="display:block;width:100%;height:auto;border:0;border-radius:23.6068% / 14.5898%;background-color:${fondo};${p.kids ? "" : `background-image:linear-gradient(158deg,${claro},${fondo} 66%);`}color:${tinta};font-family:${c.sans};font-size:15px;line-height:1.6;font-weight:600;text-align:center;"></a></td>`;
   };
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:26px 12px 16px 12px;">
@@ -4908,8 +4918,8 @@ function correrVispera_(ahora, ensayo) {
     else if (!ensayo) {
       nuevas.forEach(function (s) {
         let w = null;
-        // Lo mismo que va a salir a las 9: a los adultos, la pregunta del lunes si está prendida y Meta ya la aprobó; si no, el libro de la semana.
-        try { w = (s.perfil !== "kids" && typeof puMuestra_ === "function" && puMuestra_(new Date(ahora.getTime() + 86400000))) || waProbar_("es", s.perfil === "kids" ? "kids" : "adultos"); } catch (e) { w = { ok: false, detalle: e.message }; }
+        // Lo mismo que va a salir a las 9: la pregunta del lunes, la de adultos y la de Kids, si está prendida y Meta ya la aprobó; si no, el libro de la semana.
+        try { w = (typeof puMuestra_ === "function" && puMuestra_(new Date(ahora.getTime() + 86400000), s.perfil === "kids")) || waProbar_("es", s.perfil === "kids" ? "kids" : "adultos"); } catch (e) { w = { ok: false, detalle: e.message }; }
         const motivo = w ? (w.aviso || [w.codigo || w.http, w.detalle].filter(function (x) { return !!x; }).join(": ")) : "";
         r.whatsapp.push(s.nombre + ": " + (w && w.ok ? "te llegó a tu WhatsApp de prueba" : "no salió (" + (motivo || "sin motivo") + ")"));
       });

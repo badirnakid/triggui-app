@@ -30,8 +30,8 @@
  *     tiene bloqueado o si no se pudo leer, ese envío no sale y llega el aviso; con verde, o sin calificación
  *     todavía (número nuevo), sí. El resumen de la noche dice cómo quedó.
  *
- * Las puertas del lunes (C1030, «Triggui Puertas»): con WA_PUERTAS en «si», a los adultos en español les llega una pregunta con tres
- * botones en lugar del libro de la semana. Si algo falta (la plantilla, el archivo o los libros), sale lo de siempre.
+ * Las puertas del lunes (C1030, «Triggui Puertas»): con WA_PUERTAS en «si», llega una pregunta con tres botones en lugar del libro de la
+ * semana, en adultos y en Kids, en español y en inglés. Si algo falta (la plantilla, el archivo o los libros), sale lo de siempre.
  *
  * Lo que avisa Meta por triggui.com/api/wa además de los mensajes (C485):
  *   · user_preferences: alguien dejó de aceptar el marketing desde el menú de WhatsApp → «baja» en la hoja.
@@ -286,7 +286,7 @@ function waCorrer_(ensayo, continuacion) {
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
     const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
     const fichas = enMeta ? waFichas_() : null;
-    const puerta = puPreparar_(cfg, enMeta, String(ed.adultos._slug));   // C1030: null si está apagada o si este lunes sale como siempre
+    const puerta = puPreparar_(cfg, enMeta, { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" });   // C1030: null si está apagada o si este lunes sale como siempre
     const armados = personas.map(function (p) {
       const libro = ed[p.cat];
       const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
@@ -867,7 +867,7 @@ function waCambiarPerfil_(clave, perfil) {
 /** Lo que de verdad pasa con cada aviso de plantilla, en una frase (vacía si no hay nada que añadir). */
 function waConsecuenciaPlantilla_(evento, nombre) {
   const sigue = /^triggui_libro_/.test(nombre) ? "Ese libro sale con los botones de siempre: no hay nada que hacer. "
-    : (/^triggui_puerta_/.test(nombre) ? "Ese lunes sale otra pregunta aprobada o el libro de la semana: no hay nada que hacer. "
+    : (/^triggui_puerta_/.test(nombre) ? "Ese lunes sale el libro de la semana, como siempre: no hay nada que hacer. "
     : (/_v2$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
   if (sigue && ["PAUSED", "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION"].indexOf(evento) !== -1) return sigue;
   if (evento === "PAUSED" || evento === "DISABLED") {

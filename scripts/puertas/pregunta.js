@@ -1,7 +1,8 @@
 /* 🚪 LA PREGUNTA DE LA SEMANA (C1036). Todo vive aquí; la app solo le pregunta. Si algo falla, no hay pregunta y la app es la de siempre.
    · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo, que empiezan el primer lunes de su calendario
      (28 de diciembre de 2026). La app, desde el sábado 26, con esa misma pregunta (go de Badir: «desde ya»).
-   · Adultos, en español y en inglés: la misma pregunta en el idioma que tenga la app (P.puertas[x].en). Kids sigue con su primera pantalla.
+   · Adultos y Kids, en español y en inglés: la misma semana para todos. Kids tiene la suya, dicha para niños, con sus colores, sus dibujos y sus cuentos (P.puertas[x].k y P.kids);
+     el inglés vive en `en` de cada una.
    · ?pregunta=clima enseña esa pregunta cuando sea; ?pregunta=no, la app sin pregunta (la usan las pruebas de lo demás). ?pregunta=clima&toque=2 abre ya con su respuesta: lo usan el correo y las redes.
    · De quien toca solo se mide que tocó y en cuál pregunta, nunca cuál bloque. Los libros que ya le salieron se recuerdan en su aparato, para no repetirle. */
 window.TrigguiPregunta = (function () {
@@ -25,10 +26,16 @@ window.TrigguiPregunta = (function () {
     for (var i = 0; i < cal.length; i++) if (cal[i].lunes === l) return cal[i].puerta;
     return claves[Math.max(0, Math.round((Date.parse(l) - Date.parse(ini)) / 6048e5)) % claves.length];
   }
-  function vale() { return !!clave && window.TRIGGUI_MODE !== 'kids'; }
+  function vale() { return !!clave; }
+  function kids() { return window.TRIGGUI_MODE === 'kids'; }
   function ingles() { return TriggguiI18n.lang === 'en'; }
-  /** Lo que dice esa pregunta en el idioma de la app: q, la pregunta; t, los bloques; e, las respuestas. Los colores y los dibujos son los mismos. */
-  function dice(k) { return ingles() ? P.puertas[k].en : P.puertas[k]; }
+  /** Esa pregunta, como toca en esta pantalla: la de adultos o la de Kids. c, sus colores y sus dibujos, los mismos en los dos idiomas. */
+  function mia(k) { return kids() ? P.puertas[k].k : P.puertas[k]; }
+  /** Lo que dice en el idioma de la app: q, la pregunta; t, los bloques; e, las respuestas. */
+  function dice(k) { return ingles() ? mia(k).en : mia(k); }
+  /** Quien prefiere escribir lo prefiere en su lista: que los adultos escriban no le quita la pregunta a Kids. */
+  function escribeAqui() { return 'pregunta_escribe' + (kids() ? '_kids' : ''); }
+  function nombre(k) { return (kids() ? 'kids-' : '') + k; }   // con el que se mide
   function hayLibros() { var d = window.__TRIGGUI_DATA__; return !!(d && d.libros && d.libros.length); }
   function dibujo(c) { return '<svg class="tp-ico" viewBox="0 0 240 240" aria-hidden="true">' + c[3] + '</svg>'; }
   function tonos(e, c) { e.style.setProperty('--a', c[0]); e.style.setProperty('--b', c[1]); e.style.setProperty('--t', c[2]); }
@@ -44,13 +51,14 @@ window.TrigguiPregunta = (function () {
       if (r < F * F && H / (F * F) >= 96) { r = F * F; s = H / r; } else if (!r) { r = F; s = H / r; }
     }
     var fino = function (x) { return Math.floor(x * px) / px + 'px'; }, corto = Math.floor(s * px) / px, e = b.style;
+    e.setProperty('--dk', !acostado && r < 1.8 ? String(2 * Math.pow(F, -3) * 12 / 11) : '');   // Kids: en el bloque más bajo, el dibujo mide lo que en adultos, para no tapar la palabra
     e.setProperty('--s', corto + 'px'); e.setProperty('--bw', acostado ? fino(corto * F) : corto + 'px'); e.setProperty('--bh', acostado ? corto + 'px' : fino(corto * r));
   }
 
   /** Pone o quita la pregunta en la primera pantalla. La llama applyStrings, en cada apertura y en cada cambio de idioma. */
   function vestir() {
     var o = $('barraMagicaOverlay'), b = $('barraBloques'), p = $('barraPuerta'); if (!o || !b || !p) return;
-    var v = vale(), con = v && !escribe, x = P.puertas[clave], en = ingles(), llave = clave + (en ? '.en' : '');
+    var v = vale(), con = v && !escribe, x = v && mia(clave), en = ingles(), llave = clave + (kids() ? '.k' : '') + (en ? '.en' : '');
     o.classList.toggle('pregunta-viva', v); o.classList.toggle('con-pregunta', con);
     if (!v) return;
     if (b.getAttribute('data-clave') !== llave) {
@@ -61,25 +69,25 @@ window.TrigguiPregunta = (function () {
     [['c', x.c[2][0]], ['t', x.c[2][2]], ['1', x.c[0][0] + '57'], ['2', x.c[1][0] + '42'], ['3', x.c[2][0] + '3d']].forEach(function (v) { o.style.setProperty('--tp-' + v[0], v[1]); });   // el acento y el fondo de su pantalla
     if (con) mide();
   }
-  /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y de adultos a Kids. */
+  /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y entre adultos y Kids. */
   function reescribe() {
     try { BarraMagica.applyStrings(); } catch (e) {}
     var w = document.querySelectorAll('#barraQuestion .bm-w'); [].forEach.call(w, function (e) { e.style.animation = 'none'; }); void $('barraQuestion').offsetWidth; [].forEach.call(w, function (e) { e.style.animation = ''; });
   }
   function cambiaDePuerta() {
-    escribe = !escribe; guarda('pregunta_escribe', escribe ? lunes() : ''); reescribe();
-    if (escribe) { try { track('pregunta_escribe', { puerta: clave }); } catch (e) {} var i = $('barraInput'); if (i) i.focus(); }
+    escribe = !escribe; guarda(escribeAqui(), escribe ? lunes() : ''); reescribe();
+    if (escribe) { try { track('pregunta_escribe', { puerta: nombre(clave) }); } catch (e) {} var i = $('barraInput'); if (i) i.focus(); }
     else { var b = $('barraBloques').firstChild; if (b) b.focus({ preventScroll: true }); }
   }
 
   /** Tocó un bloque: su color llena la pantalla con lo primero que contesta Triggui y, debajo, empieza la entrega de siempre. */
   function toca(c, k, desde) {
-    if (ocupado) return; ocupado = true; cual = c;
-    var x = P.puertas[c], l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
+    if (ocupado) return; ocupado = true; cual = nombre(c);
+    var x = mia(c), l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
     tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(dice(c).e[k - 1]) + '</p>';
     if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); s.setProperty('--esq', getComputedStyle(desde).borderTopLeftRadius); }
     l.className = 'va'; if (desde) { viaja(desde, l); l.className = 'va crece'; } t0 = Date.now(); pendiente = MARCA + k + '.' + (++cuenta); vigila = setTimeout(quitar, 15000);
-    var espera = window.__TRIGGUI_CAMBIO_LISTO__;   // venía de Kids y el catálogo de adultos todavía está llegando
+    var espera = window.__TRIGGUI_CAMBIO_LISTO__;   // acaba de cambiar entre adultos y Kids, y el otro catálogo todavía está llegando
     if (espera) espera.then(function (ok) { if (ok) entrega(); else quitar(); }); else if (hayLibros()) entrega();
   }
   /** De dónde sale el dibujo: su lugar y su tamaño en el bloque, contra los que tendrá en la pantalla. */
@@ -100,10 +108,10 @@ window.TrigguiPregunta = (function () {
 
   function es(q) { return String(q || '').indexOf(MARCA) === 0; }
   /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que tienen librería en México y ninguna palabra que pese; luego los demás.
-   *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. */
+   *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. En Kids, sus cuentos. */
   function lista(libros, k) {
     var en = {}; libros.forEach(function (b, i) { if (b && b._slug) en[b._slug] = i; });
-    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, g = ingles() ? P.en : P, a = de(g.libros), r = de(g.reserva), vistos = lee('pregunta_vistos') || [];
+    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), vistos = lee('pregunta_vistos') || [];
     var ligero = function (s) { return !(libros[en[s]].palabras || []).some(function (w) { return LENTAS.test(w); }); }, nuevo = function (s) { return vistos.indexOf(s) < 0; };
     var revuelve = function (g) { g = g.slice(); for (var i = g.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = g[i]; g[i] = g[j]; g[j] = t; } return g; };
     var todos = a.concat(r), orden = revuelve(a.filter(ligero).filter(nuevo)).concat(revuelve(r.filter(ligero).filter(nuevo)), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
@@ -116,7 +124,7 @@ window.TrigguiPregunta = (function () {
     try {
       var l = lista(libros, Number(String(q).charAt(MARCA.length))); if (!l.length) return null;
       hecho = { q: q, libro: libros[l[0]], index: l[0], score: 1, reason: 'pregunta', otros: l.slice(1).map(function (i) { return libros[i]; }) };
-      var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== hecho.libro._slug; }); v.push(hecho.libro._slug); guarda('pregunta_vistos', v.slice(-60));
+      var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== hecho.libro._slug; }); v.push(hecho.libro._slug); guarda('pregunta_vistos', v.slice(-120));
       return hecho;
     } catch (e) { return null; }
   }
@@ -124,16 +132,17 @@ window.TrigguiPregunta = (function () {
   function otros(libros, q, n) { if (!es(q)) return null; if (libros.length === 1) return libros; var h = elegir(libros, q); return h ? h.otros.filter(function (b) { return libros.indexOf(b) >= 0; }).slice(0, n) : null; }
 
   try {
-    clave = deLaSemana(lunes()); escribe = !!clave && !toque && lee('pregunta_escribe') === lunes();
+    clave = deLaSemana(lunes()); escribe = !!clave && !toque && lee(escribeAqui()) === lunes();
     vestir();
     $('barraPuerta').addEventListener('click', cambiaDePuerta);
     addEventListener('resize', mide); if (window.ResizeObserver) new ResizeObserver(mide).observe($('barraMagicaOverlay').querySelector('.barra-magica-inner')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(mide);
-    new MutationObserver(function () { var o = $('barraMagicaOverlay'), antes = o.classList.contains('con-pregunta'); vestir(); if (antes !== o.classList.contains('con-pregunta')) reescribe(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    var modo = window.TRIGGUI_MODE;   // de adultos a Kids, y de regreso: otra pregunta, otros bloques
+    new MutationObserver(function () { if (modo === window.TRIGGUI_MODE) return; modo = window.TRIGGUI_MODE; escribe = !!clave && lee(escribeAqui()) === lunes(); vestir(); try { BarraMagica.rotarPregunta(); } catch (e) {} reescribe(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
     if (toque >= 1 && toque <= 3 && vale()) { toca(clave, toque); setTimeout(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }, 5000); }   // viene de un correo o de una red: ya tocó
     if (ver && !toque) { try { sessionStorage.setItem('pregunta_ver', ver); } catch (e) {} }
   } catch (e) { clave = ''; }
   return {
-    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return ingles() ? P.puertas[clave].en.a : 0; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
+    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a || 0; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };
 })();

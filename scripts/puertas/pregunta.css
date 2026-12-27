@@ -1,4 +1,4 @@
-/* 🚪 LA PREGUNTA DE LA SEMANA (C1036, 26 de diciembre de 2026). La primera pantalla de adultos, en español y en inglés: la pregunta y tres bloques. Tocas uno y llega un
+/* 🚪 LA PREGUNTA DE LA SEMANA (C1036, 26 de diciembre de 2026). La primera pantalla, de adultos y de Kids, en español y en inglés: la pregunta y tres bloques. Tocas uno y llega un
    libro para cómo vienes, por el camino de siempre: su frase, tus cuatro bloques, su tarjeta. Escribir sigue ahí, abajo.
    Este bloque y el de abajo los escribe scripts/puertas/app.mjs: se editan en scripts/puertas/pregunta.css y pregunta.js, no aquí.
    Las medidas entre llaves son la REGLA de scripts/puertas/bloques.mjs (el número áureo); --s es el lado corto de un bloque, y --bw y --bh, su ancho y su alto: los pone mide(). */
@@ -42,3 +42,28 @@
 @media (max-height:500px){#barraMagicaOverlay.con-pregunta .barra-magica-inner{top:14px;bottom:96px;max-width:660px;display:grid;grid-template-rows:82px minmax(0,1fr) 44px;justify-items:center;align-items:center}#barraMagicaOverlay.con-pregunta .barra-magica-inner::before,#barraMagicaOverlay.con-pregunta .barra-magica-inner::after{content:none}#barraMagicaOverlay.con-pregunta #barraQuestion{font-size:23px;margin:0 140px}#barraMagicaOverlay.con-pregunta #barraSparkIndicator{display:none}#barraMagicaOverlay.con-pregunta #barraBloques{--bh:var(--s);--bw:calc(var(--s)*{f})}#barraBloques svg{left:calc({esquina}*100%);top:50%;width:calc(var(--s)*{dibujo}*{abajo})}#barraBloques span{left:calc({arriba}*100%);top:50%;transform:translateY(-50%)}#barraMagicaOverlay.pregunta-viva #barraPuerta{margin-top:0}#preguntaLienzo svg{left:calc({arriba}*100%);top:50%}#preguntaLienzo p{left:50%;right:24px;top:50%;margin:0;text-align:left;transform:translateY(-50%);animation:none}}
 @media (min-width:700px) and (min-height:900px){#barraMagicaOverlay.con-pregunta .barra-magica-inner{max-width:680px}#barraMagicaOverlay.con-pregunta #barraQuestion{font-size:42px;margin-bottom:42px}#barraMagicaOverlay.pregunta-viva #barraPuerta{font-size:16px;margin-top:26px}}
 @media (prefers-reduced-motion:reduce){#preguntaLienzo,#preguntaLienzo.crece,#preguntaLienzo.crece svg,#preguntaLienzo p{animation:none;transition:none}}
+/* 🧸 KIDS. La misma pantalla y las mismas proporciones, vestidas como lo demás de Kids (css/triggui-kids-overlay.css): hoja blanca, colores planos, orilla negra y dibujos blancos, como un libro
+   para colorear. Al tocar, ese color pinta la hoja completa. Las palabras que en adultos llevan color, aquí van en negro con marcador amarillo: amarillo sobre blanco no se lee. */
+html[data-mode="kids"] #barraBloques button{background:var(--a);box-shadow:inset 0 0 0 calc(var(--s)*{orla}) #000}
+html[data-mode="kids"] #barraBloques button:hover{box-shadow:inset 0 0 0 calc(var(--s)*{orla}) #000,inset 0 0 0 600px rgba(255,255,255,.18)}html[data-mode="kids"] #barraBloques button:active{box-shadow:inset 0 0 0 calc(var(--s)*{orla}) #000,inset 0 0 0 600px rgba(255,255,255,.4)}
+html[data-mode="kids"] #barraBloques button:focus-visible,html[data-mode="kids"] #barraPuerta:focus-visible{outline-color:#000}
+html[data-mode="kids"] #barraBloques svg{width:calc(var(--s)*var(--dk,{dibujok}))}
+{trazosk}
+html[data-mode="kids"] #barraMagicaOverlay.pregunta-viva #barraPuerta{color:rgba(0,0,0,.72)!important;text-decoration-color:rgba(0,0,0,.3)}
+html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraQuestion .bm-w3,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta .bm-bocado-anchor{color:#000!important;padding:0 .14em;margin:0 -.14em;border-radius:.1em;background:linear-gradient(transparent 56%,var(--tp-c) 56%,var(--tp-c) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraQuestion .bm-w3::after,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta .bm-bocado-anchor::after{content:none!important}
+html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraSkip .bm-skip-seg-all{color:#000}
+/* Las figuras de la hoja se apartan de los bloques y bajan al pie, a los lados del cambio de adultos a Kids: arriba van la racha y el idioma. Donde no caben, no salen. */
+html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before{background-position:28px calc(100% - 156px),calc(100% - 22px) calc(100% - 100px),calc(100% - 27px) calc(100% - 163px),0 0!important;background-size:44px 44px,40px 40px,30px 30px,0 0!important}
+html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::after{background-position:0 0,22px calc(100% - 100px),0 0,0 0!important;background-size:0 0,56px 32px,0 0,0 0!important}
+html[data-mode="kids"] #preguntaLienzo{background:var(--a);color:#000}
+/* La orilla negra viaja con el color y se adelgaza hasta irse. */
+html[data-mode="kids"] #preguntaLienzo.va::before{content:'';position:absolute;inset:0;box-sizing:border-box;border:0 solid #000}
+html[data-mode="kids"] #preguntaLienzo.crece::before{animation:tp-orla .618s cubic-bezier(.2,.8,.2,1)}
+html[data-mode="kids"] #preguntaLienzo svg{width:clamp(120px,calc({arriba}*109.0909vmin),300px)}
+@keyframes tp-orla{from{inset:var(--y0) var(--x1) var(--y1) var(--x0);border-radius:var(--esq);border-width:3px}80%{border-width:3px}to{inset:0;border-radius:0;border-width:0}}
+/* Al escribir, en una pantalla baja la estrella caía sobre el triángulo y el punto amarillo sobre el sol: ahí no salen. */
+@media (max-width:768px) and (max-height:650px),(min-width:769px) and (max-height:780px){html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::before{background-size:48px 48px,40px 40px,0 0,26px 12px!important}html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::after{background-size:40px 36px,56px 32px,0 0,12px 12px!important}}
+@media (max-height:700px){html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::after{background-image:none!important}}
+@media (max-height:500px){html[data-mode="kids"] #barraBloques svg{width:calc(var(--s)*{dibujok}*{abajo})}}
+@media (prefers-reduced-motion:reduce){html[data-mode="kids"] #preguntaLienzo.crece::before{animation:none}}

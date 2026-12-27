@@ -7,8 +7,9 @@
  * Lo que manda este archivo es la pregunta, con el libro de cada botón ya escogido para esa persona (sin repetirle ninguno). Lo que
  * contesta el toque lo manda triggui.com/api/wa, y aquí se anota (waPuente_, tipo «puerta»).
  *
- * Quién la recibe: adultos, en español y en inglés, con la misma lista del lunes (waPersonas_). Kids sigue con su mensaje de siempre. En inglés es la misma
- * pregunta dicha en inglés, con sus propios libros y frases (puVista_), y con su propia plantilla en Meta: el mismo nombre, en en_US (C1042).
+ * Quién la recibe: adultos y Kids, en español y en inglés, con la misma lista del lunes (waPersonas_). Cada quien la suya (puVista_): en inglés es la misma pregunta
+ * dicha en inglés, con sus propios libros y frases; en Kids es la de los niños, para hacerla en voz alta, con sus cuentos y su dibujo. Cada una con su plantilla en
+ * Meta: «triggui_puerta_clima» y «triggui_puerta_kids_clima», en es_MX y en en_US (C1042 y C1036; «todo es todo», Badir, 26 de diciembre de 2026, 18:52).
  * Candados:
  *   · Apagada mientras la propiedad WA_PUERTAS no diga «si»: el lunes sale como siempre.
  *   · Sin la plantilla aprobada por Meta, sin leer puertas.json o sin libros: el lunes sale como siempre.
@@ -18,16 +19,19 @@
  *   · Tope del mes: Meta regala 1,000 respuestas. A las 700 le llega un correo a Badir; a las 900 el robot deja de contestar y avisa.
  *
  * Lo que se corre a mano: puCrearPlantillas() (las manda a revisión de Meta), puProbarConmigo() (la de este lunes, solo a WA_PRUEBA_TEL),
- * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes), puProbarEnIngles() y puProbarMiEspiralEnIngles(), puProbarCorreo() (el correo del lunes que viene con su pregunta, solo a Badir), puEstado() y,
- * con el go de Badir, puPrender() o puApagar().
+ * puProbarMiEspiral() (la misma, como si fuera su cuarto lunes); las dos en inglés, en Kids y en Kids en inglés (puProbarEnIngles, puProbarMiEspiralEnIngles,
+ * puProbarKids, puProbarMiEspiralKids, puProbarKidsEnIngles, puProbarMiEspiralKidsEnIngles); puProbarCorreo() (el correo del lunes que viene con su pregunta, solo a
+ * Badir) y puProbarCorreoKids(); puEstado() y, con el go de Badir, puPrender() o puApagar().
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const PU_URL = "https://app.triggui.com/puertas.json";
 const PU_EDICION = "puerta:";
 const PU_PLANTILLA = "triggui_puerta_";
-const PU_IDIOMAS = ["es", "en"];
-const PU_PIE = { es: "Una señal para mejorar tu ánimo", en: "A signal to lift your mood" };
-const PU_TOCA = { es: "Toca uno y mira qué libro te encuentra.", en: "Tap one and see which book finds you." };
+const PU_CUALES = [["es", false], ["en", false], ["es", true], ["en", true]];   // [idioma, si es de Kids]: las cuatro versiones de cada pregunta
+const PU_PIE = { es: "Una señal para mejorar tu ánimo", en: "A signal to lift your mood", kids_es: "Un cuento que abre un libro", kids_en: "A story that opens a book" };
+const PU_TOCA = { es: "Toca uno y mira qué libro te encuentra.", en: "Tap one and see which book finds you.",
+  kids_es: "Toquen uno y miren qué cuento los encuentra.", kids_en: "Tap one and see which story finds you." };
+const PU_ABRE = { es: "¡{{1}}! ", en: "Hi, {{1}}! ", kids_es: "¡{{1}}! Pregúntalo en voz alta:\n\n", kids_en: "Hi, {{1}}! Ask it out loud:\n\n" };
 const PU_SALIDA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.", en: "Changes, a break or no more messages: write SETTINGS." };
 const PU_SALUDO_DE_MUESTRA = { es: "Buenos días, Ana", en: "Ana" };
 const PU_LUNES_POR_ESPIRAL = 4;
@@ -45,15 +49,15 @@ function puCrearPlantillas() {
   const enMeta = waPlantillasEnMeta_(cfg);
   if (!enMeta) return waAviso_("No pude leer qué plantillas hay en Meta: no mandé ninguna, para no repetir.", false);
   const todas = [];
-  PU_IDIOMAS.forEach(function (lang) { const v = puVista_(datos, lang); if (v) Object.keys(v.puertas).forEach(function (clave) { todas.push([lang, clave, v.puertas[clave]]); }); });
+  PU_CUALES.forEach(function (c) { const v = puVista_(datos, c[0], c[1]); if (v) Object.keys(v.puertas).forEach(function (clave) { todas.push([c[0], clave, v.puertas[clave], c[1]]); }); });
   const r = todas.map(function (t) {
-    const lang = t[0], clave = t[1], nombre = puNombre_(clave), ya = enMeta[nombre + "|" + cfg.idioma[lang]];
+    const lang = t[0], clave = t[1], kids = t[3], nombre = puNombre_(clave, kids), ya = enMeta[nombre + "|" + cfg.idioma[lang]];
     if (ya) return { plantilla: nombre, idioma: lang, estado: ya, yaEstaba: true };
     try {
-      const def = puDefinicion_(clave, t[2], lang);
+      const def = puDefinicion_(clave, t[2], lang, kids);
       const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
         method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token },
-        payload: JSON.stringify(waDefinicion_(def, cfg, waSubirMuestra_(cfg, puImagen_(clave)), [PU_SALUDO_DE_MUESTRA[lang]], "")) });
+        payload: JSON.stringify(waDefinicion_(def, cfg, waSubirMuestra_(cfg, puImagen_(clave, kids)), [PU_SALUDO_DE_MUESTRA[lang]], "")) });
       let j = {};
       try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
       const err = j.error || {};
@@ -72,16 +76,23 @@ function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
 /** Las dos, en inglés. */
 function puProbarEnIngles() { return puProbar_(1, null, "en"); }
 function puProbarMiEspiralEnIngles() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "en"); }
+/** Las de Kids, en los dos idiomas. */
+function puProbarKids() { return puProbar_(1, null, "es", true); }
+function puProbarMiEspiralKids() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "es", true); }
+function puProbarKidsEnIngles() { return puProbar_(1, null, "en", true); }
+function puProbarMiEspiralKidsEnIngles() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "en", true); }
 /** La muestra del domingo a las 19:00: la pregunta del lunes que viene, a WA_PRUEBA_TEL, para que Badir la toque antes que nadie. null si está apagada o si
- *  Meta no la ha aprobado: ese lunes sale el libro de la semana y es lo que le llega. La llama correrVispera_ («Triggui Correos Semanales»). */
-function puMuestra_(dia) {
+ *  Meta no la ha aprobado: ese lunes sale el libro de la semana y es lo que le llega. La llama correrVispera_ («Triggui Correos Semanales»), con la de adultos y la de Kids. */
+function puMuestra_(dia, kids) {
   const cfg = waConfig_(), datos = puPrendida_() ? puDatos_() : null, enMeta = datos && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
-  return datos && puDelLunes_(datos, puLunes_(dia), enMeta, cfg) ? puProbar_(1, dia) : null;
+  return datos && puVista_(datos, "es", kids) && puDelLunes_(datos, puLunes_(dia), enMeta, cfg, "es", kids) ? puProbar_(1, dia, "es", kids) : null;
 }
-/** El correo del lunes que viene, con su pregunta y el libro de hoy, solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llega solo. */
-function puProbarCorreo() {
-  const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: "adultos", pregunta: new Date(Date.now() + 7 * 864e5) });
-  Logger.log("Puertas: la muestra del correo " + (r.ok ? "salió a Badir." : "no salió: " + r.reason)); return r;
+/** El correo del lunes que viene, con su pregunta y el libro de hoy, solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llegan solos los dos. */
+function puProbarCorreo() { return puCorreoDeMuestra_("adultos"); }
+function puProbarCorreoKids() { return puCorreoDeMuestra_("kids"); }
+function puCorreoDeMuestra_(perfil) {
+  const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: perfil, pregunta: new Date(Date.now() + 7 * 864e5) });
+  Logger.log("Puertas: la muestra del correo " + (perfil === "kids" ? "de Kids " : "") + (r.ok ? "salió a Badir." : "no salió: " + r.reason)); return r;
 }
 
 /** Prende o apaga las puertas. Prendida, cada lunes sale la pregunta de esa semana si Meta ya la aprobó; si no, el libro de la semana, como siempre: por eso se
@@ -95,16 +106,17 @@ function puApagar() { PropertiesService.getScriptProperties().setProperty("WA_PU
 /** Cómo está todo: si está prendida, qué puertas aprobó Meta, cuál toca, cuántas respuestas van en el mes y cómo van las demás plantillas. Solo lee. */
 function puEstado() {
   const cfg = waConfig_(), datos = puDatos_(), enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
-  const r = { prendida: puPrendida_(), respuestasDelMes: puCuenta_(0).ahora, puertas: {}, enIngles: {} };
+  const r = { prendida: puPrendida_(), respuestasDelMes: puCuenta_(0).ahora, puertas: {}, enIngles: {}, kids: {}, kidsEnIngles: {} };
   if (datos) {
-    PU_IDIOMAS.forEach(function (lang) {
-      if (puVista_(datos, lang)) Object.keys(datos.puertas).forEach(function (k) { r[lang === "en" ? "enIngles" : "puertas"][k] = enMeta ? (enMeta[puNombre_(k) + "|" + cfg.idioma[lang]] || "no está en Meta") : "no pude leer Meta"; });
+    PU_CUALES.forEach(function (c) {
+      const lang = c[0], kids = c[1], lugar = kids ? (lang === "en" ? "kidsEnIngles" : "kids") : (lang === "en" ? "enIngles" : "puertas");
+      if (puVista_(datos, lang, kids)) Object.keys(datos.puertas).forEach(function (k) { r[lugar][k] = enMeta ? (enMeta[puNombre_(k, kids) + "|" + cfg.idioma[lang]] || "no está en Meta") : "no pude leer Meta"; });
     });
-    const de = function (dias, lang) {
-      const dia = new Date(Date.now() + dias * 864e5), t = puDelLunes_(datos, puLunes_(dia), enMeta, cfg, lang), k = puDeLaSemana_(datos, dia);
+    const de = function (dias, lang, kids) {
+      const dia = new Date(Date.now() + dias * 864e5), t = puVista_(datos, lang, kids) ? puDelLunes_(datos, puLunes_(dia), enMeta, cfg, lang, kids) : null, k = puDeLaSemana_(datos, dia);
       return t ? t.puerta + " · " + t.regalo : "la de siempre" + (k ? " (Meta no ha aprobado «" + k + "»)" : "");
     };
-    r.esteLunes = de(0, "es"); r.elQueSigue = de(7, "es"); r.elQueSigueEnIngles = de(7, "en");
+    r.esteLunes = de(0, "es"); r.elQueSigue = de(7, "es"); r.elQueSigueEnIngles = de(7, "en"); r.elQueSigueEnKids = de(7, "es", true); r.elQueSigueEnKidsEnIngles = de(7, "en", true);
   }
   r.lasDemas = {};
   Object.keys(enMeta || {}).filter(function (k) { return k.indexOf(PU_PLANTILLA) !== 0; }).sort().forEach(function (k) {
@@ -117,27 +129,28 @@ function puEstado() {
 /* ─────────────────────────────── qué puerta toca y qué libro ─────────────────────────────── */
 
 function puPrendida_() { return waSinAcentos_(waProp_("WA_PUERTAS", "")).toLowerCase() === "si"; }
-function puNombre_(clave) { return PU_PLANTILLA + String(clave).replace(/-/g, "_"); }
-function puImagen_(clave) { return WA_APP_BASE + "lunes/" + clave + ".jpg"; }
+function puNombre_(clave, kids) { return PU_PLANTILLA + (kids ? "kids_" : "") + String(clave).replace(/-/g, "_"); }
+function puImagen_(clave, kids) { return WA_APP_BASE + "lunes/" + (kids ? "kids/" : "") + clave + ".jpg"; }
 
-function puDefinicion_(clave, puerta, lang) {
-  const l = lang === "en" ? "en" : "es";
-  return { uso: "puerta", cat: "adultos", idioma: l, nombre: puNombre_(clave), pie: PU_PIE[l], toques: puerta.toques,
-    cuerpo: (l === "en" ? "Hi, {{1}}! " : "¡{{1}}! ") + puerta.pregunta + "\n\n" + PU_TOCA[l] + "\n\n" + PU_SALIDA[l] };
+function puDefinicion_(clave, puerta, lang, kids) {
+  const l = lang === "en" ? "en" : "es", v = (kids ? "kids_" : "") + l;
+  return { uso: "puerta", cat: kids ? "kids" : "adultos", idioma: l, nombre: puNombre_(clave, kids), pie: PU_PIE[v], toques: puerta.toques,
+    cuerpo: PU_ABRE[v] + puerta.pregunta + "\n\n" + PU_TOCA[v] + "\n\n" + PU_SALIDA[l] };
 }
 
-/** Las puertas en un idioma: en inglés, cada pregunta con sus palabras en inglés y sus propias listas de libros (las frases del catálogo no son la traducción
- *  una de otra). El calendario, los regalos, los dibujos y los colores son los mismos. null si puertas.json no trae ese idioma completo. */
-function puVista_(datos, lang) {
-  if (lang !== "en") return datos;
-  const en = datos.en || {}, puertas = {};
-  const bien = [1, 2, 3].every(function (e) { return Array.isArray((en.libros || {})[e]) && en.libros[e].length >= 4; }) && Object.keys(datos.puertas).every(function (k) {
-    const p = datos.puertas[k].en;
+/** Las puertas de cada quien: en inglés y en Kids, cada pregunta con sus palabras y sus propias listas de libros (las frases del catálogo no son la traducción una de
+ *  otra, y los cuentos son otros). El calendario y los regalos son los mismos. null si puertas.json no trae esa versión completa: entonces sale lo de siempre. */
+function puVista_(datos, lang, kids) {
+  const en = lang === "en";
+  if (!en && !kids) return datos;
+  const de = kids ? (en ? (datos.kids || {}).en : datos.kids) || {} : datos.en || {}, puertas = {};
+  const bien = [1, 2, 3].every(function (e) { return Array.isArray((de.libros || {})[e]) && de.libros[e].length >= 4; }) && Object.keys(datos.puertas).every(function (k) {
+    const todo = datos.puertas[k], suya = kids ? todo.kids || {} : todo, p = en ? suya.en : suya;
     if (!p || waLimpia_(p.pregunta).length <= 5 || !puToques_(p.toques)) return false;
-    puertas[k] = Object.assign({}, datos.puertas[k], { pregunta: p.pregunta, toques: p.toques, ecos: p.ecos });
+    puertas[k] = Object.assign({}, todo, { pregunta: p.pregunta, toques: p.toques, ecos: p.ecos });
     return true;
   });
-  return bien ? Object.assign({}, datos, { puertas: puertas, libros: en.libros, reserva: en.reserva || {} }) : null;
+  return bien ? Object.assign({}, datos, { puertas: puertas, libros: de.libros, reserva: de.reserva || {} }) : null;
 }
 /** Tres botones que Meta acepta: de 2 a 25 letras, sin variables ni emojis. */
 function puToques_(t) { return Array.isArray(t) && t.length === 3 && t.every(function (x) { return x.length >= 2 && x.length <= 25 && !/[{}*_~`\n]|\p{Extended_Pictographic}/u.test(x); }); }
@@ -175,9 +188,9 @@ function puDeLaSemana_(datos, fecha) {
 /** La puerta de ese lunes: la misma pregunta que esa semana está en la app, en el correo, en triggui.com y en las redes (puDeLaSemana_). Su regalo es el del
  *  calendario y, cuando se acaba, uno que se recorre en cada vuelta para que la misma puerta no traiga siempre lo mismo (algunas no van con todos: «¿Qué
  *  canción suena hoy en tu cabeza?» no lleva melodía). null si Meta no la ha aprobado: ese lunes sale el libro de la semana, nunca otra pregunta. */
-function puDelLunes_(datos, lunes, enMeta, cfg, lang) {
+function puDelLunes_(datos, lunes, enMeta, cfg, lang, kids) {
   const k = puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")), cal = datos.calendario || [];
-  if (!k || !enMeta || enMeta[puNombre_(k) + "|" + cfg.idioma[lang === "en" ? "en" : "es"]] !== "APPROVED") return null;
+  if (!k || !enMeta || enMeta[puNombre_(k, kids) + "|" + cfg.idioma[lang === "en" ? "en" : "es"]] !== "APPROVED") return null;
   const fijo = cal.filter(function (c) { return c.lunes === lunes && c.puerta === k; })[0];
   if (fijo) return { puerta: k, regalo: fijo.regalo };
   const semana = Math.round((new Date(lunes + "T12:00:00Z") - new Date(cal[0].lunes + "T12:00:00Z")) / 604800000), vuelta = Math.floor(semana / Object.keys(datos.puertas).length);
@@ -224,47 +237,54 @@ function puSaludo_(nombre, fecha, lang) {
   return lang === "en" ? suyo || "friend" : hola + (suyo ? ", " + suyo : "");
 }
 
-/** Prepara el lunes con puerta. Devuelve una función que arma el mensaje de cada persona, o null si este lunes sale como siempre. */
+/** Los libros que existen en un catálogo: { slug: true }. */
+function puCatalogo_(kids) {
+  const c = {};
+  waLeerLibros_(kids ? WA_KIDS_URL : CONTENIDO_URL).forEach(function (b) { if (b && /^[a-z0-9-]{1,90}$/.test(String(b._slug || ""))) c[b._slug] = true; });
+  return c;
+}
+
+/** Prepara el lunes con puerta. semanal: { adultos, kids }, el libro de la semana de cada catálogo, para no repetirlo. Devuelve una función que arma el mensaje de
+ *  cada persona, o null si este lunes sale como siempre. El catálogo de Kids se lee solo si alguien lo recibe. */
 function puPreparar_(cfg, enMeta, semanal) {
   if (!puPrendida_() || !enMeta) return null;
   const datos = puDatos_();
-  const lunes = puLunes_(new Date()), vista = {}, toca = {};
-  if (datos) PU_IDIOMAS.forEach(function (l) { vista[l] = puVista_(datos, l); toca[l] = vista[l] ? puDelLunes_(datos, lunes, enMeta, cfg, l) : null; });
-  if (!toca.es && !toca.en) return null;
-  const catalogo = {};
-  waLeerLibros_(CONTENIDO_URL).forEach(function (b) { if (b && /^[a-z0-9-]{1,90}$/.test(String(b._slug || ""))) catalogo[b._slug] = true; });
+  const lunes = puLunes_(new Date()), vista = {}, toca = {}, catalogo = {};
+  if (datos) PU_CUALES.forEach(function (c) { const v = (c[1] ? "kids_" : "") + c[0]; vista[v] = puVista_(datos, c[0], c[1]); toca[v] = vista[v] ? puDelLunes_(datos, lunes, enMeta, cfg, c[0], c[1]) : null; });
+  if (!Object.keys(toca).some(function (v) { return toca[v]; })) return null;
   const historia = puHistoria_();
   return function (p) {
-    const l = p.lang === "en" ? "en" : "es";
-    if (p.cat !== "adultos" || !toca[l]) return null;
+    const kids = p.cat === "kids", v = (kids ? "kids_" : "") + (p.lang === "en" ? "en" : "es"), suyo = (semanal || {})[p.cat];
+    if (!toca[v]) return null;
+    if (!catalogo[p.cat]) catalogo[p.cat] = puCatalogo_(kids);
     const h = historia[p.clave] || { tuvo: {}, puertas: 0 };
-    return puMensaje_(p, toca[l], lunes, (h.puertas % PU_LUNES_POR_ESPIRAL) + 1, vista[l], h.tuvo, catalogo, semanal ? [semanal] : [], cfg);
+    return puMensaje_(p, toca[v], lunes, (h.puertas % PU_LUNES_POR_ESPIRAL) + 1, vista[v], h.tuvo, catalogo[p.cat], suyo ? [suyo] : [], cfg);
   };
 }
 
+/** La carga de cada botón: «tp1|ánimo|puerta|regalo|libro|cuál de sus cuatro lunes», con «|en» si es en inglés y «|k» si es de Kids. La lee triggui.com/api/wa. */
 function puMensaje_(p, toca, lunes, cual, datos, tuvo, catalogo, fuera, cfg) {
-  const libros = [1, 2, 3].map(function (a) { return puLibroPara_(datos, a, p.clave, lunes, tuvo, catalogo, fuera); }), en = p.lang === "en";
+  const libros = [1, 2, 3].map(function (a) { return puLibroPara_(datos, a, p.clave, lunes, tuvo, catalogo, fuera); }), en = p.lang === "en", kids = p.cat === "kids";
   if (libros.some(function (s) { return !s; })) return null;
-  const cargas = libros.map(function (s, i) { return ["tp1", i + 1, toca.puerta, toca.regalo, s, cual].concat(en ? ["en"] : []).join("|"); });
+  const cargas = libros.map(function (s, i) { return ["tp1", i + 1, toca.puerta, toca.regalo, s, cual].concat(en ? ["en"] : [], kids ? ["k"] : []).join("|"); });
   if (cargas.some(function (c) { return c.length > 128; })) return null;
-  return { edicion: PU_EDICION + toca.puerta + ":" + lunes, nombre: puNombre_(toca.puerta), imagen: puImagen_(toca.puerta), cuerpo: {
+  const nombre = puNombre_(toca.puerta, kids), imagen = puImagen_(toca.puerta, kids);
+  return { edicion: PU_EDICION + toca.puerta + ":" + lunes, nombre: nombre, imagen: imagen, cuerpo: {
     messaging_product: "whatsapp", recipient_type: "individual", to: p.tel, type: "template",
-    template: { name: puNombre_(toca.puerta), language: { code: cfg.idioma[en ? "en" : "es"] }, components: [
-      { type: "header", parameters: [{ type: "image", image: { link: puImagen_(toca.puerta) } }] },
+    template: { name: nombre, language: { code: cfg.idioma[en ? "en" : "es"] }, components: [
+      { type: "header", parameters: [{ type: "image", image: { link: imagen } }] },
       { type: "body", parameters: [{ type: "text", text: puSaludo_(p.nombre, new Date(), p.lang) }] }
     ].concat(cargas.map(function (c, i) { return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: c }] }; })) } } };
 }
 
-function puProbar_(cual, dia, lang) {
-  const l = lang === "en" ? "en" : "es", cfg = waConfig_(), todos = puDatos_(), datos = todos && puVista_(todos, l), tel = waTel_(cfg.pruebaTel);
+function puProbar_(cual, dia, lang, kids) {
+  const l = lang === "en" ? "en" : "es", cfg = waConfig_(), todos = puDatos_(), datos = todos && puVista_(todos, l, kids), tel = waTel_(cfg.pruebaTel);
   if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
   if (!datos) return waAviso_("No pude leer " + PU_URL + ".", false);
   const hoy = puLunes_(dia || new Date()), inicio = ((datos.calendario || [])[0] || {}).lunes || hoy, lunes = hoy < inicio ? inicio : hoy;   // antes de empezar, la primera
-  const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, toca = puDelLunes_(datos, lunes, enMeta, cfg, l);
-  if (!toca) return waAviso_("Meta todavía no aprueba «" + puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")) + "»" + (l === "en" ? " en inglés" : "") + ".", false);
-  const catalogo = {};
-  waLeerLibros_(CONTENIDO_URL).forEach(function (b) { if (b && b._slug) catalogo[b._slug] = true; });
-  const clave = waClaveTel_(tel), m = puMensaje_({ tel: tel, clave: clave, nombre: "", cat: "adultos", lang: l }, toca, lunes, cual, datos, {}, catalogo, [], cfg);
+  const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, toca = puDelLunes_(datos, lunes, enMeta, cfg, l, kids);
+  if (!toca) return waAviso_("Meta todavía no aprueba «" + puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")) + "»" + (kids ? " de Kids" : "") + (l === "en" ? " en inglés" : "") + ".", false);
+  const clave = waClaveTel_(tel), m = puMensaje_({ tel: tel, clave: clave, nombre: "", cat: kids ? "kids" : "adultos", lang: l }, toca, lunes, cual, datos, {}, puCatalogo_(kids), [], cfg);
   if (!m) return waAviso_("No hay libros para esta puerta.", false);
   const r = waMandar_(cfg, m.cuerpo);
   Logger.log(r.ok ? "Listo: revisa tu WhatsApp y toca un botón." : "No salió: " + (r.codigo || r.http) + " · " + r.detalle);

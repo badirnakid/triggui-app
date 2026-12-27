@@ -141,8 +141,8 @@ function entorno(opciones) {
         llamadas.push({ url: url, o: o });
         if (url === CONTENIDO_URL) return resp(200, JSON.stringify({ libros: [opciones.libroA || LIBRO_A].concat(opciones.catalogo || []) }));
         if (url === "https://app.triggui.com/puertas.json") return opciones.puertas ? resp(200, JSON.stringify(opciones.puertas)) : resp(404, "");
-        if (/^https:\/\/app\.triggui\.com\/lunes\/[a-z-]+\.jpg$/.test(url)) return { getResponseCode: function () { return opciones.sinDibujo ? 404 : 200; }, getBlob: function () { return { getBytes: function () { return [1, 2, 3]; } }; } };
-        if (url === KIDS_URL) return resp(200, JSON.stringify({ libros: [opciones.libroK || LIBRO_K] }));
+        if (/^https:\/\/app\.triggui\.com\/lunes\/(kids\/)?[a-z-]+\.jpg$/.test(url)) return { getResponseCode: function () { return opciones.sinDibujo ? 404 : 200; }, getBlob: function () { return { getBytes: function () { return [1, 2, 3]; } }; } };
+        if (url === KIDS_URL) return resp(200, JSON.stringify({ libros: [opciones.libroK || LIBRO_K].concat(opciones.catalogoKids || []) }));
         if (/\/messages$/.test(url)) { n++; const r = meta(JSON.parse(o.payload), n); return resp(r.code, JSON.stringify(r.body)); }
         if (/\?fields=whatsapp_business_manager_messaging_limit$/.test(url)) {
           if (!opciones.escalon) throw new Error("sin red");
@@ -1510,6 +1510,10 @@ const APROBADAS = Object.keys(PUERTAS_JSON.puertas).map(function (k) { return [N
 const PROPS_PU = Object.assign({ WA_PUERTAS: "sí", WA_WABA_ID: "999", WA_APP_ID: "888" }, PROPS_OK);
 const DE_HOY = Object.assign({}, PUERTAS_JSON, { calendario: [{ lunes: LUNES, puerta: "clima", regalo: "melodia" }] });
 const conPuertas = function (o) { return entorno(Object.assign({ props: PROPS_PU, enMeta: APROBADAS, puertas: DE_HOY, catalogo: CATALOGO }, o || {})); };
+/* Kids: sus preguntas, sus cuentos y sus plantillas, en los dos idiomas. */
+const CUENTOS = function (a, en) { const j = en ? PUERTAS_JSON.kids.en : PUERTAS_JSON.kids; return j.libros[a].concat(j.reserva[a]); };
+const CATALOGO_KIDS = [1, 2, 3].reduce(function (l, a) { return l.concat(CUENTOS(a).map(function (x) { return { _slug: x[0], titulo: x[0], frases: ["a", "b", "c", "d"] }; })); }, []);
+const DE_KIDS = function (lang) { return Object.keys(PUERTAS_JSON.puertas).map(function (k) { return ["triggui_puerta_kids_" + k.replace(/-/g, "_"), lang, "APPROVED"]; }); };
 const cuerpos = function (E) { return mensajes(E).map(function (m) { return JSON.parse(m.o.payload); }); };
 const cargasDe = function (m) { return m.template.components.filter(function (x) { return x.type === "button"; }).map(function (x) { return x.parameters[0].payload; }); };
 const tocar = function (E, o) { return JSON.parse(JSON.stringify(E.ctx.waPuente_(Object.assign({ clave: PROPS_OK.WA_PUENTE_CLAVE, tipo: "puerta", tel: "5215511111111", animo: "1", puerta: "clima", slug: "why-we-sleep", wamid: "wamid.L1", toque: "wamid.t1", cual: "1" }, o || {})))); };
@@ -1564,7 +1568,7 @@ prueba("la puerta en inglés: la misma pregunta en inglés, con sus libros; cada
   const roto = Object.assign({}, DE_HOY, { en: { libros: {} } }), sin = conPuertas({ enMeta: APROBADAS.concat(EN_INGLES), puertas: roto }); assert.strictEqual(sin.ctx.waEnviarLunes().conPuerta, 1, "sin sus listas, el inglés sale como siempre y el español no se entera"); assert.strictEqual(de(sin, "15125550101").template.name, "triggui_lunes_v2");
 });
 
-prueba("la puerta: a los adultos en español les llega la pregunta con tres botones; Kids y el inglés sin aprobar, lo de siempre", function () {
+prueba("la puerta: a los adultos en español les llega la pregunta con tres botones; a Kids y al inglés sin aprobar, lo de siempre", function () {
   const E = conPuertas(), r = E.ctx.waEnviarLunes(), m = cuerpos(E);
   assert.strictEqual(r.conPuerta, 1); assert.strictEqual(r.aceptados, 3);
   const ana = m.filter(function (x) { return x.to === "525511111111"; })[0], bob = m.filter(function (x) { return x.to === "15125550101"; })[0], carla = m.filter(function (x) { return x.to === "525522222222"; })[0];
@@ -1577,6 +1581,44 @@ prueba("la puerta: a los adultos en español les llega la pregunta con tres boto
   const f = E.hojas["WA envíos"].filas[1]; assert.strictEqual(f[1], "puerta:clima:" + LUNES); assert.strictEqual(f[8], "triggui_puerta_clima");
   assert.ok(/la pregunta de este lunes, 1/.test(E.correos[0].texto));
   const otra = E.ctx.waEnviarLunes(); assert.strictEqual(otra.yaTenian, 3); assert.strictEqual(mensajes(E).length, 3, "nadie la recibe dos veces");
+});
+
+prueba("puertas.json en Kids: las doce, dichas para un niño y en los dos idiomas, con botones que Meta acepta; sus cuentos, con su página, su imagen y su melodía; sus dibujos y su Espiral", function () {
+  const j = PUERTAS_JSON, pub = function () { return path.join.apply(null, [__dirname, "..", "..", "public"].concat([].slice.call(arguments))); };
+  [false, true].forEach(function (en) { const dicho = {};
+    Object.keys(j.puertas).forEach(function (k) { const p = en ? j.puertas[k].kids.en : j.puertas[k].kids; assert.ok((en ? /^[^¿¡]+\?$/ : /¿[^?]+\?$/).test(p.pregunta), k); assert.ok(p.pregunta.length <= 40, k + ": se dice de un tirón");
+      assert.strictEqual(p.toques.length, 3); assert.strictEqual(p.ecos.length, 3); assert.deepStrictEqual(j.puertas[k].kids.tonos.map(function (t) { return t[2]; }), ["#000000", "#000000", "#000000"]);
+      p.toques.forEach(function (t) { assert.ok(t.length >= 2 && t.length <= 20 && !/[{}*_~`\n]|\p{Extended_Pictographic}/u.test(t), k + ": " + t); });
+      p.toques.concat(p.ecos, p.pregunta).forEach(function (t) { assert.ok(!/[—–]|terapia|therapy|suicid|miedo|scar[ey]|muert|dead|die|ventana|window|tejado|rooftop/i.test(t), t); assert.ok(!dicho[t], "repetido: " + t); dicho[t] = true; });
+      if (!en) assert.ok(fs.existsSync(pub("lunes", "kids", k + ".jpg")), "falta el dibujo de " + k); });
+    const l = {}; [1, 2, 3].forEach(function (a) { const q = (en ? j.kids.en : j.kids).libros[a], todos = CUENTOS(a, en); assert.ok(q.length >= 5 && todos.length >= 7, "alcanza para casi dos meses con el mismo ánimo");
+      todos.forEach(function (x) { assert.ok(!l[x[0]], "cuento repetido: " + x[0]); l[x[0]] = true; assert.ok(x[1] >= 0 && x[1] <= 3); if (en) assert.ok(CUENTOS(a).some(function (y) { return y[0] === x[0]; }), x[0] + ": en español es de otro ánimo");
+        (en ? ["en/index.html", "og_en.jpg", "tarjeta_en.png"] : ["index.html", "og.jpg", "tarjeta.png"]).concat("pieza/index.html", "pieza_og.jpg").forEach(function (f) { assert.ok(fs.existsSync(pub("kids", "t", x[0], f)), x[0] + " sin " + f); }); }); });
+    for (let n = 2; n <= 4; n++) for (let i = 0; i < Math.pow(3, n); i++) { const k = i.toString(3).padStart(n, "0").replace(/\d/g, function (d) { return String(Number(d) + 1); }); assert.ok(fs.existsSync(pub.apply(null, ["lunes", "espiral", "kids"].concat(en ? ["en"] : [], k + ".jpg"))), "falta la Espiral de Kids " + k); } });
+});
+
+prueba("la puerta en Kids: a la familia le llega su pregunta, con sus cuentos y su dibujo, en su idioma; cada versión sale cuando Meta aprueba la suya", function () {
+  const de = function (e, tel) { return cuerpos(e).filter(function (x) { return x.to === tel; })[0]; }, CARLA = "525522222222", BOB = "15125550101";
+  const E = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX")), catalogoKids: CATALOGO_KIDS }), r = E.ctx.waEnviarLunes(), carla = de(E, CARLA);
+  assert.strictEqual(r.conPuerta, 2); assert.strictEqual(r.aceptados, 3); assert.deepStrictEqual([carla.template.name, carla.template.language.code, de(E, "525511111111").template.name, de(E, BOB).template.name], ["triggui_puerta_kids_clima", "es_MX", "triggui_puerta_clima", "triggui_lunes_v2"]);
+  assert.strictEqual(carla.template.components[0].parameters[0].image.link, "https://app.triggui.com/lunes/kids/clima.jpg"); assert.deepStrictEqual(carla.template.components[1].parameters, [{ type: "text", text: "Buenos días, Carla" }]);
+  cargasDe(carla).forEach(function (x, i) { const p = x.split("|"); assert.deepStrictEqual([p[0], p[1], p[2], p[3], p[5], p[6], p.length], ["tp1", String(i + 1), "clima", "melodia", "1", "k", 7]); assert.ok(PUERTAS_JSON.kids.libros[i + 1].some(function (l) { return l[0] === p[4]; }), p[4]); assert.ok(x.length <= 128); });
+  const f = E.hojas["WA envíos"].filas.filter(function (x) { return x[3] === "Carla"; })[0]; assert.deepStrictEqual([f[1], f[5], f[8]], ["puerta:clima:" + LUNES, "kids", "triggui_puerta_kids_clima"]); assert.ok(/la pregunta de este lunes, 2/.test(E.correos[0].texto));
+  assert.strictEqual(E.ctx.waEnviarLunes().yaTenian, 3); assert.strictEqual(mensajes(E).length, 3, "nadie la recibe dos veces");
+  const filas = filasBase(); filas.forEach(function (x) { if (x[0] === "Carla") x[15] = "en"; }); const I = conPuertas({ filas: filas, enMeta: APROBADAS.concat(DE_KIDS("en_US")), catalogoKids: CATALOGO_KIDS }); assert.strictEqual(I.ctx.waEnviarLunes().conPuerta, 2); const c = de(I, CARLA);
+  assert.deepStrictEqual([c.template.name, c.template.language.code, c.template.components[1].parameters[0].text], ["triggui_puerta_kids_clima", "en_US", "Carla"]); cargasDe(c).forEach(function (x, i) { const p = x.split("|"); assert.deepStrictEqual(p.slice(6), ["en", "k"]); assert.ok(PUERTAS_JSON.kids.en.libros[i + 1].some(function (l) { return l[0] === p[4]; }), p[4]); });
+  const roto = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX")), catalogoKids: CATALOGO_KIDS, puertas: Object.assign({}, DE_HOY, { kids: {} }) }); assert.strictEqual(roto.ctx.waEnviarLunes().conPuerta, 1, "sin sus listas, Kids sale como siempre y los adultos no se enteran"); assert.strictEqual(de(roto, CARLA).template.name, "triggui_lunes_kids_v2");
+  const sinLibros = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX")) }); assert.strictEqual(sinLibros.ctx.waEnviarLunes().conPuerta, 1); assert.strictEqual(de(sinLibros, CARLA).template.name, "triggui_lunes_kids_v2", "sin sus cuentos en el catálogo, lo de siempre");
+  const semana = PUERTAS_JSON.kids.libros[1][0][0], S = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX")), catalogoKids: CATALOGO_KIDS, libroK: Object.assign({}, LIBRO_K, { _slug: semana }) }); S.ctx.waEnviarLunes(); assert.ok(cargasDe(de(S, CARLA)).every(function (x) { return x.split("|")[4] !== semana; }), "el cuento de la semana no se repite en la pregunta");
+  const solo = conPuertas({ enMeta: APROBADAS }); solo.ctx.waEnviarLunes(); assert.strictEqual(solo.llamadas.filter(function (l) { return l.url === KIDS_URL; }).length, 1, "si Meta no ha aprobado la de Kids, su catálogo no se lee dos veces");
+});
+
+prueba("a la familia tampoco se le repite un cuento, y su cuarto lunes lo dice la carga", function () {
+  const E = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX")), catalogoKids: CATALOGO_KIDS }), h = E.ctx.waHoja_("WA envíos", E.run("WA_ENC_ENVIOS")), tel = "'525522222222";
+  ["2027-01-04", "2027-01-11", "2027-01-18"].forEach(function (d, i) { h.appendRow([new Date(), "puerta:x" + i + ":" + d, tel, "Carla", "es", "kids", "wamid.V" + i, "aceptado", ""]); });
+  CUENTOS(1).slice(0, -1).forEach(function (x) { h.appendRow([new Date(), x[0], tel, "Carla", "es", "kids", "wamid.W" + x[0], "aceptado", ""]); });
+  E.ctx.waEnviarLunes(); const c = cargasDe(cuerpos(E).filter(function (x) { return x.to === "525522222222"; })[0]).map(function (x) { return x.split("|"); });
+  assert.strictEqual(c[0][4], CUENTOS(1).slice(-1)[0][0], "solo quedaba uno, de la reserva"); c.forEach(function (x) { assert.strictEqual(x[5], "4"); assert.strictEqual(x[6], "k"); });
 });
 
 prueba("la puerta apagada, sin aprobar, sin su archivo o sin su dibujo: el lunes no se rompe", function () {
@@ -1676,7 +1718,8 @@ prueba("nadie lleva la cuenta: el resumen avisa cuando quedan cuatro lunes con p
 
 prueba("puEstado: dice cómo va cada puerta y las demás plantillas, sin mandar nada", function () {
   const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"], ["triggui_puerta_mar", "es_MX", "PENDING"], ["triggui_lunes_v2", "es_MX", "APPROVED"], ["triggui_libro_a_juntos", "es_MX", "REJECTED"]] }), r = E.ctx.puEstado();
-  assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta"); assert.strictEqual(r.enIngles.clima, "no está en Meta"); assert.ok(/^la de siempre/.test(r.elQueSigueEnIngles));
+  assert.strictEqual(r.puertas.clima, "APPROVED"); assert.strictEqual(r.puertas.mar, "PENDING"); assert.strictEqual(r.puertas.cafe, "no está en Meta"); assert.strictEqual(r.enIngles.clima, "no está en Meta"); assert.ok(/^la de siempre/.test(r.elQueSigueEnIngles)); assert.strictEqual(r.kids.clima, "no está en Meta"); assert.strictEqual(Object.keys(r.kidsEnIngles).length, 12); assert.ok(/^la de siempre/.test(r.elQueSigueEnKids) && /^la de siempre/.test(r.elQueSigueEnKidsEnIngles));
+  const K = conPuertas({ enMeta: APROBADAS.concat(DE_KIDS("es_MX"), DE_KIDS("en_US")) }).ctx.puEstado(); assert.strictEqual(K.kids.clima, "APPROVED"); assert.strictEqual(K.kidsEnIngles.mar, "APPROVED"); assert.ok(!/^la de siempre/.test(K.elQueSigueEnKids), K.elQueSigueEnKids); assert.deepStrictEqual(Object.keys(K.lasDemas), ["APPROVED"]); assert.ok(!K.lasDemas.APPROVED.some(function (x) { return /puerta/.test(x); }));
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.lasDemas)), { APPROVED: ["lunes_v2|es_MX"], REJECTED: ["libro_a_juntos|es_MX"] }); assert.strictEqual(mensajes(E).length, 0);
 });
 
@@ -1699,15 +1742,19 @@ prueba("nunca pregunta otra cosa que la app: si Meta aprobó otras y no la de es
 
 prueba("a revisión de Meta: cada puerta que falta, con su dibujo, su ejemplo y sin variables al principio ni al final; ninguna dos veces", function () {
   const altas = []; const E = conPuertas({ enMeta: [["triggui_puerta_clima", "es_MX", "APPROVED"]], alta: function (b) { altas.push(b); return { code: 200, body: { id: "t" + altas.length, status: "PENDING" } }; } });
-  const r = E.ctx.puCrearPlantillas(); assert.strictEqual(r.length, 24); assert.strictEqual(altas.length, 23); assert.ok(!altas.some(function (a) { return a.name === "triggui_puerta_clima" && a.language === "es_MX"; })); assert.strictEqual(altas.filter(function (a) { return a.language === "en_US"; }).length, 12, "las doce en inglés");
+  const r = E.ctx.puCrearPlantillas(); assert.strictEqual(r.length, 48); assert.strictEqual(altas.length, 47); assert.strictEqual(altas.filter(function (a) { return /^triggui_puerta_kids_/.test(a.name); }).length, 24, "las doce de Kids, en los dos idiomas"); assert.ok(!altas.some(function (a) { return a.name === "triggui_puerta_clima" && a.language === "es_MX"; })); assert.strictEqual(altas.filter(function (a) { return a.language === "en_US"; }).length, 24, "las doce en inglés, de adultos y de Kids");
   const cuerposVistos = {};
   altas.forEach(function (a) {
     const en = a.language === "en_US"; assert.strictEqual(a.category, "MARKETING"); assert.ok(en || a.language === "es_MX"); assert.ok(/^[a-z0-9_]{1,512}$/.test(a.name));
     const b = a.components.filter(function (x) { return x.type === "BODY"; })[0], p = a.components.filter(function (x) { return x.type === "FOOTER"; })[0], t = a.components.filter(function (x) { return x.type === "BUTTONS"; })[0].buttons;
-    assert.ok((en ? /^Hi, \{\{1\}\}! [^¿¡áéíóúñ]+\?\n\nTap one and see which book finds you\.\n\nChanges, a break or no more messages: write SETTINGS\.$/ : /^¡\{\{1\}\}! .+\?\n\nToca uno y mira qué libro te encuentra\.\n\nCambios, una pausa o ya no recibirlos: escribe AJUSTES\.$/).test(b.text), b.text); assert.deepStrictEqual(b.example.body_text, [[en ? "Ana" : "Buenos días, Ana"]]); assert.strictEqual(p.text, en ? "A signal to lift your mood" : "Una señal para mejorar tu ánimo");
+    const kids = /^triggui_puerta_kids_/.test(a.name), abre = en ? "Hi, {{1}}! " + (kids ? "Ask it out loud:\n\n" : "") : "¡{{1}}! " + (kids ? "Pregúntalo en voz alta:\n\n" : ""), k = a.name.replace(/^triggui_puerta_(kids_)?/, "").replace(/_/g, "-"), suya = kids ? PUERTAS_JSON.puertas[k].kids : PUERTAS_JSON.puertas[k];
+    const toca = kids ? (en ? "Tap one and see which story finds you." : "Toquen uno y miren qué cuento los encuentra.") : (en ? "Tap one and see which book finds you." : "Toca uno y mira qué libro te encuentra."), sale = en ? "Changes, a break or no more messages: write SETTINGS." : "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.";
+    assert.strictEqual(b.text, abre + (en ? suya.en : suya).pregunta + "\n\n" + toca + "\n\n" + sale); assert.deepStrictEqual(t.map(function (x) { return x.text; }), (en ? suya.en : suya).toques); assert.deepStrictEqual(b.example.body_text, [[en ? "Ana" : "Buenos días, Ana"]]);
+    assert.strictEqual(p.text, kids ? (en ? "A story that opens a book" : "Un cuento que abre un libro") : (en ? "A signal to lift your mood" : "Una señal para mejorar tu ánimo"));
     assert.ok(!cuerposVistos[b.text]); cuerposVistos[b.text] = true; assert.ok(p.text.length <= 60); assert.strictEqual(t.length, 3); t.forEach(function (x) { assert.strictEqual(x.type, "QUICK_REPLY"); assert.ok(x.text.length <= 25); });
     assert.strictEqual(a.components[0].example.header_handle[0], "HANDLE1");
   });
+  const dibujos = E.llamadas.filter(function (l) { return /\/lunes\//.test(l.url); }).map(function (l) { return l.url; }); assert.strictEqual(dibujos.filter(function (u) { return /\/lunes\/kids\/[a-z-]+\.jpg$/.test(u); }).length, 24, "cada una con su dibujo"); assert.strictEqual(dibujos.length, 47);
   const F = conPuertas({ enMeta: "sin red" }); assert.strictEqual(F.ctx.puCrearPlantillas().ok, false); assert.ok(!F.llamadas.some(function (l) { return /\/message_templates$/.test(l.url); }));
 });
 
@@ -1716,12 +1763,15 @@ prueba("la prueba solo le llega a WA_PRUEBA_TEL, y la de la Espiral dice que es 
   const m = cuerpos(E); assert.deepStrictEqual(m.map(function (x) { return x.to; }), ["525512345678", "525512345678"]); assert.ok(/\|1$/.test(cargasDe(m[0])[0])); assert.ok(/\|4$/.test(cargasDe(m[1])[0])); assert.ok(!E.hojas["WA envíos"]);
   assert.strictEqual(entorno({ props: PROPS_PU }).ctx.puProbarConmigo().ok, false);
   assert.strictEqual(E.ctx.puProbarEnIngles().ok, false, "sin aprobar en inglés, no sale"); const I = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }), enMeta: APROBADAS.concat(EN_INGLES) }); assert.ok(I.ctx.puProbarEnIngles().ok && I.ctx.puProbarMiEspiralEnIngles().ok); const w = cuerpos(I); assert.deepStrictEqual(w.map(function (x) { return x.to + " " + x.template.language.code; }), ["525512345678 en_US", "525512345678 en_US"]); assert.ok(/\|1\|en$/.test(cargasDe(w[0])[0]) && /\|4\|en$/.test(cargasDe(w[1])[0]));
+  assert.strictEqual(E.ctx.puProbarKids().ok, false, "sin aprobar en Kids, no sale"); const K = conPuertas({ props: Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }), enMeta: APROBADAS.concat(DE_KIDS("es_MX"), DE_KIDS("en_US")), catalogoKids: CATALOGO_KIDS });
+  ["puProbarKids", "puProbarMiEspiralKids", "puProbarKidsEnIngles", "puProbarMiEspiralKidsEnIngles"].forEach(function (f) { assert.strictEqual(K.ctx[f]().ok, true, f); }); assert.deepStrictEqual(cuerpos(K).map(function (x) { return [x.to, x.template.name, x.template.language.code, cargasDe(x)[0].split("|").slice(5).join("|")].join(" "); }), ["525512345678 triggui_puerta_kids_clima es_MX 1|k", "525512345678 triggui_puerta_kids_clima es_MX 4|k", "525512345678 triggui_puerta_kids_clima en_US 1|en|k", "525512345678 triggui_puerta_kids_clima en_US 4|en|k"]);
 });
 
 prueba("la muestra del domingo: la pregunta del lunes que viene, solo al teléfono de prueba; apagada o sin aprobar, ninguna (y sale la del libro)", function () {
   const P = Object.assign({}, PROPS_PU, { WA_PRUEBA_TEL: "5512345678" }), dom = new Date("2027-01-04T01:05:00Z"), lun = new Date(dom.getTime() + 864e5);   // domingo 3 de enero, 19:05
   const E = conPuertas({ props: P, puertas: PUERTAS_JSON }); assert.strictEqual(E.ctx.puMuestra_(lun).ok, true); assert.deepStrictEqual(plantillas(E), ["triggui_puerta_clima"]); assert.deepStrictEqual(cuerpos(E).map(function (x) { return x.to; }), ["525512345678"]); assert.ok(!E.hojas["WA envíos"], "no se anota como envío");
   const antes = conPuertas({ props: P, puertas: PUERTAS_JSON }); assert.strictEqual(antes.ctx.puMuestra_(new Date("2026-12-29T01:05:00Z")).ok, true); assert.deepStrictEqual(plantillas(antes), ["triggui_puerta_como_llegas"], "el domingo 27, la del lunes 28");
+  assert.strictEqual(E.ctx.puMuestra_(lun, true), null, "la de Kids, sin aprobar, ninguna"); const K = conPuertas({ props: P, puertas: PUERTAS_JSON, enMeta: APROBADAS.concat(DE_KIDS("es_MX")), catalogoKids: CATALOGO_KIDS }); assert.strictEqual(K.ctx.puMuestra_(lun, true).ok, true); assert.deepStrictEqual(plantillas(K), ["triggui_puerta_kids_clima"]);
   const off = conPuertas({ props: Object.assign({}, P, { WA_PUERTAS: "no" }), puertas: PUERTAS_JSON }); assert.strictEqual(off.ctx.puMuestra_(lun), null); assert.strictEqual(mensajes(off).length, 0);
   const sin = conPuertas({ props: P, puertas: PUERTAS_JSON, enMeta: APROBADAS.map(function (x) { return /puerta/.test(x[0]) ? [x[0], x[1], "PENDING"] : x; }) }); assert.strictEqual(sin.ctx.puMuestra_(lun), null); assert.strictEqual(mensajes(sin).length, 0);
 });

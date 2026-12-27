@@ -16,7 +16,22 @@
     ["#3A6BFF", "#1B2A9E", "#FFFFFF"],
     ["#FF5C7A", "#C2185B", "#FFFFFF"],
     ["#FFE14D", "#FFA62B", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Cómo llegas hoy?",
+    "toques": ["Con sueño", "Como remolino", "Con ganas de jugar"],
+    "ecos": ["Entonces un cuento quedito.", "Da otra vuelta y siéntate aquí.", "¡Entonces a jugar con un cuento!"],
+    "en": {
+     "pregunta": "How are you today?",
+     "toques": ["Sleepy", "Like a whirlwind", "Ready to play"],
+     "ecos": ["Then a story in a soft voice.", "One more spin, then sit right here.", "Then let's play with a story!"]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "clima": {
    "pregunta": "¿Qué clima traes por dentro?",
@@ -31,7 +46,22 @@
     ["#6E8BB8", "#33487A", "#FFFFFF"],
     ["#F2694E", "#B22C5E", "#FFFFFF"],
     ["#FFE866", "#FFB52E", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Qué clima hay dentro de ti?",
+    "toques": ["Nublado", "Con mucho viento", "Soleado"],
+    "ecos": ["Con nubes se lee más rico.", "Que el viento te pase la página.", "¡Día perfecto para abrir un cuento!"],
+    "en": {
+     "pregunta": "What's the weather like inside you?",
+     "toques": ["Cloudy", "Very windy", "Sunny"],
+     "ecos": ["Clouds make stories cozier.", "Let the wind turn the page.", "A perfect day to open a story!"]
+    },
+    "tonos": [
+     ["#14C7DA", "#14C7DA", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "cabeza": {
    "pregunta": "¿Cómo está tu cabeza hoy?",
@@ -46,7 +76,22 @@
     ["#2FA8F5", "#12479C", "#FFFFFF"],
     ["#FF4FA3", "#A3159A", "#FFFFFF"],
     ["#FFD24A", "#FF9447", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Dónde anda tu cabeza hoy?",
+    "toques": ["En las nubes", "En mil juegos", "Bien despierta"],
+    "ecos": ["En las nubes también se lee.", "Atrapa uno. Los demás te esperan.", "Con esa luz se lee muy bien."],
+    "en": {
+     "pregunta": "Where is your head today?",
+     "toques": ["Up in the clouds", "In a thousand games", "Wide awake"],
+     "ecos": ["You can read up there too.", "Catch one. The rest will wait.", "That's a great light to read by."]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "cancion": {
    "pregunta": "¿Qué canción suena hoy en tu cabeza?",
@@ -62,7 +107,22 @@
     ["#7C5CFF", "#33208F", "#FFFFFF"],
     ["#FF7A45", "#D62F4B", "#FFFFFF"],
     ["#B8F24A", "#35C46A", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Qué canción suena en tu cabeza?",
+    "toques": ["Una de cuna", "Tres a la vez", "Una para bailar"],
+    "ecos": ["Shhh, que la oiga el libro.", "Escoge una y cántala.", "¡Súbele y da una vuelta!"],
+    "en": {
+     "pregunta": "What song is playing in your head?",
+     "toques": ["A lullaby", "Three at once", "One to dance to"],
+     "ecos": ["Shhh, let the book hear it too.", "Pick one and sing it.", "Turn it up and take a spin!"]
+    },
+    "tonos": [
+     ["#14C7DA", "#14C7DA", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "cafe": {
    "pregunta": "¿Cómo va tu café?",
@@ -78,7 +138,22 @@
     ["#5A6BD8", "#2B2F78", "#FFFFFF"],
     ["#F0705A", "#A83248", "#FFFFFF"],
     ["#FFD777", "#F2994A", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿A qué sabe tu día?",
+    "toques": ["A leche tibia", "A limón con chile", "A helado"],
+    "ecos": ["Rico para acurrucarse.", "Uy, pica. Dale un trago al cuento.", "¡Ábrelo antes de que se derrita!"],
+    "en": {
+     "pregunta": "What does your day taste like?",
+     "toques": ["Warm milk", "Super sour lemon", "Ice cream"],
+     "ecos": ["Just right for snuggling.", "Ooh, tangy! Take a sip of story.", "Open it before it melts!"]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "color": {
    "pregunta": "¿De qué color amaneciste?",
@@ -93,7 +168,23 @@
     ["#3D8BFF", "#1546D6", "#FFFFFF"],
     ["#FF5A4E", "#D3152F", "#FFFFFF"],
     ["#FFE94A", "#FFC21A", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿De qué color amaneciste?",
+    "toques": ["De azul", "De rojo", "De amarillo"],
+    "ecos": ["Azul, como el mar cuando duerme.", "Rojo volcán: sóplale despacito.", "Amarillo sol. ¡Se te nota!"],
+    "en": {
+     "pregunta": "What color are you today?",
+     "acento": 2,
+     "toques": ["Blue", "Red", "Yellow"],
+     "ecos": ["Blue, like the sea when it sleeps.", "Volcano red. Blow on it slowly.", "Sunny yellow. It shows!"]
+    },
+    "tonos": [
+     ["#3D9BFF", "#3D9BFF", "#000000"],
+     ["#FF5148", "#FF5148", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "pila": {
    "pregunta": "¿Cuánta pila traes hoy?",
@@ -108,7 +199,22 @@
     ["#4C7DF0", "#24308E", "#FFFFFF"],
     ["#FF6A5C", "#C7255A", "#FFFFFF"],
     ["#A6F05A", "#2FB65A", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Cuánta pila traes hoy?",
+    "toques": ["Casi nada", "Se me va en brincos", "Toda"],
+    "ecos": ["Los cuentos también recargan.", "Que brinque aquí, página por página.", "¡Préstale tantita al libro!"],
+    "en": {
+     "pregunta": "How much battery do you have today?",
+     "toques": ["Almost none", "It keeps jumping", "All of it"],
+     "ecos": ["Stories recharge you too.", "Let it jump here, page by page.", "Lend a little to the book!"]
+    },
+    "tonos": [
+     ["#14C7DA", "#14C7DA", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "animal": {
    "pregunta": "¿Qué animal eres hoy?",
@@ -124,7 +230,23 @@
     ["#6D6BD6", "#322E80", "#FFFFFF"],
     ["#FF6F91", "#C0297A", "#FFFFFF"],
     ["#FFD85A", "#F59A35", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Qué animal eres hoy?",
+    "toques": ["Un oso con sueño", "Un colibrí", "Un león"],
+    "ecos": ["Hazle un lugarcito al libro en tu cueva.", "Hasta el colibrí se para a descansar.", "Ruge bajito: el cuento va a empezar."],
+    "en": {
+     "pregunta": "What animal are you today?",
+     "acento": 1,
+     "toques": ["A sleepy bear", "A busy bird", "A lion"],
+     "ecos": ["Make room in your cave for a book.", "Even hummingbirds stop to rest.", "Roar softly: the story is about to start."]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "mar": {
    "pregunta": "Si hoy fueras el mar, ¿cómo estarías?",
@@ -140,7 +262,23 @@
     ["#2B7FD6", "#10346F", "#FFFFFF"],
     ["#F4645F", "#9B2468", "#FFFFFF"],
     ["#7FF0C8", "#23B79B", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "Si fueras el mar, ¿cómo estarías?",
+    "toques": ["Quietecito", "Con muchas olas", "Listo para navegar"],
+    "ecos": ["Shhh, los peces están leyendo.", "Súbete a una: va hacia un cuento.", "¡Todos a bordo!"],
+    "en": {
+     "pregunta": "If you were the sea, how would you be?",
+     "acento": 4,
+     "toques": ["Very still", "Full of waves", "Ready to sail"],
+     "ecos": ["Shhh, the fish are reading.", "Hop on one. It goes to a story.", "All aboard!"]
+    },
+    "tonos": [
+     ["#14C7DA", "#14C7DA", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "camino": {
    "pregunta": "¿Por qué camino vas hoy?",
@@ -156,7 +294,23 @@
     ["#5677E0", "#28357F", "#FFFFFF"],
     ["#FF7B54", "#C4314F", "#FFFFFF"],
     ["#D6F25A", "#6CC24A", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Por qué camino vas hoy?",
+    "toques": ["Subiendo la montaña", "Dando vueltas", "Derechito a jugar"],
+    "ecos": ["Aquí hay una piedra para sentarse.", "Dando vueltas se encuentran cosas.", "¡Lleva un libro en la mochila!"],
+    "en": {
+     "pregunta": "What road are you on today?",
+     "acento": 1,
+     "toques": ["Up the mountain", "Round and round", "Straight to playtime"],
+     "ecos": ["Here's a rock to sit on.", "You find things going round and round.", "Pack a book in your backpack!"]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "hora": {
    "pregunta": "¿Qué hora es adentro de ti?",
@@ -171,7 +325,22 @@
     ["#4A4FC4", "#1C1E5E", "#FFFFFF"],
     ["#FF6B4A", "#C42A3E", "#FFFFFF"],
     ["#FFE36A", "#FFAF3F", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Qué hora es dentro de ti?",
+    "toques": ["Hora de la siesta", "Hora de las prisas", "Hora del recreo"],
+    "ecos": ["Cinco minutitos más, con cuento.", "El reloj también se sienta a leer.", "¡Ya sonó la campana!"],
+    "en": {
+     "pregunta": "What time is it inside you?",
+     "toques": ["Nap time", "Rush time", "Recess"],
+     "ecos": ["Five more minutes, with a story.", "Even clocks sit down to read.", "The bell just rang!"]
+    },
+    "tonos": [
+     ["#14C7DA", "#14C7DA", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   },
   "regalo": {
    "pregunta": "¿Qué te caería bien hoy?",
@@ -187,7 +356,23 @@
     ["#3F9BE8", "#1C4DA0", "#FFFFFF"],
     ["#F55F8D", "#A62A86", "#FFFFFF"],
     ["#FFDB4F", "#FF9F2F", "#14120B"]
-   ]
+   ],
+   "kids": {
+    "pregunta": "¿Qué te gustaría hoy?",
+    "toques": ["Un abrazo", "Un escondite", "Una aventura"],
+    "ecos": ["Aquí va uno, hecho de palabras.", "Un libro abierto es un techo.", "Empieza en la página uno."],
+    "en": {
+     "pregunta": "What would you like today?",
+     "acento": 1,
+     "toques": ["A hug", "A hiding place", "An adventure"],
+     "ecos": ["Here's one made of words.", "An open book makes a good roof.", "It starts on page one."]
+    },
+    "tonos": [
+     ["#9B6BFF", "#9B6BFF", "#000000"],
+     ["#FF6B9D", "#FF6B9D", "#000000"],
+     ["#FFD60A", "#FFD60A", "#000000"]
+    ]
+   }
   }
  },
  "calendario": [
@@ -316,6 +501,98 @@
     ["networking-for-introverts", 0],
     ["piensalo-otra-vez", 3]
    ]
+  }
+ },
+ "kids": {
+  "libros": {
+   "1": [
+    ["a-que-sabe-la-luna", 2],
+    ["buenas-noches-luna", 3],
+    ["adivina-cuanto-te-quiero", 3],
+    ["frederick", 0],
+    ["el-osito-polar", 0],
+    ["corduroy-el-osito", 3]
+   ],
+   "2": [
+    ["el-monstruo-de-colores", 0],
+    ["donde-viven-los-monstruos", 3],
+    ["una-jirafa-y-media", 3],
+    ["nadarin", 3],
+    ["jorge-el-curioso", 0],
+    ["el-gato-ensombrerado", 0]
+   ],
+   "3": [
+    ["el-grufalo", 1],
+    ["pippi-calzaslargas", 0],
+    ["la-casa-del-arbol-magico", 0],
+    ["clifford-el-gran-perro-rojo", 0],
+    ["la-pequena-oruga-glotona", 0],
+    ["charlie-y-la-fabrica-de-chocolate", 0]
+   ]
+  },
+  "reserva": {
+   "1": [
+    ["el-pajaro-del-alma-1-edicion", 3],
+    ["el-viento-en-los-sauces", 0],
+    ["la-pequena-locomotora-que-si-pudo", 3],
+    ["el-principito", 0]
+   ],
+   "2": [
+    ["olivia", 0],
+    ["el-reino-del-reves", 0],
+    ["cuentos-de-la-selva", 1]
+   ],
+   "3": [
+    ["peter-pan", 0],
+    ["el-gato-con-botas", 0],
+    ["matilda", 0],
+    ["james-y-el-melocoton-gigante", 2]
+   ]
+  },
+  "en": {
+   "libros": {
+    "1": [
+     ["a-que-sabe-la-luna", 3],
+     ["buenas-noches-luna", 3],
+     ["adivina-cuanto-te-quiero", 3],
+     ["frederick", 0],
+     ["el-osito-polar", 0],
+     ["corduroy-el-osito", 3]
+    ],
+    "2": [
+     ["el-monstruo-de-colores", 0],
+     ["donde-viven-los-monstruos", 3],
+     ["una-jirafa-y-media", 3],
+     ["nadarin", 3],
+     ["jorge-el-curioso", 0],
+     ["el-gato-ensombrerado", 0]
+    ],
+    "3": [
+     ["el-grufalo", 1],
+     ["pippi-calzaslargas", 0],
+     ["la-casa-del-arbol-magico", 0],
+     ["clifford-el-gran-perro-rojo", 0],
+     ["la-pequena-oruga-glotona", 0],
+     ["charlie-y-la-fabrica-de-chocolate", 0]
+    ]
+   },
+   "reserva": {
+    "1": [
+     ["el-pajaro-del-alma-1-edicion", 3],
+     ["el-viento-en-los-sauces", 0],
+     ["la-pequena-locomotora-que-si-pudo", 3],
+     ["el-principito", 0]
+    ],
+    "2": [
+     ["olivia", 0]
+    ],
+    "3": [
+     ["peter-pan", 0],
+     ["el-gato-con-botas", 0],
+     ["matilda", 0],
+     ["james-y-el-melocoton-gigante", 2]
+    ]
+   }
   }
  }
 }
