@@ -4,12 +4,15 @@
 # 25 días o más, o todos si se pide, y aplica la marca a los catálogos («tienda_compra»). La marca decide a dónde
 # lleva «Comprar» en México y qué libros puede elegir el horno en el batch, en 💭 y en 🌍.
 #
-# Solo corre cuando Badir lo pide desde Actions: no tiene horario. El horno ya revisa en cada corrida los libros
-# nuevos y unos cuantos vencidos; este flujo es la revisión completa (unos 40 minutos para todo el catálogo, a una
-# petición por segundo a cada tienda).
+# Corre solo cada domingo a las 22:23 de México, antes del correo y del WhatsApp del lunes (C1052; el go de Badir va en la nota
+# de ese día): mira los 257 libros de los dos catálogos, unos 11 minutos. Al terminar bien, «🪟 Vitrina» rearma el catálogo
+# ligero de la app con lo que hoy se consigue. Desde Actions se corre a mano, y ahí revisa también las dos bases (unos 40
+# minutos, a una petición por segundo a cada tienda). El horno revisa en cada corrida los libros nuevos y unos cuantos vencidos.
 name: 🛒 Tiendas
 
 on:
+  schedule:
+    - cron: '23 4 * * 1'   # domingo 22:23 de México (04:23 UTC del lunes)
   workflow_dispatch:
     inputs:
       todos:
@@ -57,14 +60,15 @@ jobs:
       - name: 🛒 Revisar en Casa del Libro y en Gandhi
         working-directory: experiments/nucleus
         env:
-          DIAS: ${{ inputs.todos && '0' || '25' }}
+          DIAS: ${{ (inputs.todos || github.event_name == 'schedule') && '0' || '25' }}
+          SOLO_CATALOGOS: ${{ github.event_name == 'schedule' && 'si' || '' }}
         run: |
           set -uo pipefail
           C="$GITHUB_WORKSPACE/triggui-content"
           args=(--salida "$C/data/tiendas.json" --dias "$DIAS")
           if [ -f "$C/data/tiendas.json" ]; then args+=(--previo "$C/data/tiendas.json"); fi
           for f in contenido.json contenido_kids.json; do if [ -f "$C/$f" ]; then args+=(--contenido "$C/$f"); fi; done
-          for f in libros_master.csv libros_master_kids.csv; do if [ -f "$C/data/$f" ]; then args+=(--base "$C/data/$f"); fi; done
+          if [ -z "$SOLO_CATALOGOS" ]; then for f in libros_master.csv libros_master_kids.csv; do if [ -f "$C/data/$f" ]; then args+=(--base "$C/data/$f"); fi; done; fi
           # Lo revisado se guarda cada 25 libros: si hubo fallas de red, lo demás queda y esas se reintentan después.
           node revisar-tiendas.mjs "${args[@]}" || echo "::warning::🛒 Hubo fallas de red: se guardó lo demás y esos libros se reintentan en la siguiente revisión"
 
