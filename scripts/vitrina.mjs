@@ -84,7 +84,9 @@ const arg = (n, si) => { const i = process.argv.indexOf("--" + n); return i > 0 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), salida = path.resolve(arg("salida", path.join(raiz, "public/vitrina.json"))), carpeta = arg("contenido");
   const [adultos, kidsManual, kidsTodos] = await Promise.all([lee(carpeta, "contenido_manual.json"), lee(carpeta, "contenido_kids_manual.json"), lee(carpeta, "contenido_kids.json")]);
-  const vistos = new Set(kidsManual.map((b) => b._slug)), kids = kidsManual.concat(kidsTodos.filter((b) => b._edicion_numero && !vistos.has(b._slug)));   // Kids tiene pocas ediciones del nuevo flujo: se completan con las de antes
+  // Los que ya salieron se escogen en la vista filtrada, y se enseñan como están hoy en el catálogo completo: el 27 de diciembre seis cuentos llevaban ahí los pies de antes.
+  const comoHoy = (b) => kidsTodos.find((x) => x._slug === b._slug) || b;
+  const vistos = new Set(kidsManual.map((b) => b._slug)), kids = kidsManual.map(comoHoy).concat(kidsTodos.filter((b) => b._edicion_numero && !vistos.has(b._slug)));   // Kids tiene pocas ediciones del nuevo flujo: se completan con las de antes
   const otras = kidsTodos.filter((b) => !b._edicion_numero);   // y su Espiral, con las que ya tienen página
   let botones = {}; try { botones = JSON.parse(fs.readFileSync(path.join(raiz, "public/botones-wa.json"), "utf8")); } catch { /* sin botones propios: los de siempre */ }
   const nueva = armar({ adultos, kids, kidsDeAntes: otras, botones, existe: (r) => fs.existsSync(path.join(raiz, "public", r)), hoy: new Date().toISOString().slice(0, 10) });
