@@ -523,7 +523,8 @@
     ["donde-viven-los-monstruos", 3],
     ["el-gato-ensombrerado", 0],
     ["olivia", 0],
-    ["cuentos-de-la-selva", 1]
+    ["cuentos-de-la-selva", 1],
+    ["el-principito", 0]
    ],
    "3": [
     ["el-grufalo", 1],
@@ -538,7 +539,6 @@
   "reserva": {
    "1": [
     ["el-viento-en-los-sauces", 0],
-    ["el-principito", 0],
     ["el-osito-polar", 0]
    ],
    "2": [
@@ -568,7 +568,8 @@
      ["donde-viven-los-monstruos", 3],
      ["el-gato-ensombrerado", 0],
      ["olivia", 0],
-     ["cuentos-de-la-selva", 1]
+     ["cuentos-de-la-selva", 1],
+     ["el-principito", 0]
     ],
     "3": [
      ["el-grufalo", 1],
@@ -583,7 +584,6 @@
    "reserva": {
     "1": [
      ["el-viento-en-los-sauces", 0],
-     ["el-principito", 0],
      ["el-osito-polar", 0]
     ],
     "2": [

@@ -36,11 +36,11 @@ const RESERVA_EN = {
 // Todos tienen su página en kids/t/ y su portada de verdad. Los primeros están a la venta en Casa del Libro o en Gandhi (visto el 26 de diciembre de 2026); en la reserva, casi todos los que hoy no. El número es de sus `frases`. Su imagen es la de su página.
 const CUENTOS = {
   1: [['a-que-sabe-la-luna', 2], ['buenas-noches-luna', 3], ['adivina-cuanto-te-quiero', 3], ['frederick', 0], ['corduroy-el-osito', 3], ['la-pequena-locomotora-que-si-pudo', 3], ['el-pajaro-del-alma-1-edicion', 3]],
-  2: [['el-monstruo-de-colores', 0], ['donde-viven-los-monstruos', 3], ['el-gato-ensombrerado', 0], ['olivia', 0], ['cuentos-de-la-selva', 1]],
+  2: [['el-monstruo-de-colores', 0], ['donde-viven-los-monstruos', 3], ['el-gato-ensombrerado', 0], ['olivia', 0], ['cuentos-de-la-selva', 1], ['el-principito', 0]],
   3: [['el-grufalo', 1], ['clifford-el-gran-perro-rojo', 0], ['la-pequena-oruga-glotona', 0], ['charlie-y-la-fabrica-de-chocolate', 0], ['peter-pan', 0], ['matilda', 0], ['el-gato-con-botas', 0]]
 };
 const CUENTOS_RESERVA = {
-  1: [['el-viento-en-los-sauces', 0], ['el-principito', 0], ['el-osito-polar', 0]],
+  1: [['el-viento-en-los-sauces', 0], ['el-osito-polar', 0]],
   2: [['nadarin', 3], ['una-jirafa-y-media', 3], ['jorge-el-curioso', 0], ['el-reino-del-reves', 0]],
   3: [['james-y-el-melocoton-gigante', 2], ['pippi-calzaslargas', 0]]
 };
