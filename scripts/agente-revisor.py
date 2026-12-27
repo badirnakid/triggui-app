@@ -266,6 +266,7 @@ def auditar_pipeline():
     for wf in sorted(glob.glob(os.path.join(APP, ".github/workflows/*.yml"))):
         y = leer(wf); nombre = os.path.basename(wf)
         loops = len(re.findall(r"for i in 1 2 3", y)); guards = len(re.findall(r'PUSH_OK" != "1"', y)) + len(re.findall(r'"\$PUSH_OK" != "1"', y))
+        guards += len(re.findall(r"for i in 1 2 3(?:(?!for i in)[\s\S]){0,700}?exit 0(?:(?!for i in)[\s\S]){0,500}?\bdone\b(?:(?!for i in)[\s\S]){0,300}?exit 1", y))   # el que sale con «exit 0» al guardar y con «exit 1» si las tres fallan también avisa (27 dic 2026: tres falsas alarmas)
         if loops and guards < loops:
             hallazgo("P1·" + nombre, "🔴", "Robustez", wf, "%d bucle(s) de push reintentan y NO fallan el run si las 3 fallan (R2: éxito mentiroso)" % (loops - guards), "envolver con PUSH_OK y `exit 1`")
         runs = len(re.findall(r"^\s+run: \|", y, re.M)); strict = len(re.findall(r"set -euo pipefail", y))

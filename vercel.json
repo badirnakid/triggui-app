@@ -42,6 +42,11 @@
       "source": "/t/indistractable-how-to-control-your-attention-and-choose-your/(.*)",
       "destination": "/t/indistractable/",
       "permanent": false
+    },
+    {
+      "source": "/kids/t/fantastic-mr-fox/(.*)",
+      "destination": "/kids/t/fantastico-sr-fox/",
+      "permanent": false
     }
   ],
   "rewrites": [

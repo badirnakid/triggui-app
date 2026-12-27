@@ -394,6 +394,7 @@ const TriggguiI18n = {
     // Mejora SEO, screen readers, y Safari reader mode.
     try { document.documentElement.lang = newLang; } catch(_) {}
     track('lang_changed', { lang: newLang });
+    try { __edicionDelIdioma(((window.__TRIGGUI_DATA__ || {}).libros || []).concat(libro || [])); } catch (_) {}   // 📚 el libro que tiene dos ediciones
     try { TrigguiAyuda.refrescar(); } catch (_) {}   // 🤍 el renglón, si está, en el idioma nuevo
   },
   strings: {
@@ -3175,6 +3176,17 @@ function __imgPortada(l, sizes, alFallar){
   };
   return im;
 }
+/* 📚 27 dic 2026 · El libro que en México se vende traducido sale con esa edición: su título, su portada y sus colores (18 salían en inglés y la tienda
+   vendía otro nombre). En inglés sale con la suya, que viene guardada en `edicion_en`. Las dos se intercambian al cargar y al cambiar de idioma. */
+function __edicionDelIdioma(libros){
+  const en = TriggguiI18n.lang === 'en';
+  for (const l of libros || []) {
+    const e = l && l.edicion_en; if (!e || !!l.__en === en) continue;
+    for (const k of ['portada', 'portada_url', 'portada_app', 'colores', 'textColors', 'fondo']) { const hoy = l[k]; l[k] = e[k]; e[k] = hoy; }
+    const suyo = e.style; e.style = (l.tarjeta || {}).style; for (const t of [l.tarjeta, l.tarjeta_en]) if (t && suyo) t.style = suyo;
+    l.__en = en;
+  }
+}
 let __portadaPrecargada = null;   // referencia viva: el navegador no suelta la precarga antes de usarla
 function __precargaPortada(l){ try { __portadaPrecargada = __imgPortada(l, PORTADA_SIZES, null); } catch(_) {} }
 async function __huellaTexto(s){   // = huella_texto() de scripts/portada-app.py: SHA-1 en UTF-8, 12 hex
@@ -3194,6 +3206,7 @@ async function __conPortada(data, crudo){
         if(p.de !== await __huellaTexto(String((crudo.libros[k] || {}).portada || ""))) delete l.portada_app;
       }));
     }
+    __edicionDelIdioma(data.libros);
     const con = data.libros.filter(l => __portadaDe(l));
     // Defensa: si menos de la mitad trae portada, algo se rompió en el catálogo → se queda completo (como antes).
     if(con.length !== data.libros.length && con.length >= Math.max(4, Math.ceil(data.libros.length / 2))){
@@ -3544,6 +3557,14 @@ function render(){
     grid.append(card);
   }
 }
+
+/* 📚 El mismo libro con su otra edición (al cambiar de idioma): se pinta de nuevo y queda como estaba, con la portada a la vista y las frases abiertas. */
+window.__tgRepinta = function () {
+  const abiertas = [...grid.children].map(b => b.classList.contains('show')), visto = revealed, tarjeta = cardOpenedThisSession;
+  window.__trigguiPortIdx = portIdx; render();
+  if (visto && grid.children[portIdx]) { window.__trigguiRestaurando = true; try { grid.children[portIdx].click(); } finally { window.__trigguiRestaurando = false; } }
+  abiertas.forEach((x, i) => { if (x && grid.children[i]) grid.children[i].classList.add('show'); }); cardOpenedThisSession = tarjeta;
+};
 
 // LOGICA ENGAGEMENT - NARRATIVA NIVEL DIOS
 function handleBookReveal() {
@@ -10254,6 +10275,7 @@ bootTriggui();
   try{ new MutationObserver(pintaSpans).observe(bt,{attributes:true,subtree:true,attributeFilter:['class']}); }catch(e){}
   function repaintHome(){ try{
     var L = window.__tgLibro && __tgLibro(); if(!L) { if(window.__tgRender) __tgRender(); return; }
+    if(L.edicion_en && window.__tgRepinta && document.querySelector('#grid .block')){ __tgRepinta(); return; }   // 📚 otra portada y otros colores
     var e=esEN();
     var pal=(e && Array.isArray(L.palabras_en) && L.palabras_en.length===4)? L.palabras_en : (L.palabras||[]);
     var fra=(e && Array.isArray(L.frases_en) && L.frases_en.length===4)? L.frases_en : (L.frases||[]);

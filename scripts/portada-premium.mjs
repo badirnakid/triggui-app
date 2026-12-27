@@ -216,7 +216,7 @@ while((t.scrollHeight>4.3*s || t.scrollWidth>t.clientWidth) && s>40){ s-=4; t.st
 }
 
 export async function resolverPortadaPremium(meta, outDir) {
-  const destino = path.join(outDir, "portada.jpg");
+  const destino = path.join(outDir, meta.archivo || "portada.jpg");   // «portada-en.jpg»: la de la edición en inglés, cuando el libro tiene dos
   const browser = await lanzar();
   try {
     const page = await browser.newPage({ viewport: { width: 600, height: 900 } });

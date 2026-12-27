@@ -1081,6 +1081,8 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     #     Se absolutizan contra la carpeta de la edición.
     h = h.replace('"./', f'"{base_url}{ruta_ediciones()}/{edicion_id}/')
     h = h.replace("'./", f"'{base_url}{ruta_ediciones()}/{edicion_id}/")
+    if edicion.get("edicion_en"):   # el libro con dos ediciones: en inglés, la portada de la suya
+        h = h.replace(f"/{edicion_id}/portada.jpg", f"/{edicion_id}/portada-en.jpg")
     # hermanas declaradas para los buscadores
     h = h.replace("</head>",
                   f'<link rel="alternate" hreflang="es" href="{esc(url_es)}" />'
@@ -1213,6 +1215,14 @@ def render_edicion(edicion, mode="lab"):
         "musica": ((edicion.get("_musica") or {}).get("candidatos") or [])[:5],
         "titulo_en": str(edicion.get("titulo_en", "") or ""),
     }
+    # 📚 27 dic 2026 · El libro que en México se vende traducido enseña esa edición; en inglés, la suya: su portada (portada-en.jpg) y sus colores. La misma regla que la app.
+    otra = edicion.get("edicion_en")
+    if isinstance(otra, dict) and isinstance(otra.get("style"), dict) and otra["style"].get("accent"):
+        a_en = otra["style"]["accent"]
+        state["edicion_en"] = {
+            "colores": pad_list(otra.get("colores"), 4, "#4FD1FF"), "textColors": pad_list(otra.get("textColors"), 4, "#FFFFFF"), "portada": otra.get("portada") or portada,
+            "vars": {"--accent": a_en, "--accent-tinta": tinta_en_papel(a_en, "#EFEFEF"), "--marker": with_alpha(a_en, "30"), "--chip-bg": with_alpha(a_en, "14")},
+        }
 
     cover_cta_html = ""
     if has_portada:
@@ -1539,6 +1549,7 @@ body::before {
 .ed-block .ed-title {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: var(--ed-title-size, 28px);
+  text-wrap: balance;
   line-height: 1.2;
   font-weight: 700;
   color: #1A1A1A;
@@ -1583,6 +1594,7 @@ body::before {
 .ed-block .ed-sub {
   font-family: 'Archivo', sans-serif;
   font-size: var(--ed-sub-size, 18px);
+  text-wrap: balance;
   line-height: 1.4;
   font-weight: 600;
   color: var(--accent-tinta, var(--accent));
@@ -2133,7 +2145,7 @@ __BTN_CSS__
 
 <script>
 const state = __STATE_JSON__;
-const TG_COVER_SRC = __TG_COVER_SRC__;
+let TG_COVER_SRC = __TG_COVER_SRC__;
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
    Estados: reposo → (tap = play+abierta) → 4s → sonando colapsado con anillo → 28s despedida → rotación.
@@ -2269,7 +2281,14 @@ function tgPillPlace(){ try{ var p=document.getElementById('tgLangPill'); if(!p)
 window.addEventListener('resize', function(){ tgPillPlace(); });
 window.addEventListener('load', function(){ tgPillPlace(); setTimeout(tgPillPlace, 650); });
 function tgPillPaint(){ const a=document.getElementById('tgLangEs'), b=document.getElementById('tgLangEn'); if(a&&b){ a.classList.toggle('lang-active', tgLang==='es'); b.classList.toggle('lang-active', tgLang==='en'); } }
-function tgSetLang(l){ if(l===tgLang){ tgPillPaint(); return; } tgLang=l; window.tgLang=l; try{ localStorage.setItem('triggui_lang', JSON.stringify(l)); }catch(e){} tgApplyGrid(); tgRepaintGrid(); tgApplyCard(); tgApplySilence(); tgPillPaint(); tgApplyMisc(); try{ applyDynamicActionLinks(); }catch(e){} }
+function tgSetLang(l){ if(l===tgLang){ tgPillPaint(); return; } tgLang=l; window.tgLang=l; try{ localStorage.setItem('triggui_lang', JSON.stringify(l)); }catch(e){} if(state.edicion_en){ location.href=location.pathname.replace(/(en\/)?(index\.html)?$/,'')+(l==='en'?'en/':'')+location.search; return; } tgApplyGrid(); tgRepaintGrid(); tgApplyCard(); tgApplySilence(); tgPillPaint(); tgApplyMisc(); try{ applyDynamicActionLinks(); }catch(e){} }
+/* 📚 Con dos ediciones: en inglés se viste de la suya antes de pintarse. */
+if (state.edicion_en && tgLang === 'en') (function(e){
+  state.colores = e.colores; state.textColors = e.textColors; state.portada = e.portada;
+  Object.keys(e.vars).forEach(function(k){ document.body.style.setProperty(k, e.vars[k]); });
+  if (TG_COVER_SRC) TG_COVER_SRC = TG_COVER_SRC.replace(/portada\.jpg$/, 'portada-en.jpg');
+  document.querySelectorAll('#coverCTA img, #silCover').forEach(function(i){ var s = i.getAttribute('src') || ''; if (/portada\.jpg$/.test(s)) i.setAttribute('src', s.replace(/portada\.jpg$/, 'portada-en.jpg')); });
+})(state.edicion_en);
 tgApplyGrid(); /* swap pre-pintado: el grid nace en el idioma correcto */
 document.addEventListener('DOMContentLoaded', function(){ window.tgLang=tgLang; tgPillPlace(); tgApplyMisc(); tgApplyCard(); tgApplySilence(); tgPillPaint(); const a=document.getElementById('tgLangEs'), b=document.getElementById('tgLangEn'); if(a)a.addEventListener('click',function(){tgSetLang('es');}); if(b)b.addEventListener('click',function(){tgSetLang('en');}); const pl=document.getElementById('tgLangPill'); if(pl)pl.addEventListener('click',function(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#tgLangEs,#tgLangEn'))return; tgSetLang(tgLang==='en'?'es':'en'); }); const _ro=document.getElementById('revealOverlay'); if(_ro&&pl){ const _sync=function(){ const cs=getComputedStyle(_ro); const abierto=(cs.display!=='none'); pl.style.display=abierto?'none':'flex'; }; new MutationObserver(_sync).observe(_ro,{attributes:true,attributeFilter:['class','style']}); _sync(); } });
 const grid = document.getElementById('grid');
@@ -3667,6 +3686,7 @@ def build_single():
         "tarjeta_en": libro_data.get("tarjeta_en"),
         "bocadoEcoPool_en": bocado_eco_pool_en,
         "titulo_en": str(libro_data.get("titulo_en", "") or ""),
+        "edicion_en": libro_data.get("edicion_en"),
         # 🛒 B417: la tienda del libro, que el horno marca en el catálogo antes de este paso (tiendas-horno.mjs marcar).
         # Sin esta línea, «Comprar» de la edición nueva caería siempre en la búsqueda de Gandhi.
         "tienda_compra": libro_data.get("tienda_compra"),

@@ -499,7 +499,7 @@ def candidatos_payload(cands):
 
 def _pie(s, rol=""):
     """🎧 C863: el pie dice lo que la pieza da. Si el juez coló su reserva, pie_limpio la corta; si el pie no se
-    salva, dice su rol («Despierta y da brío.»). Nunca se corta a media palabra (antes: a los 140 caracteres)."""
+    salva, dice su rol («Para arrancar con ganas.»). Nunca se corta a media palabra (antes: a los 140 caracteres)."""
     return pie_limpio.limpiar(s, pie_limpio.POR_ROL.get(rol, ""), pie_limpio.MAXIMO)
 
 

@@ -51,6 +51,16 @@ export function libroDeLaEdicion(libros, bookMeta) {
   return null;
 }
 
+/** El libro con la edición del idioma que se dibuja (27 dic 2026). El que en México se vende traducido enseña esa edición en español; en inglés, la suya, que viene en
+ *  `edicion_en`: su portada y sus colores. La misma regla que __edicionDelIdioma en la app. `__en` avisa que su portada se guarda aparte (portada-en.jpg). */
+export function enSuEdicion(libro, lang = process.env.TRIGGUI_LANG) {
+  const e = String(lang || "es").toLowerCase() === "en" && libro && libro.edicion_en;
+  if (!e) return libro;
+  const { style, ...suyo } = e, r = Object.assign({}, libro, suyo, { __en: true });
+  for (const t of ["tarjeta", "tarjeta_base", "tarjeta_presentacion", "tarjeta_en", "tarjeta_base_en", "tarjeta_presentacion_en"]) if (r[t] && typeof r[t] === "object") r[t] = Object.assign({}, r[t], { style: Object.assign({}, r[t].style, style) });
+  return r;
+}
+
 // Para los dos dibujos: el libro o un mensaje claro y salida 1.
 export function libroOAbortar(contenido, bookMeta, ruta, que) {
   const libro = libroDeLaEdicion(contenido?.libros, bookMeta);

@@ -19,17 +19,17 @@ import re
 MAXIMO = 140
 
 POR_ROL = {
-    "abrir": "Despierta y da brío.",
-    "profundizar": "Sostiene la lectura con calidez.",
-    "aterrizar": "Asienta la lectura con luz.",
-    "resonar": "Deja un eco luminoso.",
+    "abrir": "Para arrancar con ganas.",
+    "profundizar": "Para quedarse un rato más.",
+    "aterrizar": "Para bajarle el volumen al día.",
+    "resonar": "De las que se quedan contigo.",
 }
 # C866: el gemelo en inglés del respaldo, para la página en inglés de la edición.
 POR_ROL_EN = {
-    "abrir": "Wakes you up with verve.",
-    "profundizar": "Holds the reading with warmth.",
-    "aterrizar": "Grounds the reading with light.",
-    "resonar": "Leaves a bright echo.",
+    "abrir": "For starting with a spring in your step.",
+    "profundizar": "For staying a little longer.",
+    "aterrizar": "For turning the day down a notch.",
+    "resonar": "The kind that stays with you.",
 }
 MAXIMO_EN = 160   # el inglés no se recorta a la medida del español: una traducción fiel puede pasar de 140
 

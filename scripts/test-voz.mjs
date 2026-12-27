@@ -26,5 +26,10 @@ for (const f of ARCHIVOS) {
   vistos += trozos.length;
   for (const t of trozos) for (const [re, por] of NO) { const m = re.exec(t); if (m) { malas++; console.log(`✘ ${f}: ${por}\n    «${t.slice(Math.max(0, m.index - 40), m.index + 70).replace(/\s+/g, " ")}»`); } }
 }
+// Los pies de las melodías y de los videos (27 de diciembre de 2026: 843 hablaban de crítico, «una pieza que evoca conexión»; uno decía «conversa con el tagline»). Dicen algo que se ve, se oye o se hace.
+const CRITICO = /\bevoca|\binvita[a-z]* a\b|\bresuena|\bresonando|\bideal para\b|\bperfecta? para (?:la|acompa)|\baporta\b|\btransmite|\batm[oó]sfera|\btagline\b|elegida a mano|sin robar|\bevokes?\b|\binvites? (?:to|reflection)|\bresonat|\bideal for\b|\bbrings a sense| [—–] /i;
+let pies = 0; for (const f of ["public/catalogo.json", "public/catalogo-kids.json"]) for (const b of JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8")).libros) for (const [campo, tope] of [["_musica", 90], ["_video", 170]]) { const C = (b[campo] && b[campo].candidatos) || [], ya = new Set();
+  for (const c of C) for (const k of ["pie", "pie_en"]) { const t = c[k] || ""; pies++; const m = CRITICO.exec(t); if (!t || m || t.length > tope || (campo === "_musica" && ya.has(t))) { malas++; console.log(`✘ ${b.titulo}, «${c.cancion || c.titulo}»: ${!t ? "sin " + k : m ? "habla de crítico" : t.length > tope ? "muy largo" : "repetido en el mismo libro"}\n    «${t}»`); } ya.add(t); } }
+vistos += pies;
 if (malas) { console.log(`🔴 ${malas} frases fuera de la voz`); process.exit(1); }
 console.log(`🟢 la voz de Triggui, en ${ARCHIVOS.length} archivos y ${vistos} textos`);

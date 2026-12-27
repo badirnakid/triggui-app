@@ -9,6 +9,7 @@ const de = (o, ...ks) => { if (!o || typeof o !== 'object') return undefined; co
 const FRASE = ['phrase', 'marca', 'rol_sinfonico', 'role_symphonic', 'eje_animo', 'mood_axis', 'eje_valor', 'value_axis'], TARJETA = ['titulo', 'parrafoTop', 'subtitulo', 'parrafoBot', 'marca', 'style'];
 export function ligero(b) {
   const n = b._nucleus || {}, c = b._csal || {}, a = n.book_grounding_anchors, r = de(b, 'titulo', 'titulo_en', 'autor', 'tagline', 'dimension', 'punto', '_slug', 'portada', 'portada_url', 'portada_app', 'palabras', 'palabras_en', 'frases', 'frases_en', 'frases_og', 'frases_og_en', 'colores', 'textColors', 'fondo', 'tienda_compra', 'isbn', '_lens_compatibility');
+  if (b.edicion_en) r.edicion_en = de(b.edicion_en, 'portada', 'portada_url', 'portada_app', 'colores', 'textColors', 'fondo', 'style');   // la edición en inglés del que aquí se vende traducido
   r.tarjeta = de(b.tarjeta, ...TARJETA); if (b.tarjeta_en) r.tarjeta_en = de(b.tarjeta_en, ...TARJETA);
   r._nucleus = { book_grounding_anchors: de(a, 'concepts', 'key_terms') }; for (const k of ['edition_blocks_es', 'edition_blocks_en', 'og_phrases_es', 'og_phrases_en']) if (n[k]) r._nucleus[k] = lista(n[k], (x) => (typeof x === 'string' ? x : de(x, ...FRASE)));
   r._csal = { ...de(c, 'trigger_situations', 'concept_tags', 'anti_patterns'), trigger_keywords: de(c.trigger_keywords, 'emociones', 'objetos', 'contextos', 'verbos'), bloques: lista(c.bloques, (x) => de(x, 'index', 'emoji_specific')) };

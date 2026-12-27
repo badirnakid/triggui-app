@@ -208,6 +208,12 @@ async function pruebasConRed() {
     pruebas++;
   }
 
+  // Primero la edición que se ve en la app (el ISBN del catálogo), en las dos tiendas; si esa no está a la venta, la que haya (27 de diciembre de 2026).
+  const dosEd = (n1, n2) => lectorFalso([[/casadelibro\.com\.mx\/search\/\?q=9786070000027/, tarjeta('peter-pan1', 'Peter Pan', n2)], [/casadelibro\.com\.mx\/search/, tarjeta('peter-pan-anotado', 'Peter Pan', n1) + tarjeta('peter-pan1', 'Peter Pan', n2)],
+    [/peter-pan-anotado\/$/, ficha('Peter Pan', '9786070000010', n1)], [/peter-pan1\/$/, ficha('Peter Pan', '9786070000027', n2)]]);
+  for (const [isbn, n1, n2, url] of [[null, 3, 2, 'peter-pan-anotado'], ['9786070000027', 3, 2, 'peter-pan1'], ['9786070000027', 3, 0, 'peter-pan-anotado']]) {
+    assert.equal((await revisarLibro({ titulo: 'Peter Pan', autor: 'J.M. Barrie', isbn }, dosEd(n1, n2), { hoy: '2026-12-27' })).url, `https://casadelibro.com.mx/productos/${url}/`, `${isbn} ${n1} ${n2}`); pruebas++; }
+
   // Dos con el mismo nombre y el mismo autor, y el primero es un journal: gana el libro. También cuando Gandhi manda por el ISBN del journal (27 de diciembre de 2026).
   const NO_TE = 'No te creas todo lo que piensas', conTexto = (isbn, texto) => ficha(NO_TE, isbn, 3).replace('De J. M. Barrie', texto), JOURNAL = 'Del autor del bestseller Joseph Nguyen. Este es un journal con ejercicios diseñados para trabajar', LIBRO = 'Joseph Nguyen explica por qué pensar de más es la raíz del sufrimiento';
   const conJournal = lectorFalso([[/casadelibro\.com\.mx\/search\/\?q=9786073847391/, tarjeta('no-te-creas1', NO_TE, 3)], [/casadelibro\.com\.mx\/search/, tarjeta('no-te-creas1', NO_TE, 3) + tarjeta('no-te-creas-el-libro', NO_TE, 3)],
@@ -225,6 +231,8 @@ async function pruebasConRed() {
   assert.deepEqual((await compra({ ...lider, titulos_tienda: [] }, enGandhi('El lider que no tenia cargo', 'Robin Sharma', '9786073119139')))[0], 'ninguna');
   assert.deepEqual(await compra({ titulo: 'Why We Sleep', autor: 'Matthew Walker', titulo_es: 'Por qué dormimos' }, enGandhi('Why We Sleep', 'Matthew Walker', '9780141983769'), enGandhi('¿Por que dormimos?', 'Matthew Walker', '9786077478898')), ['gandhi', '9786077478898', 'Why We Sleep', 'Matthew Walker']);
   pruebas += 3;
+  const dosG = [enGandhi('El cisne negro', 'Nassim Nicholas Taleb', '9786077478904'), enGandhi('El cisne negro', 'Nassim Nicholas Taleb', '9786079202552')], cisne = { titulo: 'El cisne negro', autor: 'Nassim Nicholas Taleb' };
+  assert.equal((await compra(cisne, ...dosG))[1], '9786077478904'); assert.equal((await compra({ ...cisne, isbn: '9786079202552' }, ...dosG))[1], '9786079202552'); pruebas += 2;
   // La colección de la editorial no es un estuche; el estuche, los mandalas y el cuaderno siguen sin pasar.
   const charlie = { titulo: 'Charlie y la fábrica de chocolate', autor: 'Roald Dahl' };
   assert.equal((await compra(charlie, enGandhi('EL DELICIOSO CUADERNO DE ACTIVIDADES DE CHARLIE Y LA FABRICA DE CHOCOLATE', 'Roald Dahl', '9786070141997'), enGandhi('Charlie y la fabrica de chocolate ( Coleccion Alfaguara Clasicos )', 'Roald Dahl', '9786073136570')))[1], '9786073136570');
