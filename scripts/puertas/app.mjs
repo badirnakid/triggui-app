@@ -1,6 +1,6 @@
 // Pone la pregunta de la semana en la primera pantalla de la app: escribe pregunta.css, pregunta.js y lo que necesita de public/puertas.json entre las marcas de
-// public/index.html, y deja su gemela de Kids idéntica. Correr después de arma.mjs: node scripts/puertas/app.mjs. Lo cuida scripts/test-pregunta-de-la-semana.mjs.
-import fs from 'node:fs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } from './bloques.mjs'; import { CK, TINTA_K, dibujoK, REGLA_K, TRAZOS_K } from './kids.mjs';
+// public/index.html, y deja al día sus gemelas (scripts/gemelas.mjs). Correr después de arma.mjs: node scripts/puertas/app.mjs. Lo cuida scripts/test-pregunta-de-la-semana.mjs.
+import fs from 'node:fs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } from './bloques.mjs'; import { CK, TINTA_K, dibujoK, REGLA_K, TRAZOS_K } from './kids.mjs'; import { escribe } from '../gemelas.mjs';
 const RAIZ = new URL('../../', import.meta.url).pathname, aqui = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8').trim();
 const enIngles = (p) => ({ q: p.en.pregunta, a: p.en.acento || 0, t: p.en.toques, e: p.en.ecos });
 export function datos() {
@@ -15,5 +15,5 @@ export function piezas() { return { CSS: '<style id="pregunta-css">\n' + conMedi
 if (process.argv[1] && process.argv[1].endsWith('puertas/app.mjs')) {
   const f = RAIZ + 'public/index.html'; let h = fs.readFileSync(f, 'utf8');
   for (const [k, v] of Object.entries(piezas())) { const re = new RegExp(`<!--PREGUNTA:${k}-->[\\s\\S]*?<!--/PREGUNTA:${k}-->`, 'g'); if ((h.match(re) || []).length !== 1) throw new Error('Falta la marca ' + k); h = h.replace(re, () => `<!--PREGUNTA:${k}-->${v}<!--/PREGUNTA:${k}-->`); }
-  fs.writeFileSync(f, h); fs.writeFileSync(RAIZ + 'public/kids/index.html', h); console.log('La app y su gemela, con', Object.keys(datos().puertas).length, 'preguntas:', Math.round(h.length / 1024), 'K');
+  escribe(h); console.log('La app y sus gemelas, con', Object.keys(datos().puertas).length, 'preguntas:', Math.round(h.length / 1024), 'K');
 }

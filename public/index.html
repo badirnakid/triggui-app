@@ -25,7 +25,7 @@ html.regresando-fuentes #tarjetaCard{visibility:hidden !important}
 <script src="/caja.js" defer></script><!-- 📦 caja negra: apagada por defecto; 5 toques en la esquina superior izquierda -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>Triggui · Una señal para mejorar tu ánimo</title>
-<meta name="description" content="Dile a Triggui cómo te sientes y te da un libro: cuatro palabras, cuatro frases y su tarjeta. Treinta segundos, gratis. También para niños.">
+<meta name="description" content="Una pregunta, un toque y un libro para mejorar tu ánimo: cuatro palabras, cuatro frases y su tarjeta. Treinta segundos, gratis. También para niños.">
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
 <link rel="preconnect" href="https://www.gandhi.com.mx" crossorigin>
@@ -218,8 +218,8 @@ html.regresando-fuentes #tarjetaCard{visibility:hidden !important}
 </script>
 
 <meta property="og:title" content="Triggui · Una señal para mejorar tu ánimo">
-<meta property="og:description" content="Dile cómo te sientes y te da un libro. Treinta segundos. También para niños.">
-<meta property="og:image" content="https://triggui.com/og/adultos-es.jpg">
+<meta property="og:description" content="Una pregunta, un toque y un libro. Treinta segundos, gratis.">
+<meta property="og:image" content="https://app.triggui.com/lunes/vista/es.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="Triggui">
@@ -429,6 +429,7 @@ const TriggguiI18n = {
       'badge.global': 'juntos',
       'intro.default': 'Toca. Descubre. El libro te espera.',
       'app.title': "Triggui · Una señal para mejorar tu ánimo",
+      'app.titleKids': 'Triggui Kids · Un cuento que abre un libro',
       'aria.abrirBarra': '¿Cómo está tu ánimo? Buscar otro libro',
       'aria.otro': 'Otro libro al azar',
       'aria.tarjeta': 'Abrir su tarjeta',
@@ -475,6 +476,7 @@ const TriggguiI18n = {
       'badge.global': 'together',
       'intro.default': 'Tap. Discover. Your book awaits.',
       'app.title': 'Triggui · A signal to lift your mood',
+      'app.titleKids': 'Triggui Kids · A story that opens a book',
       'aria.abrirBarra': 'How is your mood? Find another book',
       'aria.otro': 'Another book at random',
       'aria.tarjeta': 'Open its card',
@@ -491,9 +493,12 @@ const TriggguiI18n = {
   }
 };
 TriggguiI18n.lang = TriggguiI18n.detectLang();
-try { document.title = TriggguiI18n.get('app.title'); } catch (e) {}
+// El título de la pestaña: el de Kids en Kids, y cambia con el interruptor de Kids y con el del idioma.
+function tituloDeLaApp() { try { document.title = TriggguiI18n.get((window.TRIGGUI_MODE || (location.pathname.indexOf('/kids') === 0 ? 'kids' : 'adult')) === 'kids' ? 'app.titleKids' : 'app.title'); } catch (e) {} }
+tituloDeLaApp();
+try { new MutationObserver(tituloDeLaApp).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'lang'] }); } catch (e) {}
 document.addEventListener('DOMContentLoaded', function(){ try {
-  document.title = TriggguiI18n.get('app.title');
+  tituloDeLaApp();
   document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', TriggguiI18n.get(el.getAttribute('data-i18n-aria'))); });
 } catch (e) {} });
 
@@ -1977,10 +1982,6 @@ body.webview #tarjetaCard {
      Fallback a teal sutil si aún no hay catálogo. */
   background: var(--bm-aurora-2, rgba(80, 230, 200, 0.40));
   animation: bm-aurora-drift-2 26s ease-in-out infinite;
-    try {
-      document.title = TriggguiI18n.get('app.title');
-      document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', TriggguiI18n.get(el.getAttribute('data-i18n-aria'))); });
-    } catch (e) {}
 }
 
 @keyframes bm-aurora-drift-1 {

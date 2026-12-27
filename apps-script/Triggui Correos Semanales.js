@@ -561,9 +561,9 @@ function cajaDeFila_(fila, enc, kids, en) {
 
   if (isRowBulkLegacy(fila)) {
     return kids
-      ? { titulo: en ? "Triggui Kids is free in the app" : "Triggui Kids es gratis en la app", texto: en ? "A story that opens a book, to read aloud." : "Un cuento que abre un libro, para leer en voz alta.",
+      ? { titulo: en ? "Triggui Kids is free in the app" : "Triggui Kids es gratis en la app", texto: en ? "The question of the week waits for you there, to ask out loud: one tap and a story finds you." : "Ahí los espera la pregunta de la semana, para hacerla en voz alta: un toque y los encuentra un cuento.",
           botones: [{ t: en ? "Open Triggui Kids" : "Abrir Triggui Kids", u: "https://app.triggui.com/kids/?utm_source=triggui&utm_medium=email&utm_campaign=base_kids" }] }
-      : { titulo: en ? "The Triggui app is free" : "La app de Triggui es gratis", texto: en ? "Tell it how you feel and it gives you a book." : "Dile cómo te sientes y te da un libro.",
+      : { titulo: en ? "The Triggui app is free" : "La app de Triggui es gratis", texto: en ? "The question of the week waits for you there: one tap and a book finds you." : "Ahí te espera la pregunta de la semana: un toque y te encuentra un libro.",
           botones: [{ t: "iPhone", u: URL_APP_IOS }, { t: "Android", u: URL_APP_ANDROID }] };
   }
 
@@ -592,7 +592,8 @@ function cajaDeFila_(fila, enc, kids, en) {
 /* ═════════════════ 🚪 LA PREGUNTA DE LA SEMANA, EN EL CORREO DEL LUNES (C1036, 26 de diciembre de 2026) ═════════════════
  * «adaptar la app a esta nueva dinámica… whatsapp, correos, redes» (Badir, 25 de diciembre, 23:26 y 23:48): la misma pregunta que esa semana está en la
  * app, en WhatsApp, en triggui.com y en las redes (puertas.json; «Triggui Puertas» la lee). Va después del libro, y cada color abre la app ya contestada,
- * con un libro para quien lo tocó. Solo en el correo del lunes, para adultos y para Kids, en español y en inglés; a quien ya le llega por WhatsApp no se la repite. En Kids
+ * con un libro para quien lo tocó. Va en el del lunes y en los que salen al momento (la bienvenida, el pago, el regreso y el cambio de perfil o de idioma): quien llega de triggui.com ve lo mismo
+ * que acaba de tocar ahí. El segundo de la semana, el jueves, no la repite. Para adultos y para Kids, en español y en inglés; a quien ya le llega por WhatsApp no se la repite. En Kids
  * la pregunta es la de los niños, para hacerla en voz alta, con sus colores planos, y cada bloque abre Triggui Kids con su cuento. Las dos muestras que le llegan a Badir
  * el domingo en la noche (correrVispera_) la llevan también, con la del lunes que viene: así las ve antes de que salgan.
  * Si no se puede leer, o si el calendario todavía no empieza, el correo sale como siempre. */
@@ -619,7 +620,7 @@ function preguntaDeLaSemana_(fecha, en, kids) {
 }
 function preguntaDeFila_(op, kids, en) {
   if (op.pregunta) return preguntaDeLaSemana_(op.pregunta, en, kids);   // la muestra del domingo: la del día siguiente
-  return op.motivo || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date(), en, kids);
+  return op.motivo === "segundo" || !op.fila || yaRecibeWhatsApp_(op.fila, op.enc || []) ? null : preguntaDeLaSemana_(new Date(), en, kids);
 }
 function preguntaToca_(p) {
   if (p.kids) return p.en ? "Ask it out loud. Tap one and see which story finds you." : "Pregúntalo en voz alta. Toquen uno y miren qué cuento los encuentra.";
@@ -3996,7 +3997,7 @@ function ultimoDiaCorreo_(op) {
     completo: (kids ? "Two stories" : "Two books") + " a week, Monday and Thursday, and every Monday, on WhatsApp, one for how you show up. " +
       (kids ? "And your family's Spiral, where the ones your kids loved most stay." : "And your Spiral, where the ones that lifted your mood stay."),
     otros: [["There's also ", ""], ["Basic", L129], [kids ? ", one story every Monday for $129 MXN a month, and " : ", one book every Monday for $129 MXN a month, and ", ""], ["Annual", L1490], [", everything in Complete for $1,490 MXN a year, with two months free.", ""]],
-    siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "Triggui Kids is still free in the app." : "The app is still free: tell it how you feel and it gives you a book."),
+    siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "Triggui Kids is still free in the app: every week, a question waits for you there." : "The app is still free: every week, a question waits for you there."),
     gracias: "Thank you for these 28 days."
   } : {
     asunto: !n ? (op.hoy ? "Hoy es tu último día gratis en Triggui" : "Terminaron tus 28 días gratis de Triggui") : kids ? "Los cuentos que llegaron a tu casa en estos 28 días" : "Los libros que te encontraron en estos 28 días",
@@ -4008,7 +4009,7 @@ function ultimoDiaCorreo_(op) {
     completo: kids ? "Dos cuentos a la semana, lunes y jueves, y cada lunes, por WhatsApp, uno para cómo llegan. Y la Espiral de tu familia, donde se quedan los que más les gustaron."
       : "Dos libros a la semana, lunes y jueves, y cada lunes, por WhatsApp, uno para cómo llegas. Y tu Espiral, donde se quedan los que mejoraron tu ánimo.",
     otros: [["También está ", ""], ["Básico", L129], [kids ? ", un cuento cada lunes por $129 al mes, y " : ", un libro cada lunes por $129 al mes, y ", ""], ["Anual", L1490], [", todo lo de Completo por $1,490 al año, con dos meses gratis.", ""]],
-    siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app." : "La app sigue siendo gratis: dile cómo te sientes y te da un libro."),
+    siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app: cada semana los espera una pregunta." : "La app sigue siendo gratis: cada semana te espera una pregunta."),
     gracias: "Gracias por estos 28 días."
   };
   const hola = saludoDe_(op.nombre, "alta", en);
