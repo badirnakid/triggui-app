@@ -236,9 +236,9 @@ def auditar_superficies(eds, edk):
     # (desde el 26 de diciembre de 2026 solo cambia lo que enseña la liga al compartirla: título, descripción e imagen)
     g = subprocess.run(["node", os.path.join(APP, "scripts/gemelas.mjs"), "--revisa"], capture_output=True, text=True)
     if g.returncode:
-        hallazgo("S5", "🔴", "Idempotencia", "public/index.html y sus gemelas", "paridad rota: " + ((g.stdout or g.stderr).strip().splitlines() or ["scripts/gemelas.mjs no corrió"])[-1][:200], "`node scripts/gemelas.mjs` y commit")
+        hallazgo("S5", "🔴", "Idempotencia", "public/index.html vs public/kids/index.html", "paridad rota: " + ((g.stdout or g.stderr).strip().splitlines() or ["scripts/gemelas.mjs no corrió"])[-1][:200], "`node scripts/gemelas.mjs` y commit")
     else:
-        bien("public/index.html y sus tres gemelas, al día (solo cambia lo que enseña la liga)")
+        bien("public/index.html y public/kids/index.html, al día (solo cambia lo que enseña la liga)")
     malos = []
     for f in ("public/index.html", "public/mi/index.html", "public/espiral/index.html"):
         for js in scripts_inline(leer(os.path.join(APP, f))):

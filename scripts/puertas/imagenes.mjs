@@ -3,7 +3,7 @@
 //   node scripts/puertas/imagenes.mjs correo             36 en public/lunes/b/<pregunta>-<1|2|3>.jpg (360 x 582): los tres colores del correo del lunes
 //   Las de Kids, con AUDIENCIA=kids (public/lunes/kids/ y public/lunes/b/kids/); el correo en inglés, con IDIOMA=en (public/lunes/b/en/ y public/lunes/b/kids/en/): su palabra va
 //   dibujada en la imagen. La de WhatsApp no lleva palabras y sirve en los dos idiomas.
-//   node scripts/puertas/imagenes.mjs vista              4 en public/lunes/vista/<es|en|kids-es|kids-en>.jpg (1200 x 630): lo que enseña la liga de la app al compartirla (scripts/gemelas.mjs)
+//   node scripts/puertas/imagenes.mjs vista              2 en public/lunes/vista/<es|kids-es>.jpg (1200 x 630): lo que enseña la liga de la app al compartirla (scripts/gemelas.mjs)
 //   node scripts/puertas/imagenes.mjs redes <carpeta> [preguntas]   publicación (1080 x 1350) e historia (1080 x 1920); el logo sale de triggui.com, al lado, o de LOGO=<trigguiletrasblanco.webp>
 // La letra es Archivo (archivo.woff2, licencia SIL OFL 1.1).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import { PUERTAS } from './puertas.mjs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } from './bloques.mjs'; import { KIDS, CK, TINTA_K, dibujoK, REGLA_K, TRAZOS_K } from './kids.mjs';
@@ -41,20 +41,20 @@ export const pieza = (k, alto) => { const c = C[k], y = alto * F ** -2, sube = y
 
 // La vista de la liga (WhatsApp, Google, LinkedIn…), 1200 x 630: la primera pantalla de la app en una imagen. La orilla, F⁻⁶ del ancho; los bloques, F² de alto, de orilla a orilla,
 // y la pregunta en lo que queda. Siempre «¿Cómo llegas hoy?», la que se entiende sola: quien comparte la liga guarda una sola imagen para todas las semanas.
-const LEMA = { es: 'Un toque y te encuentra un libro.', en: 'One tap and a book finds you.', kids_es: 'Un toque y los encuentra un cuento.', kids_en: 'One tap and a story finds you.' };
+const LEMA = { es: 'Un toque y te encuentra un libro.', kids_es: 'Un toque y los encuentra un cuento.' };
 export const vista = (v = {}) => { const k = 'como-llegas', c = C[k], W = 1200, H = 630, M = W * F ** -6, s = (H - 2 * M) / (F * F), ancho = s * (3 + 2 * REGLA.aire), x = W - M - ancho, col = x - 2 * M, w = dice(k, v).pregunta.split(' '), Q = W * F ** -6 * 1.09;
   return pagina(estilo(s, F * F, false, v.kids) + `.v{position:relative;width:${W}px;height:${H}px;overflow:hidden;font-family:Archivo;color:${v.kids ? '#000' : '#fff'};background:${v.kids ? '#fff' : `radial-gradient(70% 90% at 4% 0,${c[0][0]}57,transparent),radial-gradient(60% 90% at 100% 20%,${c[1][0]}42,transparent),radial-gradient(90% 70% at 26% 108%,${c[2][0]}3d,transparent),#050507`}}
     .v>*{position:absolute}.v>img{left:${n(M)}px;top:${n(M)}px;width:${n(W * F ** -4)}px;height:auto${v.kids ? ';filter:brightness(0)' : ''}}.b span{left:${n(s * REGLA.aire)}px;right:${n(s * REGLA.aire)}px}.c{left:${n(x)}px;top:${n(M)}px;display:flex;gap:${n(s * REGLA.aire)}px}
     .q{left:${n(M)}px;width:${n(col + M * F ** -2)}px;bottom:${n(M)}px}h1{font-weight:500;font-size:${n(Q)}px;line-height:1.06;letter-spacing:-.035em}h1 em{font-style:normal;${v.kids ? `background:linear-gradient(${CK[k][2]},${CK[k][2]}) 0 78%/100% 38% no-repeat;padding:0 .08em;margin:0 -.08em` : `color:${c[2][0]}`}}
     .q p{margin-top:${n(Q * F ** -1.5)}px;font-weight:500;font-size:${n(Q * F ** -1.5)}px;line-height:1.24;letter-spacing:-.01em;color:${v.kids ? '#000000b8' : '#ffffffc7'};text-wrap:balance}`,
-  `<div class="v"><img src="data:image/webp;base64,${LOGO}"><div class="q"><h1>${w.slice(0, -1).join(' ')} <em>${w.at(-1)}</em></h1><p>${LEMA[(v.kids ? 'kids_' : '') + (v.en ? 'en' : 'es')]}</p></div><div class="c">${[0, 1, 2].map((i) => bloque(k, i, false, v)).join('')}</div></div>`); };
+  `<div class="v"><img src="data:image/webp;base64,${LOGO}"><div class="q"><h1>${w.slice(0, -1).join(' ')} <em>${w.at(-1)}</em></h1><p>${LEMA[(v.kids ? 'kids_' : '') + 'es']}</p></div><div class="c">${[0, 1, 2].map((i) => bloque(k, i, false, v)).join('')}</div></div>`); };
 
 const que = process.argv[1] && process.argv[1].endsWith('puertas/imagenes.mjs') ? process.argv[2] : ''; if (que) {
   const b = await pw.chromium.launch(), p = await b.newPage(), pesos = [], K = Object.keys(PUERTAS); const foto = async (html, w, h, f, q) => { await p.setViewportSize({ width: w, height: h }); await p.setContent(html); await p.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode())))); await p.screenshot({ path: f, type: 'jpeg', quality: q }); pesos.push(fs.statSync(f).size); };
   const v = { kids: process.env.AUDIENCIA === 'kids', en: process.env.IDIOMA === 'en' };
   if (que === 'whatsapp') { const D = process.argv[3] ? process.argv[3].replace(/\/?$/, '/') : AQUI + '../../public/lunes/' + (v.kids ? 'kids/' : ''); fs.mkdirSync(D, { recursive: true }); for (const k of K) await foto(whatsapp(k, v), 1200, 628, `${D}${k}.jpg`, 90); }
   if (que === 'correo') { const D = AQUI + '../../public/lunes/b/' + (v.kids ? 'kids/' : '') + (v.en ? 'en/' : ''); fs.mkdirSync(D, { recursive: true }); for (const k of K) for (const i of [0, 1, 2]) await foto(correo(k, i, v), 360, 582, `${D}${k}-${i + 1}.jpg`, 88); }
-  if (que === 'vista') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = AQUI + '../../public/lunes/vista/'; fs.mkdirSync(D, { recursive: true }); for (const kids of [false, true]) for (const en of [false, true]) await foto(vista({ kids, en }), 1200, 630, `${D}${kids ? 'kids-' : ''}${en ? 'en' : 'es'}.jpg`, 90); }
+  if (que === 'vista') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = AQUI + '../../public/lunes/vista/'; fs.mkdirSync(D, { recursive: true }); for (const kids of [false, true]) await foto(vista({ kids }), 1200, 630, `${D}${kids ? 'kids-' : ''}es.jpg`, 90); }
   if (que === 'redes') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = process.argv[3].replace(/\/?$/, '/'); fs.mkdirSync(D, { recursive: true }); for (const k of (process.argv[4] ? process.argv[4].split(',') : K)) { await foto(pieza(k, 1350), 1080, 1350, `${D}${k}-publicacion.jpg`, 92); await foto(pieza(k, 1920), 1080, 1920, `${D}${k}-historia.jpg`, 92); } }
   await b.close(); console.log(que + ':', pesos.length, 'imágenes,', Math.round(pesos.reduce((a, x) => a + x, 0) / 1024), 'K');
 }

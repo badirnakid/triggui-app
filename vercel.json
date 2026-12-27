@@ -40,39 +40,6 @@
       "destination": "/api/:path*"
     },
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "en"
-        }
-      ],
-      "destination": "/public/en/index.html"
-    },
-    {
-      "source": "/kids",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "en"
-        }
-      ],
-      "destination": "/public/kids/en/index.html"
-    },
-    {
-      "source": "/kids/",
-      "has": [
-        {
-          "type": "query",
-          "key": "lang",
-          "value": "en"
-        }
-      ],
-      "destination": "/public/kids/en/index.html"
-    },
-    {
       "source": "/kids",
       "destination": "/public/kids/index.html"
     },
