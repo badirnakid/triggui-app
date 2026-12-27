@@ -4,22 +4,22 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/t/ok/:resto*",
+      "source": "/t/ok/(.*)",
       "destination": "/t/el-libro-de-elon/",
       "permanent": false
     },
     {
-      "source": "/t/sex-code/:resto*",
+      "source": "/t/sex-code/(.*)",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/t/take-nothing-personally/:resto*",
+      "source": "/t/take-nothing-personally/(.*)",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/t/el-arte-de-la-indiferencia/:resto*",
+      "source": "/t/el-arte-de-la-indiferencia/(.*)",
       "destination": "/",
       "permanent": false
     }
