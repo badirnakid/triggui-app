@@ -1040,8 +1040,13 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     # (1) encabezado social en inglés
     h = h.replace(f'content="{esc(build_og_title(edicion))}"', f'content="{esc(_og_titulo_en(edicion))}"')
     h = h.replace(f'content="{esc(build_og_description(edicion))}"', f'content="{esc(_og_descripcion_en(edicion))}"')
-    h = h.replace(f"<title>{esc(str(edicion.get('titulo') or ''))} · Triggui</title>",
-                  f"<title>{esc(_titulo_pagina_en(edicion))}</title>")
+    # El título de la pestaña: el mismo formato que en español (con el libro cuando la edición no lleva número), en inglés.
+    con_libro = re.search(r"<title>([^<]*)</title>", h).group(1).count(" · ") > 1
+    en_pestana = _titulo_pagina_en(edicion)
+    libro_en = str(edicion.get("titulo_en") or edicion.get("titulo") or "").strip()
+    if con_libro and libro_en and not en_pestana.startswith(libro_en):
+        en_pestana = en_pestana.replace(" · Triggui", f" · {libro_en} · Triggui")
+    h = re.sub(r"<title>[^<]*</title>", lambda _m: f"<title>{esc(en_pestana)}</title>", h, count=1)
     # (2) previsualización e identidad de la gemela
     h = h.replace(og_img_es, og_img_en)
     h = h.replace(f'content="{esc(url_es)}"', f'content="{esc(url_en)}"')
