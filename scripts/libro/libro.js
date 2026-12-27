@@ -227,8 +227,10 @@ window.TrigguiLibro = (function () {
   function sobre(u, t) {
     var p = pagina(E.libro, E.k), i = p.marca ? p.linea.indexOf(p.marca) : -1; $.asi.textContent = di('asi'); $.estampa.innerHTML = '<b aria-hidden="true">' + esc(p.emoji) + '</b><span>' + (i < 0 ? esc(p.linea) : esc(p.linea.slice(0, i)) + '<mark>' + esc(p.marca) + '</mark>' + esc(p.linea.slice(i + p.marca.length))) + '</span>';
     $.mensaje.textContent = t; $.alTocar.textContent = di('alTocar'); $.whatsapp.textContent = di('whatsapp'); $.copiar.textContent = di('copiar'); $.luego.textContent = di('luego'); $.sobre.setAttribute('aria-label', di('mandar'));
-    var x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = window.ReactNativeWebView ? 'whatsapp://send?text=' + x : /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
-    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); $.whatsapp.focus({ preventScroll: true });
+    // En la app de las tiendas, WhatsApp no se puede abrir desde aquí: su contenedor contestaría «Sin conexión». Ahí se copia la liga y se pega donde sea.
+    var instalada = !!window.ReactNativeWebView; $.whatsapp.hidden = instalada; $.copiar.classList.toggle('lt-si', instalada); $.copiar.parentNode.classList.toggle('lt-solo', instalada);
+    var x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
+    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
   }
   function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); setTimeout(function () { $.sobre.hidden = true; }, 420); $.mandar.focus({ preventScroll: true }); }
   function copia(t) {

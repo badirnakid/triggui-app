@@ -2922,6 +2922,7 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-vias{display:grid;grid-template-columns:1.618fr 1fr;gap:8px;margin-top:13px}
 #libroT .lt-vias button,#libroT .lt-vias a{display:grid;place-items:center;min-height:50px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px;text-decoration:none}
 #libroT .lt-vias .lt-si{background:#fff;color:#0b0b0d}
+#libroT .lt-solo .lt-si{grid-column:1/-1}
 #libroT .lt-vias .lt-ya-no{grid-column:1/-1;background:none;min-height:44px;font-weight:500}
 .lt-aviso{position:absolute;z-index:9;left:21px;right:21px;bottom:max(34px,env(safe-area-inset-bottom,0px));margin:0 auto!important;width:fit-content;max-width:22em;padding:13px 18px;border-radius:16px;background:#fff;color:#111;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s}
 .lt-aviso.lt-fuera{opacity:0;transform:translateY(13px);pointer-events:none}
@@ -3601,8 +3602,10 @@ window.TrigguiLibro = (function () {
   function sobre(u, t) {
     var p = pagina(E.libro, E.k), i = p.marca ? p.linea.indexOf(p.marca) : -1; $.asi.textContent = di('asi'); $.estampa.innerHTML = '<b aria-hidden="true">' + esc(p.emoji) + '</b><span>' + (i < 0 ? esc(p.linea) : esc(p.linea.slice(0, i)) + '<mark>' + esc(p.marca) + '</mark>' + esc(p.linea.slice(i + p.marca.length))) + '</span>';
     $.mensaje.textContent = t; $.alTocar.textContent = di('alTocar'); $.whatsapp.textContent = di('whatsapp'); $.copiar.textContent = di('copiar'); $.luego.textContent = di('luego'); $.sobre.setAttribute('aria-label', di('mandar'));
-    var x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = window.ReactNativeWebView ? 'whatsapp://send?text=' + x : /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
-    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); $.whatsapp.focus({ preventScroll: true });
+    // En la app de las tiendas, WhatsApp no se puede abrir desde aquí: su contenedor contestaría «Sin conexión». Ahí se copia la liga y se pega donde sea.
+    var instalada = !!window.ReactNativeWebView; $.whatsapp.hidden = instalada; $.copiar.classList.toggle('lt-si', instalada); $.copiar.parentNode.classList.toggle('lt-solo', instalada);
+    var x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
+    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
   }
   function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); setTimeout(function () { $.sobre.hidden = true; }, 420); $.mandar.focus({ preventScroll: true }); }
   function copia(t) {
