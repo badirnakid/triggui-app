@@ -402,18 +402,18 @@
   "1": [
    ["carta-desde-japon", 0],
    ["el-gato-que-amaba-los-libros", 0],
-   ["el-poder-del-ahora", 2, "og2"],
+   ["el-poder-del-ahora", 0],
    ["las-cuatro-puertas", 2],
    ["el-hombre-en-busca-de-sentido", 3, "og3"],
-   ["excelencia-interior", 2, "f3"],
+   ["excelencia-interior", 0],
    ["tiende-tu-cama", 2]
   ],
   "2": [
    ["esencialismo", 2],
    ["en-pocas-palabras", 3, "f2"],
-   ["el-obstaculo-es-el-camino", 1, "og0"],
+   ["el-obstaculo-es-el-camino", 0],
    ["12-reglas-para-vivir-un-antidoto-al-caos", 3, "og3"],
-   ["conciencia", 2]
+   ["conciencia", 0]
   ],
   "3": [
    ["el-alquimista", 0],
@@ -421,89 +421,90 @@
    ["la-ciencia-del-exito", 0],
    ["los-habitos-secretos-de-los-genios", 2, "og3"],
    ["el-cisne-negro", 0],
-   ["grit", 2, "og2"],
-   ["despertando-al-gigante-interior", 2],
-   ["el-libro-de-elon", 2]
+   ["grit", 0],
+   ["despertando-al-gigante-interior", 0],
+   ["el-libro-de-elon", 0]
   ]
  },
  "reserva": {
   "1": [
-   ["ganbatte", 3],
-   ["frida-para-apasionados", 2],
-   ["why-we-sleep", 3],
-   ["the-last-lecture", 2],
+   ["ganbatte", 0],
+   ["frida-para-apasionados", 0],
+   ["why-we-sleep", 0],
+   ["the-last-lecture", 0],
    ["natural-questions", 0]
   ],
   "2": [
-   ["las-leyes-de-la-simplicidad", 3],
-   ["the-next-conversation", 1, "og0"],
-   ["goodbye-things", 1],
+   ["las-leyes-de-la-simplicidad", 0],
+   ["the-next-conversation", 0],
+   ["goodbye-things", 0],
    ["the-5-resets", 0],
-   ["don-t-believe-everything-you-think", 1],
-   ["take-nothing-personally", 3, "og2"],
-   ["the-algorithm", 2, "og2"]
+   ["don-t-believe-everything-you-think", 0],
+   ["the-algorithm", 0],
+   ["too-soon-old-to-late-smart", 0]
   ],
   "3": [
-   ["rafa", 2, "og0"],
-   ["bruce-lee", 1, "og3"],
-   ["the-5-types-of-wealth", 2],
+   ["rafa", 0],
+   ["bruce-lee", 0],
+   ["the-5-types-of-wealth", 0],
    ["a-thousand-brains", 0],
-   ["what-we-owe-the-future", 3, "og3"],
+   ["what-we-owe-the-future", 0],
    ["words-that-work", 0],
-   ["networking-for-introverts", 2],
-   ["piensalo-otra-vez", 1, "og2"]
+   ["piensalo-otra-vez", 0]
   ]
  },
  "en": {
   "libros": {
    "1": [
-    ["carta-desde-japon", 0, "og3"],
+    ["carta-desde-japon", 0],
     ["el-gato-que-amaba-los-libros", 0],
-    ["el-poder-del-ahora", 1],
+    ["el-poder-del-ahora", 0],
     ["tiende-tu-cama", 2],
-    ["the-last-lecture", 0]
+    ["the-last-lecture", 0],
+    ["excelencia-interior", 0]
    ],
    "2": [
     ["esencialismo", 2, "og2"],
     ["en-pocas-palabras", 3],
-    ["el-obstaculo-es-el-camino", 1, "og0"],
+    ["el-obstaculo-es-el-camino", 0],
     ["12-reglas-para-vivir-un-antidoto-al-caos", 3, "og2"],
-    ["conciencia", 2],
-    ["goodbye-things", 3],
-    ["the-next-conversation", 0, "og0"]
+    ["conciencia", 0],
+    ["goodbye-things", 0],
+    ["the-next-conversation", 0]
    ],
    "3": [
     ["el-alquimista", 0],
     ["principios", 0, "og3"],
     ["la-ciencia-del-exito", 0],
     ["los-habitos-secretos-de-los-genios", 2],
-    ["el-libro-de-elon", 3],
+    ["el-libro-de-elon", 0],
     ["el-cisne-negro", 3],
-    ["grit", 3],
+    ["grit", 0],
     ["a-thousand-brains", 0],
     ["words-that-work", 0]
    ]
   },
   "reserva": {
    "1": [
-    ["why-we-sleep", 2, "f3"],
-    ["ganbatte", 0, "og3"],
+    ["why-we-sleep", 0],
+    ["ganbatte", 0],
     ["el-hombre-en-busca-de-sentido", 3, "og0"],
     ["natural-questions", 0]
    ],
    "2": [
     ["the-5-resets", 0],
-    ["don-t-believe-everything-you-think", 1, "og3"],
-    ["take-nothing-personally", 0, "f3"],
-    ["the-algorithm", 2, "og2"]
+    ["don-t-believe-everything-you-think", 0],
+    ["las-leyes-de-la-simplicidad", 0],
+    ["the-algorithm", 0],
+    ["too-soon-old-to-late-smart", 0]
    ],
    "3": [
-    ["despertando-al-gigante-interior", 3],
-    ["what-we-owe-the-future", 0, "og3"],
-    ["the-5-types-of-wealth", 3, "og2"],
-    ["rafa", 2, "og0"],
-    ["networking-for-introverts", 0],
-    ["piensalo-otra-vez", 3]
+    ["despertando-al-gigante-interior", 0],
+    ["what-we-owe-the-future", 0],
+    ["the-5-types-of-wealth", 0],
+    ["rafa", 0],
+    ["bruce-lee", 0],
+    ["piensalo-otra-vez", 0]
    ]
   }
  },

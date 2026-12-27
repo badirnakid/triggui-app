@@ -197,7 +197,7 @@ async function prueba(nombre, fn) {
     assert.strictEqual(css, false, "ya no hay regla que lo esconda en Kids");
     const fuente = fs.readFileSync(path.join(RAIZ, "kids", "index.html"), "utf8");
     assert.ok(fuente.indexOf("(window.TRIGGUI_MODE === 'kids') ? '/mi/?de=kids' : '/espiral/'") !== -1);
-    assert.strictEqual(fuente, fs.readFileSync(path.join(RAIZ, "index.html"), "utf8"), "la app de adultos y la de Kids siguen siendo el mismo archivo");
+    assert.deepStrictEqual((await import("../../scripts/gemelas.mjs")).atrasadas(), [], "la app de adultos y la de Kids siguen siendo la misma: solo cambia lo que enseña su liga (scripts/gemelas.mjs, 26 de diciembre de 2026)");
     await k.ctx.close();
   });
 

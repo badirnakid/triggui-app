@@ -505,9 +505,9 @@ const cssVars = [
 ].join("; ");
 
 html = html.replace("<body>", `<body style="${cssVars}">`);
-// 🖼️ C837: una portada cuadrada o apaisada se ve completa y centrada; no se le recortan los lados. En Kids, todas: los libros ilustrados tienen cada uno su forma, y a
-// «Nadarín», «Olivia» o «El gato ensombrerado» el recorte les cortaba el título (26 de diciembre de 2026).
-if (__premium?.w && __premium?.h && __premium.w / __premium.h > (/(^|\/)kids(\/|$)/.test(process.env.TRIGGUI_OUT_BASE || "") ? 0.6 : 0.75)) {
+// 🖼️ C837: la portada se ve completa y centrada, nunca recortada de los lados. En Kids, desde el 26 de diciembre de 2026 en la tarde: a «Nadarín» y a «Olivia» el recorte
+// les cortaba el título. En adultos, desde esa noche: a «Piénsalo otra vez» le cortaba la editorial y a «El Alquimista» le pegaba el nombre a la orilla.
+if (__premium?.w && __premium?.h && __premium.w / __premium.h > 0.6) {
   html = html.replace("</head>", "<style>.cover-wrap{align-items:center}.cover{height:auto;max-height:100%;object-fit:contain}</style></head>");
 }
 

@@ -231,8 +231,10 @@ export async function resolverPortadaPremium(meta, outDir) {
       console.log(`   🖼️ portada verificada de la app (V): ${verificada.url.split("/").pop()}`);
       return { tier: "V", source: verificada.url, file: destino, dataURI: `data:image/jpeg;base64,${t.buf.toString("base64")}`, w: t.w, h: t.h };
     }
+    // 🚫 26 dic 2026: si a mano se comprobó que la portada del catálogo es de otro libro, no se usa ni se busca: va la nuestra, con su título («El arte de la indiferencia» salía con la de «El amante uruguayo»)
+    const sinPortada = (meta.portadaApp || {}).estado === "sin_portada";
     // 🖼️ v4: además de la URL del catálogo, las candidatas reales que guardó el catálogo y las exactas por ISBN
-    let urls = [...new Set([
+    let urls = sinPortada ? [] : [...new Set([
       ...candidatas(meta),
       ...((meta.portadaCandidatas || []).flatMap(variantes)),
       ...(await candidatasPorISBN(meta.isbn).catch(() => [])),
@@ -252,7 +254,7 @@ export async function resolverPortadaPremium(meta, outDir) {
       if (!mejor || d.w > mejor.w) mejor = d;
     }
     // 🔎 La búsqueda en Apple solo entra si el catálogo no dio imagen usable (≥380 de ancho); y solo si es el mismo libro
-    if (!(mejor && mejor.w >= 300)) {
+    if (!sinPortada && !(mejor && mejor.w >= 300)) {
       const extra = await buscarITunes(meta);
       if (extra) { const d = await bajar(extra); if (d && aspectoOk(d, maxAspecto) && d.bytes >= 12000 && !esPlaceholder(d.buf) && (!mejor || d.w > mejor.w)) mejor = d; }
     }

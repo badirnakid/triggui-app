@@ -143,6 +143,7 @@ window.TrigguiPregunta = (function () {
   } catch (e) { clave = ''; }
   return {
     texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a || 0; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
+    /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== b._slug; }); v.push(b._slug); guarda('pregunta_vistos', v.slice(-120)); } catch (e) {} },
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };
 })();

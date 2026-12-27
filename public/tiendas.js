@@ -185,10 +185,24 @@
     return r;
   }
 
-  // { url, tienda } del 🔮: la palabra del momento.
+  // En Kids no se busca la palabra suelta: «galleta» llevaba a galleteros y «gorra», a gorras. Se abre el librero de los cuentos
+  // (visto en las dos tiendas el 26 de diciembre de 2026: 433 libros ilustrados en una y 728 cuentos en la otra).
+  var LIBRERO_KIDS = 'https://casadelibro.com.mx/ninos-0-12/libros-ilustrados/';
+  function esDeKids(lugar) {
+    if (!LUGARES.hasOwnProperty(lugar)) lugar = lugarDeLaPagina();
+    return lugar === 'ninos' || lugar === 'edicion-ninos';
+  }
+  function cuentos() {
+    var en = false;
+    try { en = /^en/i.test(String((w.document && w.document.documentElement && w.document.documentElement.lang) || '')); } catch (e) {}
+    return en ? 'children picture books' : 'cuentos infantiles';
+  }
+
+  // { url, tienda } del 🔮: la palabra del momento; en Kids, el librero de los cuentos.
   function explorar(palabra, mexico, lugar, contenido) {
     if (mexico == null) mexico = enMexico();
-    var r = mexico ? { url: casaDelLibro(palabra), tienda: 'casadelibro' } : { url: amazon(palabra), tienda: 'amazon' };
+    var kids = esDeKids(lugar);
+    var r = mexico ? { url: kids ? LIBRERO_KIDS : casaDelLibro(palabra), tienda: 'casadelibro' } : { url: amazon(kids ? cuentos() : palabra), tienda: 'amazon' };
     r.url = marcar(r.url, 'descubre', contenido, lugar);
     return r;
   }
@@ -196,11 +210,11 @@
   // { url, tienda } de «Explorar en Gandhi», o null fuera de México (el botón no se muestra).
   function explorarGandhi(palabra, mexico, lugar, contenido) {
     if (mexico == null) mexico = enMexico();
-    return mexico ? { url: marcar(gandhi(palabra), 'explorar', contenido, lugar), tienda: 'gandhi' } : null;
+    return mexico ? { url: marcar(gandhi(esDeKids(lugar) ? 'cuentos infantiles' : palabra), 'explorar', contenido, lugar), tienda: 'gandhi' } : null;
   }
 
   w.TrigguiTiendas = {
-    version: 2,
+    version: 3,
     enMexico: enMexico,
     zonaHoraria: zonaHoraria,
     amazonDominio: amazonDominio,

@@ -276,6 +276,9 @@ def tiendas_botones_html(titulo, tienda_compra, palabra, slug=None, lugar=None):
     q = tienda_enc(palabra) or tienda_enc(tienda_titulo_corto(titulo))
     url_x = "https://casadelibro.com.mx/search/?q=" + q
     url_g = "https://www.gandhi.com.mx/?query=" + q
+    if lugar == "edicion-ninos":   # en Kids, el librero de los cuentos y no la palabra suelta: la misma regla de public/tiendas.js
+        url_x = "https://casadelibro.com.mx/ninos-0-12/libros-ilustrados/"
+        url_g = "https://www.gandhi.com.mx/?query=" + tienda_enc("cuentos infantiles")
     if lugar is not None:
         url = tienda_marca(url, "comprar", slug, lugar)
         url_x = tienda_marca(url_x, "descubre", slug, lugar)

@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>La vida secreta del cerebro · Triggui</title>
-<meta name="description" content="🌌 Las emociones son el reflejo de un cerebro que se adapta y aprende." />
+<meta name="description" content="🧠 El cuerpo manda señales. Tú escribes el subtítulo." />
 <link rel="canonical" href="https://app.triggui.com/t/la-vida-secreta-del-cerebro/" />
 
-<meta property="og:title" content="comprensión · construcción · interconexión · aprendizaje" />
-<meta property="og:description" content="🌌 Las emociones son el reflejo de un cerebro que se adapta y aprende." />
+<meta property="og:title" content="emociones · cerebro · mariposas · palabras" />
+<meta property="og:description" content="🧠 El cuerpo manda señales. Tú escribes el subtítulo." />
 <meta property="og:image" content="https://app.triggui.com/t/la-vida-secreta-del-cerebro/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -24,8 +24,8 @@
 <meta property="og:locale" content="es_MX" />
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="comprensión · construcción · interconexión · aprendizaje" />
-<meta name="twitter:description" content="🌌 Las emociones son el reflejo de un cerebro que se adapta y aprende." />
+<meta name="twitter:title" content="emociones · cerebro · mariposas · palabras" />
+<meta name="twitter:description" content="🧠 El cuerpo manda señales. Tú escribes el subtítulo." />
 <meta name="twitter:image" content="https://app.triggui.com/t/la-vida-secreta-del-cerebro/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -295,7 +295,7 @@ body::before {
   line-height: 1;
   font-weight: 700;
   background: var(--chip-bg);
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   padding: 4px 11px;
   border-radius: 12px;
   letter-spacing: 0.3px;
@@ -327,7 +327,7 @@ body::before {
   font-size: var(--ed-sub-size, 18px);
   line-height: 1.4;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-tinta, var(--accent));
   letter-spacing: 0.15px;
   margin: 0 0 8px 0;
 }
@@ -375,7 +375,7 @@ body::before {
   font-style: italic;
   letter-spacing: 0;
   font-size: 22px;
-  color: var(--accent, #1a1a1a);
+  color: var(--accent-tinta, var(--accent, #1a1a1a));
   text-transform: none;
   vertical-align: baseline;
   margin-left: 2px;
@@ -759,11 +759,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-cta button{width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,3.5vw,2rem);cursor:pointer;background-size:200% 200%;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1);touch-action:manipulation}
 .tg-cta button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.45)}
 .tg-cta button:active{transform:translateY(0) scale(0.95);transition:transform .1s ease}
-#tgDado{background:linear-gradient(135deg,#F17E94,#ad5a6a);color:#FFFFFF}
-#tgEsp{background:linear-gradient(135deg,#30E8C6,#22a78e);color:#000000}
+#tgDado{background:linear-gradient(135deg,#F17E94,#ad5a6a);color:#000000}
+#tgEsp{background:linear-gradient(135deg,#30E8C6,#22a78e);color:#FFFFFF}
 #tgLupa{background:linear-gradient(135deg,#AE1D13,#7d140d);color:#FFFFFF}
 #tgLibro{background:linear-gradient(135deg,#0B5F65,#074448);color:#FFFFFF}
-#tgLike{background:linear-gradient(135deg,#F17E94,#ad5a6a);color:#FFFFFF}
+#tgLike{background:linear-gradient(135deg,#F17E94,#ad5a6a);color:#000000}
 
 
 #tgModal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);opacity:0;transition:opacity .3s ease}
@@ -845,7 +845,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 </head>
-<body data-lab-v="live-edition-card-v3" style="--accent:#E21239;--marker:#E2123930;--chip-bg:#E2123914;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
+<body data-lab-v="live-edition-card-v3" style="--accent:#E21239;--accent-tinta:#D01134;--marker:#E2123930;--chip-bg:#E2123914;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
 <button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
@@ -885,15 +885,15 @@ body.tg-tarjeta .tg-cta{display:none !important}
             <img src="./portada.jpg" alt="La vida secreta del cerebro" />
             <span class="cover-hint">Toca el libro</span>
           </div>
-          <div class="ed-title" id="editorialTitle">Las emociones como construcciones del momento</div>
+          <div class="ed-title" id="editorialTitle">Mariposas o gripa</div>
           <div class="ed-chip" id="editorialChip">Lisa Feldman Barrett</div>
-          <div class="ed-para" id="editorialTopPara"><span class="tg-hl">Las emociones no son entidades fijas que se alojan en áreas específicas</span> del cerebro, sino más bien construcciones del momento, tejidas por la experiencia y el aprendizaje acumulado. Cada reacción emocional es el resultado de la interacción de sistemas cerebrales que se comunican en tiempo real, y esta red de conexiones es fundamental para entender cómo se forman y experimentan las emociones en nuestra vida diaria.</div>
+          <div class="ed-para" id="editorialTopPara">De estudiante, Lisa Feldman Barrett salió con un compañero que no le encantaba. En plena plática sintió mariposas en la panza y se le calentó la cara. Pensó que sí le gustaba. <span class="tg-hl">Esa noche cayó en cama: era gripa.</span></div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
-        <div class="ed-sub" id="editorialSub">¿Cómo influye nuestro aprendizaje en nuestras emociones?</div>
-        <div class="ed-para" id="editorialBottomPara"><span class="tg-hl">El cerebro es un sistema interconectado que responde a los estímulos según el contexto y la historia personal de cada individuo.</span> La teoría de las emociones nos invita a replantear cómo entendemos nuestras reacciones y cómo podemos aprender a gestionarlas a través de la conciencia y la reflexión, considerando que las emociones son construcciones del momento y no se localizan en áreas específicas del cerebro.</div>
+        <div class="ed-sub" id="editorialSub">¿Qué otra explicación podría tener lo que sientes hoy?</div>
+        <div class="ed-para" id="editorialBottomPara">Se volvió una de las científicas que más saben de emociones, y de ahí viene su idea. El cuerpo siente algo, y el cerebro adivina qué es con lo que ya conoce. <span class="tg-hl">Si aprendes más palabras para lo que sientes, adivina mejor.</span> Abre el libro en esa historia, y la próxima vez que andes de malas, come algo antes de sacar conclusiones.</div>
       </div>
 
       <div class="edicion-eyebrow" aria-hidden="true">EDICIÓN<span class="edicion-eyebrow-sep">·</span><span class="edicion-eyebrow-num">#069</span></div>
@@ -924,11 +924,11 @@ body.tg-tarjeta .tg-cta{display:none !important}
             <img class="logo-casadelibro" src="/tiendas/casadellibro-blanco.png" alt="Casa del Libro"><span class="btn-tienda-txt">Comprar</span>
           </a>
 
-          <a class="btn-dark btn-crystal" id="btnCrystal" href="https://casadelibro.com.mx/search/?q=comprensi%C3%B3n&amp;utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=descubre&amp;utm_content=la-vida-secreta-del-cerebro&amp;utm_term=edicion" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
+          <a class="btn-dark btn-crystal" id="btnCrystal" href="https://casadelibro.com.mx/search/?q=emociones&amp;utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=descubre&amp;utm_content=la-vida-secreta-del-cerebro&amp;utm_term=edicion" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
             <span class="btn-emoji">🔮</span>
           </a>
 
-          <a class="btn-dark btn-gandhi" id="btnGandhi" href="https://www.gandhi.com.mx/?query=comprensi%C3%B3n&amp;utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=explorar&amp;utm_content=la-vida-secreta-del-cerebro&amp;utm_term=edicion" data-tienda="gandhi" target="_blank" rel="noopener noreferrer">
+          <a class="btn-dark btn-gandhi" id="btnGandhi" href="https://www.gandhi.com.mx/?query=emociones&amp;utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=explorar&amp;utm_content=la-vida-secreta-del-cerebro&amp;utm_term=edicion" data-tienda="gandhi" target="_blank" rel="noopener noreferrer">
             <img class="logo-gandhi" src="/tiendas/gandhi-blanco.png" alt="Gandhi"><span class="btn-tienda-txt">Explorar</span>
           </a>
         </div>
@@ -950,7 +950,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 </div>
 
 <script>
-const state = {"id": "la-vida-secreta-del-cerebro", "titulo": "La vida secreta del cerebro", "autor": "Lisa Feldman Barrett", "palabra": "Las emociones como construcciones del momento", "descripcion": "Las emociones no son entidades fijas que se alojan en áreas específicas del cerebro, sino más bien construcciones del momento, tejidas por la experiencia y el aprendizaje acumulado. Cada reacción emocional es el resultado de la interacción de sistemas cerebrales que se comunican en tiempo real, y esta red de conexiones es fundamental para entender cómo se forman y experimentan las emociones en nuestra vida diaria.", "palabras": ["comprensión", "construcción", "interconexión", "aprendizaje"], "frases": ["🌓 ¿Cómo influye tu historia en la forma en que sientes hoy?", "🌬 Detén tu respiración un momento y observa cómo se siente tu cuerpo al hacerlo.", "🔭 Imagina las emociones como colores en un lienzo, cada una representando una experiencia única.", "🌌 Las emociones son el reflejo de un cerebro que se adapta y aprende."], "colores": ["#F17E94", "#30E8C6", "#AE1D13", "#0B5F65"], "textColors": ["#FFFFFF", "#000000", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/la-vida-secreta-del-cerebro/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/3c/e0/dd/3ce0ddab-3040-8f32-1b73-38835aa93b92/9788449334436.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["💫 Consider how a recent emotional experience was shaped by the context surrounding it.", "🏛 As you navigate your relationships, notice how emotions shape your connections in the moment.", "🔭 Imagine your brain as a web of lights, each flickering in response to stimuli and context.", "🌓 Emotions reflect the past but shape our present; the key lies in understanding the interplay."], "palabras_en": ["interconnected", "experience", "momentary", "learning"], "i18nEn": {"cardTitle": "Emotions as Momentary Constructs", "top": "Emotions are not fixed entities located in specific areas of the brain; rather, they are momentary constructs woven together by accumulated experience and learning. <span class=\"tg-hl\">Each emotional reaction results from the interplay of brain systems communicating</span> in real time, forming a network of connections that shapes our responses.", "sub": "How does our learning influence our emotions?", "bot": "<span class=\"tg-hl\">The brain operates as an interconnected system that reacts to stimuli based on the context and personal history of each individual</span>. The emotion theory invites us to rethink how we understand our reactions and how we can learn to manage them through awareness and reflection."}, "bocadoEcoPool": [{"phrase": "🌓 ¿Cómo influye tu historia en la forma en que sientes hoy?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🌬 Detén tu respiración un momento y observa cómo se siente tu cuerpo al hacerlo.", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🔭 Imagina las emociones como colores en un lienzo, cada una representando una experiencia única.", "rol": "resonar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌌 Las emociones son el reflejo de un cerebro que se adapta y aprende.", "rol": "aterrizar", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🔮 Las emociones son construcciones del momento, no reacciones predefinidas en el cerebro.", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🕊 ¿Qué patrones emocionales surgen de tus experiencias pasadas?", "rol": "abrir", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "📖 La mente y el cerebro colaboran en la construcción de emociones.", "rol": "profundizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🌓 El aprendizaje transforma nuestra experiencia emocional: observa.", "rol": "resonar", "animo": 0.3, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["💫 Consider how a recent emotional experience was shaped by the context surrounding it.", "🏛 As you navigate your relationships, notice how emotions shape your connections in the moment.", "🔭 Imagine your brain as a web of lights, each flickering in response to stimuli and context.", "🌓 Emotions reflect the past but shape our present; the key lies in understanding the interplay."], "musica": [{"id": "1434902517", "cancion": "Santa Claus Is Coming To Town", "artista": "Ella Fitzgerald", "album": "Ella Wishes You A Swinging Christmas (Expanded Edition)", "genero": "Época festiva", "dur": 138, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/db/57/85db57e7-73a0-aac8-8fe4-45e457263b08/mzaf_207535296162038347.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/santa-claus-is-coming-to-town/1434902284?i=1434902517&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e1/f0/36/e1f03636-7d09-c37b-85f1-4a6097562d5c/06UMGIM12344.rgb.jpg/600x600bb.jpg", "armonia": 6, "rol": "aterrizar", "pie": "Una pieza festiva que evoca alegría.", "pie_en": "A festive piece that evokes joy.", "frase_eco": ""}, {"id": "1848857918", "cancion": "Vintage Christmas Swing | Classic Jazz Holiday Music (Ella Fitzgerald Style)", "artista": "Nico Vale", "album": "Vintage Christmas Swing | Classic Jazz Holiday Music (Ella Fitzgerald Style)", "genero": "Jazz", "dur": 3639, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/c7/45/4bc74519-c625-42c3-9f5b-bd284eec4885/mzaf_6954295837116806963.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/vintage-christmas-swing-classic-jazz-holiday-music/1848857916?i=1848857918&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ff/b3/87/ffb38734-3ecc-baa5-8899-e5fbfbced3a6/artwork.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Un jazz suave que acompaña.", "pie_en": "Soft jazz to keep you company.", "frase_eco": ""}, {"id": "1500818105", "cancion": "Merry Christmas Mr. Lawrence", "artista": "Ryuichi Sakamoto", "album": "Merry Christmas, Mr. Lawrence", "genero": "Época festiva", "dur": 276, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ce/63/e0/ce63e02e-9b41-d755-06ba-0ee9cca749ff/mzaf_17251291064187561862.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/merry-christmas-mr-lawrence/1500818100?i=1500818105&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/62/d7/35/62d735b2-a993-a2ad-e08c-5edd9be06202/886448177739.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una pieza instrumental que evoca la complejidad de las emociones humanas.", "pie_en": "An instrumental piece that evokes the complexity of human emotions.", "frase_eco": "La mente y el cerebro colaboran en la construcción de emociones."}], "titulo_en": "How Emotions Are Made: The Secret Life of the Brain"};
+const state = {"id": "la-vida-secreta-del-cerebro", "titulo": "La vida secreta del cerebro", "autor": "Lisa Feldman Barrett", "palabra": "Mariposas o gripa", "descripcion": "De estudiante, Lisa Feldman Barrett salió con un compañero que no le encantaba. En plena plática sintió mariposas en la panza y se le calentó la cara. Pensó que sí le gustaba. Esa noche cayó en cama: era gripa.", "palabras": ["emociones", "cerebro", "mariposas", "palabras"], "frases": ["🦋 Sintió mariposas en la cita y creyó que era amor. Era gripa.", "🤔 ¿Estás enojado o tienes hambre?", "🤧 Ponle un nombre exacto a lo que sientes. Más exacto que bien o mal.", "🧠 El cuerpo manda señales. Tú escribes el subtítulo."], "colores": ["#F17E94", "#30E8C6", "#AE1D13", "#0B5F65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/la-vida-secreta-del-cerebro/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/3c/e0/dd/3ce0ddab-3040-8f32-1b73-38835aa93b92/9788449334436.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🦋 She felt butterflies on the date and thought it was love. It was the flu.", "🤔 Are you angry, or are you hungry?", "🤧 Give what you feel an exact name. More exact than good or bad.", "🧠 Your body sends signals. You write the subtitles."], "palabras_en": ["emotions", "brain", "butterflies", "words"], "i18nEn": {"cardTitle": "Butterflies or the flu", "top": "As a student, Lisa Feldman Barrett went out with a classmate she wasn&#x27;t crazy about. In the middle of the conversation she felt butterflies and her face got warm. She thought she did like him. <span class=\"tg-hl\">That night she was in bed: it was the flu.</span>", "sub": "What other explanation could there be for what you feel today?", "bot": "She became one of the scientists who know the most about emotions, and her idea starts there. The body feels something, and the brain guesses what it is from what it already knows. <span class=\"tg-hl\">If you learn more words for what you feel, it guesses better.</span> Open the book at that story, and next time you&#x27;re in a bad mood, eat something before jumping to conclusions."}, "bocadoEcoPool": [{"phrase": "🦋 Sintió mariposas en la cita y creyó que era amor. Era gripa.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🤔 ¿Estás enojado o tienes hambre?", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🤧 Ponle un nombre exacto a lo que sientes. Más exacto que bien o mal.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🧠 El cuerpo manda señales. Tú escribes el subtítulo.", "rol": "resonar", "animo": 0.4, "origin": "edition_block_es"}], "bocadoEcoPool_en": ["🦋 She felt butterflies on the date and thought it was love. It was the flu.", "🤔 Are you angry, or are you hungry?", "🤧 Give what you feel an exact name. More exact than good or bad.", "🧠 Your body sends signals. You write the subtitles."], "musica": [{"id": "1434902517", "cancion": "Santa Claus Is Coming To Town", "artista": "Ella Fitzgerald", "album": "Ella Wishes You A Swinging Christmas (Expanded Edition)", "genero": "Época festiva", "dur": 138, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/db/57/85db57e7-73a0-aac8-8fe4-45e457263b08/mzaf_207535296162038347.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/santa-claus-is-coming-to-town/1434902284?i=1434902517&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e1/f0/36/e1f03636-7d09-c37b-85f1-4a6097562d5c/06UMGIM12344.rgb.jpg/600x600bb.jpg", "armonia": 6, "rol": "aterrizar", "pie": "Una pieza festiva que evoca alegría.", "pie_en": "A festive piece that evokes joy.", "frase_eco": ""}, {"id": "1848857918", "cancion": "Vintage Christmas Swing | Classic Jazz Holiday Music (Ella Fitzgerald Style)", "artista": "Nico Vale", "album": "Vintage Christmas Swing | Classic Jazz Holiday Music (Ella Fitzgerald Style)", "genero": "Jazz", "dur": 3639, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/c7/45/4bc74519-c625-42c3-9f5b-bd284eec4885/mzaf_6954295837116806963.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/vintage-christmas-swing-classic-jazz-holiday-music/1848857916?i=1848857918&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ff/b3/87/ffb38734-3ecc-baa5-8899-e5fbfbced3a6/artwork.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Un jazz suave que acompaña.", "pie_en": "Soft jazz to keep you company.", "frase_eco": ""}, {"id": "1500818105", "cancion": "Merry Christmas Mr. Lawrence", "artista": "Ryuichi Sakamoto", "album": "Merry Christmas, Mr. Lawrence", "genero": "Época festiva", "dur": 276, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ce/63/e0/ce63e02e-9b41-d755-06ba-0ee9cca749ff/mzaf_17251291064187561862.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/merry-christmas-mr-lawrence/1500818100?i=1500818105&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/62/d7/35/62d735b2-a993-a2ad-e08c-5edd9be06202/886448177739.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una pieza instrumental que evoca la complejidad de las emociones humanas.", "pie_en": "An instrumental piece that evokes the complexity of human emotions.", "frase_eco": "La mente y el cerebro colaboran en la construcción de emociones."}], "titulo_en": "How Emotions Are Made: The Secret Life of the Brain"};
 const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).

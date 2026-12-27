@@ -274,7 +274,7 @@ await pruebasConRed();
     return ctx.window.TrigguiTiendas;
   };
   const T = cargar(null);
-  assert.equal(T.version, 2);
+  assert.equal(T.version, 3);
   const ficha = 'https://casadelibro.com.mx/productos/12-reglas-para-vivir1/';
   const libro = { titulo: '12 reglas para vivir', autor: 'Jordan B. Peterson', _slug: '12-reglas-para-vivir', tienda_compra: { tienda: 'casadelibro', url: ficha } };
 
@@ -285,10 +285,16 @@ await pruebasConRed();
   assert.equal(T.comprar(libro, 'es', true, 'correo', 'otro-slug').url,
     ficha + '?utm_source=triggui&utm_medium=email&utm_campaign=comprar&utm_content=otro-slug&utm_term=correo');
   // 🔮 y «Explorar»: las búsquedas conservan su consulta y suman la marca.
-  assert.equal(T.explorar('Orden', true, 'ninos', 'x').url,
-    'https://casadelibro.com.mx/search/?q=Orden&utm_source=triggui&utm_medium=referral&utm_campaign=descubre&utm_content=x&utm_term=ninos');
-  assert.equal(T.explorarGandhi('Caos y orden', true, 'edicion-ninos', 'y').url,
-    'https://www.gandhi.com.mx/?query=Caos%20y%20orden&utm_source=triggui&utm_medium=referral&utm_campaign=explorar&utm_content=y&utm_term=edicion-ninos');
+  assert.equal(T.explorar('Orden', true, 'app', 'x').url,
+    'https://casadelibro.com.mx/search/?q=Orden&utm_source=triggui&utm_medium=referral&utm_campaign=descubre&utm_content=x&utm_term=app');
+  assert.equal(T.explorarGandhi('Caos y orden', true, 'edicion', 'y').url,
+    'https://www.gandhi.com.mx/?query=Caos%20y%20orden&utm_source=triggui&utm_medium=referral&utm_campaign=explorar&utm_content=y&utm_term=edicion');
+  // En Kids, el librero de los cuentos y no la palabra suelta («galleta» llevaba a galleteros).
+  assert.equal(T.explorar('galleta', true, 'ninos', 'x').url,
+    'https://casadelibro.com.mx/ninos-0-12/libros-ilustrados/?utm_source=triggui&utm_medium=referral&utm_campaign=descubre&utm_content=x&utm_term=ninos');
+  assert.equal(T.explorarGandhi('galleta', true, 'edicion-ninos', 'y').url,
+    'https://www.gandhi.com.mx/?query=cuentos%20infantiles&utm_source=triggui&utm_medium=referral&utm_campaign=explorar&utm_content=y&utm_term=edicion-ninos');
+  assert.match(T.explorar('galleta', false, 'ninos', 'x').url, /\/s\?k=cuentos%20infantiles&i=stripbooks/);
   assert.equal(T.explorarGandhi('Caos', false, 'app'), null);
   // Fuera de México, Amazon también lleva la marca (la etiqueta de afiliado, cuando exista, va antes).
   assert.match(T.comprar(libro, 'en', false, 'edicion').url,
