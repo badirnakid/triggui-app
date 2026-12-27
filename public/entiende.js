@@ -121,6 +121,7 @@
     ['reir*|risa*|chist*|divert*|gracios*|chistos*', 'laugh*|fun|funny|joke*|silly', 'una jirafa|el gato ensombrerado|si le das|el pequeno nicolas|donde el camino|geronimo'],
     ['poema*|poesia*|rima*|cancion*|cantar|adivinanza*', 'poem*|poetry|rhyme*|song*|sing*', 'antologia|el reino|tutu|donde el camino|una jirafa'],
     ['amig[oa]*|amistad', 'friend*|friendship', 'el viento en|corduroy|el principito|clifford|la familia'],
+    ['espacio|planeta|planetas|astronauta*|cohete*|galaxia*|universo|extraterrestre*|marciano*|nave espacial', 'space|planet|planets|astronaut*|rocket*|galaxy|galaxies|universe|alien*|spaceship*', 'geronimo|el principito|a que sabe'],
     ['mar|pez|peces|nadar|playa|arbol*|planta*|luna|estrella*|naturaleza|lluvia', 'sea|ocean|fish|swim*|beach|tree*|plant*|moon|star|stars|nature|rain', 'nadarin|el arbol|a que sabe|el viento en|heidi'],
     ['te quiero|amor|carino|abraz*|mama|papa|abuel*', 'i love you|love|hug*|mom|dad|grand*', 'adivina|te quiero casi|el arbol|corduroy|la gran'],
     ['lobo*|bosque*', 'wolf|wolves|forest|woods', 'caperucita|los tres cerditos|lobos|el grufalo'],

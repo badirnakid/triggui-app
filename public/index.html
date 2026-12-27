@@ -1353,6 +1353,7 @@ body.webview #tarjetaCard {
   line-height: 1.4; 
   color: var(--accent-col); 
   text-align: center;
+  clear: right;   /* espera a que termine la portada: si no, en tableta su primer renglón se corría y la pregunta quedaba en escalerita (173 de 514 tarjetas) */
   -webkit-font-smoothing: antialiased;
   text-shadow: none;
 }
