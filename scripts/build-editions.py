@@ -1035,11 +1035,11 @@ def _og_descripcion_en(edicion):
     return "A book for your mood. Open it here."
 
 
-def _titulo_pagina_en(edicion):
-    t = str(edicion.get("titulo_en") or "").strip() or str(edicion.get("titulo") or "").strip()
-    tarjeta_en = edicion.get("tarjeta_en") or {}
-    tc = str(tarjeta_en.get("titulo") or "").strip()
-    return f"{tc or t} · Triggui"
+def _titulo_pagina_en(edicion, con_tarjeta=False):
+    """La pestaña en inglés, igual que en español: el libro siempre va, y la frase de la tarjeta, solo cuando también va en español."""
+    libro = str(edicion.get("titulo_en") or "").strip() or str(edicion.get("titulo") or "").strip()
+    frase = str((edicion.get("tarjeta_en") or {}).get("titulo") or "").strip()
+    return f"{frase} · {libro} · Triggui" if con_tarjeta and frase and not frase.startswith(libro) else f"{libro} · Triggui"
 
 
 def escribir_gemela_en(html_es, out_dir, edicion, base_url):
@@ -1059,12 +1059,8 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     # (1) encabezado social en inglés
     h = h.replace(f'content="{esc(build_og_title(edicion))}"', f'content="{esc(_og_titulo_en(edicion))}"')
     h = h.replace(f'content="{esc(build_og_description(edicion))}"', f'content="{esc(_og_descripcion_en(edicion))}"')
-    # El título de la pestaña: el mismo formato que en español (con el libro cuando la edición no lleva número), en inglés.
-    con_libro = re.search(r"<title>([^<]*)</title>", h).group(1).count(" · ") > 1
-    en_pestana = _titulo_pagina_en(edicion)
-    libro_en = str(edicion.get("titulo_en") or edicion.get("titulo") or "").strip()
-    if con_libro and libro_en and not en_pestana.startswith(libro_en):
-        en_pestana = en_pestana.replace(" · Triggui", f" · {libro_en} · Triggui")
+    # El título de la pestaña y de Google: el mismo formato que en español, en inglés, y siempre con el nombre del libro.
+    en_pestana = _titulo_pagina_en(edicion, re.search(r"<title>([^<]*)</title>", h).group(1).count(" · ") > 1)
     h = re.sub(r"<title>[^<]*</title>", lambda _m: f"<title>{esc(en_pestana)}</title>", h, count=1)
     # (2) previsualización e identidad de la gemela
     h = h.replace(og_img_es, og_img_en)

@@ -209,6 +209,13 @@ def escribir_video(libro, out_dir, slug, base_url):
     ok = False
     for i in range(len(vc)):
         ok = _escribir_video_i(libro, out_dir, slug, base_url, vc, i) or ok
+    # Un video que se quitó deja su dirección: quien guardó esa liga llega a los que sí hay (27 dic 2026).
+    for i in range(len(vc), 3):
+        viejo = Path(out_dir) / "video" / str(i) / "index.html"
+        if viejo.exists():
+            a = f"{base_url}/t/{slug}/video/"
+            viejo.write_text(f'<!doctype html>\n<html lang="es"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={a}"><link rel="canonical" href="{a}">'
+                             f'<title>{_E(libro.get("titulo", ""))} · Triggui</title></head><body style="background:#0B0F1A"><script>location.replace({_J(a)}+location.search.replace(/([?&])v=\\d+&?/,"$1"));</script></body></html>\n', encoding="utf-8")
     return ok
 
 def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
@@ -224,7 +231,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
     numero = libro.get("_edicion_numero")
     vid = v.get("id"); vtit = v.get("titulo", ""); canal = v.get("canal", ""); dur = int(v.get("dur") or 0)
     pie = v.get("pie") or ""; pie_en = v.get("pie_en") or pie
-    mins = f"{round(dur / 60)} min" if dur else ""
+    mins = f"{max(1, int(dur / 60 + .5))} min" if dur else ""   # la misma cuenta que pintaV
     hay_pieza = bool((libro.get("_musica") or {}).get("candidatos"))
     desc = pie or " · ".join(x for x in (canal, mins) if x) or "Su video, dentro de Triggui"
     page = f"""<!doctype html>
@@ -286,7 +293,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */
   var FIJA={_J(i)},V={_J(VCANDS)},vi=FIJA;try{{var qv=parseInt(new URLSearchParams(location.search).get('v')||'',10);var vk='tg_rot_v_'+{_J(slug)};if(!isNaN(qv)&&qv>=0&&qv<V.length){{vi=qv;}}else if(FIJA>0){{vi=FIJA;}}else{{var pv=parseInt(localStorage.getItem(vk)||'-1',10);vi=((isNaN(pv)?-1:pv)+1)%V.length;}}localStorage.setItem(vk,String(vi));}}catch(e){{vi=FIJA;}}
   var vcur=V[vi]||V[0];
-  function pintaV(){{var m=vcur.dur?Math.round(vcur.dur/60)+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
+  function pintaV(){{var m=vcur.dur?Math.max(1,Math.round(vcur.dur/60))+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
     var f=$('yt');var src='https://www.youtube-nocookie.com/embed/'+vcur.id+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1';if(f.getAttribute('src')!==src){{f.setAttribute('src',src);f.setAttribute('title',vcur.titulo);}}
     var d=$('dots');d.innerHTML='';V.forEach(function(x,i){{var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){{if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{{localStorage.setItem('tg_rot_v_'+{_J(slug)},String(vi));}}catch(e){{}}pintaV();engancha();}});d.appendChild(b);}});}}
   var visto=false;

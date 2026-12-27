@@ -569,6 +569,14 @@ def escribir_atomico(ruta, d):
 
 
 # ─────────────────────────────────────────────────────────────── PROCESO ──
+def no_entra(b, x):
+    """🎬 27 dic 2026: lo que ya se quitó a mano de este libro (`_video.fuera`) no regresa, y el libro completo leído de corrido (más de hora y
+    media de audiolibro) tampoco: Triggui quiere que se abra el libro, y casi siempre lo subió quien no es su dueño."""
+    if x.get("id") in ((b.get("_video") or {}).get("fuera") or []):
+        return True
+    return bool(re.search(r"\b(audiolibro|audiobook|audio libro|full book|libro completo)\b", _norm(x.get("titulo", "")))) and int(x.get("dur") or 0) > 5400
+
+
 def resolver_libro(b, c, st, nombre):
     """Capa 1 + capa 2 + terna. Devuelve el objeto _video (sin fecha). Lanza ApiFatal si YouTube cae."""
     base = capa1(b, c["key"], "anclada")
@@ -578,7 +586,7 @@ def resolver_libro(b, c, st, nombre):
     if len(base) < TOP_N:                                   # 🎬 tercera pasada: el TEMA de la edición (el juez decide la armonía)
         vistos = set(x["id"] for x in base)
         base += [x for x in capa1(b, c["key"], "tema") if x["id"] not in vistos]
-    base = base[:10]
+    base = [x for x in base if not no_entra(b, x)][:10]
     if c["explicar"]:
         for x in base:
             print("      · base %2d · %5.1f min · %s · %s" % (x["_base"], x["dur"] / 60, x["canal"][:24], x["titulo"][:56]))
@@ -668,7 +676,10 @@ def procesa(ruta, c, cache, st, hoy=None):
             v = {"juez": (str(previo.get("juez") or v["juez"]).replace("+completar", "") + "+completar"),
                  "sinfonia": previo.get("sinfonia") or v["sinfonia"], "candidatos": (prev_c + nuevos)[:TOP_N]}
             print("      🎬 completar: %d existentes + %d nuevos → %d" % (len(prev_c), len(nuevos), len(v["candidatos"])))
+        fuera = (b.get("_video") or {}).get("fuera")
         b["_video"] = {"resuelto_el": hoy.strftime("%Y-%m-%d"), "juez": v["juez"], "sinfonia": v["sinfonia"], "candidatos": v["candidatos"]}
+        if fuera:
+            b["_video"]["fuera"] = fuera
         cache[k] = b["_video"]
         cambios += 1
         top = v["candidatos"]

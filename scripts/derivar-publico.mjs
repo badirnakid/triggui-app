@@ -34,6 +34,7 @@ const libros = (d.libros || []).map(b => {
       const n2 = {};
       for (const [nk, nv] of Object.entries(v)) if (VIVAS.has(nk)) n2[nk] = nv;
       b2[k] = n2;
+    } else if (k === "_video" && v && v.fuera) { const { fuera, ...v2 } = v; b2[k] = v2;   // los videos que se quitaron a mano son cosa del horno
     } else b2[k] = v;
   }
   return b2;

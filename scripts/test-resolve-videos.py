@@ -329,6 +329,15 @@ class T05Filtros(Base):
         self.assertEqual((c["solo_ed"], c["max"], c["reintentar"], c["rutas"], c["rehacer"], c["sin_armonia"], c["armonia_min"], c["explicar"], c["dry"]),
                          (True, 2, 7, ["a.json", "b.json"], True, True, 5, True, True))
 
+    def test_lo_que_no_regresa(self):
+        # 27 dic 2026: lo que se quitó a mano (`fuera`) no vuelve a salir y se conserva en la lista; el libro completo leído de corrido no entra
+        b = libro("Ganbatte!", "Albert Liebermann", 85); b["_video"] = {"resuelto_el": "2026-01-01", "juez": "x", "sinfonia": "", "candidatos": [], "fuera": ["AAAAAAAAAA2"]}
+        self.escribe("contenido.json", [b]); self.assertEqual(self.corre(["--solo-ediciones", "--sin-armonia"], ApiFalsa()), 0)
+        v = json.loads(self.lee("contenido.json"))["libros"][0]["_video"]; ids = [x["id"] for x in v["candidatos"]]
+        self.assertTrue(ids); self.assertNotIn("AAAAAAAAAA2", ids); self.assertEqual(v["fuera"], ["AAAAAAAAAA2"])
+        for t, d, no in [("Unshakeable (Audiobook)", 26000, True), ("El Alquimista · audiolibro en español", 14600, True), ("Audiolibro: un capítulo", 1200, False), ("Una clase completa", 26000, False)]:
+            self.assertEqual(rv.no_entra({}, {"id": "zzz", "titulo": t, "dur": d}), no, t)
+
     def test_pie(self):
         self.assertEqual(rv._pie("  dos   espacios "), "dos espacios")
         largo = rv._pie("palabra " * 40); self.assertLessEqual(len(largo), 141); self.assertTrue(largo.endswith("…"))

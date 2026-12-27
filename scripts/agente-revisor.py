@@ -315,6 +315,36 @@ def auditar_produccion(eds):
     except Exception:
         hallazgo("D2", "🟠", "Robustez", "Apps Script cartero", "el endpoint no respondió", "revisar despliegue (Administrar implementaciones)")
 
+def auditar_lo_ajeno():
+    """D3 · lo que vive en casa ajena y se puede ir sin avisar: los videos (YouTube) y los adelantos de las melodías (Apple). El 27 de diciembre
+    de 2026 tres videos ya no existían y nadie lo sabía: el correo del lunes y WhatsApp llevan a ellos. Las tiendas las mira «🛒 Tiendas»."""
+    if SIN_RED:
+        return
+    from concurrent.futures import ThreadPoolExecutor
+    vid, mel = {}, {}
+    for f in ("contenido.json", "contenido_kids.json"):
+        for b in carga(os.path.join(CONTENT, f)):
+            for c in ((b.get("_video") or {}).get("candidatos") or []):
+                vid.setdefault(c.get("id"), "«%s», video %s" % ((b.get("titulo") or "")[:30], c.get("id")))
+            for c in ((b.get("_musica") or {}).get("candidatos") or []):
+                mel.setdefault(c.get("preview"), "«%s», %s" % ((b.get("titulo") or "")[:30], (c.get("cancion") or "")[:30]))
+    def ve(u, h):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(u, headers=dict({"User-Agent": "Mozilla/5.0 triggui-revisor"}, **h)), timeout=15).status
+        except Exception as e:
+            return getattr(e, "code", 0)
+    with ThreadPoolExecutor(6) as ex:
+        v = list(ex.map(lambda i: ve("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=%s" % i, {}), vid))
+        m = list(ex.map(lambda u: ve(u, {"Range": "bytes=0-99"}) if u else 404, mel))
+    for hid, que, est, donde, arregla in (("D3", "videos", v, vid, "quitarlo de `_video.candidatos`, anotar su id en `_video.fuera` y correr `video-uno.yml` con el título y «+»"),
+                                          ("D4", "melodías", m, mel, "correr `musica-uno.yml` con el título y «+»")):
+        # 400, 401, 403, 404 y 410: se fue, lo escondieron o ya no se deja ver aquí. Lo demás (0, 429, 5xx) es que no se pudo preguntar.
+        idos = [t for t, e in zip(donde.values(), est) if e in (400, 401, 403, 404, 410)]; dudas = sum(1 for e in est if e not in (200, 206) and e not in (400, 401, 403, 404, 410))
+        if idos:
+            hallazgo(hid, "🟠", "Robustez", "%d de %d %s" % (len(idos), len(est), que), "ya no se pueden ver u oír: %s" % "; ".join(idos[:12]), arregla)
+        elif est and dudas < len(est) / 2:
+            bien("%s %d %s de los libros siguen en su lugar%s" % ("las" if que == "melodías" else "los", len(est) - dudas, que, " (%d sin contestar)" % dudas if dudas else ""))
+
 # ═══════════════════════════════ INFORME ═══════════════════════════════
 def escribir_informe():
     orden = {"🔴": 0, "🟠": 1, "🟡": 2}
@@ -358,6 +388,7 @@ if __name__ == "__main__":
     auditar_superficies(eds, edk)
     auditar_pipeline()
     auditar_produccion(eds)
+    auditar_lo_ajeno()
     tot = escribir_informe()
     # el revisor nunca falla el run por hallazgos: informa. Solo falla si no pudo leer el catálogo.
     sys.exit(1 if any(x["id"] == "C0" for x in H) else 0)
