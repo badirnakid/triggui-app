@@ -33,24 +33,20 @@ const RESERVA_EN = {
   3: [['despertando-al-gigante-interior', 3], ['what-we-owe-the-future', 0, 'og3'], ['the-5-types-of-wealth', 3, 'og2'], ['rafa', 2, 'og0'], ['networking-for-introverts', 0], ['piensalo-otra-vez', 3]]
 };
 // Los cuentos de Kids, de 3 a 8 años, escogidos para cada ánimo y con textos escritos para leerse en voz alta (26 de diciembre de 2026; `_textos_a_mano` en el catálogo).
-// Todos tienen su página en kids/t/ y se consiguen en México; ninguno enseña la portada de una edición en otro idioma. El número es de sus `frases`. Su imagen es la de su página.
+// Todos tienen su página en kids/t/ y su portada de verdad. Los primeros están a la venta en Casa del Libro o en Gandhi (visto el 26 de diciembre de 2026); en la reserva, casi todos los que hoy no. El número es de sus `frases`. Su imagen es la de su página.
 const CUENTOS = {
-  1: [['a-que-sabe-la-luna', 2], ['buenas-noches-luna', 3], ['adivina-cuanto-te-quiero', 3], ['frederick', 0], ['el-osito-polar', 0], ['corduroy-el-osito', 3]],
-  2: [['el-monstruo-de-colores', 0], ['donde-viven-los-monstruos', 3], ['una-jirafa-y-media', 3], ['nadarin', 3], ['jorge-el-curioso', 0], ['el-gato-ensombrerado', 0]],
-  3: [['el-grufalo', 1], ['pippi-calzaslargas', 0], ['la-casa-del-arbol-magico', 0], ['clifford-el-gran-perro-rojo', 0], ['la-pequena-oruga-glotona', 0], ['charlie-y-la-fabrica-de-chocolate', 0]]
+  1: [['a-que-sabe-la-luna', 2], ['buenas-noches-luna', 3], ['adivina-cuanto-te-quiero', 3], ['frederick', 0], ['corduroy-el-osito', 3], ['la-pequena-locomotora-que-si-pudo', 3], ['el-pajaro-del-alma-1-edicion', 3]],
+  2: [['el-monstruo-de-colores', 0], ['donde-viven-los-monstruos', 3], ['el-gato-ensombrerado', 0], ['olivia', 0], ['cuentos-de-la-selva', 1]],
+  3: [['el-grufalo', 1], ['clifford-el-gran-perro-rojo', 0], ['la-pequena-oruga-glotona', 0], ['charlie-y-la-fabrica-de-chocolate', 0], ['peter-pan', 0], ['matilda', 0], ['el-gato-con-botas', 0]]
 };
 const CUENTOS_RESERVA = {
-  1: [['el-pajaro-del-alma-1-edicion', 3], ['el-viento-en-los-sauces', 0], ['la-pequena-locomotora-que-si-pudo', 3], ['el-principito', 0]],
-  2: [['olivia', 0], ['el-reino-del-reves', 0], ['cuentos-de-la-selva', 1]],
-  3: [['peter-pan', 0], ['el-gato-con-botas', 0], ['matilda', 0], ['james-y-el-melocoton-gigante', 2]]
+  1: [['el-viento-en-los-sauces', 0], ['el-principito', 0], ['el-osito-polar', 0]],
+  2: [['nadarin', 3], ['una-jirafa-y-media', 3], ['jorge-el-curioso', 0], ['el-reino-del-reves', 0]],
+  3: [['james-y-el-melocoton-gigante', 2], ['pippi-calzaslargas', 0]]
 };
-// En inglés no está «El reino del revés», que no tiene edición en inglés.
-const CUENTOS_EN = {
-  1: [['a-que-sabe-la-luna', 3], ['buenas-noches-luna', 3], ['adivina-cuanto-te-quiero', 3], ['frederick', 0], ['el-osito-polar', 0], ['corduroy-el-osito', 3]],
-  2: CUENTOS[2],
-  3: CUENTOS[3]
-};
-const CUENTOS_RESERVA_EN = { 1: CUENTOS_RESERVA[1], 2: [['olivia', 0], ['cuentos-de-la-selva', 1]], 3: CUENTOS_RESERVA[3] };
+// En inglés no está «El reino del revés», que no tiene edición en inglés, y de «¿A qué sabe la luna?» sale otra de sus frases.
+const CUENTOS_EN = { ...CUENTOS, 1: [['a-que-sabe-la-luna', 3], ...CUENTOS[1].slice(1)] };
+const CUENTOS_RESERVA_EN = { ...CUENTOS_RESERVA, 2: CUENTOS_RESERVA[2].filter((x) => x[0] !== 'el-reino-del-reves') };
 const deKids = (k) => ({ ...KIDS[k], tonos: CK[k].map((c) => [c, c, TINTA_K]) });
 const j = { version: 1, nota: 'Las puertas del lunes por WhatsApp (C1030). La puerta cambia; el gesto no: un toque, un libro. 1 = poca energía, 2 = la cabeza revuelta, 3 = con ganas. La leen el Apps Script (qué mandar) y triggui.com/api/wa (qué contestar). La arma scripts/puertas/arma.mjs y la cuida experiments/whatsapp/prueba-whatsapp.js.',
   puertas: Object.fromEntries(Object.entries(PUERTAS).map(([k, p]) => [k, { ...p, tonos: C[k].map((t) => [t[0], t[1], tinta(t)]), kids: deKids(k) }])), calendario: [{ lunes: '2026-12-28', puerta: 'como-llegas', regalo: 'frase' }, { lunes: '2027-01-04', puerta: 'clima', regalo: 'melodia' }, { lunes: '2027-01-11', puerta: 'cabeza', regalo: 'reto' }, { lunes: '2027-01-18', puerta: 'cancion', regalo: 'frase' }],
