@@ -10,11 +10,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>El poder del ahora · Triggui</title>
-<meta name="description" content="🕰 ¿Qué te falta en este momento? No mañana ni ayer: en este." />
+<meta name="description" content="🕰️ ¿Qué te falta en este momento? No mañana ni ayer: en este." />
 <link rel="canonical" href="https://app.triggui.com/t/el-poder-del-ahora/" />
 
 <meta property="og:title" content="atención · ahora · respirar · silencio" />
-<meta property="og:description" content="🕰 ¿Qué te falta en este momento? No mañana ni ayer: en este." />
+<meta property="og:description" content="🕰️ ¿Qué te falta en este momento? No mañana ni ayer: en este." />
 <meta property="og:image" content="https://app.triggui.com/t/el-poder-del-ahora/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="atención · ahora · respirar · silencio" />
-<meta name="twitter:description" content="🕰 ¿Qué te falta en este momento? No mañana ni ayer: en este." />
+<meta name="twitter:description" content="🕰️ ¿Qué te falta en este momento? No mañana ni ayer: en este." />
 <meta name="twitter:image" content="https://app.triggui.com/t/el-poder-del-ahora/og.jpg" />
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -887,13 +867,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
           </div>
           <div class="ed-title" id="editorialTitle">El gato y el siguiente pensamiento</div>
           <div class="ed-chip" id="editorialChip">Eckhart Tolle</div>
-          <div class="ed-para" id="editorialTopPara">Buena parte del cansancio no viene de hoy: viene de ayer y de mañana. <span class="tg-hl">Eckhart Tolle propone algo muy sencillo: mirar los pensamientos en lugar de seguirlos.</span> Te preguntas cuál será el siguiente y esperas, como un gato frente al hoyo de un ratón.</div>
+          <div class="ed-para" id="editorialTopPara">Buena parte del cansancio no viene de hoy: viene de ayer y de mañana. Eckhart Tolle propone algo muy sencillo: <span class="tg-hl">mirar los pensamientos en lugar de seguirlos.</span> Te preguntas cuál será el siguiente y esperas, como un gato frente al hoyo de un ratón.</div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Cuánto de lo que te cansa está pasando ahora mismo?</div>
-        <div class="ed-para" id="editorialBottomPara">Por lo general, tarda en llegar. <span class="tg-hl">En ese ratito no hay nada que resolver, y el cuerpo lo nota.</span> No hace falta sentarse de ninguna manera especial ni saber meditar. Abre el libro donde caiga y lee una sola página, sin prisa por la siguiente.</div>
+        <div class="ed-para" id="editorialBottomPara">Por lo general, tarda en llegar. <span class="tg-hl">En ese ratito no hay nada que resolver,</span> y el cuerpo lo nota. No hace falta sentarse de ninguna manera especial ni saber meditar. Abre el libro donde caiga y lee una sola página, sin prisa por la siguiente.</div>
       </div>
 
       <div class="edicion-eyebrow" aria-hidden="true">EDICIÓN<span class="edicion-eyebrow-sep">·</span><span class="edicion-eyebrow-num">#075</span></div>
@@ -901,7 +881,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -944,13 +924,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "el-poder-del-ahora", "titulo": "El poder del ahora", "autor": "Eckhart Tolle", "palabra": "El gato y el siguiente pensamiento", "descripcion": "Buena parte del cansancio no viene de hoy: viene de ayer y de mañana. Eckhart Tolle propone algo muy sencillo: mirar los pensamientos en lugar de seguirlos. Te preguntas cuál será el siguiente y esperas, como un gato frente al hoyo de un ratón.", "palabras": ["atención", "ahora", "respirar", "silencio"], "frases": ["🐈 Pregúntate cuál será tu siguiente pensamiento y espera, como un gato frente a un hoyo.", "🕰 ¿Qué te falta en este momento? No mañana ni ayer: en este.", "🌬 Siente entrar el aire una sola vez, completo. Mientras dura, no hay ayer.", "🌊 La cabeza hace ruido. Tú eres quien lo oye."], "colores": ["#F1BE7E", "#3082E8", "#AE9113", "#0B1C65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/el-poder-del-ahora/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/58/94/48/58944837-a079-5e0e-371a-a559e0deabb1/9786073119276.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🐈 Ask yourself what your next thought will be and wait, like a cat watching a mouse hole.", "🕰 What are you missing right now? Not tomorrow, not yesterday: now.", "🌬 Feel one single breath come in, all the way. While it lasts, there is no yesterday.", "🌊 Your head makes noise. You are the one who hears it."], "palabras_en": ["attention", "now", "breathe", "silence"], "i18nEn": {"cardTitle": "The cat and the next thought", "top": "A good part of being tired doesn&#x27;t come from today: it comes from yesterday and tomorrow. <span class=\"tg-hl\">Eckhart Tolle suggests something very simple: watch your thoughts instead of following them.</span> You ask yourself what the next one will be and you wait, like a cat watching a mouse hole.", "sub": "How much of what tires you is happening right now?", "bot": "It usually takes a while to show up. <span class=\"tg-hl\">In that little gap there is nothing to solve, and your body can tell.</span> You don&#x27;t need to sit in any special way or know how to meditate. Open the book wherever it falls and read just one page, in no hurry to reach the next."}, "bocadoEcoPool": [{"phrase": "🐈 Pregúntate cuál será tu siguiente pensamiento y espera, como un gato frente a un hoyo.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🕰 ¿Qué te falta en este momento? No mañana ni ayer: en este.", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "🌬 Siente entrar el aire una sola vez, completo. Mientras dura, no hay ayer.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🌊 La cabeza hace ruido. Tú eres quien lo oye.", "rol": "resonar", "animo": 0.3, "origin": "edition_block_es"}, {"phrase": "🌬 Una respiración completa también es un descanso.", "rol": "abrir", "animo": 0.3, "origin": "og_phrase_es"}, {"phrase": "🕰 Lo único que tienes que cargar es este momento.", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "🐈 ¿Y si por un minuto solo miras lo que piensas?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🌊 El ruido pasa. Tú te quedas.", "rol": "resonar", "animo": 0.6, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🐈 Ask yourself what your next thought will be and wait, like a cat watching a mouse hole.", "🕰 What are you missing right now? Not tomorrow, not yesterday: now.", "🌬 Feel one single breath come in, all the way. While it lasts, there is no yesterday.", "🌊 Your head makes noise. You are the one who hears it."], "musica": [{"id": "911848760", "cancion": "Orchestral Suite No. 3 in D Major, BWV 1068: II. Air", "artista": "Joshua Bell & Academy of St Martin in the Fields", "album": "Bach", "genero": "Clásica", "dur": 295, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/5e/b2/57/5eb257cc-b4db-6741-101e-47b5b0b61d8a/mzaf_10340641162223779498.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/orchestral-suite-no-3-in-d-major-bwv-1068-ii-air/911848633?i=911848760&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/73/6c/9f/736c9f79-5bac-95ba-e47e-76c1eccdc148/886444645034.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Bach y un violín que sostiene las notas como quien contiene el aire.", "pie_en": "Bach and a violin that holds its notes like a held breath.", "frase_eco": ""}, {"id": "1246833866", "cancion": "Morning Mood", "artista": "Jørn Skauge", "album": "Edvard Grieg Selected Pieces", "genero": "Classical", "dur": 227, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/27/24/19/272419dd-b16c-db2e-a9bd-3e32b4b05fae/mzaf_16680147696504393300.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/morning-mood/1246833863?i=1246833866&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/83/e1/7b/83e17b00-2294-e083-1d80-90df90dab52f/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía clásica que evoca un nuevo día.", "pie_en": "A classical melody that evokes a new day.", "frase_eco": ""}, {"id": "696374839", "cancion": "Suite No.3 in D Major (1986 Remastered Version): Air from Suite No.3 in D 'Air on the G st", "artista": "Academy of St Martin in the Fields & Sir Neville Marriner", "album": "Mozart: Academy in Concert", "genero": "Clásica", "dur": 218, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/1b/76/90/1b7690fb-142f-eb0e-9d58-288c428b32d7/mzaf_3723480400864073218.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/suite-no-3-in-d-major-1986-remastered-version-air-from/696373439?i=696374839&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/b5/6d/cc/b56dccce-a259-148c-df38-89f284c49351/724358699852.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Música clásica que relaja.", "pie_en": "Classical music that relaxes.", "frase_eco": ""}, {"id": "1713270110", "cancion": "Pavane, Op. 50 (Instrumental Version)", "artista": "Sir Neville Marriner & Academy of St Martin in the Fields", "album": "Pachelbel: Canon - Albinoni: Adagio - Bach: Air on G String - Mozart: Eine kleine Nachtmus", "genero": "Clásica", "dur": 379, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/06/0f/b4/060fb44a-ca11-e370-085b-5773b65ac02c/mzaf_5101422516963562916.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/pavane-op-50-instrumental-version/1713269246?i=1713270110&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f4/77/82/f477826b-7c0a-e093-9613-3ee631296a28/5054197888670.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Una pavana que sugiere tranquilidad.", "pie_en": "A pavane that suggests tranquility.", "frase_eco": ""}, {"id": "1015492693", "cancion": "Meditation - Stress Relief", "artista": "Asian Meditation Music Collective", "album": "Yoga Zen Meditation Music Relaxing", "genero": "Meditación", "dur": 242, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/25/4a/47/254a4767-764f-2ac0-1410-4c94ec736671/mzaf_1282946073549315252.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/meditation-stress-relief/1015492364?i=1015492693&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/01/67/35/01673578-d8c8-31dd-961f-07e6ddcce966/yoga_zen.jpg/600x600bb.jpg", "armonia": 4, "rol": "profundizar", "pie": "Música de meditación que busca la calma.", "pie_en": "Meditation music that seeks calm.", "frase_eco": ""}], "titulo_en": "The Power of Now"};
+const state = {"id": "el-poder-del-ahora", "titulo": "El poder del ahora", "autor": "Eckhart Tolle", "palabra": "El gato y el siguiente pensamiento", "descripcion": "Buena parte del cansancio no viene de hoy: viene de ayer y de mañana. Eckhart Tolle propone algo muy sencillo: mirar los pensamientos en lugar de seguirlos. Te preguntas cuál será el siguiente y esperas, como un gato frente al hoyo de un ratón.", "palabras": ["atención", "ahora", "respirar", "silencio"], "frases": ["🐈 Pregúntate cuál será tu siguiente pensamiento y espera, como un gato frente a un hoyo.", "🕰️ ¿Qué te falta en este momento? No mañana ni ayer: en este.", "🌬️ Siente entrar el aire una sola vez, completo. Mientras dura, no hay ayer.", "🌊 La cabeza hace ruido. Tú eres quien lo oye."], "colores": ["#F1BE7E", "#3082E8", "#AE9113", "#0B1C65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/el-poder-del-ahora/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/58/94/48/58944837-a079-5e0e-371a-a559e0deabb1/9786073119276.jpg/3000x3000bb.jpg", "tagline": "", "frases_en": ["🐈 Ask yourself what your next thought will be and wait, like a cat watching a mouse hole.", "🕰️ What are you missing right now? Not tomorrow, not yesterday: now.", "🌬️ Feel one single breath come in, all the way. While it lasts, there is no yesterday.", "🌊 Your head makes noise. You are the one who hears it."], "palabras_en": ["attention", "now", "breathe", "silence"], "i18nEn": {"cardTitle": "The cat and the next thought", "top": "A good part of being tired doesn&#x27;t come from today: it comes from yesterday and tomorrow. Eckhart Tolle suggests something very simple: <span class=\"tg-hl\">watch your thoughts instead of following them.</span> You ask yourself what the next one will be and you wait, like a cat watching a mouse hole.", "sub": "How much of what tires you is happening right now?", "bot": "It usually takes a while to show up. <span class=\"tg-hl\">In that little gap there is nothing to solve,</span> and your body can tell. You don&#x27;t need to sit in any special way or know how to meditate. Open the book wherever it falls and read just one page, in no hurry to reach the next."}, "bocadoEcoPool": [{"phrase": "🐈 Pregúntate cuál será tu siguiente pensamiento y espera, como un gato frente a un hoyo.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es", "marca": "tu siguiente pensamiento"}, {"phrase": "🕰️ ¿Qué te falta en este momento? No mañana ni ayer: en este.", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es", "marca": "en este momento"}, {"phrase": "🌬️ Siente entrar el aire una sola vez, completo. Mientras dura, no hay ayer.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es", "marca": "no hay ayer"}, {"phrase": "🌊 La cabeza hace ruido. Tú eres quien lo oye.", "rol": "resonar", "animo": 0.3, "origin": "edition_block_es", "marca": "quien lo oye"}, {"phrase": "🌬️ Una respiración completa también es un descanso.", "rol": "abrir", "animo": 0.3, "origin": "og_phrase_es", "marca": "Una respiración completa"}, {"phrase": "🕰️ Lo único que tienes que cargar es este momento.", "rol": "profundizar", "animo": 0.4, "origin": "og_phrase_es", "marca": "este momento"}, {"phrase": "🐈 ¿Y si por un minuto solo miras lo que piensas?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es", "marca": "solo miras"}, {"phrase": "🌊 El ruido pasa. Tú te quedas.", "rol": "resonar", "animo": 0.6, "origin": "og_phrase_es", "marca": "Tú te quedas"}], "bocadoEcoPool_en": [{"phrase": "🐈 Ask yourself what your next thought will be and wait, like a cat watching a mouse hole.", "rol": "abrir", "animo": 0.3, "origin": "edition_block_es", "marca": "your next thought"}, {"phrase": "🕰️ What are you missing right now? Not tomorrow, not yesterday: now.", "rol": "profundizar", "animo": 0.4, "origin": "edition_block_es", "marca": "right now"}, {"phrase": "🌬️ Feel one single breath come in, all the way. While it lasts, there is no yesterday.", "rol": "aterrizar", "animo": 0.5, "origin": "edition_block_es", "marca": "one single breath"}, {"phrase": "🌊 Your head makes noise. You are the one who hears it.", "rol": "resonar", "animo": 0.6, "origin": "edition_block_es", "marca": "the one who hears it"}, {"phrase": "🌬️ One full breath is a rest too.", "rol": "abrir", "animo": 0.4, "origin": "og_phrase_es", "marca": "One full breath"}, {"phrase": "🕰️ This moment is the only thing you have to carry.", "rol": "profundizar", "animo": 0.3, "origin": "og_phrase_es", "marca": "This moment"}, {"phrase": "🐈 What if you just watched your thoughts for a minute?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es", "marca": "just watched"}, {"phrase": "🌊 The noise goes by. You stay.", "rol": "resonar", "animo": 0.6, "origin": "og_phrase_es", "marca": "You stay"}], "musica": [{"id": "911848760", "cancion": "Orchestral Suite No. 3 in D Major, BWV 1068: II. Air", "artista": "Joshua Bell & Academy of St Martin in the Fields", "album": "Bach", "genero": "Clásica", "dur": 295, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/5e/b2/57/5eb257cc-b4db-6741-101e-47b5b0b61d8a/mzaf_10340641162223779498.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/orchestral-suite-no-3-in-d-major-bwv-1068-ii-air/911848633?i=911848760&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/73/6c/9f/736c9f79-5bac-95ba-e47e-76c1eccdc148/886444645034.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Bach y un violín que sostiene las notas como quien contiene el aire.", "pie_en": "Bach and a violin that holds its notes like a held breath.", "frase_eco": ""}, {"id": "1246833866", "cancion": "Morning Mood", "artista": "Jørn Skauge", "album": "Edvard Grieg Selected Pieces", "genero": "Classical", "dur": 227, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/27/24/19/272419dd-b16c-db2e-a9bd-3e32b4b05fae/mzaf_16680147696504393300.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/morning-mood/1246833863?i=1246833866&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/83/e1/7b/83e17b00-2294-e083-1d80-90df90dab52f/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía clásica que evoca un nuevo día.", "pie_en": "A classical melody that evokes a new day.", "frase_eco": ""}, {"id": "696374839", "cancion": "Suite No.3 in D Major (1986 Remastered Version): Air from Suite No.3 in D 'Air on the G st", "artista": "Academy of St Martin in the Fields & Sir Neville Marriner", "album": "Mozart: Academy in Concert", "genero": "Clásica", "dur": 218, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/1b/76/90/1b7690fb-142f-eb0e-9d58-288c428b32d7/mzaf_3723480400864073218.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/suite-no-3-in-d-major-1986-remastered-version-air-from/696373439?i=696374839&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/b5/6d/cc/b56dccce-a259-148c-df38-89f284c49351/724358699852.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Música clásica que relaja.", "pie_en": "Classical music that relaxes.", "frase_eco": ""}, {"id": "1713270110", "cancion": "Pavane, Op. 50 (Instrumental Version)", "artista": "Sir Neville Marriner & Academy of St Martin in the Fields", "album": "Pachelbel: Canon - Albinoni: Adagio - Bach: Air on G String - Mozart: Eine kleine Nachtmus", "genero": "Clásica", "dur": 379, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/06/0f/b4/060fb44a-ca11-e370-085b-5773b65ac02c/mzaf_5101422516963562916.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/pavane-op-50-instrumental-version/1713269246?i=1713270110&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f4/77/82/f477826b-7c0a-e093-9613-3ee631296a28/5054197888670.jpg/600x600bb.jpg", "armonia": 5, "rol": "profundizar", "pie": "Una pavana que sugiere tranquilidad.", "pie_en": "A pavane that suggests tranquility.", "frase_eco": ""}, {"id": "1015492693", "cancion": "Meditation - Stress Relief", "artista": "Asian Meditation Music Collective", "album": "Yoga Zen Meditation Music Relaxing", "genero": "Meditación", "dur": 242, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/25/4a/47/254a4767-764f-2ac0-1410-4c94ec736671/mzaf_1282946073549315252.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/meditation-stress-relief/1015492364?i=1015492693&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/01/67/35/01673578-d8c8-31dd-961f-07e6ddcce966/yoga_zen.jpg/600x600bb.jpg", "armonia": 4, "rol": "profundizar", "pie": "Música de meditación que busca la calma.", "pie_en": "Meditation music that seeks calm.", "frase_eco": ""}], "titulo_en": "The Power of Now"};
 const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -984,7 +964,7 @@ const TG_COVER_SRC = "./portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1501,7 +1481,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1529,16 +1509,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1548,21 +1573,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1591,10 +1601,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

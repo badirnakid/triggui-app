@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -888,13 +868,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
           </div>
           <div class="ed-title" id="editorialTitle">El pez gigante hecho de peces chiquitos</div>
           <div class="ed-chip" id="editorialChip">Leo Lionni</div>
-          <div class="ed-para" id="editorialTopPara">Nadarín es negro, y sus hermanos son rojos. Un día se queda solo y sale a conocer el mar. <span class="tg-hl">Ve una medusa de colores, un bosque de algas y una langosta enorme.</span> Con cada maravilla se siente un poco mejor.</div>
+          <div class="ed-para" id="editorialTopPara">Nadarín es negro, y sus hermanos son rojos. Un día se queda solo y sale a conocer el mar. Ve una medusa de colores, un bosque de algas y una langosta enorme. <span class="tg-hl">Con cada maravilla se siente un poco mejor.</span></div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿En qué eres diferente, y para qué te sirve?</div>
-        <div class="ed-para" id="editorialBottomPara">Luego encuentra otros peces rojos, escondidos, que no se atreven a salir. <span class="tg-hl">Nadarín les enseña a nadar juntos, con la forma de un pez gigante.</span> Abre el libro, lee en voz alta la primera página y busca a Nadarín en el dibujo.</div>
+        <div class="ed-para" id="editorialBottomPara">Luego encuentra otros peces rojos, escondidos, que no se atreven a salir. Nadarín les enseña a <span class="tg-hl">nadar juntos, con la forma de un pez gigante.</span> Abre el libro, lee en voz alta la primera página y busca a Nadarín en el dibujo.</div>
       </div>
 
       
@@ -902,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -945,13 +925,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "nadarin", "titulo": "Nadarín", "autor": "Leo Lionni", "palabra": "El pez gigante hecho de peces chiquitos", "descripcion": "Nadarín es negro, y sus hermanos son rojos. Un día se queda solo y sale a conocer el mar. Ve una medusa de colores, un bosque de algas y una langosta enorme. Con cada maravilla se siente un poco mejor.", "palabras": ["mar", "juntos", "idea", "medusa"], "frases": ["🐟 Muchos peces rojos, cada uno por su lado. Uno era negro, y tuvo una idea.", "💡 ¿Qué figura harías con todos tus amigos juntos?", "🌊 Mueve las manos despacio, como si nadaras en medio del mar.", "👁 Juntos eran un pez enorme, y Nadarín era el ojo."], "colores": ["#F1AD7E", "#309DE8", "#AE7913", "#0B2A65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/nadarin/og_en.jpg", "portada": "https://covers.openlibrary.org/b/id/14499833-L.jpg", "tagline": "", "frases_en": ["🐟 Many red fish, each going its own way. One was black, and he had an idea.", "💡 What shape would you make with all your friends together?", "🌊 Move your hands slowly, as if you were swimming in the middle of the sea.", "👁 Together they were one enormous fish, and Swimmy was the eye."], "palabras_en": ["sea", "together", "idea", "jellyfish"], "i18nEn": {"cardTitle": "The Giant Fish Made of Little Fish", "top": "Swimmy is black, and his brothers and sisters are red. One day he is left alone and sets out to see the ocean. <span class=\"tg-hl\">He finds a rainbow jellyfish, a forest of seaweed and an enormous lobster.</span> With each marvel he feels a little better.", "sub": "What makes you different, and what is it good for?", "bot": "Then he finds other red fish, hiding, who don&#x27;t dare to come out. <span class=\"tg-hl\">Swimmy teaches them to swim together, in the shape of a giant fish.</span> Open the book, read the first page out loud and find Swimmy in the picture."}, "bocadoEcoPool": [{"phrase": "🐟 Muchos peces rojos, cada uno por su lado. Uno era negro, y tuvo una idea.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "💡 ¿Qué figura harías con todos tus amigos juntos?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🌊 Mueve las manos despacio, como si nadaras en medio del mar.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "👁 Juntos eran un pez enorme, y Nadarín era el ojo.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🐟 Un pez solo es chiquito. Muchos juntos son un pez gigante.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "🌊 Nada despacio. Allá abajo hay un bosque de algas.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "💡 ¿Qué pueden hacer entre muchos que no puede uno solo?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "👁 El que era diferente fue el ojo.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🐟 Many red fish, each going its own way. One was black, and he had an idea.", "💡 What shape would you make with all your friends together?", "🌊 Move your hands slowly, as if you were swimming in the middle of the sea.", "👁 Together they were one enormous fish, and Swimmy was the eye."], "musica": [{"id": "74899959", "cancion": "Saint-Saens Carnival Of The Animals - Aquarium", "artista": "Various Artists - Avid Entertainment", "album": "Prokofiev: Peter and the Wolf, Op.67; Saint-Saens: Carnival of the Animals; Britten: The Y", "genero": "Clásica", "dur": 119, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/63/61/4c/mzm.qgzdjmvc.aac.p.m4a", "link": "https://music.apple.com/mx/album/saint-saens-carnival-of-the-animals-aquarium/74900410?i=74899959&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/30/b9/5d/30b95d30-e6ea-7125-8bfa-4c810b81dd99/803680908907.jpg/600x600bb.jpg", "armonia": 9, "rol": "resonar", "pie": "Así suena el mar visto desde abajo.", "pie_en": "This is how the sea sounds from below.", "frase_eco": "🔍 En el fondo del mar, cada pez, con sus colores y formas, aporta su propia magia, y juntos crean un mundo vibrante y fuerte."}, {"id": "481438550", "cancion": "Carnival of the Animals", "artista": "Sir Noël Coward & Andre Kostelanetz and His Orchestra", "album": "Saint-Saens: Carnival Of The Animals - Walton: Façade (Remastered)", "genero": "Clásica", "dur": 1606, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/v4/b9/95/67/b9956746-ad70-0969-2648-3359e6520b9e/mzaf_6125361081870888788.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/carnival-of-the-animals/481438463?i=481438550&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/19/d4/60/mzi.qirbxeyd.jpg/600x600bb.jpg", "armonia": 8, "rol": "abrir", "pie": "El \"Carnaval de los Animales\" es alegre y creativo, reflejando la diversidad y la unión de los peces.", "pie_en": "\"The Carnival of the Animals\" is cheerful and creative, reflecting the diversity and unity of the fish.", "frase_eco": "💠 ¿Cómo puedes usar tus diferencias para proteger a otros?"}, {"id": "1637652336", "cancion": "Peer Gynt Suite No. 1, Op. 46: I. Morning Mood (Excerpt)", "artista": "Royal Philharmonic Orchestra & John Rigby", "album": "Grieg: Morning Mood - Single", "genero": "Classical", "dur": 104, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/de/6d/9a/de6d9a19-7409-27dd-81a6-6ba5f4496cb0/mzaf_2544968801031239841.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/peer-gynt-suite-no-1-op-46-i-morning-mood-excerpt/1637652331?i=1637652336&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a9/a9/1c/a9a91cff-0789-fe39-7cd2-857061f06c9e/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La melodía de 'Morning Mood' evoca la calma del amanecer.", "pie_en": "The melody of 'Morning Mood' evokes the calm of dawn.", "frase_eco": ""}, {"id": "306217456", "cancion": "William Tell - Overture", "artista": "Orchestre d'Etat du Palatinat Rhénan & Kurt Redel", "album": "Gioachino Rossini, the Thieving Magpie", "genero": "Clásica", "dur": 710, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/51/c2/eb/51c2eb01-da1d-a92f-59cf-f4d1fb436470/mzaf_4091383819952958791.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/william-tell-overture/306217385?i=306217456&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/22/7f/24227f7c-1d5f-df1d-86ad-2d5ec5c55ead/dj.hmuvmwjd.jpg/600x600bb.jpg", "armonia": 6, "rol": "resonar", "pie": "La Obertura de Guillermo Tell tiene un ritmo vibrante.", "pie_en": "The William Tell Overture has a vibrant rhythm.", "frase_eco": ""}], "titulo_en": "Swimmy"};
+const state = {"id": "nadarin", "titulo": "Nadarín", "autor": "Leo Lionni", "palabra": "El pez gigante hecho de peces chiquitos", "descripcion": "Nadarín es negro, y sus hermanos son rojos. Un día se queda solo y sale a conocer el mar. Ve una medusa de colores, un bosque de algas y una langosta enorme. Con cada maravilla se siente un poco mejor.", "palabras": ["mar", "juntos", "idea", "medusa"], "frases": ["🐟 Muchos peces rojos, cada uno por su lado. Uno era negro, y tuvo una idea.", "💡 ¿Qué figura harías con todos tus amigos juntos?", "🌊 Mueve las manos despacio, como si nadaras en medio del mar.", "👁️ Juntos eran un pez enorme, y Nadarín era el ojo."], "colores": ["#F1AD7E", "#309DE8", "#AE7913", "#0B2A65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/nadarin/og_en.jpg", "portada": "https://covers.openlibrary.org/b/id/14499833-L.jpg", "tagline": "", "frases_en": ["🐟 Many red fish, each going its own way. One was black, and he had an idea.", "💡 What shape would you make with all your friends together?", "🌊 Move your hands slowly, as if you were swimming in the middle of the sea.", "👁️ Together they were one enormous fish, and Swimmy was the eye."], "palabras_en": ["sea", "together", "idea", "jellyfish"], "i18nEn": {"cardTitle": "The Giant Fish Made of Little Fish", "top": "Swimmy is black, and his brothers and sisters are red. One day he is left alone and sets out to see the ocean. He finds a rainbow jellyfish, a forest of seaweed and an enormous lobster. <span class=\"tg-hl\">With each marvel he feels a little better.</span>", "sub": "What makes you different, and what is it good for?", "bot": "Then he finds other red fish, hiding, who don&#x27;t dare to come out. Swimmy teaches them to <span class=\"tg-hl\">swim together, in the shape of a giant fish.</span> Open the book, read the first page out loud and find Swimmy in the picture."}, "bocadoEcoPool": [{"phrase": "🐟 Muchos peces rojos, cada uno por su lado. Uno era negro, y tuvo una idea.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "tuvo una idea"}, {"phrase": "💡 ¿Qué figura harías con todos tus amigos juntos?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "Qué figura"}, {"phrase": "🌊 Mueve las manos despacio, como si nadaras en medio del mar.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "como si nadaras"}, {"phrase": "👁️ Juntos eran un pez enorme, y Nadarín era el ojo.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "el ojo"}, {"phrase": "🐟 Un pez solo es chiquito. Muchos juntos son un pez gigante.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "Muchos juntos"}, {"phrase": "🌊 Nada despacio. Allá abajo hay un bosque de algas.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "un bosque de algas"}, {"phrase": "💡 ¿Qué pueden hacer entre muchos que no puede uno solo?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "entre muchos"}, {"phrase": "👁️ El que era diferente fue el ojo.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "diferente"}], "bocadoEcoPool_en": [{"phrase": "🐟 Many red fish, each going its own way. One was black, and he had an idea.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "he had an idea"}, {"phrase": "💡 What shape would you make with all your friends together?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "What shape"}, {"phrase": "🌊 Move your hands slowly, as if you were swimming in the middle of the sea.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "you were swimming"}, {"phrase": "👁️ Together they were one enormous fish, and Swimmy was the eye.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "the eye"}, {"phrase": "🐟 One fish alone is tiny. Many together are a giant fish.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "Many together"}, {"phrase": "🌊 Swim slowly. Down there is a forest of seaweed.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "a forest of seaweed"}, {"phrase": "💡 What can many do that one can't do alone?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "many"}, {"phrase": "👁️ The one who was different became the eye.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "different"}], "musica": [{"id": "74899959", "cancion": "Saint-Saens Carnival Of The Animals - Aquarium", "artista": "Various Artists - Avid Entertainment", "album": "Prokofiev: Peter and the Wolf, Op.67; Saint-Saens: Carnival of the Animals; Britten: The Y", "genero": "Clásica", "dur": 119, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/63/61/4c/mzm.qgzdjmvc.aac.p.m4a", "link": "https://music.apple.com/mx/album/saint-saens-carnival-of-the-animals-aquarium/74900410?i=74899959&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/30/b9/5d/30b95d30-e6ea-7125-8bfa-4c810b81dd99/803680908907.jpg/600x600bb.jpg", "armonia": 9, "rol": "resonar", "pie": "Así suena el mar visto desde abajo.", "pie_en": "This is how the sea sounds from below.", "frase_eco": "🔍 En el fondo del mar, cada pez, con sus colores y formas, aporta su propia magia, y juntos crean un mundo vibrante y fuerte."}, {"id": "481438550", "cancion": "Carnival of the Animals", "artista": "Sir Noël Coward & Andre Kostelanetz and His Orchestra", "album": "Saint-Saens: Carnival Of The Animals - Walton: Façade (Remastered)", "genero": "Clásica", "dur": 1606, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/v4/b9/95/67/b9956746-ad70-0969-2648-3359e6520b9e/mzaf_6125361081870888788.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/carnival-of-the-animals/481438463?i=481438550&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/19/d4/60/mzi.qirbxeyd.jpg/600x600bb.jpg", "armonia": 8, "rol": "abrir", "pie": "El \"Carnaval de los Animales\" es alegre y creativo, reflejando la diversidad y la unión de los peces.", "pie_en": "\"The Carnival of the Animals\" is cheerful and creative, reflecting the diversity and unity of the fish.", "frase_eco": "💠 ¿Cómo puedes usar tus diferencias para proteger a otros?"}, {"id": "1637652336", "cancion": "Peer Gynt Suite No. 1, Op. 46: I. Morning Mood (Excerpt)", "artista": "Royal Philharmonic Orchestra & John Rigby", "album": "Grieg: Morning Mood - Single", "genero": "Classical", "dur": 104, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/de/6d/9a/de6d9a19-7409-27dd-81a6-6ba5f4496cb0/mzaf_2544968801031239841.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/peer-gynt-suite-no-1-op-46-i-morning-mood-excerpt/1637652331?i=1637652336&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a9/a9/1c/a9a91cff-0789-fe39-7cd2-857061f06c9e/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La melodía de 'Morning Mood' evoca la calma del amanecer.", "pie_en": "The melody of 'Morning Mood' evokes the calm of dawn.", "frase_eco": ""}, {"id": "306217456", "cancion": "William Tell - Overture", "artista": "Orchestre d'Etat du Palatinat Rhénan & Kurt Redel", "album": "Gioachino Rossini, the Thieving Magpie", "genero": "Clásica", "dur": 710, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/51/c2/eb/51c2eb01-da1d-a92f-59cf-f4d1fb436470/mzaf_4091383819952958791.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/william-tell-overture/306217385?i=306217456&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/22/7f/24227f7c-1d5f-df1d-86ad-2d5ec5c55ead/dj.hmuvmwjd.jpg/600x600bb.jpg", "armonia": 6, "rol": "resonar", "pie": "La Obertura de Guillermo Tell tiene un ritmo vibrante.", "pie_en": "The William Tell Overture has a vibrant rhythm.", "frase_eco": ""}], "titulo_en": "Swimmy"};
 const TG_COVER_SRC = "https://app.triggui.com/kids/t/nadarin/portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -985,7 +965,7 @@ const TG_COVER_SRC = "https://app.triggui.com/kids/t/nadarin/portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1502,7 +1482,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1530,16 +1510,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1549,21 +1574,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1592,10 +1602,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

@@ -213,11 +213,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -234,6 +234,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -243,10 +245,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -543,14 +545,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -587,7 +589,7 @@ body::before {
       <div class="card-actions">
         <div class="btn-row btn-row-2">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -622,13 +624,13 @@ body::before {
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "la-invisible-mano-invisible-de-adam-smith-the-invisible-invi", "titulo": "La invisible 'mano invisible' de Adam Smith (The Invisible 'Invisible Hand' by Adam Smith).", "autor": "Del Hierro Patricia", "palabra": "La dualidad de la mano invisible", "descripcion": "La expresión 'mano invisible' de Adam Smith ha sido interpretada de diversas maneras, en especial en el contexto de los mercados. Este concepto trasciende la mera descripción económica y se adentra en un análisis profundo sobre la naturaleza misma de las interacciones humanas y su relación con lo divino.", "palabras": ["reflexión", "curiosidad", "conexión", "profundidad"], "frases": ["🔭 Visualiza cómo las decisiones individuales moldean el mercado.", "🌓 ¿Qué rol juega la moral en las decisiones económicas?", "🏛 Imagina un mercado vibrante, guiado por manos invisibles.", "🌊 La economía avanza donde la ética y la libertad se encuentran."], "colores": ["#90DFD2", "#4DC1CB", "#2C5896", "#192457"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/la-invisible-mano-invisible-de-adam-smith-the-invisible-invi/og.png", "portada": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgOTAwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMYSBpbnZpc2libGUgJmFwb3M7bWFubyBpbnZpc2libGUmYXBvczsgZGUgQWRhbSBTbWl0aCAoVGhlIEludmlzaWJsZSAmYXBvcztJbnZpc2libGUgSGFuZCZhcG9zOyBieSBBZGFtIFNtaXRoKS4g4oCUIERlbCBIaWVycm8gUGF0cmljaWEiPgogIDxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjQ0ZEMkQzIiAvPgoKICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJwYXBlckdyYWluIiB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPGNpcmNsZSBjeD0iMyIgY3k9IjMiIHI9IjAuMyIgZmlsbD0iIzE3MUExQyIgb3BhY2l0eT0iMC4wNCIgLz4KICAgIDwvcGF0dGVybj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjcGFwZXJHcmFpbikiIC8+CjxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjU1MiIgaGVpZ2h0PSI4NTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdDN0U3RiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9IjAuMzUiIC8+CgogIDxsaW5lIHgxPSIyMjAiIHkxPSIzMTIuNiIgeDI9IjM4MCIgeTI9IjMxMi42IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogIDxsaW5lIHgxPSIyNDAiIHkxPSIzMjAuNiIgeDI9IjM2MCIgeTI9IjMyMC42IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMC44IiAvPgogIDxsaW5lIHgxPSIyNDAiIHkxPSI2MTkuNCIgeDI9IjM2MCIgeTI9IjYxOS40IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMC44IiAvPgogIDxsaW5lIHgxPSIyMjAiIHkxPSI2MjcuNCIgeDI9IjM4MCIgeTI9IjYyNy40IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMzg2LjMiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+TGEgaW52aXNpYmxlICZhcG9zO21hbm88L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI0MzAiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+aW52aXNpYmxlJmFwb3M7IGRlIEFkYW0gU21pdGg8L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI0NzMuNzAwMDAwMDAwMDAwMDUiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+KFRoZSBJbnZpc2libGUgJmFwb3M7SW52aXNpYmxlPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iNTE3LjQiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+SGFuZCZhcG9zOyBieSBBZGFtIFNtaXRoKS48L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI1NzcuNCIgZmlsbD0iIzFGOTlENiIgZm9udC1mYW1pbHk9JyJQbGF5ZmFpciBEaXNwbGF5IiwgIkxpYnJlIEJhc2tlcnZpbGxlIiwgR2VvcmdpYSwgc2VyaWYnIGZvbnQtc2l6ZT0iMjIiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjAuMDNlbSI+RGVsIEhpZXJybyBQYXRyaWNpYTwvdGV4dD4KICA8dGV4dCB4PSIzMDAiIHk9Ijg1MCIgZmlsbD0iIzE3MUExQyIgZm9udC1mYW1pbHk9JyJQbGF5ZmFpciBEaXNwbGF5IiwgIkxpYnJlIEJhc2tlcnZpbGxlIiwgR2VvcmdpYSwgc2VyaWYnIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIwLjI1ZW0iIG9wYWNpdHk9IjAuNDUiPlRSSUdHVUk8L3RleHQ+Cjwvc3ZnPg==", "tagline": "Spanish Abstract: Este artículo analiza el significado de la expresión “mano invisible” de Smith."};
+const state = {"id": "la-invisible-mano-invisible-de-adam-smith-the-invisible-invi", "titulo": "La invisible 'mano invisible' de Adam Smith (The Invisible 'Invisible Hand' by Adam Smith).", "autor": "Del Hierro Patricia", "palabra": "La dualidad de la mano invisible", "descripcion": "La expresión 'mano invisible' de Adam Smith ha sido interpretada de diversas maneras, en especial en el contexto de los mercados. Este concepto trasciende la mera descripción económica y se adentra en un análisis profundo sobre la naturaleza misma de las interacciones humanas y su relación con lo divino.", "palabras": ["reflexión", "curiosidad", "conexión", "profundidad"], "frases": ["🔭 Visualiza cómo las decisiones individuales moldean el mercado.", "🌓 ¿Qué rol juega la moral en las decisiones económicas?", "🏛️ Imagina un mercado vibrante, guiado por manos invisibles.", "🌊 La economía avanza donde la ética y la libertad se encuentran."], "colores": ["#90DFD2", "#4DC1CB", "#2C5896", "#192457"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/la-invisible-mano-invisible-de-adam-smith-the-invisible-invi/og.png", "portada": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgOTAwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMYSBpbnZpc2libGUgJmFwb3M7bWFubyBpbnZpc2libGUmYXBvczsgZGUgQWRhbSBTbWl0aCAoVGhlIEludmlzaWJsZSAmYXBvcztJbnZpc2libGUgSGFuZCZhcG9zOyBieSBBZGFtIFNtaXRoKS4g4oCUIERlbCBIaWVycm8gUGF0cmljaWEiPgogIDxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjQ0ZEMkQzIiAvPgoKICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJwYXBlckdyYWluIiB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPGNpcmNsZSBjeD0iMyIgY3k9IjMiIHI9IjAuMyIgZmlsbD0iIzE3MUExQyIgb3BhY2l0eT0iMC4wNCIgLz4KICAgIDwvcGF0dGVybj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjcGFwZXJHcmFpbikiIC8+CjxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjU1MiIgaGVpZ2h0PSI4NTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdDN0U3RiIgc3Ryb2tlLXdpZHRoPSIwLjgiIG9wYWNpdHk9IjAuMzUiIC8+CgogIDxsaW5lIHgxPSIyMjAiIHkxPSIzMTIuNiIgeDI9IjM4MCIgeTI9IjMxMi42IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogIDxsaW5lIHgxPSIyNDAiIHkxPSIzMjAuNiIgeDI9IjM2MCIgeTI9IjMyMC42IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMC44IiAvPgogIDxsaW5lIHgxPSIyNDAiIHkxPSI2MTkuNCIgeDI9IjM2MCIgeTI9IjYxOS40IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMC44IiAvPgogIDxsaW5lIHgxPSIyMjAiIHkxPSI2MjcuNCIgeDI9IjM4MCIgeTI9IjYyNy40IiBzdHJva2U9IiMxRjk5RDYiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMzg2LjMiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+TGEgaW52aXNpYmxlICZhcG9zO21hbm88L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI0MzAiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+aW52aXNpYmxlJmFwb3M7IGRlIEFkYW0gU21pdGg8L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI0NzMuNzAwMDAwMDAwMDAwMDUiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+KFRoZSBJbnZpc2libGUgJmFwb3M7SW52aXNpYmxlPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iNTE3LjQiIGZpbGw9IiMxNzFBMUMiIGZvbnQtZmFtaWx5PSciUGxheWZhaXIgRGlzcGxheSIsICJMaWJyZSBCYXNrZXJ2aWxsZSIsIEdlb3JnaWEsIHNlcmlmJyBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTAuMDFlbSI+SGFuZCZhcG9zOyBieSBBZGFtIFNtaXRoKS48L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSI1NzcuNCIgZmlsbD0iIzFGOTlENiIgZm9udC1mYW1pbHk9JyJQbGF5ZmFpciBEaXNwbGF5IiwgIkxpYnJlIEJhc2tlcnZpbGxlIiwgR2VvcmdpYSwgc2VyaWYnIGZvbnQtc2l6ZT0iMjIiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjAuMDNlbSI+RGVsIEhpZXJybyBQYXRyaWNpYTwvdGV4dD4KICA8dGV4dCB4PSIzMDAiIHk9Ijg1MCIgZmlsbD0iIzE3MUExQyIgZm9udC1mYW1pbHk9JyJQbGF5ZmFpciBEaXNwbGF5IiwgIkxpYnJlIEJhc2tlcnZpbGxlIiwgR2VvcmdpYSwgc2VyaWYnIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIwLjI1ZW0iIG9wYWNpdHk9IjAuNDUiPlRSSUdHVUk8L3RleHQ+Cjwvc3ZnPg==", "tagline": "Spanish Abstract: Este artículo analiza el significado de la expresión “mano invisible” de Smith."};
 const grid = document.getElementById('grid');
 const revealOverlay = document.getElementById('revealOverlay');
 const btnBack = document.getElementById('btnBack');

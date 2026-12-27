@@ -2,10 +2,12 @@
 # Cada vez que el horno termina bien (domingos y miércoles, Kids y adultos), prepara lo que el sitio enseña: el libro más nuevo con
 # su mensaje de WhatsApp, su tarjeta, su melodía y su video, los que ya llegaron y la Espiral (scripts/vitrina.mjs →
 # public/vitrina.json). triggui.com la lee al abrir, así el sitio nunca se queda atrás. También se corre a mano: «Run workflow».
+# Desde el 27 de diciembre de 2026 (C293) también arma el catálogo ligero que baja la app (scripts/catalogo.mjs → public/catalogo.json, catalogo-kids.json y
+# compras.json): por eso corre después de todo lo que cambia el catálogo. Si una sesión cambia triggui-content a mano, corre ese guion y sube los tres archivos.
 name: 🪟 Vitrina de triggui.com
 on:
   workflow_run:
-    workflows: ["🌒 Triggui — Generar contenido"]
+    workflows: ["🌒 Triggui — Generar contenido", "🛒 Tiendas", "Musica uno (juez)", "Video uno (faltantes)", "🌐 Gemelos EN (voz + pie)"]
     types: [completed]
   workflow_dispatch: {}
 
@@ -37,14 +39,22 @@ jobs:
         run: node scripts/vitrina.mjs --contenido triggui-content
       - name: 🔎 Completa y con la voz de Triggui
         run: node scripts/test-vitrina.mjs
+      - name: 🗂️ El catálogo ligero de la app y dónde se compra cada libro
+        run: node scripts/catalogo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json
+      - name: 🚪 Los libros de la pregunta de la semana, primero los que se consiguen
+        env:
+          CATALOGO: triggui-content/contenido.json
+          CATALOGO_KIDS: triggui-content/contenido_kids.json
+        run: node scripts/puertas/arma.mjs
       - name: 💾 Guardar
         run: |
           set -euo pipefail
-          if git diff --quiet -- public/vitrina.json; then echo "🟡 sin cambios"; exit 0; fi
+          LO_SUYO="public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
+          if git diff --quiet -- $LO_SUYO; then echo "🟡 sin cambios"; exit 0; fi
           git config user.name "Triggui Bot"
           git config user.email "bot@triggui.com"
-          git add public/vitrina.json
-          git commit -m "🪟 la vitrina de triggui.com"
+          git add $LO_SUYO
+          git commit -m "🪟 la vitrina de triggui.com y el catálogo ligero de la app"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
             sleep 4

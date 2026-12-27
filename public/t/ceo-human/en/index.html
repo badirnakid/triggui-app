@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -888,13 +868,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
           </div>
           <div class="ed-title" id="editorialTitle">La jefa que dijo no sé</div>
           <div class="ed-chip" id="editorialChip">Carolina Camus</div>
-          <div class="ed-para" id="editorialTopPara">En una junta todos esperan que quien manda tenga la respuesta. Un día la jefa dice que no sabe, y pide ideas. Nadie le pierde el respeto. <span class="tg-hl">Al contrario: por fin habla el que nunca hablaba.</span></div>
+          <div class="ed-para" id="editorialTopPara">En una junta todos esperan que quien manda tenga la respuesta. Un día la jefa dice que no sabe, y pide ideas. Nadie le pierde el respeto. Al contrario: <span class="tg-hl">por fin habla el que nunca hablaba.</span></div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Con quién te gustaría trabajar más de cerca?</div>
-        <div class="ed-para" id="editorialBottomPara">De eso va este libro de Carolina Camus: de dirigir sin dejar de ser gente. Saber los nombres, pedir perdón, preguntar por el hijo enfermo, reírse en el elevador. <span class="tg-hl">No quita autoridad; la vuelve creíble.</span> Sirve si diriges una empresa y también si diriges una familia. Abre el libro en cualquier capítulo y prueba una de esas cosas mañana temprano.</div>
+        <div class="ed-para" id="editorialBottomPara">De eso va este libro de Carolina Camus: de dirigir sin dejar de ser gente. Saber los nombres, pedir perdón, preguntar por el hijo enfermo, reírse en el elevador. <span class="tg-hl">No quita autoridad; la vuelve creíble.</span> Sirve si diriges una empresa y también si diriges una familia. Abre el libro en cualquier capítulo y prueba una de esas cosas mañana temprano.</div>
       </div>
 
       <div class="edicion-eyebrow" aria-hidden="true">EDICIÓN<span class="edicion-eyebrow-sep">·</span><span class="edicion-eyebrow-num">#068</span></div>
@@ -902,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -945,13 +925,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "ceo-human", "titulo": "CEO Human", "autor": "Carolina Camus", "palabra": "La jefa que dijo no sé", "descripcion": "En una junta todos esperan que quien manda tenga la respuesta. Un día la jefa dice que no sabe, y pide ideas. Nadie le pierde el respeto. Al contrario: por fin habla el que nunca hablaba.", "palabras": ["liderazgo", "escuchar", "empatía", "cercanía"], "frases": ["🧑‍💼 La jefa dijo: no sé. Y por primera vez, el equipo se animó a hablar.", "🤔 ¿Cuándo te equivocaste y lo dijiste en voz alta?", "☕ Pregúntale hoy a alguien de tu trabajo cómo está, y espera la respuesta.", "🫶 Antes del cargo hay una persona."], "colores": ["#E3F17E", "#4730E8", "#75AE13", "#2D0B65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/ceo-human/og_en.jpg", "portada": "https://books.google.com/books/content?id=EBvkEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api", "tagline": "", "frases_en": ["🧑‍💼 The boss said: I don't know. And for the first time, the team spoke up.", "🤔 When did you get something wrong and say so out loud?", "☕ Ask someone at work how they are today, and wait for the answer.", "🫶 Before the title, there's a person."], "palabras_en": ["leadership", "listening", "empathy", "closeness"], "i18nEn": {"cardTitle": "The boss who said I don't know", "top": "In a meeting, everyone expects the person in charge to have the answer. One day the boss says she doesn&#x27;t know, and asks for ideas. Nobody loses respect for her. <span class=\"tg-hl\">Quite the opposite: the one who never spoke finally does.</span>", "sub": "Who would you like to work more closely with?", "bot": "That is what this book by Carolina Camus is about: leading without forgetting you&#x27;re human. Knowing names, saying sorry, asking about the sick child, laughing in the elevator. <span class=\"tg-hl\">It doesn&#x27;t take away authority; it makes it believable.</span> It helps if you run a company and also if you run a family. Open the book at any chapter and try one of those things early tomorrow."}, "bocadoEcoPool": [{"phrase": "🧑‍💼 La jefa dijo: no sé. Y por primera vez, el equipo se animó a hablar.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🤔 ¿Cuándo te equivocaste y lo dijiste en voz alta?", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es"}, {"phrase": "☕ Pregúntale hoy a alguien de tu trabajo cómo está, y espera la respuesta.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "🫶 Antes del cargo hay una persona.", "rol": "resonar", "animo": 0.5, "origin": "edition_block_es"}], "bocadoEcoPool_en": ["🧑‍💼 The boss said: I don't know. And for the first time, the team spoke up.", "🤔 When did you get something wrong and say so out loud?", "☕ Ask someone at work how they are today, and wait for the answer.", "🫶 Before the title, there's a person."], "musica": [{"id": "716436448", "cancion": "Lean On Me", "artista": "Anne Murray", "album": "What a Wonderful World (26 Inspirational Classics)", "genero": "Gospel contemporáneo", "dur": 214, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ee/bb/23/eebb2399-6f7a-0ba1-168c-15f9587d835f/mzaf_14984751185761279574.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/lean-on-me/716436338?i=716436448&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/e1/38/7a/e1387a20-de70-c507-8af6-85598b626d82/00724382023159.rgb.jpg/600x600bb.jpg", "armonia": 8, "rol": "abrir", "pie": "Un himno de apoyo que invita a reflexionar sobre la autenticidad y el crecimiento.", "pie_en": "An anthem of support that invites reflection on authenticity and growth.", "frase_eco": "🎯 ¿Cómo puedes integrar tus caídas como parte de tu liderazgo?"}, {"id": "539447333", "cancion": "La Vie en rose", "artista": "Louis Armstrong", "album": "The Very Best of Jazz: 50 Unforgettable Tracks (Remastered)", "genero": "Jazz", "dur": 204, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/e3/c1/3ae3c174-b5ba-91de-f099-ed7c5d9b35ee/mzaf_8756966327673980876.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-vie-en-rose/539446930?i=539447333&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e3/be/4e/e3be4e3c-f351-f1ff-66a8-5f322b1660cd/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía clásica que evoca la belleza de la vulnerabilidad en el liderazgo.", "pie_en": "A classical melody that evokes the beauty of vulnerability in leadership.", "frase_eco": ""}, {"id": "434415593", "cancion": "Isn't She Lovely", "artista": "Glee Cast", "album": "Glee: The Music, Volume 6", "genero": "Pop", "dur": 98, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f6/09/2c/f6092c2c-299f-30aa-cb7d-3e29b4cad0d1/mzaf_17951317150153752490.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/isnt-she-lovely/434415510?i=434415593&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/63/c8/81/63c8811e-922c-c192-0454-3c71a8e4d815/mzi.nrfsgrlv.jpg/600x600bb.jpg", "armonia": 5, "rol": "aterrizar", "pie": "Una celebración de la belleza que puede surgir de la vulnerabilidad.", "pie_en": "A celebration of the beauty that can arise from vulnerability.", "frase_eco": "La vulnerabilidad es la base del liderazgo auténtico."}], "titulo_en": "CEO Human"};
+const state = {"id": "ceo-human", "titulo": "CEO Human", "autor": "Carolina Camus", "palabra": "La jefa que dijo no sé", "descripcion": "En una junta todos esperan que quien manda tenga la respuesta. Un día la jefa dice que no sabe, y pide ideas. Nadie le pierde el respeto. Al contrario: por fin habla el que nunca hablaba.", "palabras": ["liderazgo", "escuchar", "empatía", "cercanía"], "frases": ["🧑‍💼 La jefa dijo: no sé. Y por primera vez, el equipo se animó a hablar.", "🤔 ¿Cuándo te equivocaste y lo dijiste en voz alta?", "☕ Pregúntale hoy a alguien de tu trabajo cómo está, y espera la respuesta.", "🫶 Antes del cargo hay una persona."], "colores": ["#E3F17E", "#4730E8", "#75AE13", "#2D0B65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/ceo-human/og_en.jpg", "portada": "https://books.google.com/books/content?id=EBvkEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api", "tagline": "", "frases_en": ["🧑‍💼 The boss said: I don't know. And for the first time, the team spoke up.", "🤔 When did you get something wrong and say so out loud?", "☕ Ask someone at work how they are today, and wait for the answer.", "🫶 Before the title, there's a person."], "palabras_en": ["leadership", "listening", "empathy", "closeness"], "i18nEn": {"cardTitle": "The boss who said I don't know", "top": "In a meeting, everyone expects the person in charge to have the answer. One day the boss says she doesn&#x27;t know, and asks for ideas. Nobody loses respect for her. Quite the opposite: <span class=\"tg-hl\">the one who never spoke finally does.</span>", "sub": "Who would you like to work more closely with?", "bot": "That is what this book by Carolina Camus is about: leading without forgetting you&#x27;re human. Knowing names, saying sorry, asking about the sick child, laughing in the elevator. <span class=\"tg-hl\">It doesn&#x27;t take away authority; it makes it believable.</span> It helps if you run a company and also if you run a family. Open the book at any chapter and try one of those things early tomorrow."}, "bocadoEcoPool": [{"phrase": "🧑‍💼 La jefa dijo: no sé. Y por primera vez, el equipo se animó a hablar.", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es", "marca": "no sé"}, {"phrase": "🤔 ¿Cuándo te equivocaste y lo dijiste en voz alta?", "rol": "profundizar", "animo": 0.5, "origin": "edition_block_es", "marca": "lo dijiste en voz alta"}, {"phrase": "☕ Pregúntale hoy a alguien de tu trabajo cómo está, y espera la respuesta.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es", "marca": "espera la respuesta"}, {"phrase": "🫶 Antes del cargo hay una persona.", "rol": "resonar", "animo": 0.5, "origin": "edition_block_es", "marca": "una persona"}], "bocadoEcoPool_en": [{"phrase": "🧑‍💼 The boss said: I don't know. And for the first time, the team spoke up.", "rol": "abrir", "animo": 0.5, "origin": "edition_block_es", "marca": "I don't know"}, {"phrase": "🤔 When did you get something wrong and say so out loud?", "rol": "profundizar", "animo": 0.4, "origin": "edition_block_es", "marca": "say so out loud"}, {"phrase": "☕ Ask someone at work how they are today, and wait for the answer.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es", "marca": "wait for the answer"}, {"phrase": "🫶 Before the title, there's a person.", "rol": "resonar", "animo": 0.7, "origin": "edition_block_es", "marca": "a person"}], "musica": [{"id": "716436448", "cancion": "Lean On Me", "artista": "Anne Murray", "album": "What a Wonderful World (26 Inspirational Classics)", "genero": "Gospel contemporáneo", "dur": 214, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ee/bb/23/eebb2399-6f7a-0ba1-168c-15f9587d835f/mzaf_14984751185761279574.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/lean-on-me/716436338?i=716436448&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/e1/38/7a/e1387a20-de70-c507-8af6-85598b626d82/00724382023159.rgb.jpg/600x600bb.jpg", "armonia": 8, "rol": "abrir", "pie": "Un himno de apoyo que invita a reflexionar sobre la autenticidad y el crecimiento.", "pie_en": "An anthem of support that invites reflection on authenticity and growth.", "frase_eco": "🎯 ¿Cómo puedes integrar tus caídas como parte de tu liderazgo?"}, {"id": "539447333", "cancion": "La Vie en rose", "artista": "Louis Armstrong", "album": "The Very Best of Jazz: 50 Unforgettable Tracks (Remastered)", "genero": "Jazz", "dur": 204, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/e3/c1/3ae3c174-b5ba-91de-f099-ed7c5d9b35ee/mzaf_8756966327673980876.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-vie-en-rose/539446930?i=539447333&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e3/be/4e/e3be4e3c-f351-f1ff-66a8-5f322b1660cd/cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una melodía clásica que evoca la belleza de la vulnerabilidad en el liderazgo.", "pie_en": "A classical melody that evokes the beauty of vulnerability in leadership.", "frase_eco": ""}, {"id": "434415593", "cancion": "Isn't She Lovely", "artista": "Glee Cast", "album": "Glee: The Music, Volume 6", "genero": "Pop", "dur": 98, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f6/09/2c/f6092c2c-299f-30aa-cb7d-3e29b4cad0d1/mzaf_17951317150153752490.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/isnt-she-lovely/434415510?i=434415593&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/63/c8/81/63c8811e-922c-c192-0454-3c71a8e4d815/mzi.nrfsgrlv.jpg/600x600bb.jpg", "armonia": 5, "rol": "aterrizar", "pie": "Una celebración de la belleza que puede surgir de la vulnerabilidad.", "pie_en": "A celebration of the beauty that can arise from vulnerability.", "frase_eco": "La vulnerabilidad es la base del liderazgo auténtico."}], "titulo_en": "CEO Human"};
 const TG_COVER_SRC = "https://app.triggui.com/t/ceo-human/portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -985,7 +965,7 @@ const TG_COVER_SRC = "https://app.triggui.com/t/ceo-human/portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1502,7 +1482,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1530,16 +1510,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1549,21 +1574,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1592,10 +1602,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

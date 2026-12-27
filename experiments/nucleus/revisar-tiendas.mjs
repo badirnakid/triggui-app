@@ -13,7 +13,7 @@
 // bases se conserva en el archivo con su última revisión.
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { parse } from 'csv-parse/sync';
-import { revisarLibro, crearLector, claveLibro, esIsbn13, VERSION_TIENDAS } from './tiendas.mjs';
+import { revisarLibro, crearLector, claveLibro, delCatalogo, conSusNombres, VERSION_TIENDAS } from './tiendas.mjs';
 
 function argumentos(argv) {
   const a = { contenido: [], base: [], salida: null, previo: null, dias: 25, limite: 0, trabajadores: 3 };
@@ -37,11 +37,7 @@ function argumentos(argv) {
 function librosDeContenido(ruta) {
   const d = JSON.parse(readFileSync(ruta, 'utf8'));
   const libros = Array.isArray(d) ? d : (d.libros || []);
-  return libros.map((b) => {
-    const vi = b.verified_identity || {};
-    const isbn = [vi.isbn13, vi.isbn, b.isbn13, b.isbn].map((v) => String(v ?? '').replace(/[^0-9]/g, '')).find(esIsbn13) || null;
-    return { titulo: String(b.titulo || '').trim(), autor: String(b.autor || '').trim(), isbn };
-  });
+  return libros.map(delCatalogo);
 }
 
 function librosDeBase(ruta) {
@@ -73,6 +69,7 @@ async function main() {
     if (previo) {
       if (!previo.fuentes.includes(fuente)) previo.fuentes.push(fuente);
       if (!previo.isbn && libro.isbn) previo.isbn = libro.isbn;
+      for (const k of ['titulo_es', 'titulos_tienda', 'autor_tienda']) if (!(previo[k] && previo[k].length) && libro[k] && libro[k].length) previo[k] = libro[k];
     } else {
       porClave.set(clave, { ...libro, fuentes: [fuente] });
     }
@@ -127,7 +124,7 @@ async function main() {
       const [clave, libro] = pendientes[i++];
       const anterior = resultados[clave];
       try {
-        const r = await revisarLibro(libro, leer, { hoy });
+        const r = await revisarLibro(conSusNombres(libro, anterior), leer, { hoy });
         resultados[clave] = { ...r, fuentes: libro.fuentes };
       } catch (e) {
         errores++;

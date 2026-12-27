@@ -22,6 +22,26 @@
       "source": "/t/el-arte-de-la-indiferencia/(.*)",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/t/poder/(.*)",
+      "destination": "/t/el-poder-del-ahora/",
+      "permanent": false
+    },
+    {
+      "source": "/t/la-inflamacion-de-la-mente-edward-bullmore/(.*)",
+      "destination": "/t/la-inflamacion-de-la-mente/",
+      "permanent": false
+    },
+    {
+      "source": "/t/vida-contemplativa-byung-chul-han/(.*)",
+      "destination": "/t/vida-contemplativa/",
+      "permanent": false
+    },
+    {
+      "source": "/t/indistractable-how-to-control-your-attention-and-choose-your/(.*)",
+      "destination": "/t/indistractable/",
+      "permanent": false
     }
   ],
   "rewrites": [

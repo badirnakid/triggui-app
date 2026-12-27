@@ -9,7 +9,7 @@
 import colorsys, html, json, re
 from pathlib import Path
 
-LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png"
+LOGO = "/trigguiletrasblanco2.png"
 GA = "G-CLK554FCNM"
 
 def _E(v): return html.escape(str(v or ""), quote=True)

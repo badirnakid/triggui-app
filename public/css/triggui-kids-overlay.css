@@ -58,11 +58,11 @@ html[data-mode="kids"] #barraSparkIndicator {
 }
 
 
-/* ═══ 3. TEXTO NEGRO COMPLETO (preserva accent dinámico) ═══ */
+/* ═══ 3. TEXTO NEGRO COMPLETO (el acento de cada frase va con marcador amarillo: scripts/puertas/pregunta.css) ═══ */
 html[data-mode="kids"] #barraMagicaOverlay .barra-magica-inner,
-html[data-mode="kids"] #barraMagicaOverlay .barra-magica-inner *:not(.bm-w3):not(.bm-bocado-anchor):not(.bm-eco-anchor),
-html[data-mode="kids"] #barraMagicaOverlay .bm-bocado-w,
-html[data-mode="kids"] #barraMagicaOverlay .bm-eco-phrase {
+html[data-mode="kids"] #barraMagicaOverlay .barra-magica-inner *,
+html[data-mode="kids"] #barraMagicaOverlay .tr-f,
+html[data-mode="kids"] #barraMagicaOverlay .tr-f * {
   color: var(--kids-ink) !important;
 }
 

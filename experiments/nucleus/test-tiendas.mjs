@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import {
   normalizar, tituloCorto, coincideTitulo, coincideAutor, clavesDeAutor, autorEnTexto, esIsbn13,
   candidatoGandhi, esFisico, elegirGandhi, tarjetasCasaDelLibro, fichaCasaDelLibro, revisarLibro,
-  claveLibro, destinoComprar, TIENDAS, crearLector,
+  claveLibro, destinoComprar, TIENDAS, crearLector, nombresDe, delCatalogo, conSusNombres,
 } from './tiendas.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +75,8 @@ prueba('títulos que no son el mismo libro', () => {
     ['Percy Jackson y el último héroe del Olimpo', 'Percy Jackson y los dioses del Olimpo 1: El ladrón del rayo'],
     ['El hombre en busca de sentido', 'Sentido'],
     ['Los secretos de la mente millonaria', 'Los secretos de la mente millonaria: cuaderno de trabajo'],
+    ['El monstruo de colores', 'El monstruo de colores: mandalas'],
+    ['El principito', 'El principito. Libreta de notas'],
   ];
   for (const [a, b] of no) assert.equal(coincideTitulo(a, b), false, `${a} ≠ ${b}`);
 });
@@ -194,6 +196,65 @@ async function pruebasConRed() {
     { tienda: 'gandhi_busqueda', url: 'https://www.gandhi.com.mx/?query=12%20reglas%20para%20vivir' });
   pruebas++;
 
+  // Un clásico con varias ediciones (27 de diciembre de 2026): la agotada no gana por salir primero; entre las que hay, la
+  // que se llama igual; y si no hay ninguna, está agotado.
+  const tarjeta = (slug, nombre, piezas) => `<div class="js-item-product" data-product-id="${slug.length}${piezas}" data-stock-state="${piezas ? 'in' : 'out'}" data-cdl-stock="${piezas}"><a href="https://casadelibro.com.mx/productos/${slug}/"></a><div class="js-item-name">${nombre}</div></div>`;
+  const ficha = (nombre, isbn, piezas) => `<meta property="og:title" content="${nombre}"><script>LS.variants = [${JSON.stringify({ sku: isbn, available: piezas > 0, stock: piezas })}];</script><div class="product-tabs__panel">De J. M. Barrie</div>`;
+  const deBarrie = (a, b, z) => lectorFalso([[/casadelibro\.com\.mx\/search/, tarjeta('peter-pan-anotado', 'Peter Pan', a) + tarjeta('peter-pan-en-3-d', 'Peter Pan ilustrado en 3-D', b) + tarjeta('peter-pan1', 'Peter Pan', z)],
+    [/peter-pan-anotado\/$/, ficha('Peter Pan', '9786070000014', a)], [/peter-pan-en-3-d\/$/, ficha('Peter Pan ilustrado en 3-D', '9786070000021', b)], [/peter-pan1\/$/, ficha('Peter Pan', '9786070000038', z)]]);
+  for (const [a, b, z, url, motivo] of [[0, 1, 2, 'peter-pan1', null], [0, 1, 0, 'peter-pan-en-3-d', null], [3, 1, 2, 'peter-pan-anotado', null], [0, 0, 0, null, 'agotado']]) {
+    const r5 = await revisarLibro({ titulo: 'Peter Pan', autor: 'J.M. Barrie' }, deBarrie(a, b, z), { hoy: '2026-12-27' });
+    assert.deepEqual([r5.url, r5.motivo], [url && `https://casadelibro.com.mx/productos/${url}/`, motivo], `existencias ${a}, ${b}, ${z}`);
+    pruebas++;
+  }
+
+  // Los nombres con que se vende un libro (27 de diciembre de 2026): se prueba cada uno, y el primero que está a la venta gana. Lo que se guarda es el libro del catálogo.
+  const enGandhi = (nombre, autor, isbn, hay = true, tipo = 'Tapa blanda') => ({ name: nombre, facet_Autor: [autor], skuEan: isbn, __url: `/${isbn}/p`, facet_Tipo: [tipo], offers: [{ OffersPerSalesChannel: [{ IsAvailable: hay, AvailableQuantity: hay ? 3 : 0 }] }] });
+  const vende = (...libros) => lectorFalso([[/api\.empathy\.co/, JSON.stringify({ catalog: { content: libros } })]]);
+  const compra = async (libro, ...libros) => { const x = await revisarLibro(libro, vende(...libros), { hoy: '2026-12-27' }); return [x.tienda, x.isbn, x.titulo, x.autor]; };
+  const lider = { titulo: 'The Leader Who Had No Title: A Modern Fable', autor: 'Robin Sharma', titulo_es: 'El líder que no tenía título', titulos_tienda: ['El líder que no tenía cargo'] };
+  assert.deepEqual(await compra(lider, enGandhi('El lider que no tenia cargo', 'Robin Sharma', '9786073119139')), ['gandhi', '9786073119139', lider.titulo, 'Robin Sharma']);
+  assert.deepEqual((await compra({ ...lider, titulos_tienda: [] }, enGandhi('El lider que no tenia cargo', 'Robin Sharma', '9786073119139')))[0], 'ninguna');
+  assert.deepEqual(await compra({ titulo: 'Why We Sleep', autor: 'Matthew Walker', titulo_es: 'Por qué dormimos' }, enGandhi('Why We Sleep', 'Matthew Walker', '9780141983769'), enGandhi('¿Por que dormimos?', 'Matthew Walker', '9786077478898')), ['gandhi', '9786077478898', 'Why We Sleep', 'Matthew Walker']);
+  pruebas += 3;
+  // La colección de la editorial no es un estuche; el estuche, los mandalas y el cuaderno siguen sin pasar.
+  const charlie = { titulo: 'Charlie y la fábrica de chocolate', autor: 'Roald Dahl' };
+  assert.equal((await compra(charlie, enGandhi('EL DELICIOSO CUADERNO DE ACTIVIDADES DE CHARLIE Y LA FABRICA DE CHOCOLATE', 'Roald Dahl', '9786070141997'), enGandhi('Charlie y la fabrica de chocolate ( Coleccion Alfaguara Clasicos )', 'Roald Dahl', '9786073136570')))[1], '9786073136570');
+  assert.equal(coincideTitulo('Harry Potter', 'Harry Potter (Colección completa)'), false); assert.equal(coincideTitulo('Harry Potter', 'Harry Potter (Colección de 7 libros)'), false);
+  pruebas += 2;
+  // El mismo ISBN dos veces, una agotada y otra a la venta; una dirección con «¿» viaja codificada.
+  assert.equal((await compra({ titulo: '¿Qué tan alto quiere llegar?', autor: 'John C. Maxwell' }, enGandhi('¿Qué Tan Alto Quiere Llegar?: La Actitud', 'John C. Maxwell', '9780529109354', false), enGandhi('¿Que tan alto quiere llegar?', 'John C. Maxwell', '9780529109354')))[0], 'gandhi');
+  assert.equal(candidatoGandhi({ name: 'x', __url: '/¿por-que-dormimos-niños/p' }).url, 'https://www.gandhi.com.mx/%C2%BFpor-que-dormimos-ni%C3%B1os/p');
+  // La secuela de Casa del Libro no le gana al libro de Gandhi; si Gandhi no lo tiene, sigue la regla de siempre.
+  const gato = (hay) => lectorFalso([[/api\.empathy\.co/, JSON.stringify({ catalog: { content: [enGandhi('El Gato Ensombrerado (The Cat In the Hat Spanish Edition)', 'Dr. Seuss', '9780553509793', hay)] } })],
+    [/casadelibro\.com\.mx\/search\/\?q=El/, tarjeta('el-gato-ensombrerado-ha-regresado', 'El Gato ensombrerado ha regresado', 2)], [/ha-regresado\/$/, ficha('El Gato ensombrerado ha regresado', '9781984831033', 2).replace('J. M. Barrie', 'Dr. Seuss')]]);
+  assert.equal((await revisarLibro({ titulo: 'El gato ensombrerado', autor: 'Dr. Seuss' }, gato(true))).url, 'https://www.gandhi.com.mx/9780553509793/p');
+  assert.equal((await revisarLibro({ titulo: 'El gato ensombrerado', autor: 'Dr. Seuss' }, gato(false))).tienda, 'casadelibro');
+  pruebas += 4;
+  // El buscador de Gandhi dice «hay», pero manda el inventario de la tienda: sin piezas no se manda a nadie; con otra edición que sí, a esa; y si la página abre en una
+  // presentación agotada, tampoco. Si la tienda no contesta, se cree al buscador.
+  const pieza = (ean, n, id) => ({ itemId: id, ean, sellers: [{ commertialOffer: { AvailableQuantity: 0 } }, { commertialOffer: { AvailableQuantity: n } }] });
+  const conInventario = (inventario, ...libros) => lectorFalso([...Object.entries(inventario).map(([isbn, items]) => [new RegExp(`products/search/${isbn}/p`), JSON.stringify(items && [{ items }])]), [/api\.empathy\.co/, JSON.stringify({ catalog: { content: libros } })]]);
+  const P = { titulo: 'Principios', autor: 'Ray Dalio' }, dos = [enGandhi('Principios', 'Ray Dalio', '9786077477020'), enGandhi('Principios', 'Ray Dalio', '9788423429653')];
+  const con = async (inventario) => { const x = await revisarLibro(P, conInventario(inventario, ...dos), { hoy: '2026-12-27' }); return [x.tienda, x.url, x.motivo, x.gandhi.disponible]; };
+  assert.deepEqual(await con({ 9786077477020: [pieza('9786077477020', 3, '1')] }), ['gandhi', 'https://www.gandhi.com.mx/9786077477020/p', null, true]);
+  assert.deepEqual(await con({ 9786077477020: [pieza('9786077477020', 0, '1')], 9788423429653: [pieza('9788423429653', 1, '2')] }), ['gandhi', 'https://www.gandhi.com.mx/9788423429653/p', null, true]);
+  assert.deepEqual(await con({ 9786077477020: [pieza('9786077477020', 0, '1')], 9788423429653: [] }), ['ninguna', null, 'agotado', false]);
+  assert.equal((await con({ 9786077477020: [pieza('9788437632070', 0, '1'), pieza('9786077477020', 9, '2')], 9788423429653: [] }))[0], 'ninguna');
+  assert.equal((await con({ 9786077477020: [pieza('9780529109712', 9, '1'), pieza('9786077477020', 9, '2'), pieza('9780000000000', 0, '3')] }))[1], 'https://www.gandhi.com.mx/9786077477020/p');
+  assert.equal((await con({ 9786077477020: null }))[0], 'gandhi');
+  // Con Casa del Libro no se le pregunta nada más a Gandhi.
+  const directo = lectorFalso([[/api\.empathy\.co/, gandhi], [/casadelibro\.com\.mx\/search\/\?q=9786070755620/, fx('casadelibro-busqueda-12-reglas.html')], [/casadelibro\.com\.mx\/productos\/12-reglas-para-vivir\/$/, fx('casadelibro-ficha-12-reglas.html')]]);
+  await revisarLibro({ titulo: '12 reglas para vivir', autor: 'Jordan B. Peterson' }, directo); assert.ok(!directo.pedidas.some((u) => u.includes('catalog_system')));
+  pruebas += 7;
+  // Cómo firma la tienda; y los cuentos de siempre: cualquier edición que se llame igual, palabra por palabra.
+  assert.equal((await compra({ titulo: 'Natural Questions', autor: 'Seneca the Younger', titulos_tienda: ['Cuestiones naturales'], autor_tienda: 'Séneca' }, enGandhi('CUESTIONES NATURALES', 'Séneca', '9781806685585')))[1], '9781806685585');
+  const nieves = { titulo: 'Blancanieves y los siete enanitos', autor: 'Hermanos Grimm', autor_tienda: '*' };
+  assert.equal((await compra(nieves, enGandhi('Pops ups clasicos increibles - Blancanieves y los siete enanitos', 'Editorial Guadal', '9789878205861'), enGandhi('Blancanieves y los siete enanitos', 'Varios Autores', '9788466237086')))[1], '9788466237086');
+  assert.equal((await compra({ ...nieves, autor_tienda: '' }, enGandhi('Blancanieves y los siete enanitos', 'Varios Autores', '9788466237086')))[0], 'ninguna');
+  assert.equal((await compra({ titulo: 'Ricitos de Oro y los tres osos', autor: 'Anónimo', titulos_tienda: ['Ricitos de Oro'], autor_tienda: '*' }, enGandhi('Ricitos de Oro en el espacio', 'Peter Bently', '9788469889282'), enGandhi('Ricitos de Oro', 'Varios Autores', '9788408232018')))[1], '9788408232018');
+  pruebas += 4;
+
   // Autor desconocido: no se busca.
   const leer4 = lectorFalso([]);
   const r4 = await revisarLibro({ titulo: 'Algo', autor: 'Autor desconocido' }, leer4);
@@ -201,6 +262,15 @@ async function pruebasConRed() {
   assert.equal(leer4.pedidas.length, 0);
   pruebas++;
 }
+
+prueba('los nombres de un libro', () => {
+  assert.deepEqual(nombresDe({ titulo: 'Corduroy el osito', titulo_es: 'Corduroy el osito', titulos_tienda: ['Corduroy'] }), ['Corduroy', 'Corduroy el osito']);
+  assert.deepEqual(nombresDe({ titulo: 'Grit', titulo_es: 'Grit: el poder de la pasión' }), ['Grit: el poder de la pasión'], 'el mismo título corto no se pregunta dos veces');
+  assert.deepEqual(delCatalogo({ titulo: ' X ', autor: 'Y', titulo_es: 'Z', titulos_tienda: ['W', ''], autor_tienda: '*', isbn: '978-84-937062-0-3' }).titulos_tienda, ['W']);
+  // Volver a hornear un libro no le quita sus nombres.
+  assert.deepEqual(conSusNombres({ titulo: 'X', titulos_tienda: [] }, { titulos_tienda: ['W'], autor_tienda: '*' }), { titulo: 'X', titulos_tienda: ['W'], autor_tienda: '*' });
+  assert.deepEqual(conSusNombres({ titulo: 'X', titulos_tienda: ['V'] }, { titulos_tienda: ['W'] }).titulos_tienda, ['V']);
+});
 
 prueba('clave del horno y búsquedas', () => {
   assert.equal(claveLibro(' 12 Reglas para vivir ', 'Jordan B. Peterson'), '12 reglas para vivir__jordan b. peterson');
@@ -274,7 +344,7 @@ await pruebasConRed();
     return ctx.window.TrigguiTiendas;
   };
   const T = cargar(null);
-  assert.equal(T.version, 3);
+  assert.equal(T.version, 4);
   const ficha = 'https://casadelibro.com.mx/productos/12-reglas-para-vivir1/';
   const libro = { titulo: '12 reglas para vivir', autor: 'Jordan B. Peterson', _slug: '12-reglas-para-vivir', tienda_compra: { tienda: 'casadelibro', url: ficha } };
 

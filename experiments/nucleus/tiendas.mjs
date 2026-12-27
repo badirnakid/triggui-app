@@ -69,7 +69,15 @@ const DERIVADAS = new Set([
   'jovenes', 'joven', 'ninos', 'nino', 'ninas', 'adolescentes', 'juvenil', 'infantil', 'teens', 'teen', 'kids',
   'young', 'grafica', 'graphic', 'comic', 'manga', 'adaptacion', 'adaptation', 'abridged', 'abreviada', 'resumida',
   'calendario', 'calendar', 'tarjetas', 'cards',
+  // Lo que se vende junto al libro sin serlo («El monstruo de colores: mandalas», 27 de diciembre de 2026).
+  'mandala', 'mandalas', 'libreta', 'libretas', 'notebook', 'actividades', 'activity', 'activities', 'rompecabezas',
+  'puzzle', 'memorama', 'loteria', 'peluche', 'plush', 'audiolibro', 'audiobook', 'partitura', 'partituras',
+  'cajita', 'musical', 'sonido', 'sonidos', 'botones', 'magnetico', 'magneticos', 'paquete', 'toca', 'texturas', 'pop', 'pops', 'popu', 'popup', 'titere', 'titeres', 'veo',
 ]);
+
+// «Charlie y la fábrica de chocolate (Colección Alfaguara Clásicos)»: la colección de la editorial, entre paréntesis, no es un estuche. «(Colección completa)» y
+// «(Colección de 7 libros)» sí lo son, y se quedan (27 de diciembre de 2026).
+const sinColeccion = (s) => String(s ?? '').replace(/[([]\s*(?:colecci[oó]n|collection|col\.)\s+(?!complet|de\s+\d|\d)[^)\]]{1,80}[)\]]/gi, ' ');
 
 const ARTICULOS_INICIALES = new Set(['el', 'la', 'los', 'las', 'un', 'una', 'the', 'a', 'an']);
 
@@ -138,7 +146,7 @@ export function coincideTitulo(tituloTriggui, nombreCandidato) {
   if (!As.length || !Bs.length) return false;
 
   const enTriggui = new Set(palabras(tituloTriggui));
-  for (const w of palabras(nombreCandidato)) {
+  for (const w of palabras(sinColeccion(nombreCandidato))) {
     if (DERIVADAS.has(w) && !enTriggui.has(w)) return false;
   }
 
@@ -176,9 +184,22 @@ export function coincideTitulo(tituloTriggui, nombreCandidato) {
   return false;
 }
 
+/** ¿Se llama exactamente igual, sin contar palabras de edición? Entre varias ediciones, esa va primero. */
+export function tituloIgual(tituloTriggui, nombreCandidato) {
+  const clave = (t) => sinArticuloInicial(significativas(tituloCorto(t))).join(' ');
+  return clave(tituloTriggui) === clave(nombreCandidato);
+}
+
+/** ¿Y se llama igual de principio a fin? Sin contar lo que va entre paréntesis ni las palabras de edición: «El gato ensombrerado ha regresado» es otro libro. */
+export function nombreCompleto(tituloTriggui, nombreCandidato) {
+  const clave = (t) => sinArticuloInicial(significativas(String(t ?? '').replace(/[([][^)\]]*[)\]]/g, ' '))).join(' ');
+  return clave(tituloTriggui) === clave(nombreCandidato);
+}
+
 const AUTORES_GENERICOS = new Set([
   'books', 'book', 'editorial', 'ediciones', 'edicion', 'press', 'publishing', 'publishers', 'kids', 'studio',
   'studios', 'inc', 'team', 'varios', 'autores', 'anonimo', 'anonymous', 'dr', 'md', 'phd', 'jr', 'sr', 'ph',
+  'the', 'younger', 'elder',
 ]);
 
 const AUTOR_DESCONOCIDO = /^(|autor desconocido|desconocido|anonimo|anonymous|varios|varios autores|unknown)$/;
@@ -274,7 +295,7 @@ export function candidatoGandhi(x) {
     nombre: String(x.name || x.__name || x.skuName || ''),
     autores: lista(x.facet_Autor).length ? lista(x.facet_Autor) : lista(specs.Autor),
     isbn,
-    url: ruta ? `https://www.gandhi.com.mx${ruta.startsWith('/') ? '' : '/'}${ruta}` : null,
+    url: ruta ? `https://www.gandhi.com.mx${ruta.startsWith('/') ? '' : '/'}${ruta}`.replace(/[^\x21-\x7e]/gu, encodeURIComponent) : null,   // «/¿por-que-dormimos…» viaja codificada
     tipo: lista(x.facet_Tipo)[0] || String(specs.Tipo || ''),
     categoria: String(x.category1 || lista(x.categories)[0] || ''),
     idioma: String(specs.Idioma || ''),
@@ -416,10 +437,11 @@ const PRIORIDAD_IDIOMA = (idioma) => (/espa/i.test(idioma) ? 0 : /ingl|english/i
 export function elegirGandhi(libro, candidatos) {
   const vistos = new Set();
   const buenos = [];
-  for (const c of candidatos) {
+  // El mismo ISBN sale a veces dos veces, una agotada y otra a la venta: cuenta la que se vende (27 de diciembre de 2026).
+  for (const c of [...candidatos].sort((a, b) => Number(b.disponible) - Number(a.disponible))) {
     if (!c.url || !esFisico(c)) continue;
     if (!coincideTitulo(libro.titulo, c.nombre)) continue;
-    if (coincideAutor(libro.autor, c.autores) !== true) continue;
+    if (libro.deSiempre ? !tituloIgual(libro.titulo, c.nombre) : coincideAutor(libro.autor, c.autores) !== true) continue;
     const clave = c.isbn || c.url;
     if (vistos.has(clave)) continue;
     vistos.add(clave);
@@ -427,8 +449,37 @@ export function elegirGandhi(libro, candidatos) {
   }
   buenos.sort((a, b) => (Number(b.disponible) - Number(a.disponible))
     || (PRIORIDAD_IDIOMA(a.idioma) - PRIORIDAD_IDIOMA(b.idioma))
+    || (Number(tituloIgual(libro.titulo, b.nombre)) - Number(tituloIgual(libro.titulo, a.nombre)))
     || (b.puntaje - a.puntaje));
   return buenos;
+}
+
+/**
+ * ¿La tienda lo vende hoy? El buscador de Gandhi va atrasado: dice «hay» de libros cuya página ya contesta «Producto sin inventario en línea» (visto el 27 de diciembre
+ * de 2026 con «Principios» y «Buenas noches, luna»). Aquí se lee el inventario de la propia tienda: true si se vende; false si no hay piezas, si la página ya no existe
+ * o si abre en otra presentación que no tiene (la tienda no deja escogerla desde la liga); null si no se pudo saber.
+ */
+export async function confirmarGandhi(leer, c) {
+  let r;
+  try {
+    r = await leer(c.url.replace(/^https:\/\/www\.gandhi\.com\.mx\//, 'https://www.gandhi.com.mx/api/catalog_system/pub/products/search/'), { json: true, encabezados: { Accept: 'application/json' } });
+  } catch { return null; }
+  if (!r.ok || !Array.isArray(r.cuerpo)) return null;
+  const presentaciones = r.cuerpo.flatMap((p) => (p && Array.isArray(p.items) ? p.items : []));
+  if (!presentaciones.length) return false;
+  const hay = (it) => (Array.isArray(it.sellers) ? it.sellers : []).some((s) => Number(s?.commertialOffer?.AvailableQuantity) > 0);
+  const suya = presentaciones.find((it) => c.isbn && String(it.ean) === c.isbn) || (presentaciones.length === 1 ? presentaciones[0] : null);
+  if (!suya) return null;
+  return presentaciones.slice(0, presentaciones.indexOf(suya) + 1).every(hay);
+}
+
+/** El primero que la tienda sí vende, del preferido en adelante. Lo que no se pudo saber se cree como lo dijo el buscador. */
+async function elPrimeroQueVende(leer, candidatos) {
+  for (const c of candidatos.slice(0, 5)) {
+    if (await confirmarGandhi(leer, c) !== false) return c;
+    c.disponible = false;
+  }
+  return null;
 }
 
 // Una ficha que no se deja leer no tumba el libro: se sigue con la siguiente. Solo si fallan todas las fichas que se
@@ -462,8 +513,15 @@ async function casaDelLibroPorTitulo(leer, libro, isbnsDescartados) {
   const r = await leer(TIENDAS.casadelibro.busqueda(tituloCorto(libro.titulo)));
   if (!r.ok) return null;
   const intento = { leidas: 0, error: null };
-  for (const t of tarjetasCasaDelLibro(r.cuerpo).slice(0, 6)) {
-    if (t.nombre && !coincideTitulo(libro.titulo, t.nombre)) continue;
+  // Un mismo título tiene varias ediciones en la tienda. Primero las que la tienda marca con existencias y, entre ellas,
+  // la que se llama igual («Peter Pan» antes que «Peter Pan ilustrado en 3-D»); una agotada solo si no hay otra. Antes se
+  // quedaba con la primera, y daba por agotados libros que tenían otra edición a la venta (27 de diciembre de 2026).
+  const fila = tarjetasCasaDelLibro(r.cuerpo).filter((t) => !t.nombre || coincideTitulo(libro.titulo, t.nombre))
+    .map((t, i) => ({ t, i, sin: Number(!!t.sinStock), otro: Number(!tituloIgual(libro.titulo, t.nombre)) }))
+    .sort((a, z) => (a.sin - z.sin) || (a.otro - z.otro) || (a.i - z.i));
+  let agotado = null;
+  for (const { t } of fila.slice(0, 6)) {
+    if (t.sinStock && agotado) break;
     const f = await leerFicha(leer, t.url, intento);
     if (!f || !f.ok) continue;
     const ficha = fichaCasaDelLibro(f.cuerpo);
@@ -472,47 +530,87 @@ async function casaDelLibroPorTitulo(leer, libro, isbnsDescartados) {
     if (isbn && isbnsDescartados.has(isbn)) continue;
     // El autor: en la página (título o descripción), o, si la página no lo dice (muchas no lo traen), en Gandhi por
     // el ISBN de esa misma ficha: el mismo ISBN con el mismo autor es el mismo libro.
-    let autorOk = autorEnTexto(libro.autor, `${ficha.titulo} ${ficha.descripcion}`) === true;
-    if (!autorOk && isbn) {
+    let autorOk = libro.deSiempre ? tituloIgual(libro.titulo, ficha.titulo || t.nombre) : autorEnTexto(libro.autor, `${ficha.titulo} ${ficha.descripcion}`) === true;
+    if (!autorOk && isbn && !libro.deSiempre) {
       const porIsbn = await buscarGandhi(leer, isbn);
       autorOk = porIsbn.some((c) => c.isbn === isbn && coincideAutor(libro.autor, c.autores) === true);
     }
     if (!autorOk) continue;
-    return { nombre: ficha.titulo || t.nombre || null, url: t.url, isbn, disponible: ficha.disponible };
+    const este = { nombre: ficha.titulo || t.nombre || null, url: t.url, isbn, disponible: ficha.disponible };
+    if (este.disponible) return este;
+    agotado = agotado || este;
   }
   if (!intento.leidas && intento.error) throw intento.error;
-  return null;
+  return agotado;
 }
 
 /**
- * Revisa un libro en las dos tiendas.
- * libro: { titulo, autor, isbn? }
+ * Los nombres con que se vende un libro, sin repetir: primero los que se saben de cierto (`titulos_tienda`, a mano: «The Leader Who Had No Title» se vende como
+ * «El líder que no tenía cargo»; «Corduroy el osito», como «Corduroy»), luego su título en español y el del catálogo. 27 de diciembre de 2026.
  */
-export async function revisarLibro(libro, leer, { hoy = new Date().toISOString().slice(0, 10) } = {}) {
+export function nombresDe({ titulo, titulo_es = '', titulos_tienda = [] }) {
+  const vistos = new Set();
+  return [...(titulos_tienda || []), titulo_es, titulo].map((t) => String(t ?? '').trim()).filter((t) => {
+    const clave = normalizar(tituloCorto(t));
+    return clave && !vistos.has(clave) && vistos.add(clave);
+  });
+}
+
+/** Un libro de los catálogos, como lo pide revisarLibro: con todos sus nombres. */
+export function delCatalogo(b) {
+  const vi = b.verified_identity || {}, texto = (v) => String(v ?? '').trim();
+  return {
+    titulo: texto(b.titulo), autor: texto(b.autor), titulo_es: texto(b.titulo_es),
+    titulos_tienda: Array.isArray(b.titulos_tienda) ? b.titulos_tienda.map(texto).filter(Boolean) : [], autor_tienda: texto(b.autor_tienda),
+    isbn: [vi.isbn13, vi.isbn, b.isbn13, b.isbn].map((v) => texto(v).replace(/[^0-9]/g, '')).find(esIsbn13) || null,
+  };
+}
+
+/** Los nombres que ya se sabían de un libro (los guarda data/tiendas.json): así no se pierden cuando el libro se vuelve a hornear. */
+export function conSusNombres(libro, previo) {
+  const suyos = (x) => (x && Array.isArray(x.titulos_tienda) && x.titulos_tienda.length ? x.titulos_tienda : null);
+  return { ...libro, titulos_tienda: suyos(libro) || suyos(previo) || [], autor_tienda: libro.autor_tienda || (previo && previo.autor_tienda) || '' };
+}
+
+/**
+ * Revisa un libro en las dos tiendas, con cada uno de sus nombres hasta que aparece a la venta. La regla de siempre vale para cada nombre: Casa del Libro si tiene
+ * existencias; si no, Gandhi. Así la edición en español de Gandhi va antes que la de Casa del Libro en otro idioma.
+ * `autor_tienda`: cómo firma la tienda («Séneca», y no «Seneca the Younger»). Con «*», cualquier edición: los cuentos de siempre, sin derechos («Blancanieves y los
+ * siete enanitos» viene firmado por quien lo ilustra o por «Varios autores»); entonces el nombre tiene que ser el mismo, palabra por palabra.
+ * libro: { titulo, autor, isbn?, titulo_es?, titulos_tienda?, autor_tienda? }
+ */
+export async function revisarLibro(libro, leer, opciones) {
+  let queda = null;
+  const deSiempre = libro.autor_tienda === '*', autor = !deSiempre && libro.autor_tienda ? libro.autor_tienda : libro.autor;
+  const suyo = { titulo: libro.titulo, autor: libro.autor, ...((libro.titulos_tienda || []).length ? { titulos_tienda: libro.titulos_tienda } : {}), ...(libro.autor_tienda ? { autor_tienda: libro.autor_tienda } : {}) };
+  for (const titulo of nombresDe(libro)) {
+    const r = { ...(await revisarNombre({ ...libro, titulo, autor, deSiempre }, leer, opciones)), ...suyo };
+    if (r.tienda !== 'ninguna' || r.motivo === 'autor_desconocido') return r;
+    if (!queda || (queda.motivo === 'sin_coincidencia' && r.motivo === 'agotado')) queda = r;
+  }
+  return queda || revisarNombre(libro, leer, opciones);
+}
+
+async function revisarNombre(libro, leer, { hoy = new Date().toISOString().slice(0, 10) } = {}) {
   const res = {
     titulo: libro.titulo, autor: libro.autor,
     tienda: 'ninguna', url: null, isbn: null, idioma: null,
     casadelibro: null, gandhi: null, motivo: null, revisado: hoy,
   };
-  const desconocido = clavesDeAutor(libro.autor).length === 0;
+  const desconocido = !libro.deSiempre && clavesDeAutor(libro.autor).length === 0;
   if (desconocido) { res.motivo = 'autor_desconocido'; return res; }
 
   // 1) Gandhi: título y apellido; si no sale, solo el título.
-  const apellido = clavesDeAutor(libro.autor)[0];
-  let candidatos = await buscarGandhi(leer, `${tituloCorto(libro.titulo)} ${apellido}`);
+  const apellido = libro.deSiempre ? '' : clavesDeAutor(libro.autor)[0];
+  let candidatos = await buscarGandhi(leer, `${tituloCorto(libro.titulo)} ${apellido}`.trim());
   let buenos = elegirGandhi(libro, candidatos);
-  if (!buenos.length) {
+  if (!buenos.length && apellido) {
     candidatos = await buscarGandhi(leer, tituloCorto(libro.titulo));
     buenos = elegirGandhi(libro, candidatos);
   }
-  const mejorGandhi = buenos[0] || null;
-  if (mejorGandhi) {
-    res.gandhi = {
-      nombre: mejorGandhi.nombre || null, autores: mejorGandhi.autores || [],
-      url: mejorGandhi.url, isbn: mejorGandhi.isbn, idioma: mejorGandhi.idioma || null,
-      tipo: mejorGandhi.tipo || null, disponible: mejorGandhi.disponible, precio: mejorGandhi.precio,
-    };
-  }
+  const anota = (c) => {
+    if (c) res.gandhi = { nombre: c.nombre || null, autores: c.autores || [], url: c.url, isbn: c.isbn, idioma: c.idioma || null, tipo: c.tipo || null, disponible: c.disponible, precio: c.precio };
+  };
 
   // 2) Casa del Libro: por los ISBN que Gandhi confirmó (en orden de preferencia); si no, por título.
   const isbns = [];
@@ -532,15 +630,21 @@ export async function revisarLibro(libro, leer, { hoy = new Date().toISOString()
   }
   if (cdl) res.casadelibro = cdl;
 
-  // 3) La regla de Badir.
-  if (cdl && cdl.disponible) {
+  // 3) La regla de Badir. Si lo de Casa del Libro es una variante (el libro títere de «La pequeña oruga glotona», la secuela de «El gato ensombrerado») y Gandhi vende el que
+  // se llama igual de principio a fin, ese es el libro (27 de diciembre de 2026: de los 257 del catálogo, cuatro).
+  const venta = buenos.filter((c) => c.disponible);
+  const variante = !!(cdl && cdl.disponible && !nombreCompleto(libro.titulo, cdl.nombre));
+  let deGandhi = variante ? await elPrimeroQueVende(leer, venta.filter((c) => c.isbn !== cdl.isbn && nombreCompleto(libro.titulo, c.nombre))) : null;
+  if (!deGandhi && !(cdl && cdl.disponible)) deGandhi = await elPrimeroQueVende(leer, venta);
+  anota(deGandhi || buenos.find((c) => c.disponible) || buenos[0]);
+  if (deGandhi) {
+    Object.assign(res, { tienda: 'gandhi', url: deGandhi.url, isbn: deGandhi.isbn, idioma: deGandhi.idioma || null });
+  } else if (cdl && cdl.disponible) {
     Object.assign(res, { tienda: 'casadelibro', url: cdl.url, isbn: cdl.isbn });
     const g = buenos.find((c) => c.isbn && c.isbn === cdl.isbn);
     res.idioma = g ? g.idioma || null : null;
-  } else if (mejorGandhi && mejorGandhi.disponible) {
-    Object.assign(res, { tienda: 'gandhi', url: mejorGandhi.url, isbn: mejorGandhi.isbn, idioma: mejorGandhi.idioma || null });
   } else {
-    res.motivo = (cdl || mejorGandhi) ? 'agotado' : 'sin_coincidencia';
+    res.motivo = (cdl || buenos.length) ? 'agotado' : 'sin_coincidencia';
   }
   return res;
 }

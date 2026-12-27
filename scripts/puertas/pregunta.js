@@ -71,8 +71,7 @@ window.TrigguiPregunta = (function () {
   }
   /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y entre adultos y Kids. */
   function reescribe() {
-    try { BarraMagica.applyStrings(); } catch (e) {}
-    var w = document.querySelectorAll('#barraQuestion .bm-w'); [].forEach.call(w, function (e) { e.style.animation = 'none'; }); void $('barraQuestion').offsetWidth; [].forEach.call(w, function (e) { e.style.animation = ''; });
+    try { BarraMagica.entraPregunta(); } catch (e) {}
   }
   function cambiaDePuerta() {
     escribe = !escribe; guarda(escribeAqui(), escribe ? lunes() : ''); reescribe();
@@ -107,14 +106,17 @@ window.TrigguiPregunta = (function () {
   }
 
   function es(q) { return String(q || '').indexOf(MARCA) === 0; }
-  /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que tienen librería en México y ninguna palabra que pese; luego los demás.
+  /** ¿Hoy se puede comprar? (public/tiendas.js). Mientras ese archivo no llega, sí. */
+  function hay(b) { try { return !window.TrigguiTiendas || !TrigguiTiendas.seConsigue || TrigguiTiendas.seConsigue(b); } catch (e) { return true; } }
+  /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que hoy se consiguen y no traen ninguna palabra que pese; luego los demás.
    *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. En Kids, sus cuentos. */
   function lista(libros, k) {
     var en = {}; libros.forEach(function (b, i) { if (b && b._slug) en[b._slug] = i; });
     var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), vistos = lee('pregunta_vistos') || [];
     var ligero = function (s) { return !(libros[en[s]].palabras || []).some(function (w) { return LENTAS.test(w); }); }, nuevo = function (s) { return vistos.indexOf(s) < 0; };
     var revuelve = function (g) { g = g.slice(); for (var i = g.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = g[i]; g[i] = g[j]; g[j] = t; } return g; };
-    var todos = a.concat(r), orden = revuelve(a.filter(ligero).filter(nuevo)).concat(revuelve(r.filter(ligero).filter(nuevo)), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
+    var todos = a.concat(r), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo));
+    var orden = a1.filter(venta).concat(r1.filter(venta), a1.filter(falta), r1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
     return orden.concat(todos.filter(function (s) { return !nuevo(s); }).sort(function (x, y) { return vistos.indexOf(x) - vistos.indexOf(y); })).map(function (s) { return en[s]; });
   }
   /** Lo que el filtro pregunta primero. Contesta lo mismo las veces que le pregunten por el mismo toque; null si no es un toque o no hay libros de la lista. */
@@ -142,7 +144,7 @@ window.TrigguiPregunta = (function () {
     if (ver && !toque) { try { sessionStorage.setItem('pregunta_ver', ver); } catch (e) {} }
   } catch (e) { clave = ''; }
   return {
-    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a || 0; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
+    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
     /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== b._slug; }); v.push(b._slug); guarda('pregunta_vistos', v.slice(-120)); } catch (e) {} },
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };

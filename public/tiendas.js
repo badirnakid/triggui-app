@@ -1,4 +1,4 @@
-/* 🛒 Triggui · tiendas.js · v2 (14 de noviembre de 2026: B417 las tiendas; BC56 las marcas UTM)
+/* 🛒 Triggui · tiendas.js · v4 (14 de noviembre de 2026: B417 las tiendas; BC56 las marcas UTM; 27 de diciembre de 2026: se mira en el momento)
  *
  * A qué tienda manda cada botón. Es la única regla, y la usan la app, las ediciones y la liga del correo (/ir/).
  *
@@ -13,7 +13,8 @@
  *
  *   En México (la zona horaria del teléfono es de México):
  *     · «Comprar» → Casa del Libro si tiene el libro físico con existencias; si no, Gandhi; si ninguna, la búsqueda
- *       de Gandhi por título. Lo dice el campo «tienda_compra» de cada libro, que el horno revisa.
+ *       de Gandhi por título. Lo dice el campo «tienda_compra» de cada libro, que el horno revisa, y al pedir la liga se mira
+ *       otra vez, en el momento (pregunta(), abajo).
  *     · 🔮 → busca la palabra del momento en Casa del Libro.
  *     · «Explorar» → busca la palabra en Gandhi.
  *   Fuera de México:
@@ -126,6 +127,26 @@
 
   var DOMINIO_DE = { casadelibro: /^https:\/\/casadelibro\.com\.mx\//, gandhi: /^https:\/\/www\.gandhi\.com\.mx\// };
 
+  // 🔎 ¿Sigue ahí? El catálogo dice en qué tienda estaba el libro el día que se revisó, y una tienda lo agota o quita su página cualquier
+  // día: el 27 de diciembre de 2026 un «Comprar» abrió un error 404. Al pedir la liga se le pregunta a triggui.com/api/tienda, que mira en
+  // ese momento en las dos librerías. Si contesta, se avisa con el mismo evento con que llega este archivo, y la app y las páginas rehacen
+  // su botón. Si no contesta, se queda la marca del catálogo. Solo en México: fuera, la liga ya es una búsqueda.
+  var VIVO = 'https://triggui.com/api/tienda?b=', visto = {}, preguntado = {};
+  function avisa() { try { w.dispatchEvent(new Event('trigguitiendas')); } catch (e) {} }
+  // Pregunta una vez por libro; fn() cuando ya se sabe (o ya se sabe que no se va a saber).
+  function pregunta(clave, fn) {
+    fn = fn || function () {};
+    if (!/^[a-z0-9-]{1,160}$/.test(String(clave || '')) || typeof w.fetch !== 'function' || preguntado[clave] === true) { fn(); return; }
+    if (preguntado[clave]) { preguntado[clave].push(fn); return; }
+    preguntado[clave] = [fn];
+    var listo = function (d) {
+      var l = preguntado[clave]; preguntado[clave] = true;
+      if (d && d.ok && (d.tienda === 'ninguna' || (Object.prototype.hasOwnProperty.call(DOMINIO_DE, d.tienda) && DOMINIO_DE[d.tienda].test(String(d.url || ''))))) { visto[clave] = { tienda: d.tienda, url: String(d.url || '') }; avisa(); }
+      for (var i = 0; i < l.length; i++) l[i]();
+    };
+    try { w.fetch(VIVO + clave).then(function (r) { return r.json(); }).then(listo, function () { listo(null); }); } catch (e) { listo(null); }
+  }
+
   // 🏷️ BC56 · Las marcas UTM. Los lugares que se conocen; con otro (o sin ninguno), el de la página.
   var LUGARES = { 'app': 1, 'ninos': 1, 'edicion': 1, 'edicion-ninos': 1, 'correo': 1, 'whatsapp': 1 };
 
@@ -171,7 +192,7 @@
     if (contenido == null) contenido = libro._slug || '';
     var r;
     if (mexico) {
-      var tc = libro.tienda_compra;
+      var clave = String(contenido || ''), tc = Object.prototype.hasOwnProperty.call(visto, clave) ? visto[clave] : libro.tienda_compra;
       if (tc && Object.prototype.hasOwnProperty.call(DOMINIO_DE, tc.tienda) && DOMINIO_DE[tc.tienda].test(String(tc.url || ''))) {
         r = { url: String(tc.url), tienda: tc.tienda };
       } else {
@@ -182,7 +203,17 @@
       r = { url: amazon(tituloCorto(titulo) + ' ' + (libro.autor || '')), tienda: 'amazon' };
     }
     r.url = marcar(r.url, 'comprar', contenido, lugar);
+    if (mexico) pregunta(clave);   // si el libro ya no está ahí, avisa y esta misma función contesta otra liga
     return r;
+  }
+
+  // 🛒 ¿Hoy se consigue? Triggui escoge primero, entre los libros que tocan, los que se pueden comprar (Badir, 27 de diciembre de 2026: «siempre mande a
+  // libros que sí hay»). En México, lo que dijo la última mirada a las dos librerías; sin marca, sí. Fuera, siempre: Amazon.
+  function seConsigue(libro, mexico) {
+    if (mexico == null) mexico = enMexico();
+    if (!mexico) return true;
+    var c = String((libro && libro._slug) || ''), tc = c && Object.prototype.hasOwnProperty.call(visto, c) ? visto[c] : libro && libro.tienda_compra;
+    return !tc || Object.prototype.hasOwnProperty.call(DOMINIO_DE, tc.tienda);
   }
 
   // En Kids no se busca la palabra suelta: «galleta» llevaba a galleteros y «gorra», a gorras. Se abre el librero de los cuentos
@@ -214,7 +245,7 @@
   }
 
   w.TrigguiTiendas = {
-    version: 3,
+    version: 4,
     enMexico: enMexico,
     zonaHoraria: zonaHoraria,
     amazonDominio: amazonDominio,
@@ -222,6 +253,8 @@
     marcar: marcar,
     lugarDeLaPagina: lugarDeLaPagina,
     comprar: comprar,
+    pregunta: pregunta,
+    seConsigue: seConsigue,
     explorar: explorar,
     explorarGandhi: explorarGandhi,
     logo: { casadelibro: '/tiendas/casadellibro-blanco.png', gandhi: '/tiendas/gandhi-blanco.png' }
@@ -229,5 +262,5 @@
 
   // La app y las ediciones cargan este archivo sin detener la página («async»). Al llegar, avisa: las ediciones
   // rehacen entonces sus ligas con la regla completa (la app lo lee al abrir cada tarjeta).
-  try { w.dispatchEvent(new Event('trigguitiendas')); } catch (e) {}
+  avisa();
 })(window);

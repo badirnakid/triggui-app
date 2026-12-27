@@ -1108,6 +1108,22 @@ jobs:
           node scripts/color-de-portada.mjs --catalogo="$CATALOGO" \
             || echo "::warning::🎨 No se pudo leer el color de la portada: la edición sale con el color que traía"
 
+      # 🖍️ Lo que se subraya en el libro nuevo: qué palabra lleva el color en cada frase (el bocado, el eco) y qué oración va
+      # subrayada en la tarjeta, por lo que dicen y no por su lugar (27 de diciembre de 2026, encargo de Badir de las 00:30).
+      # Solo llena lo que falta: lo marcado a mano no se toca. Va antes de la edición viva y de las imágenes. El libro queda
+      # con `_marcas: guion`, para que una sesión lo lea y lo marque a mano. Nunca detiene la corrida.
+      - name: 🖍️ El acento de las frases y el subrayado de la tarjeta
+        if: ${{ !inputs.modo_prueba && steps.modo.outputs.modo_tecnico != 'shadow_batch' }}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CATALOGO: ${{ (inputs.catalogo || needs.lista.outputs.catalogo) == 'kids' && 'contenido_kids.json' || 'contenido.json' }}
+        run: |
+          set -uo pipefail
+          if [ ! -f "$CATALOGO" ]; then echo "ℹ️  $CATALOGO no está en el workspace: nada que marcar"; exit 0; fi
+          node scripts/acento/realce.mjs llena "$CATALOGO" --ya \
+            || echo "::warning::🖍️ No se pudieron marcar los acentos: la app pone el color en la última palabra con peso"
+
       - name: 🌐 Generar edición viva HTML
         if: ${{ (inputs.generar_imagenes || github.event_name == 'schedule') && (steps.modo.outputs.modo_tecnico == 'single_book' || steps.modo.outputs.modo_tecnico == 'trigger_constrained' || steps.modo.outputs.modo_tecnico == 'trigger_discover' || steps.modo.outputs.modo_tecnico == 'production_batch') }}
         env:

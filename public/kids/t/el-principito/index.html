@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -893,7 +873,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Qué cosa importante no se ve con los ojos?</div>
-        <div class="ed-para" id="editorialBottomPara">El piloto dibuja una caja y le dice que el borrego está adentro. <span class="tg-hl">El principito se asoma, y lo ve.</span> Abre el libro, lee en voz alta la primera página y dibuja lo que hay en tu caja.</div>
+        <div class="ed-para" id="editorialBottomPara">El piloto dibuja una caja y le dice que el borrego está adentro. <span class="tg-hl">El principito se asoma, y lo ve.</span> Abre el libro, lee en voz alta la primera página y dibuja lo que hay en tu caja.</div>
       </div>
 
       
@@ -901,7 +881,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -920,7 +900,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         </div>
 
         <div class="btn-row btn-row-3" id="tgTiendas">
-          <a class="btn-dark btn-comprar" id="btnComprar" href="https://casadelibro.com.mx/productos/el-principito4/?utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=comprar&amp;utm_content=el-principito&amp;utm_term=edicion-ninos" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
+          <a class="btn-dark btn-comprar" id="btnComprar" href="https://casadelibro.com.mx/productos/el-principito-pop-up/?utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=comprar&amp;utm_content=el-principito&amp;utm_term=edicion-ninos" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
             <img class="logo-casadelibro" src="/tiendas/casadellibro-blanco.png" alt="Casa del Libro"><span class="btn-tienda-txt">Comprar</span>
           </a>
 
@@ -944,13 +924,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "el-principito", "titulo": "El principito", "autor": "Antoine de Saint-Exupéry", "palabra": "Un planeta del tamaño de una casa", "descripcion": "El principito vive en un planeta apenas más grande que él. Tiene tres volcanes, una rosa y muchos atardeceres. Un día sale a conocer otros lugares, y en la Tierra se encuentra a un piloto al que no le salen los borregos.", "palabras": ["estrellas", "zorro", "rosa", "amigo"], "frases": ["⭐ Hay un planeta tan chiquito que, para ver otro atardecer, basta con mover la silla.", "🐑 ¿Qué dibujarías si alguien te pidiera un borrego?", "🌅 Mira el cielo un ratito, como si fuera tuyo.", "🦊 Un zorro le enseñó que los amigos se hacen despacio."], "colores": ["#F17EB8", "#30E88C", "#AE133B", "#0B654E"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/el-principito/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/21/68/9f/21689f6f-496a-3e8b-0e79-fdc23efaae47/P_Principito.png/3000x3000bb.jpg", "tagline": "", "frases_en": ["⭐ There is a planet so small that, to see another sunset, you just move your chair.", "🐑 What would you draw if someone asked you for a sheep?", "🌅 Look at the sky for a little while, as if it were yours.", "🦊 A fox taught him that friends are made slowly."], "palabras_en": ["stars", "fox", "rose", "friend"], "i18nEn": {"cardTitle": "A Planet the Size of a House", "top": "The little prince lives on a planet not much bigger than he is. <span class=\"tg-hl\">It has three volcanoes, a rose and a great many sunsets.</span> One day he sets out to see other places, and on Earth he meets a pilot who can&#x27;t draw sheep.", "sub": "What important thing can't be seen with your eyes?", "bot": "The pilot draws a box and tells him the sheep is inside. <span class=\"tg-hl\">The little prince looks in, and there it is.</span> Open the book, read the first page out loud and draw what is inside your box."}, "bocadoEcoPool": [{"phrase": "⭐ Hay un planeta tan chiquito que, para ver otro atardecer, basta con mover la silla.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🐑 ¿Qué dibujarías si alguien te pidiera un borrego?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🌅 Mira el cielo un ratito, como si fuera tuyo.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🦊 Un zorro le enseñó que los amigos se hacen despacio.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "⭐ En alguna estrella, alguien cuida una rosa.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "🦊 Siéntate cerquita, sin decir nada. Así empieza una amistad.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "📦 ¿Qué hay adentro de una caja que solo tú puedes ver?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "🌹 Una rosa es única cuando la cuidas tú.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["⭐ There is a planet so small that, to see another sunset, you just move your chair.", "🐑 What would you draw if someone asked you for a sheep?", "🌅 Look at the sky for a little while, as if it were yours.", "🦊 A fox taught him that friends are made slowly."], "musica": [{"id": "1738289940", "cancion": "Camille Saint-Saëns: The Swan", "artista": "Sophia Graziani", "album": "Camille Saint-Saëns: The Swan - Single", "genero": "Clásica", "dur": 213, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/34/ef/6c/34ef6cec-4dd6-a4d4-d39a-38e9878c4599/mzaf_13275362379785356176.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan/1738289934?i=1738289940&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/76/18/f1761850-2e10-3a4b-b88b-4ddbeda2323d/1582.jpg/600x600bb.jpg", "armonia": 7, "rol": "profundizar", "pie": "Para mirar una puesta de sol, y luego otra.", "pie_en": "For watching one sunset, and then another.", "frase_eco": ""}, {"id": "1679912807", "cancion": "CAMILLE SAINT- SAËNS: The Swan (Le Cygne)- Carnival of the Animals", "artista": "Ephraim van IJzerlooij", "album": "Cello Suite Candlelight Concert", "genero": "Violonchelo", "dur": 143, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/84/4a/02/844a0291-1491-8b66-c1b9-b55141e8bbd8/mzaf_3521835161597726355.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan-le-cygne-carnival/1679912498?i=1679912807&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c5/67/fa/c567fae4-59ae-5722-fa6b-db3966a3c35b/Cello_Fever_s_Candlelight_concert_v2_def.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La melodía es suave y melancólica.", "pie_en": "The melody is soft and melancholy.", "frase_eco": ""}, {"id": "1728770533", "cancion": "3 Études de concert, S. 144: No. 2, La leggierezza", "artista": "Nelson Goerner", "album": "Liszt: Sonate en si mineur, Sonetti di Petrarca, Valse oubliée No. 2, Étude \"La leggierezz", "genero": "Classical", "dur": 294, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/53/9f/e0/539fe072-4d7a-61e0-5bc3-e09cd56b9f0d/mzaf_18002990649203296261.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/3-%C3%A9tudes-de-concert-s-144-no-2-la-leggierezza/1728770529?i=1728770533&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Esta pieza es ligera y juguetona, lo que puede ayudar a abrir la mente del niño a la curiosidad del cuento.", "pie_en": "This piece is light and playful, which can help open the child's mind to the curiosity of the story.", "frase_eco": ""}, {"id": "1728770632", "cancion": "Années de pèlerinage II, S. 161: No. 6, Sonetto 123 del Petrarca (2nd Version of No. 3 fro", "artista": "Nelson Goerner", "album": "Liszt: Sonate en si mineur, Sonetti di Petrarca, Valse oubliée No. 2, Étude \"La leggierezz", "genero": "Classical", "dur": 408, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/fe/99/ab/fe99ab28-560f-50f9-87fa-d15515d38f8e/mzaf_7947317120428117604.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/ann%C3%A9es-de-p%C3%A8lerinage-ii-s-161-no-6-sonetto-123-del/1728770529?i=1728770632&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La música tiene una belleza melancólica que puede resonar con la soledad del principito.", "pie_en": "The music has a melancholy beauty that can resonate with the little prince's loneliness.", "frase_eco": ""}, {"id": "1071923703", "cancion": "La valse, M. 72", "artista": "Khatia Buniatishvili", "album": "Kaleidoscope", "genero": "Clásica", "dur": 640, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/26/9e/81/269e81af-5282-264b-fd9b-39796bffcdb8/mzaf_161982003904641978.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-valse-m-72/1071923279?i=1071923703&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f2/d0/ef/f2d0efd5-fff0-4117-7a41-7c2f54570d02/886445531398.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una pieza clásica que invita a la reflexión.", "pie_en": "A classical piece that invites reflection.", "frase_eco": ""}], "titulo_en": "The Little Prince"};
+const state = {"id": "el-principito", "titulo": "El principito", "autor": "Antoine de Saint-Exupéry", "palabra": "Un planeta del tamaño de una casa", "descripcion": "El principito vive en un planeta apenas más grande que él. Tiene tres volcanes, una rosa y muchos atardeceres. Un día sale a conocer otros lugares, y en la Tierra se encuentra a un piloto al que no le salen los borregos.", "palabras": ["estrellas", "zorro", "rosa", "amigo"], "frases": ["⭐ Hay un planeta tan chiquito que, para ver otro atardecer, basta con mover la silla.", "🐑 ¿Qué dibujarías si alguien te pidiera un borrego?", "🌅 Mira el cielo un ratito, como si fuera tuyo.", "🦊 Un zorro le enseñó que los amigos se hacen despacio."], "colores": ["#F17EB8", "#30E88C", "#AE133B", "#0B654E"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/el-principito/og.jpg", "portada": "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/21/68/9f/21689f6f-496a-3e8b-0e79-fdc23efaae47/P_Principito.png/3000x3000bb.jpg", "tagline": "", "frases_en": ["⭐ There is a planet so small that, to see another sunset, you just move your chair.", "🐑 What would you draw if someone asked you for a sheep?", "🌅 Look at the sky for a little while, as if it were yours.", "🦊 A fox taught him that friends are made slowly."], "palabras_en": ["stars", "fox", "rose", "friend"], "i18nEn": {"cardTitle": "A Planet the Size of a House", "top": "The little prince lives on a planet not much bigger than he is. <span class=\"tg-hl\">It has three volcanoes, a rose and a great many sunsets.</span> One day he sets out to see other places, and on Earth he meets a pilot who can&#x27;t draw sheep.", "sub": "What important thing can't be seen with your eyes?", "bot": "The pilot draws a box and tells him the sheep is inside. <span class=\"tg-hl\">The little prince looks in, and there it is.</span> Open the book, read the first page out loud and draw what is inside your box."}, "bocadoEcoPool": [{"phrase": "⭐ Hay un planeta tan chiquito que, para ver otro atardecer, basta con mover la silla.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "mover la silla"}, {"phrase": "🐑 ¿Qué dibujarías si alguien te pidiera un borrego?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "un borrego"}, {"phrase": "🌅 Mira el cielo un ratito, como si fuera tuyo.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "como si fuera tuyo"}, {"phrase": "🦊 Un zorro le enseñó que los amigos se hacen despacio.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "se hacen despacio"}, {"phrase": "⭐ En alguna estrella, alguien cuida una rosa.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "una rosa"}, {"phrase": "🦊 Siéntate cerquita, sin decir nada. Así empieza una amistad.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "sin decir nada"}, {"phrase": "📦 ¿Qué hay adentro de una caja que solo tú puedes ver?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "solo tú"}, {"phrase": "🌹 Una rosa es única cuando la cuidas tú.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "es única"}], "bocadoEcoPool_en": [{"phrase": "⭐ There is a planet so small that, to see another sunset, you just move your chair.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "move your chair"}, {"phrase": "🐑 What would you draw if someone asked you for a sheep?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "a sheep"}, {"phrase": "🌅 Look at the sky for a little while, as if it were yours.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "as if it were yours"}, {"phrase": "🦊 A fox taught him that friends are made slowly.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "made slowly"}, {"phrase": "⭐ On one of those stars, someone is taking care of a rose.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "a rose"}, {"phrase": "🦊 Sit close, without a word. That is how a friendship starts.", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "without a word"}, {"phrase": "📦 What is inside a box that only you can see into?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "only you"}, {"phrase": "🌹 A rose is one of a kind when you are the one who cares for it.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "one of a kind"}], "musica": [{"id": "1738289940", "cancion": "Camille Saint-Saëns: The Swan", "artista": "Sophia Graziani", "album": "Camille Saint-Saëns: The Swan - Single", "genero": "Clásica", "dur": 213, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/34/ef/6c/34ef6cec-4dd6-a4d4-d39a-38e9878c4599/mzaf_13275362379785356176.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan/1738289934?i=1738289940&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/76/18/f1761850-2e10-3a4b-b88b-4ddbeda2323d/1582.jpg/600x600bb.jpg", "armonia": 7, "rol": "profundizar", "pie": "Para mirar una puesta de sol, y luego otra.", "pie_en": "For watching one sunset, and then another.", "frase_eco": ""}, {"id": "1679912807", "cancion": "CAMILLE SAINT- SAËNS: The Swan (Le Cygne)- Carnival of the Animals", "artista": "Ephraim van IJzerlooij", "album": "Cello Suite Candlelight Concert", "genero": "Violonchelo", "dur": 143, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/84/4a/02/844a0291-1491-8b66-c1b9-b55141e8bbd8/mzaf_3521835161597726355.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan-le-cygne-carnival/1679912498?i=1679912807&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c5/67/fa/c567fae4-59ae-5722-fa6b-db3966a3c35b/Cello_Fever_s_Candlelight_concert_v2_def.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La melodía es suave y melancólica.", "pie_en": "The melody is soft and melancholy.", "frase_eco": ""}, {"id": "1728770533", "cancion": "3 Études de concert, S. 144: No. 2, La leggierezza", "artista": "Nelson Goerner", "album": "Liszt: Sonate en si mineur, Sonetti di Petrarca, Valse oubliée No. 2, Étude \"La leggierezz", "genero": "Classical", "dur": 294, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/53/9f/e0/539fe072-4d7a-61e0-5bc3-e09cd56b9f0d/mzaf_18002990649203296261.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/3-%C3%A9tudes-de-concert-s-144-no-2-la-leggierezza/1728770529?i=1728770533&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg", "armonia": 7, "rol": "abrir", "pie": "Esta pieza es ligera y juguetona, lo que puede ayudar a abrir la mente del niño a la curiosidad del cuento.", "pie_en": "This piece is light and playful, which can help open the child's mind to the curiosity of the story.", "frase_eco": ""}, {"id": "1728770632", "cancion": "Années de pèlerinage II, S. 161: No. 6, Sonetto 123 del Petrarca (2nd Version of No. 3 fro", "artista": "Nelson Goerner", "album": "Liszt: Sonate en si mineur, Sonetti di Petrarca, Valse oubliée No. 2, Étude \"La leggierezz", "genero": "Classical", "dur": 408, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/fe/99/ab/fe99ab28-560f-50f9-87fa-d15515d38f8e/mzaf_7947317120428117604.plus.aac.p.m4a", "link": "https://music.apple.com/us/album/ann%C3%A9es-de-p%C3%A8lerinage-ii-s-161-no-6-sonetto-123-del/1728770529?i=1728770632&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La música tiene una belleza melancólica que puede resonar con la soledad del principito.", "pie_en": "The music has a melancholy beauty that can resonate with the little prince's loneliness.", "frase_eco": ""}, {"id": "1071923703", "cancion": "La valse, M. 72", "artista": "Khatia Buniatishvili", "album": "Kaleidoscope", "genero": "Clásica", "dur": 640, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/26/9e/81/269e81af-5282-264b-fd9b-39796bffcdb8/mzaf_161982003904641978.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/la-valse-m-72/1071923279?i=1071923703&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f2/d0/ef/f2d0efd5-fff0-4117-7a41-7c2f54570d02/886445531398.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "Una pieza clásica que invita a la reflexión.", "pie_en": "A classical piece that invites reflection.", "frase_eco": ""}], "titulo_en": "The Little Prince"};
 const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -984,7 +964,7 @@ const TG_COVER_SRC = "./portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1501,7 +1481,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1529,16 +1509,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1548,21 +1573,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1591,10 +1601,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

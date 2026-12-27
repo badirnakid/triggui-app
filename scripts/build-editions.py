@@ -476,6 +476,17 @@ def resolve_palabra_dominante(libro_data):
     )
 
 
+# 🖍️ El acento de cada frase (qué palabra lleva el color): el mismo módulo de la app, scripts/acento/, y la `marca` del catálogo.
+ACENTO = {k: (Path(__file__).resolve().parent / "acento" / f"acento.{k}").read_text(encoding="utf-8").strip() for k in ("css", "js")}
+# El papel de cada frase viene en el idioma de la frase: «open» en inglés es «abrir». Sin esto, las páginas en inglés no lo sabían y la frase salía al azar.
+ROL_COMUN = {"open": "abrir", "deepen": "profundizar", "land": "aterrizar", "resonate": "resonar"}
+
+
+def rol_comun(b):
+    rol = b.get("rol_sinfonico") or b.get("role_symphonic")
+    return ROL_COMUN.get(rol, rol)
+
+
 def build_bocado_eco_pool(libro_data, lang="es"):
     """
     🌒 V14 SINFÓNICO NIVEL DIOS CUÁNTICO-QUARK MATEMÁTICAMENTE.
@@ -503,7 +514,7 @@ def build_bocado_eco_pool(libro_data, lang="es"):
     pool = []
     seen = set()
 
-    def add_phrase(text, rol=None, animo=None, origin=None):
+    def add_phrase(text, rol=None, animo=None, origin=None, marca=None):
         if not text:
             return
         clean = normalize_text(strip_highlight_tags(text))
@@ -524,6 +535,7 @@ def build_bocado_eco_pool(libro_data, lang="es"):
                 "rol": rol,
                 "animo": animo,
                 "origin": origin,
+                "marca": marca or "",
             })
         else:
             pool.append(clean)
@@ -532,22 +544,24 @@ def build_bocado_eco_pool(libro_data, lang="es"):
 
     # 🌒 V14 PRIORIDAD 1: edition_blocks_es (sinfónico)
     for block in (nucleus.get(f"edition_blocks_{lang}", []) or []):
-        if isinstance(block, dict) and block.get("rol_sinfonico"):
+        if isinstance(block, dict) and rol_comun(block):
             add_phrase(
                 block.get("phrase", ""),
-                rol=block.get("rol_sinfonico"),
-                animo=block.get("eje_animo"),
+                rol=rol_comun(block),
+                animo=block.get("eje_animo", block.get("mood_axis")),
                 origin="edition_block_es",
+                marca=block.get("marca"),
             )
 
     # 🌒 V14 PRIORIDAD 2: og_phrases_es (sinfónico)
     for og in (nucleus.get(f"og_phrases_{lang}", []) or []):
-        if isinstance(og, dict) and og.get("rol_sinfonico"):
+        if isinstance(og, dict) and rol_comun(og):
             add_phrase(
                 og.get("phrase", ""),
-                rol=og.get("rol_sinfonico"),
-                animo=og.get("eje_animo"),
+                rol=rol_comun(og),
+                animo=og.get("eje_animo", og.get("mood_axis")),
                 origin="og_phrase_es",
+                marca=og.get("marca"),
             )
 
     # 🌒 V14 FALLBACK: concepts del nucleus (legacy V13)
@@ -974,6 +988,8 @@ def render_highlight_html(text):
 
         inner = match.group(1).strip()
         if inner:
+            # Un subrayado no deja una palabrita sola en su renglón: la primera, si es corta, va con la que sigue, y la última, con la de antes. Igual que en la app.
+            inner = re.sub(r" (\S{1,8})$", "\u00a0\\1", re.sub(r"^(\S{1,3}) ", "\\1\u00a0", inner))
             parts.append(f'<span class="tg-hl">{escape_with_breaks(inner)}</span>')
 
         last = match.end()
@@ -1482,11 +1498,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -1503,6 +1519,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -1512,10 +1530,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -1875,38 +1893,7 @@ __TIENDAS_CSS__
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+__ACENTO_CSS__
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -1929,14 +1916,14 @@ __TIENDAS_CSS__
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -2109,7 +2096,7 @@ __BTN_CSS__
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2139,7 +2126,7 @@ __BTN_CSS__
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
@@ -2179,7 +2166,7 @@ const TG_COVER_SRC = __TG_COVER_SRC__;
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\\/\\d+x\\d+bb\\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -2610,7 +2597,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -2638,16 +2625,7 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+__ACENTO_JS__
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -2657,21 +2635,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -2700,10 +2663,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\\s+/).length;
@@ -3496,6 +3458,8 @@ a.addEventListener('click',function(){try{gtag('event','share_wa',{contexto:'edi
         "__CARD_AUTHOR__": esc(autor),
         "__TOP_HTML__": top_html,
         "__SECOND_BLOCK_HTML__": second_block_html,
+        "__ACENTO_CSS__": ACENTO["css"],
+        "__ACENTO_JS__": ACENTO["js"],
         "__TIENDAS_HEAD__": TIENDAS_HEAD,
         "__TIENDAS_CSS__": TIENDAS_CSS,
         "__TIENDAS_HTML__": tiendas_html,

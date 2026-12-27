@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -887,13 +867,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
           </div>
           <div class="ed-title" id="editorialTitle">Cuando se burlaban de Mara</div>
           <div class="ed-chip" id="editorialChip">Luisa Aguilar</div>
-          <div class="ed-para" id="editorialTopPara">Los niños se burlan de las orejas grandes de Mara. Ella las siente como un peso que no sabe dónde poner. <span class="tg-hl">Entonces su mamá le dice una frase que cambia todo: tienes orejas de mariposa.</span></div>
+          <div class="ed-para" id="editorialTopPara">Los niños se burlan de las orejas grandes de Mara. Ella las siente como un peso que no sabe dónde poner. Entonces su mamá le dice una frase que cambia todo: <span class="tg-hl">tienes orejas de mariposa.</span></div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Qué ve una mamá cuando mira unas orejas grandes?</div>
-        <div class="ed-para" id="editorialBottomPara">Una mamá no borra lo que los otros dicen, pero le pone otra imagen al lado. <span class="tg-hl">Las orejas que dolían ahora pueden volar.</span> Lee en voz alta el primer párrafo, ahora mismo.</div>
+        <div class="ed-para" id="editorialBottomPara">Una mamá no borra lo que los otros dicen, pero le pone otra imagen al lado. <span class="tg-hl">Las orejas que dolían ahora pueden volar.</span> Lee en voz alta el primer párrafo, ahora mismo.</div>
       </div>
 
       <div class="edicion-eyebrow" aria-hidden="true">EDICIÓN<span class="edicion-eyebrow-sep">·</span><span class="edicion-eyebrow-num">#125</span></div>
@@ -901,7 +881,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -944,13 +924,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "orejas-de-mariposa", "titulo": "Orejas de mariposa", "autor": "Luisa Aguilar", "palabra": "Cuando se burlaban de Mara", "descripcion": "Los niños se burlan de las orejas grandes de Mara. Ella las siente como un peso que no sabe dónde poner. Entonces su mamá le dice una frase que cambia todo: tienes orejas de mariposa.", "palabras": ["burlas", "diferente", "mariposa", "mamá"], "frases": ["🎧 ¿Qué pasa cuando los demás se ríen de lo que más se nota en ti?", "🔭 Unas orejas grandes pueden ser, según mamá, orejas de mariposa.", "🌅 Mírate en el espejo y busca en tus orejas la forma de una mariposa.", "✋ Lo que una mamá dice con cariño puede cambiar cómo se mira un rasgo."], "colores": ["#F1C87E", "#E87530", "#AEA013", "#65180B"], "textColors": ["#000000", "#000000", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/orejas-de-mariposa/og.jpg", "portada": "https://imagessl.casadellibro.com/a/l/t0/27/9788496388727.jpg", "tagline": "", "frases_en": ["🎧 What happens when the others laugh at the very thing you can't hide?", "🗺 Big ears can be, as Mom says, butterfly ears, wide open to the world.", "🌅 Look in the mirror and find the shape of a butterfly in your ears, slowly.", "✋ A mother's kind words can change the way we see a trait, turning a childhood teasing about big ears into a gentle image of butterfly ears."], "palabras_en": ["teasing", "different", "butterfly", "mom"], "i18nEn": {"cardTitle": "When the Children Teased Mara", "top": "The children laugh at Mara&#x27;s big ears. She feels them like a weight she does not know where to put. <span class=\"tg-hl\">Then her mother says a sentence that changes everything: you have butterfly ears.</span> Mara listens. The laughter is still there, but now there is another picture beside it.", "sub": "What does a mother see when she looks at big ears?", "bot": "<span class=\"tg-hl\">A mother does not erase what the others say.</span> She puts another image next to it, softly. The ears that hurt can now fly. Read the first paragraph aloud right now, to yourself or to a child."}, "bocadoEcoPool": [{"phrase": "🎧 ¿Qué pasa cuando los demás se ríen de lo que más se nota en ti?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es"}, {"phrase": "🔭 Unas orejas grandes pueden ser, según mamá, orejas de mariposa.", "rol": "profundizar", "animo": 0.7, "origin": "edition_block_es"}, {"phrase": "🌅 Mírate en el espejo y busca en tus orejas la forma de una mariposa.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es"}, {"phrase": "✋ Lo que una mamá dice con cariño puede cambiar cómo se mira un rasgo.", "rol": "resonar", "animo": 0.8, "origin": "edition_block_es"}, {"phrase": "💠 Mara tenía orejas grandes, y los demás se reían de ellas.", "rol": "abrir", "animo": 0.4, "origin": "og_phrase_es"}, {"phrase": "✨ Pregúntale a tu mamá qué ve cuando te mira las orejas.", "rol": "profundizar", "animo": 0.6, "origin": "og_phrase_es"}, {"phrase": "⚓ ¿Qué parte de ti se ve más, y qué le responde el cariño?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es"}, {"phrase": "🔁 Una palabra de mamá puede volar más alto que una burla.", "rol": "resonar", "animo": 0.8, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["🎧 What happens when the others laugh at the very thing you can't hide?", "🗺 Big ears can be, as Mom says, butterfly ears, wide open to the world.", "🌅 Look in the mirror and find the shape of a butterfly in your ears, slowly.", "✋ A mother's kind words can change the way we see a trait, turning a childhood teasing about big ears into a gentle image of butterfly ears."], "musica": [{"id": "1529335692", "cancion": "The Carnival of the Animals, R. 125: XIII. The Swan", "artista": "Isata Kanneh-Mason, Jeneba Kanneh-Mason & Sheku Kanneh-Mason", "album": "Carnival", "genero": "Clásica", "dur": 150, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9a/85/60/9a85602b-1936-53a8-50f2-c3a847e72679/mzaf_12461236687700460384.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/the-carnival-of-the-animals-r-125-xiii-the-swan/1529334526?i=1529335692&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/78/2d/6c/782d6cb6-eb33-c68f-39a1-db2e894d0c47/20UMGIM73504.rgb.jpg/600x600bb.jpg", "armonia": 8, "rol": "resonar", "pie": "El Cisne de Saint-Saëns vuela sereno y eleva el ánimo de los dos; la imagen del vuelo conversa con el tagline de la mariposa.", "pie_en": "Saint-Saëns's Swan glides serenely and lifts the mood of both of you; the image of flight speaks with the butterfly tagline.", "frase_eco": "🔁 Una palabra de mamá puede volar más alto que una burla."}, {"id": "339006390", "cancion": "Peer Gynt Suite No. 1, Op. 46: I. Morning Mood", "artista": "London Philharmonic Orchestra & David Parry", "album": "The 50 Greatest Pieces of Classical Music", "genero": "Clásica", "dur": 224, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/42/36/f842369a-e906-0201-7859-ae0565d9765c/mzaf_4691844843002793432.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/339006385?i=339006390&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg abre con luz.", "pie_en": "Grieg's Morning opens with light.", "frase_eco": "💠 Mara tenía orejas grandes, y los demás se reían de ellas."}, {"id": "339006522", "cancion": "Slavonic Dances, Op. 72: No. 2, Dumka. Allegretto grazioso", "artista": "London Philharmonic Orchestra & David Parry", "album": "The 50 Greatest Pieces of Classical Music", "genero": "Clásica", "dur": 335, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/3b/24/653b24cd-53cc-20ae-bedd-6d49b452a647/mzaf_6898733629855079432.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/slavonic-dances-op-72-no-2-dumka-allegretto-grazioso/339006385?i=339006522&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La dumka de Dvořák tiene calidez melancólica; acompaña la pregunta de mamá con ternura y deja leer.", "pie_en": "Dvořák's dumka has a melancholy warmth; it accompanies mom's question with tenderness and lets you read.", "frase_eco": "✨ Pregúntale a tu mamá qué ve cuando te mira las orejas."}, {"id": "1595588845", "cancion": "Le carnaval des animaux: XIII. Le cygne", "artista": "Margarita Balanas & Elizabete Gulbe", "album": "Saint-Saëns: Cello Concerto No. 1 & Other Works (The Royal Academy of Music Bicentenary Se", "genero": "Clásica", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/c8/23/72/c82372cf-a05e-3891-4cbd-39f2e36531d0/mzaf_3262446721482944824.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/le-carnaval-des-animaux-xiii-le-cygne/1595588840?i=1595588845&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/45/a0/0f/45a00f4c-218e-83ea-99a1-1057c587cc98/691062066242.png/600x600bb.jpg", "armonia": 8, "rol": "resonar", "pie": "El Cisne en violonchelo es lírico y tierno; el vuelo de la melodía eco al valor de la familia que eleva.", "pie_en": "The Swan on cello is lyrical and tender; the melody's flight echoes the uplifting value of family.", "frase_eco": "🔁 Una palabra de mamá puede volar más alto que una burla."}, {"id": "1500977780", "cancion": "Morning Peer Gynt Suite No.1", "artista": "Edvard Grieg", "album": "Classical Lines", "genero": "Instrumental", "dur": 220, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/55/3b/9b/553b9ba8-20bd-4536-967c-16386facd167/mzaf_11993801829199442301.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/morning-peer-gynt-suite-no-1/1500977772?i=1500977780&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2b/bd/e9/2bbde963-c831-3335-0739-c828a85fb7a0/018736315428_cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "Amanecer de Peer Gynt: brillo sereno que despierta sin aturdir.", "pie_en": "Sunrise from Peer Gynt: a serene glow that wakes you without overwhelming.", "frase_eco": "💠 Mara tenía orejas grandes, y los demás se reían de ellas."}], "titulo_en": "Butterfly Ears"};
+const state = {"id": "orejas-de-mariposa", "titulo": "Orejas de mariposa", "autor": "Luisa Aguilar", "palabra": "Cuando se burlaban de Mara", "descripcion": "Los niños se burlan de las orejas grandes de Mara. Ella las siente como un peso que no sabe dónde poner. Entonces su mamá le dice una frase que cambia todo: tienes orejas de mariposa.", "palabras": ["burlas", "diferente", "mariposa", "mamá"], "frases": ["🎧 ¿Qué pasa cuando los demás se ríen de lo que más se nota en ti?", "🔭 Unas orejas grandes pueden ser, según mamá, orejas de mariposa.", "🌅 Mírate en el espejo y busca en tus orejas la forma de una mariposa.", "✋ Lo que una mamá dice con cariño puede cambiar cómo se mira un rasgo."], "colores": ["#F1C87E", "#E87530", "#AEA013", "#65180B"], "textColors": ["#000000", "#000000", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/orejas-de-mariposa/og.jpg", "portada": "https://imagessl.casadellibro.com/a/l/t0/27/9788496388727.jpg", "tagline": "", "frases_en": ["🎧 What happens when the others laugh at the very thing you can't hide?", "🗺️ Big ears can be, as Mom says, butterfly ears, wide open to the world.", "🌅 Look in the mirror and find the shape of a butterfly in your ears, slowly.", "✋ A mother's kind words can change the way we see a trait, like Mara's big ears becoming butterfly ears."], "palabras_en": ["teasing", "different", "butterfly", "mom"], "i18nEn": {"cardTitle": "When the Children Teased Mara", "top": "The children laugh at Mara&#x27;s big ears. She feels them like a weight she does not know where to put. Then her mother says a sentence that changes everything: <span class=\"tg-hl\">you have butterfly ears.</span> Mara listens. The laughter is still there, but now there is another picture beside it.", "sub": "What does a mother see when she looks at big ears?", "bot": "A mother does not erase what the others say. She puts another image next to it, softly. <span class=\"tg-hl\">The ears that hurt can now fly.</span> Read the first paragraph aloud right now, to yourself or to a child."}, "bocadoEcoPool": [{"phrase": "🎧 ¿Qué pasa cuando los demás se ríen de lo que más se nota en ti?", "rol": "abrir", "animo": 0.4, "origin": "edition_block_es", "marca": "lo que más se nota"}, {"phrase": "🔭 Unas orejas grandes pueden ser, según mamá, orejas de mariposa.", "rol": "profundizar", "animo": 0.7, "origin": "edition_block_es", "marca": "orejas de mariposa"}, {"phrase": "🌅 Mírate en el espejo y busca en tus orejas la forma de una mariposa.", "rol": "aterrizar", "animo": 0.6, "origin": "edition_block_es", "marca": "Mírate en el espejo"}, {"phrase": "✋ Lo que una mamá dice con cariño puede cambiar cómo se mira un rasgo.", "rol": "resonar", "animo": 0.8, "origin": "edition_block_es", "marca": "con cariño"}, {"phrase": "💠 Mara tenía orejas grandes, y los demás se reían de ellas.", "rol": "abrir", "animo": 0.4, "origin": "og_phrase_es", "marca": "orejas grandes"}, {"phrase": "✨ Pregúntale a tu mamá qué ve cuando te mira las orejas.", "rol": "profundizar", "animo": 0.6, "origin": "og_phrase_es", "marca": "qué ve"}, {"phrase": "⚓ ¿Qué parte de ti se ve más, y qué le responde el cariño?", "rol": "aterrizar", "animo": 0.5, "origin": "og_phrase_es", "marca": "el cariño"}, {"phrase": "🔁 Una palabra de mamá puede volar más alto que una burla.", "rol": "resonar", "animo": 0.8, "origin": "og_phrase_es", "marca": "Una palabra de mamá"}], "bocadoEcoPool_en": [{"phrase": "🎧 What happens when the others laugh at the very thing you can't hide?", "rol": "abrir", "animo": 0.3, "origin": "edition_block_es", "marca": "you can't hide"}, {"phrase": "🗺️ Big ears can be, as Mom says, butterfly ears, wide open to the world.", "rol": "profundizar", "animo": 0.6, "origin": "edition_block_es", "marca": "butterfly ears"}, {"phrase": "🌅 Look in the mirror and find the shape of a butterfly in your ears, slowly.", "rol": "resonar", "animo": 0.7, "origin": "edition_block_es", "marca": "Look in the mirror"}, {"phrase": "✋ A mother's kind words can change the way we see a trait, like Mara's big ears becoming butterfly ears.", "rol": "aterrizar", "animo": 0.7, "origin": "edition_block_es", "marca": "kind words"}, {"phrase": "💠 Big ears can hold a butterfly's wings, if someone says so.", "rol": "abrir", "animo": 0.6, "origin": "og_phrase_es", "marca": "a butterfly's wings"}, {"phrase": "✨ Hear the laughter. Then hear your mother's softer word.", "rol": "profundizar", "animo": 0.6, "origin": "og_phrase_es", "marca": "softer word"}, {"phrase": "⚓ What weighs on you today, could it also be something that flies?", "rol": "resonar", "animo": 0.5, "origin": "og_phrase_es", "marca": "something that flies"}, {"phrase": "🔁 Teasing names a trait. Love gives it another name.", "rol": "aterrizar", "animo": 0.7, "origin": "og_phrase_es", "marca": "Love"}], "musica": [{"id": "1529335692", "cancion": "The Carnival of the Animals, R. 125: XIII. The Swan", "artista": "Isata Kanneh-Mason, Jeneba Kanneh-Mason & Sheku Kanneh-Mason", "album": "Carnival", "genero": "Clásica", "dur": 150, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9a/85/60/9a85602b-1936-53a8-50f2-c3a847e72679/mzaf_12461236687700460384.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/the-carnival-of-the-animals-r-125-xiii-the-swan/1529334526?i=1529335692&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/78/2d/6c/782d6cb6-eb33-c68f-39a1-db2e894d0c47/20UMGIM73504.rgb.jpg/600x600bb.jpg", "armonia": 8, "rol": "resonar", "pie": "El Cisne de Saint-Saëns vuela sereno y eleva el ánimo de los dos; la imagen del vuelo conversa con el tagline de la mariposa.", "pie_en": "Saint-Saëns's Swan glides serenely and lifts the mood of both of you; the image of flight speaks with the butterfly tagline.", "frase_eco": "🔁 Una palabra de mamá puede volar más alto que una burla."}, {"id": "339006390", "cancion": "Peer Gynt Suite No. 1, Op. 46: I. Morning Mood", "artista": "London Philharmonic Orchestra & David Parry", "album": "The 50 Greatest Pieces of Classical Music", "genero": "Clásica", "dur": 224, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/42/36/f842369a-e906-0201-7859-ae0565d9765c/mzaf_4691844843002793432.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/339006385?i=339006390&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "La mañana de Grieg abre con luz.", "pie_en": "Grieg's Morning opens with light.", "frase_eco": "💠 Mara tenía orejas grandes, y los demás se reían de ellas."}, {"id": "339006522", "cancion": "Slavonic Dances, Op. 72: No. 2, Dumka. Allegretto grazioso", "artista": "London Philharmonic Orchestra & David Parry", "album": "The 50 Greatest Pieces of Classical Music", "genero": "Clásica", "dur": 335, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/3b/24/653b24cd-53cc-20ae-bedd-6d49b452a647/mzaf_6898733629855079432.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/slavonic-dances-op-72-no-2-dumka-allegretto-grazioso/339006385?i=339006522&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg", "armonia": 6, "rol": "profundizar", "pie": "La dumka de Dvořák tiene calidez melancólica; acompaña la pregunta de mamá con ternura y deja leer.", "pie_en": "Dvořák's dumka has a melancholy warmth; it accompanies mom's question with tenderness and lets you read.", "frase_eco": "✨ Pregúntale a tu mamá qué ve cuando te mira las orejas."}, {"id": "1595588845", "cancion": "Le carnaval des animaux: XIII. Le cygne", "artista": "Margarita Balanas & Elizabete Gulbe", "album": "Saint-Saëns: Cello Concerto No. 1 & Other Works (The Royal Academy of Music Bicentenary Se", "genero": "Clásica", "dur": 175, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/c8/23/72/c82372cf-a05e-3891-4cbd-39f2e36531d0/mzaf_3262446721482944824.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/le-carnaval-des-animaux-xiii-le-cygne/1595588840?i=1595588845&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/45/a0/0f/45a00f4c-218e-83ea-99a1-1057c587cc98/691062066242.png/600x600bb.jpg", "armonia": 8, "rol": "resonar", "pie": "El Cisne en violonchelo es lírico y tierno; el vuelo de la melodía eco al valor de la familia que eleva.", "pie_en": "The Swan on cello is lyrical and tender; the melody's flight echoes the uplifting value of family.", "frase_eco": "🔁 Una palabra de mamá puede volar más alto que una burla."}, {"id": "1500977780", "cancion": "Morning Peer Gynt Suite No.1", "artista": "Edvard Grieg", "album": "Classical Lines", "genero": "Instrumental", "dur": 220, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/55/3b/9b/553b9ba8-20bd-4536-967c-16386facd167/mzaf_11993801829199442301.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/morning-peer-gynt-suite-no-1/1500977772?i=1500977780&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2b/bd/e9/2bbde963-c831-3335-0739-c828a85fb7a0/018736315428_cover.jpg/600x600bb.jpg", "armonia": 6, "rol": "abrir", "pie": "Amanecer de Peer Gynt: brillo sereno que despierta sin aturdir.", "pie_en": "Sunrise from Peer Gynt: a serene glow that wakes you without overwhelming.", "frase_eco": "💠 Mara tenía orejas grandes, y los demás se reían de ellas."}], "titulo_en": "Butterfly Ears"};
 const TG_COVER_SRC = "./portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -984,7 +964,7 @@ const TG_COVER_SRC = "./portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1501,7 +1481,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1529,16 +1509,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1548,21 +1573,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1591,10 +1601,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

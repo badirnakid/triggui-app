@@ -166,6 +166,9 @@
   }
   function revuelve(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
 
+  /** Los que hoy se pueden comprar, primero, sin mover lo demás (public/tiendas.js). */
+  function losQueHay(libros, a) { var si = function (i) { try { return !w.TrigguiTiendas || !TrigguiTiendas.seConsigue || TrigguiTiendas.seConsigue(libros[i]); } catch (e) { return true; } }; return a.filter(si).concat(a.filter(function (i) { return !si(i); })); }
+
   /** Un título o un autor escritos tal cual. */
   function porNombre(libros, q) {
     var t = norma(q).trim(); if (t.length < 4) return [];
@@ -188,9 +191,9 @@
       h.forEach(function (x, j) { x.libros.forEach(function (c) { for (var i = 0; i < nombres.length; i++) if (nombres[i].indexOf(c) === 0) { if (veces[i] === undefined) veces[i] = [0, j]; veces[i][0]++; break; } }); });
       Object.keys(veces).forEach(function (i) { var v = veces[i]; grupos[v[0] > 1 ? 0 : v[1] === 0 ? 1 : 2].push(Number(i)); });
       var nuevo = function (i) { return vistos.indexOf(nombres[i]) < 0; }, primeros = [];
-      grupos.slice(0, 2).forEach(function (g) { primeros = primeros.concat(revuelve(g.filter(nuevo))); });
+      grupos.slice(0, 2).forEach(function (g) { primeros = primeros.concat(losQueHay(libros, revuelve(g.filter(nuevo)))); });
       var ya = grupos[0].concat(grupos[1]).filter(function (i) { return !nuevo(i); }).sort(function (a, b) { return vistos.indexOf(nombres[a]) - vistos.indexOf(nombres[b]); });
-      var lista = primeros.concat(ya, revuelve(grupos[2])); if (lista.length) return { por: 'tema', lista: lista };
+      var lista = primeros.concat(ya, losQueHay(libros, revuelve(grupos[2]))); if (lista.length) return { por: 'tema', lista: lista };
     }
     if (k && w.TrigguiPregunta && TrigguiPregunta.lista) { var p = TrigguiPregunta.lista(libros, k); if (p.length) return { por: 'animo', lista: p }; }
     return null;

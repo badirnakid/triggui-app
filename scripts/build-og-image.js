@@ -238,7 +238,7 @@ function mentionsBookRefs(text, titulo = "", autor = "") {
 function stripEmoji(text) {
   let value = String(text || "");
   try {
-    value = value.replace(/\p{Extended_Pictographic}/gu, "");
+    value = value.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]/gu, "");   // con su selector de color: si se queda, deja un hueco al principio
   } catch {
     value = value.replace(
       /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,

@@ -26,7 +26,7 @@
 import { readFileSync, writeFileSync, renameSync, existsSync, realpathSync, lstatSync, unlinkSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'csv-parse/sync';
-import { revisarLibro, crearLector, claveLibro, esIsbn13, VERSION_TIENDAS } from './tiendas.mjs';
+import { revisarLibro, crearLector, claveLibro, delCatalogo, conSusNombres, esIsbn13, VERSION_TIENDAS } from './tiendas.mjs';
 
 const DIAS_VIGENCIA = 25;
 const SE_CONSIGUE = new Set(['casadelibro', 'gandhi']);
@@ -110,7 +110,7 @@ async function asegurar(d, libros, leer, etiqueta, vencidos = 0, nuevos = Infini
     const previo = d.libros[clave];
     antes[clave] = previo;
     try {
-      d.libros[clave] = { ...(await revisarLibro(l, leer, { hoy: hoy() })), fuentes: [...new Set([...(previo?.fuentes || []), etiqueta])] };
+      d.libros[clave] = { ...(await revisarLibro(conSusNombres(l, previo), leer, { hoy: hoy() })), fuentes: [...new Set([...(previo?.fuentes || []), etiqueta])] };
       fallasSeguidas = 0;
     } catch (e) {
       fallasSeguidas++;
@@ -221,18 +221,18 @@ async function marcar(a) {
     const json = JSON.parse(readFileSync(ruta, 'utf8'));
     const libros = Array.isArray(json) ? json : json.libros;
     if (!Array.isArray(libros)) throw new Error(`${ruta} no trae una lista de libros`);
-    await asegurar(d, libros.map((b) => ({
-      titulo: String(b.titulo || '').trim(), autor: String(b.autor || '').trim(),
-      isbn: [b.verified_identity?.isbn13, b.verified_identity?.isbn].map((v) => String(v ?? '').replace(/[^0-9]/g, '')).find(esIsbn13) || null,
-    })), leer, ruta.split('/').pop(), a.vencidos ?? 0, a.nuevos ?? 40);
+    await asegurar(d, libros.map(delCatalogo), leer, ruta.split('/').pop(), a.vencidos ?? 0, a.nuevos ?? 40);
     let cambiados = 0;
     for (const b of libros) {
       const r = d.libros[claveLibro(b.titulo, b.autor)];
       if (!r) continue;
+      // Sus nombres de tienda viven en los dos lados: el que los trae se los pasa al otro.
+      let conNombres = false;
+      for (const k of ['titulos_tienda', 'autor_tienda']) { if (b[k] && b[k].length) r[k] = b[k]; else if (r[k] && r[k].length) { b[k] = r[k]; conNombres = true; } }
       const nuevo = SE_CONSIGUE.has(r.tienda)
         ? { tienda: r.tienda, url: r.url, isbn: r.isbn || null, revisado: r.revisado }
         : { tienda: 'ninguna', url: null, isbn: null, revisado: r.revisado };
-      if (JSON.stringify(b.tienda_compra) !== JSON.stringify(nuevo)) { b.tienda_compra = nuevo; cambiados++; }
+      if (conNombres || JSON.stringify(b.tienda_compra) !== JSON.stringify(nuevo)) { b.tienda_compra = nuevo; cambiados++; }
     }
     if (cambiados) {
       // Se respetan la sangría y el final del archivo (con o sin salto de renglón) para que el diff solo muestre

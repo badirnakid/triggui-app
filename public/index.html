@@ -32,8 +32,8 @@ html.regresando-fuentes #tarjetaCard{visibility:hidden !important}
 <link rel="dns-prefetch" href="https://casadelibro.com.mx">
 <link rel="dns-prefetch" href="https://www.gandhi.com.mx">
 
-<link rel="preload" as="image" href="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png">
-<link rel="preload" as="image" href="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png">
+<link rel="preload" as="image" href="/trigguiletras2.png">
+<link rel="preload" as="image" href="/trigguiletrasblanco2.png">
 <link rel="preload" as="image" href="/tiendas/casadellibro-blanco.png">
 <link rel="preload" as="image" href="/tiendas/gandhi-blanco.png">
 <!-- 🛒 B417: la regla de tiendas (México: Casa del Libro o Gandhi; fuera: Amazon), la misma de las ediciones y del correo -->
@@ -406,9 +406,6 @@ const TriggguiI18n = {
       'barra.kids.micro': 'triggui te busca <em>un cuento</em>',
       'barra.kids.loading': 'buscando tu cuento…',
       'barra.question.fixed': '¿Cómo te sientes?',
-      'barra.question.word1': '¿Cómo',
-      'barra.question.word2': 'te',
-      'barra.question.word3': 'sientes?',
       'barra.placeholder.default': 'escribe con honestidad',
       'barra.placeholder.returning': 'como siempre, sin editar',
       'barra.placeholder.sunday': 'un momento para ti',
@@ -453,9 +450,6 @@ const TriggguiI18n = {
       'barra.kids.micro': 'triggui finds you <em>a story</em>',
       'barra.kids.loading': 'finding your story…',
       'barra.question.fixed': 'How are you feeling?',
-      'barra.question.word1': 'How',
-      'barra.question.word2': 'are',
-      'barra.question.word3': 'you feeling?',
       'barra.placeholder.default': 'write honestly',
       'barra.placeholder.returning': 'as always, without editing',
       'barra.placeholder.sunday': 'a moment for you',
@@ -2094,46 +2088,15 @@ body.webview #tarjetaCard {
   -webkit-font-smoothing: antialiased;
 }
 
-#barraQuestion .bm-w {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(10px);
-  filter: blur(3px);
-  animation: bm-word-fade 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
-}
-
-#barraQuestion .bm-w1 { animation-delay: 0.6s; }
-#barraQuestion .bm-w2 { animation-delay: 0.8s; }
-#barraQuestion .bm-w3 {
-  animation-delay: 1.05s;
-  position: relative;
-  font-weight: 400;
-  color: var(--bm-accent, #FF5E00);
-  transition: color 1.5s ease;
-}
-
-#barraQuestion .bm-w3::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -4px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--bm-accent, rgba(255, 94, 0, 0.7)), transparent);
-  opacity: 0;
-  transform: scaleX(0);
-  animation: bm-underline 2.2s cubic-bezier(0.19, 1, 0.22, 1) 1.7s forwards;
-}
-
-@keyframes bm-word-fade {
-  0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-
-@keyframes bm-underline {
-  0% { opacity: 0; transform: scaleX(0); }
-  50% { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
+/* Las palabras y su acento los pinta TrigguiAcento (scripts/acento/): aquí, solo su color y su ritmo. */
+#barraQuestion {
+  --tr-c: var(--bm-accent, #FF5E00);
+  --tr-dura: 1.2s;
+  --tr-paso: 75ms;
+  --tr-t0: 0.6s;
+  --tr-y: 10px;
+  --tr-b: 3px;
+  --tr-baja: 0em;
 }
 
 #barraInputWrap {
@@ -2279,7 +2242,7 @@ body.webview #tarjetaCard {
    - Hereda show/hide coordinado con la barra magica vía bm-content-fading
      (aplicada desde 7 referencias JS existentes).
    - El segmento activo usa var(--bm-accent) heredado del libro current
-     (mismo color que .bm-w3 "sientes?" en la pregunta).
+     (mismo color que el acento de la pregunta).
    - Glow fosforescente sutil con color-mix del accent. */
 #barraSkip .bm-skip-inner {
   position: relative;
@@ -2683,7 +2646,7 @@ html.kids-mode #tarjetaCard {
 </style>
 
 
-<link rel="stylesheet" href="/css/triggui-kids-overlay.css?v=7">
+<link rel="stylesheet" href="/css/triggui-kids-overlay.css?v=8">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -2721,7 +2684,7 @@ html.kids-mode #tarjetaCard {
   <div class="barra-magica-inner">
     <div id="barraEyebrow">pausa</div>
     <div id="barraQuestion" aria-live="polite">
-      <span class="bm-w bm-w1">¿Cómo</span> <span class="bm-w bm-w2">te</span> <span class="bm-w bm-w3">sientes?</span>
+      ¿Cómo te sientes?
     </div>
     <div id="barraInputWrap">
       <label for="barraInput" class="sr-only">Escribe cómo te sientes</label>
@@ -2743,11 +2706,23 @@ html.kids-mode #tarjetaCard {
 
   <div id="barraFooterLogo" aria-hidden="true">
     <div class="bm-logo-stage">
-      <img class="bm-logo-layer bm-logo-blanco" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png" alt="" loading="eager">
+      <img class="bm-logo-layer bm-logo-blanco" src="/trigguiletrasblanco2.png" alt="" loading="eager">
     </div>
   </div>
 </div>
 
+<!--ACENTO:CSS--><style id="acento-css">
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
+</style><!--/ACENTO:CSS-->
 <!--PREGUNTA:CSS--><style id="pregunta-css">
 /* 🚪 LA PREGUNTA DE LA SEMANA (C1036, 26 de diciembre de 2026). La primera pantalla, de adultos y de Kids, en español y en inglés: la pregunta y tres bloques. Tocas uno y llega un
    libro para cómo vienes, por el camino de siempre: su frase, tus cuatro bloques, su tarjeta. Escribir sigue ahí, abajo.
@@ -2766,7 +2741,7 @@ html.kids-mode #tarjetaCard {
 /* Lo que sobra de alto se reparte en la sección áurea: menos arriba, más abajo. */
 #barraMagicaOverlay.con-pregunta .barra-magica-inner::before{content:'';flex:0.381966 1 0}#barraMagicaOverlay.con-pregunta .barra-magica-inner::after{content:'';flex:0.618034 1 0}
 #barraMagicaOverlay.con-pregunta #barraEyebrow{margin-bottom:16px;flex:none}
-#barraMagicaOverlay.con-pregunta #barraQuestion{margin-bottom:26px;line-height:1.12;text-wrap:balance;flex:none}
+#barraMagicaOverlay.con-pregunta #barraQuestion{margin-bottom:26px;line-height:1.18;text-wrap:balance;flex:none}
 #barraMagicaOverlay.con-pregunta #barraBloques{--s:calc(min(100vw - 32px,600px)/3.18034);--bw:var(--s);--bh:calc(var(--s)*2.618034);display:grid;grid-template-columns:repeat(3,var(--bw));grid-template-rows:var(--bh);justify-content:center;gap:calc(var(--s)*0.09017);width:100%;flex:none}
 #barraBloques button{-webkit-appearance:none;appearance:none;position:relative;margin:0;border:0;padding:0;min-width:0;min-height:0;width:var(--bw);height:var(--bh);border-radius:calc(var(--s)*0.236068);font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Archivo',sans-serif;font-size:max(14px,calc(var(--s)*0.145898));font-weight:600;line-height:1.146;letter-spacing:-.01em;text-align:center;color:var(--t);background:radial-gradient(120% 60% at 25% 8%,rgba(255,255,255,.28),rgba(255,255,255,0) 54%),linear-gradient(158deg,var(--a),var(--b) 66%);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:bm-fade-up .9s cubic-bezier(.19,1,.22,1) .8s both}
 #barraBloques button:nth-child(2){animation-delay:.92s}#barraBloques button:nth-child(3){animation-delay:1.04s}
@@ -2801,8 +2776,8 @@ html[data-mode="kids"] #barraBloques button:focus-visible,html[data-mode="kids"]
 html[data-mode="kids"] #barraBloques svg{width:calc(var(--s)*var(--dk,0.674219))}
 html[data-mode="kids"] .tp-ico .t{fill:none;stroke:#000;stroke-linecap:round;stroke-linejoin:round}html[data-mode="kids"] .tp-ico .c{fill:#fff;stroke:#000;stroke-linecap:round;stroke-linejoin:round}html[data-mode="kids"] .tp-ico .n{fill:#000}
 html[data-mode="kids"] #barraMagicaOverlay.pregunta-viva #barraPuerta{color:rgba(0,0,0,.72)!important;text-decoration-color:rgba(0,0,0,.3)}
-html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraQuestion .bm-w3,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta .bm-bocado-anchor{color:#000!important;padding:0 .14em;margin:0 -.14em;border-radius:.1em;background:linear-gradient(transparent 56%,var(--tp-c) 56%,var(--tp-c) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraQuestion .bm-w3::after,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta .bm-bocado-anchor::after{content:none!important}
+html[data-mode="kids"] #barraMagicaOverlay .tr-a{padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:slice;box-decoration-break:slice;border-radius:.1em;background:linear-gradient(transparent 56%,#FFD60A 56%,#FFD60A 92%,transparent 92%) 0 0/0 100% no-repeat;animation-name:tp-marca}
+@keyframes tp-marca{to{background-size:100% 100%}}
 html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraSkip .bm-skip-seg-all{color:#000}
 /* Las figuras de la hoja se apartan de los bloques y bajan al pie, a los lados del cambio de adultos a Kids: arriba van la racha y el idioma. Donde no caben, no salen. */
 html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before{background-position:28px calc(100% - 156px),calc(100% - 22px) calc(100% - 100px),calc(100% - 27px) calc(100% - 163px),0 0!important;background-size:44px 44px,40px 40px,30px 30px,0 0!important}
@@ -2817,9 +2792,66 @@ html[data-mode="kids"] #preguntaLienzo svg{width:clamp(120px,calc(0.381966*109.0
 @media (max-width:768px) and (max-height:650px),(min-width:769px) and (max-height:780px){html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::before{background-size:48px 48px,40px 40px,0 0,26px 12px!important}html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::after{background-size:40px 36px,56px 32px,0 0,12px 12px!important}}
 @media (max-height:700px){html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::after{background-image:none!important}}
 @media (max-height:500px){html[data-mode="kids"] #barraBloques svg{width:calc(var(--s)*0.674219*0.618034)}}
-@media (prefers-reduced-motion:reduce){html[data-mode="kids"] #preguntaLienzo.crece::before{animation:none}}
+@media (prefers-reduced-motion:reduce){html[data-mode="kids"] #preguntaLienzo.crece::before{animation:none}html[data-mode="kids"] #barraMagicaOverlay .tr-a{animation:none;background-size:100% 100%}}
 </style><!--/PREGUNTA:CSS-->
 <div id="preguntaLienzo" aria-live="polite"></div>
+<!--ACENTO:JS--><script id="acento-js">
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
+</script><!--/ACENTO:JS-->
 <!--PREGUNTA:JS--><script id="pregunta-js">
 /* 🚪 LA PREGUNTA DE LA SEMANA (C1036). Todo vive aquí; la app solo le pregunta. Si algo falla, no hay pregunta y la app es la de siempre.
    · Sus textos, colores y libros salen de public/puertas.json, el mismo archivo del WhatsApp y del correo, que empiezan el primer lunes de su calendario
@@ -2830,7 +2862,7 @@ html[data-mode="kids"] #preguntaLienzo svg{width:clamp(120px,calc(0.381966*109.0
    · De quien toca solo se mide que tocó y en cuál pregunta, nunca cuál bloque. Los libros que ya le salieron se recuerdan en su aparato, para no repetirle. */
 window.TrigguiPregunta = (function () {
   'use strict';
-  var P = {"calendario":[{"lunes":"2026-12-28","puerta":"como-llegas"},{"lunes":"2027-01-04","puerta":"clima"},{"lunes":"2027-01-11","puerta":"cabeza"},{"lunes":"2027-01-18","puerta":"cancion"}],"puertas":{"como-llegas":{"q":"¿Cómo llegas hoy?","t":["Con cansancio","Con mil cosas","Con ganas"],"e":["Entonces hoy va despacio.","Entonces hoy va una sola.","Entonces va con todo."],"en":{"q":"How are you showing up today?","a":1,"t":["Tired","Juggling a lot","Ready to go"],"e":["Then let's go slow today.","Then just one thing today.","Then let's go all in."]},"c":[["#3A6BFF","#1B2A9E","#FFFFFF","<g transform=\"translate(-2.747 -8.914) scale(1.043)\" stroke-width=\"15.34\"><path class=\"t\" d=\"M150 34 A92 92 0 1 0 210 150 A74 74 0 0 1 150 34 Z\"/><\/g>"],["#FF5C7A","#C2185B","#FFFFFF","<g transform=\"translate(-3.6 -7.285) scale(1.112)\" stroke-width=\"14.388\"><path class=\"t\" d=\"M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 \"/><\/g>"],["#FFE14D","#FFA62B","#14120B","<g transform=\"translate(-0.004 0.009) scale(1)\" stroke-width=\"16\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"42\"/><path class=\"t\" d=\"M120.0 50.0 L120.0 18.0 M169.5 70.5 L192.1 47.9 M190.0 120.0 L222.0 120.0 M169.5 169.5 L192.1 192.1 M120.0 190.0 L120.0 222.0 M70.5 169.5 L47.9 192.1 M50.0 120.0 L18.0 120.0 M70.5 70.5 L47.9 47.9\"/><\/g>"]],"k":{"q":"¿Cómo llegas hoy?","t":["Con sueño","Como remolino","Con ganas de jugar"],"e":["Entonces un cuento quedito.","Da otra vuelta y siéntate aquí.","¡Entonces a jugar con un cuento!"],"en":{"q":"How are you today?","a":0,"t":["Sleepy","Like a whirlwind","Ready to play"],"e":["Then a story in a soft voice.","One more spin, then sit right here.","Then let's play with a story!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-21.448 -11.842) scale(1.115)\" stroke-width=\"8.869\"><path class=\"c\" d=\"M150 34 A92 92 0 1 0 210 150 A74 74 0 0 1 150 34 Z\"/><path class=\"c\" d=\"M196.0 34.0 L202.3 49.3 L218.8 50.6 L206.3 61.3 L210.1 77.4 L196.0 68.8 L181.9 77.4 L185.7 61.3 L173.2 50.6 L189.7 49.3 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-7.42 -11.297) scale(1.146)\" stroke-width=\"8.629\"><path class=\"t\" d=\"M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 \"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-1.158 -1.153) scale(1.01)\" stroke-width=\"9.791\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"46\"/><path class=\"t\" d=\"M120.0 48.0 L120.0 16.0 M170.9 69.1 L193.5 46.5 M192.0 120.0 L224.0 120.0 M170.9 170.9 L193.5 193.5 M120.0 192.0 L120.0 224.0 M69.1 170.9 L46.5 193.5 M48.0 120.0 L16.0 120.0 M69.1 69.1 L46.5 46.5\"/><\/g>"]]}},"clima":{"q":"¿Qué clima traes por dentro?","t":["Nublado","Con mucho viento","Soleado"],"e":["Con nubes se lee más rico.","Que el viento te pase la página.","Buen día para abrir algo."],"en":{"q":"What's the weather like inside you?","a":0,"t":["Cloudy","Very windy","Sunny"],"e":["Clouds make reading cozier.","Let the wind turn the page.","A good day to open something."]},"c":[["#6E8BB8","#33487A","#FFFFFF","<g transform=\"translate(-13.751 -9.947) scale(1.079)\" stroke-width=\"14.829\"><path class=\"t\" d=\"M74 184 A46 46 0 0 1 66 93 A62 62 0 0 1 184 92 A47 47 0 0 1 176 184 Z\"/><\/g>"],["#F2694E","#B22C5E","#FFFFFF","<g transform=\"translate(3.572 4.936) scale(0.981)\" stroke-width=\"16.31\"><path class=\"t\" d=\"M14 92 H140 A32 32 0 1 0 108 60 M14 132 H188 A34 34 0 1 1 154 166 M14 172 H100\"/><\/g>"],["#FFE866","#FFB52E","#14120B","<g transform=\"translate(6.665 6.666) scale(0.944)\" stroke-width=\"16.949\"><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"50\"/><path class=\"t\" d=\"M120.0 42.0 L120.0 12.0 M159.0 52.5 L174.0 26.5 M187.5 81.0 L213.5 66.0 M198.0 120.0 L228.0 120.0 M187.5 159.0 L213.5 174.0 M159.0 187.5 L174.0 213.5 M120.0 198.0 L120.0 228.0 M81.0 187.5 L66.0 213.5 M52.5 159.0 L26.5 174.0 M42.0 120.0 L12.0 120.0 M52.5 81.0 L26.5 66.0 M81.0 52.5 L66.0 26.5\"/><\/g>"]],"k":{"q":"¿Qué clima hay dentro de ti?","t":["Nublado","Con mucho viento","Soleado"],"e":["Con nubes se lee más rico.","Que el viento te pase la página.","¡Día perfecto para abrir un cuento!"],"en":{"q":"What's the weather like inside you?","a":0,"t":["Cloudy","Very windy","Sunny"],"e":["Clouds make stories cozier.","Let the wind turn the page.","A perfect day to open a story!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(-17.948 -14.049) scale(1.113)\" stroke-width=\"8.885\"><path class=\"c\" d=\"M74 184 A46 46 0 0 1 66 93 A62 62 0 0 1 184 92 A47 47 0 0 1 176 184 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-0.324 1.555) scale(1.01)\" stroke-width=\"9.791\"><path class=\"t\" d=\"M14 92 H140 A32 32 0 1 0 108 60 M14 132 H188 A34 34 0 1 1 154 166 M14 172 H100\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(1.137 1.144) scale(0.991)\" stroke-width=\"9.978\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"56\"/><path class=\"t\" d=\"M120.0 40.0 L120.0 14.0 M160.0 50.7 L173.0 28.2 M189.3 80.0 L211.8 67.0 M200.0 120.0 L226.0 120.0 M189.3 160.0 L211.8 173.0 M160.0 189.3 L173.0 211.8 M120.0 200.0 L120.0 226.0 M80.0 189.3 L67.0 211.8 M50.7 160.0 L28.2 173.0 M40.0 120.0 L14.0 120.0 M50.7 80.0 L28.2 67.0 M80.0 50.7 L67.0 28.2\"/><\/g>"]]}},"cabeza":{"q":"¿Cómo está tu cabeza hoy?","t":["En modo avión","Con veinte pestañas","Despejada"],"e":["Buen modo para leer.","Cierra diecinueve.","Aprovecha la vista."],"en":{"q":"How's your mind today?","a":0,"t":["In airplane mode","Twenty tabs open","Clear skies"],"e":["Good mode for reading.","Close nineteen.","Enjoy the view."]},"c":[["#2FA8F5","#12479C","#FFFFFF","<g transform=\"translate(-2.199 -9.425) scale(1.018)\" stroke-width=\"15.717\"><path class=\"r\" d=\"M120 14 C131 14 137 30 137 48 V92 L226 146 V170 L137 144 V192 L164 212 V230 L120 218 L76 230 V212 L103 192 V144 L14 170 V146 L103 92 V48 C103 30 109 14 120 14 Z\"/><\/g>"],["#FF4FA3","#A3159A","#FFFFFF","<g transform=\"translate(15.052 0.686) scale(0.959)\" stroke-width=\"16.684\"><path class=\"t\" d=\"M84 36 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><path class=\"t\" d=\"M56 72 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><g class=\"tapa\"><path class=\"t\" d=\"M28 108 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><\/g><path class=\"t\" d=\"M14 138 H140\"/><\/g>"],["#FFD24A","#FF9447","#14120B","<g transform=\"translate(4.527 3.102) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 170 H226 M60 170 A60 60 0 0 1 180 170\"/><path class=\"t\" d=\"M120 84 V54 M52 112 L31 91 M188 112 L209 91\"/><\/g>"]],"k":{"q":"¿Dónde anda tu cabeza hoy?","t":["En las nubes","En mil juegos","Bien despierta"],"e":["En las nubes también se lee.","Atrapa uno. Los demás te esperan.","Con esa luz se lee muy bien."],"en":{"q":"Where is your head today?","a":0,"t":["Up in the clouds","In a thousand games","Wide awake"],"e":["You can read up there too.","Catch one. The rest will wait.","That's a great light to read by."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(4.593 4.818) scale(0.962)\" stroke-width=\"10.279\"><path class=\"c\" d=\"M120 14 C168 14 200 48 200 92 C200 134 160 158 146 180 H94 C80 158 40 134 40 92 C40 48 72 14 120 14 Z\"/><path class=\"t\" d=\"M120 14 C92 48 92 138 110 180 M120 14 C148 48 148 138 130 180\"/><path class=\"c\" d=\"M100 200 H140 V226 A6 6 0 0 1 134 232 H106 A6 6 0 0 1 100 226 Z\"/><path class=\"t\" d=\"M96 180 L100 200 M144 180 L140 200\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-6.905 -6.477) scale(1.023)\" stroke-width=\"9.666\"><circle class=\"c\" cx=\"62\" cy=\"62\" r=\"40\"/><path class=\"c\" d=\"M176 20 L222 100 H130 Z\"/><path class=\"c\" d=\"M24 146 H92 V214 H24 Z\"/><path class=\"c\" d=\"M176.0 124.0 L190.3 158.3 L227.4 161.3 L199.1 185.5 L207.7 221.7 L176.0 202.3 L144.3 221.7 L152.9 185.5 L124.6 161.3 L161.7 158.3 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-8.565 -3.613) scale(1.071)\" stroke-width=\"9.233\"><path class=\"c\" d=\"M120 26 A66 66 0 0 1 158 146 C148 154 146 164 146 176 H94 C94 164 92 154 82 146 A66 66 0 0 1 120 26 Z\"/><path class=\"t\" d=\"M102 104 L120 122 L138 104 M120 122 V176 M98 196 H142 M108 216 H132 M22 92 H36 M218 92 H204 M48 20 L58 30 M192 20 L182 30\"/><\/g>"]]}},"cancion":{"q":"¿Qué canción suena hoy en tu cabeza?","t":["Una muy lenta","Tres a la vez","Una para bailar"],"e":["Entonces sin prisa.","Bájale a dos.","Súbele."],"en":{"q":"What song is stuck in your head?","a":0,"t":["A really slow one","Three at once","One to dance to"],"e":["No rush, then.","Turn two of them down.","Turn it up."]},"c":[["#7C5CFF","#33208F","#FFFFFF","<g transform=\"translate(4.537 4.539) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 120 C50 60 84 60 120 120 S190 180 226 120\"/><\/g>"],["#FF7A45","#D62F4B","#FFFFFF","<g transform=\"translate(4.997 4.571) scale(0.961)\" stroke-width=\"16.649\"><path class=\"t\" d=\"M14 74 q17.7 -44 35.3 0 t35.3 0 t35.3 0 t35.3 0 t35.3 0 t35.3 0 M14 120 q26.5 44 53 0 t53 0 t53 0 t53 0 M14 166 q13.3 -40 26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0\"/><\/g>"],["#B8F24A","#35C46A","#14120B","<g transform=\"translate(-20.701 -25.331) scale(1.133)\" stroke-width=\"14.122\"><path class=\"t\" d=\"M30 150 V198 M75 92 V198 M120 44 V198 M165 112 V198 M210 70 V198\"/><\/g>"]],"k":{"q":"¿Qué canción suena en tu cabeza?","t":["Una de cuna","Tres a la vez","Una para bailar"],"e":["Shhh, que la oiga el libro.","Escoge una y cántala.","¡Súbele y da una vuelta!"],"en":{"q":"What song is playing in your head?","a":0,"t":["A lullaby","Three at once","One to dance to"],"e":["Shhh, let the book hear it too.","Pick one and sing it.","Turn it up and take a spin!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(-22.785 -20.887) scale(1.135)\" stroke-width=\"8.712\"><path class=\"c\" d=\"M112 40 A88 88 0 1 0 206 158 A72 72 0 0 1 112 40 Z\"/><g transform=\"translate(168 112) scale(0.92) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-19.121 -22.924) scale(1.023)\" stroke-width=\"9.666\"><g transform=\"translate(48 196) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><g transform=\"translate(124 130) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><g transform=\"translate(186 214) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-12.677 -1.213) scale(1.041)\" stroke-width=\"9.499\"><path class=\"t\" d=\"M88 178 V62 L186 40 V156 M88 94 L186 72\"/><ellipse class=\"n\" cx=\"67\" cy=\"180\" rx=\"24\" ry=\"18\" transform=\"rotate(-20 67 180)\"/><ellipse class=\"n\" cx=\"165\" cy=\"158\" rx=\"24\" ry=\"18\" transform=\"rotate(-20 165 158)\"/><path class=\"t\" d=\"M34 60 q-16 24 0 48 M220 60 q16 24 0 48\"/><\/g>"]]}},"cafe":{"q":"¿Cómo va tu café?","t":["Ya van tres","Se me enfrió","Recién hecho"],"e":["Que el cuarto sea un libro.","Caliéntalo. Esto dura treinta segundos.","Ya solo falta el libro."],"en":{"q":"How's your coffee going?","a":2,"t":["On my third","Gone cold","Freshly made"],"e":["Make the fourth one a book.","Warm it up. This takes thirty seconds.","All it needs is a book."]},"c":[["#5A6BD8","#2B2F78","#FFFFFF","<g transform=\"translate(6.102 17.138) scale(0.929)\" stroke-width=\"17.223\"><g transform=\"translate(0 84) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><g transform=\"translate(118 84) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><g transform=\"translate(59 -22) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><\/g>"],["#F0705A","#A83248","#FFFFFF","<g transform=\"translate(-41.411 -54.01) scale(1.214)\" stroke-width=\"13.18\"><g transform=\"translate(30 26) scale(1)\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><\/g>"],["#FFD777","#F2994A","#14120B","<g transform=\"translate(-40.2 -39.15) scale(1.214)\" stroke-width=\"13.18\"><g transform=\"translate(30 40) scale(1)\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><path class=\"t\" d=\"M58 44 C46 30 70 20 58 4 M110 44 C98 30 122 20 110 4\"/><\/g><\/g>"]],"k":{"q":"¿A qué sabe tu día?","t":["A leche tibia","A limón con chile","A helado"],"e":["Rico para acurrucarse.","Uy, pica. Dale un trago al cuento.","¡Ábrelo antes de que se derrita!"],"en":{"q":"What does your day taste like?","a":0,"t":["Warm milk","Super sour lemon","Ice cream"],"e":["Just right for snuggling.","Ooh, tangy! Take a sip of story.","Open it before it melts!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-42.071 -35.141) scale(1.235)\" stroke-width=\"8.007\"><path class=\"c\" d=\"M50 104 H178 V156 A50 50 0 0 1 128 206 H100 A50 50 0 0 1 50 156 Z\"/><path class=\"t\" d=\"M178 120 H192 A24 24 0 0 1 192 168 H177\"/><path class=\"t\" d=\"M90 78 C78 64 102 54 90 36 M138 78 C126 64 150 54 138 36\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-1.216 -1.241) scale(1.01)\" stroke-width=\"9.791\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"98\"/><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"74\"/><path class=\"t\" d=\"M120.0 120.0 L120.0 46.0 M120.0 120.0 L172.3 67.7 M120.0 120.0 L194.0 120.0 M120.0 120.0 L172.3 172.3 M120.0 120.0 L120.0 194.0 M120.0 120.0 L67.7 172.3 M120.0 120.0 L46.0 120.0 M120.0 120.0 L67.7 67.7\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-0.572 -5.818) scale(1.005)\" stroke-width=\"9.839\"><path class=\"c\" d=\"M66 118 L120 230 L174 118 Z\"/><path class=\"t\" d=\"M87 161 L136 196 M153 161 L104 196\"/><path class=\"c\" d=\"M60 118 A60 60 0 1 1 180 118 A15 15 0 0 1 150 118 A15 15 0 0 1 120 118 A15 15 0 0 1 90 118 A15 15 0 0 1 60 118 Z\"/><circle class=\"c\" cx=\"120\" cy=\"38\" r=\"17\"/><\/g>"]]}},"color":{"q":"¿De qué color amaneciste?","t":["De azul","De rojo","De amarillo"],"e":["Al azul le va bien esto.","Para bajarle un tono.","Se te nota."],"en":{"q":"What color is your mood today?","a":0,"t":["Blue","Red","Yellow"],"e":["Blue and books go well together.","Let's bring it down a shade.","It shows."]},"c":[["#3D8BFF","#1546D6","#FFFFFF",""],["#FF5A4E","#D3152F","#FFFFFF",""],["#FFE94A","#FFC21A","#14120B",""]],"k":{"q":"¿De qué color amaneciste?","t":["De azul","De rojo","De amarillo"],"e":["Azul, como el mar cuando duerme.","Rojo volcán: sóplale despacito.","Amarillo sol. ¡Se te nota!"],"en":{"q":"What color are you today?","a":2,"t":["Blue","Red","Yellow"],"e":["Blue, like the sea when it sleeps.","Volcano red. Blow on it slowly.","Sunny yellow. It shows!"]},"c":[["#3D9BFF","#3D9BFF","#000000",""],["#FF5148","#FF5148","#000000",""],["#FFD60A","#FFD60A","#000000",""]]}},"pila":{"q":"¿Cuánta pila traes hoy?","t":["Casi nada","Se me va muy rápido","Completa"],"e":["Esto no gasta: carga.","Cierra lo que no estás usando.","Úsala en algo tuyo."],"en":{"q":"How's your battery today?","a":0,"t":["Almost empty","Draining fast","Fully charged"],"e":["This doesn't use battery. It charges you.","Close what you're not using.","Use it on something of your own."]},"c":[["#4C7DF0","#24308E","#FFFFFF","<g transform=\"translate(7.944 2.309) scale(0.981)\" stroke-width=\"16.31\"><rect class=\"t\" x=\"14\" y=\"70\" width=\"188\" height=\"100\" rx=\"22\"/><path class=\"t\" d=\"M222 104 V136\"/><rect class=\"r\" x=\"34\" y=\"90\" width=\"22\" height=\"60\" rx=\"6\"/><\/g>"],["#FF6A5C","#C7255A","#FFFFFF","<g transform=\"translate(5.221 2.627) scale(0.979)\" stroke-width=\"16.343\"><path class=\"t\" d=\"M88 70 H36 A22 22 0 0 0 14 92 V148 A22 22 0 0 0 36 170 H72 M138 70 H180 A22 22 0 0 1 202 92 V148 A22 22 0 0 1 180 170 H122 M222 104 V136\"/><path class=\"r\" d=\"M126 42 L70 128 H106 L92 198 L150 108 H113 Z\"/><\/g>"],["#A6F05A","#2FB65A","#14120B","<g transform=\"translate(6.356 2.307) scale(0.981)\" stroke-width=\"16.31\"><rect class=\"t\" x=\"14\" y=\"70\" width=\"188\" height=\"100\" rx=\"22\"/><path class=\"t\" d=\"M222 104 V136\"/><rect class=\"r\" x=\"34\" y=\"90\" width=\"148\" height=\"60\" rx=\"8\"/><\/g>"]],"k":{"q":"¿Cuánta pila traes hoy?","t":["Casi nada","Se me va en brincos","Toda"],"e":["Los cuentos también recargan.","Que brinque aquí, página por página.","¡Préstale tantita al libro!"],"en":{"q":"How much battery do you have today?","a":0,"t":["Almost none","It keeps jumping","All of it"],"e":["Stories recharge you too.","Let it jump here, page by page.","Lend a little to the book!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(6.864 -0.012) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><rect class=\"n\" x=\"36\" y=\"88\" width=\"24\" height=\"64\" rx=\"7\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(2.86 0.07) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><path class=\"c\" d=\"M130 26 L66 130 H104 L88 214 L154 108 H116 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(3.486 -0.008) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><rect class=\"n\" x=\"36\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><rect class=\"n\" x=\"89\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><rect class=\"n\" x=\"142\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><\/g>"]]}},"animal":{"q":"¿Qué animal eres hoy?","t":["Un oso con sueño","Un colibrí","Un león"],"e":["Los osos saben lo que hacen.","Hasta el colibrí se posa.","Ruge bajito: hay quien está leyendo."],"en":{"q":"What animal are you today?","a":1,"t":["A sleepy bear","A busy bird","A lion"],"e":["Bears know what they're doing.","Even hummingbirds stop to rest.","Roar softly: someone is reading."]},"c":[["#6D6BD6","#322E80","#FFFFFF","<g transform=\"translate(-2.609 -1.994) scale(1.022)\" stroke-width=\"15.656\"><circle class=\"t\" cx=\"56\" cy=\"62\" r=\"28\"/><circle class=\"t\" cx=\"184\" cy=\"62\" r=\"28\"/><path class=\"tapa\" d=\"M120 40 A84 84 0 1 0 120 208 A84 84 0 1 0 120 40 Z\"/><circle class=\"t\" cx=\"120\" cy=\"124\" r=\"84\"/><path class=\"t\" d=\"M72 112 q14 14 28 0 M140 112 q14 14 28 0\"/><ellipse class=\"r\" cx=\"120\" cy=\"146\" rx=\"17\" ry=\"12\"/><path class=\"t\" d=\"M120 158 V172\"/><\/g>"],["#FF6F91","#C0297A","#FFFFFF","<g transform=\"translate(5.21 11.6) scale(0.934)\" stroke-width=\"17.131\"><path class=\"r\" d=\"M66 86 C80 66 106 66 118 84 C150 100 158 140 128 182 C124 150 104 134 84 120 C70 112 62 100 66 86 Z\"/><path class=\"t\" d=\"M66 88 L8 74 M126 180 L150 226 M126 180 L128 228\"/><path class=\"t\" d=\"M112 96 C130 50 172 24 226 20 C222 66 178 104 134 116\"/><circle class=\"ojo\" cx=\"88\" cy=\"88\" r=\"6\"/><\/g>"],["#FFD85A","#F59A35","#14120B","<g transform=\"translate(1.218 0.591) scale(0.99)\" stroke-width=\"16.162\"><path class=\"t\" d=\"M208.0 120.0 A24 24 0 0 1 196.2 164.0 A24 24 0 0 1 164.0 196.2 A24 24 0 0 1 120.0 208.0 A24 24 0 0 1 76.0 196.2 A24 24 0 0 1 43.8 164.0 A24 24 0 0 1 32.0 120.0 A24 24 0 0 1 43.8 76.0 A24 24 0 0 1 76.0 43.8 A24 24 0 0 1 120.0 32.0 A24 24 0 0 1 164.0 43.8 A24 24 0 0 1 196.2 76.0 A24 24 0 0 1 208.0 120.0 Z\"/><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"58\"/><circle class=\"r\" cx=\"99\" cy=\"108\" r=\"7\"/><circle class=\"r\" cx=\"141\" cy=\"108\" r=\"7\"/><path class=\"r\" d=\"M106 126 H134 L120 142 Z\"/><path class=\"t\" d=\"M120 142 V150 M102 150 q9 12 18 0 q9 12 18 0\"/><\/g>"]],"k":{"q":"¿Qué animal eres hoy?","t":["Un oso con sueño","Un colibrí","Un león"],"e":["Hazle un lugarcito al libro en tu cueva.","Hasta el colibrí se para a descansar.","Ruge bajito: el cuento va a empezar."],"en":{"q":"What animal are you today?","a":1,"t":["A sleepy bear","A busy bird","A lion"],"e":["Make room in your cave for a book.","Even hummingbirds stop to rest.","Roar softly: the story is about to start."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-7.649 -4.047) scale(1.064)\" stroke-width=\"9.294\"><circle class=\"c\" cx=\"56\" cy=\"62\" r=\"30\"/><circle class=\"c\" cx=\"184\" cy=\"62\" r=\"30\"/><circle class=\"c\" cx=\"120\" cy=\"124\" r=\"86\"/><path class=\"t\" d=\"M72 112 q14 14 28 0 M140 112 q14 14 28 0\"/><ellipse class=\"n\" cx=\"120\" cy=\"146\" rx=\"18\" ry=\"13\"/><path class=\"t\" d=\"M120 158 V172\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(1.789 7.385) scale(0.963)\" stroke-width=\"10.268\"><path class=\"t\" d=\"M66 88 L8 74 M126 180 L150 226 M126 180 L128 228\"/><path class=\"c\" d=\"M66 86 C80 66 106 66 118 84 C150 100 158 140 128 182 C124 150 104 134 84 120 C70 112 62 100 66 86 Z\"/><path class=\"c\" d=\"M112 96 C130 50 172 24 226 20 C222 66 178 104 134 118 Z\"/><circle class=\"n\" cx=\"87\" cy=\"91\" r=\"7\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-2.631 -3.222) scale(1.022)\" stroke-width=\"9.676\"><path class=\"c\" d=\"M208.0 120.0 A24 24 0 0 1 196.2 164.0 A24 24 0 0 1 164.0 196.2 A24 24 0 0 1 120.0 208.0 A24 24 0 0 1 76.0 196.2 A24 24 0 0 1 43.8 164.0 A24 24 0 0 1 32.0 120.0 A24 24 0 0 1 43.8 76.0 A24 24 0 0 1 76.0 43.8 A24 24 0 0 1 120.0 32.0 A24 24 0 0 1 164.0 43.8 A24 24 0 0 1 196.2 76.0 A24 24 0 0 1 208.0 120.0 Z\"/><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"60\"/><circle class=\"n\" cx=\"98\" cy=\"108\" r=\"8\"/><circle class=\"n\" cx=\"142\" cy=\"108\" r=\"8\"/><path class=\"n\" d=\"M105 126 H135 L120 143 Z\"/><path class=\"t\" d=\"M120 142 V151 M101 151 q9.500 12 19 0 q9.500 12 19 0\"/><\/g>"]]}},"mar":{"q":"Si hoy fueras el mar, ¿cómo estarías?","t":["En calma y hondo","Con mucho oleaje","Con buen viento"],"e":["En lo hondo está lo bueno.","Abajo de las olas hay calma.","Levanta la vela."],"en":{"q":"If you were the sea today, how would you be?","a":4,"t":["Calm and deep","Lots of waves","With a good wind"],"e":["The good stuff is deep down.","Below the waves, it's calm.","Raise the sail."]},"c":[["#2B7FD6","#10346F","#FFFFFF","<g transform=\"translate(4.53 2.621) scale(0.962)\" stroke-width=\"16.632\"><circle class=\"r\" cx=\"120\" cy=\"66\" r=\"38\"/><path class=\"t\" d=\"M14 132 H226 M62 172 H178 M96 210 H144\"/><\/g>"],["#F4645F","#9B2468","#FFFFFF","<g transform=\"translate(8.62 -2.64) scale(0.926)\" stroke-width=\"17.279\"><path class=\"t\" d=\"M10 92 C40 92 46 48 78 48 C102 48 108 70 96 84 M96 92 C126 92 132 48 164 48 C188 48 194 70 182 84 M182 92 H230 M10 150 q36.7 -44 73.4 0 t73.4 0 t73.4 0 M10 196 q36.7 -44 73.4 0 t73.4 0 t73.4 0\"/><\/g>"],["#7FF0C8","#23B79B","#14120B","<g transform=\"translate(-4.412 -15.285) scale(1.041)\" stroke-width=\"15.37\"><path class=\"r\" d=\"M112 20 V150 H30 Z\"/><path class=\"t\" d=\"M134 44 V150 H206 Z\"/><path class=\"t\" d=\"M22 178 H218 L190 216 H50 Z\"/><\/g>"]],"k":{"q":"Si fueras el mar, ¿cómo estarías?","t":["Quietecito","Con muchas olas","Listo para navegar"],"e":["Shhh, los peces están leyendo.","Súbete a una: va hacia un cuento.","¡Todos a bordo!"],"en":{"q":"If you were the sea, how would you be?","a":4,"t":["Very still","Full of waves","Ready to sail"],"e":["Shhh, the fish are reading.","Hop on one. It goes to a story.","All aboard!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(1.134 1.941) scale(0.991)\" stroke-width=\"9.978\"><circle class=\"c\" cx=\"120\" cy=\"66\" r=\"44\"/><path class=\"t\" d=\"M14 136 H226 M56 174 H184 M92 212 H148\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(5.196 -6.167) scale(0.953)\" stroke-width=\"10.376\"><path class=\"t\" d=\"M10 92 C40 92 46 48 78 48 C102 48 108 70 96 84 M96 92 C126 92 132 48 164 48 C188 48 194 70 182 84 M182 92 H230 M10 150 q36.7 -44 73.4 0 t73.4 0 t73.4 0 M10 196 q36.7 -44 73.4 0 t73.4 0 t73.4 0\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-5.61 -12.592) scale(1.05)\" stroke-width=\"9.418\"><path class=\"c\" d=\"M112 18 V148 H28 Z\"/><path class=\"c\" d=\"M134 44 V148 H208 Z\"/><path class=\"c\" d=\"M20 174 H220 L190 218 H50 Z\"/><\/g>"]]}},"camino":{"q":"¿Por qué camino vas hoy?","t":["Cuesta arriba","Dando vueltas","Derecho, sin tráfico"],"e":["Descansa tantito en esta piedra.","Dando vueltas también se conoce.","Disfrútalo: casi nunca pasa."],"en":{"q":"What road are you on today?","a":1,"t":["Uphill","Going in circles","Straight, no traffic"],"e":["Sit on this rock for a bit.","You see more going in circles.","Enjoy it: it hardly ever happens."]},"c":[["#5677E0","#28357F","#FFFFFF","<g transform=\"translate(3.732 -0.52) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 210 L118 74 L150 112 L226 210 Z\"/><path class=\"t\" d=\"M118 74 V18 L160 34 L118 50\"/><\/g>"],["#FF7B54","#C4314F","#FFFFFF","<g transform=\"translate(-1.157 -16.661) scale(0.955)\" stroke-width=\"16.754\"><path class=\"t\" d=\"M14 196 H112 C190 196 206 84 134 84 C74 84 82 176 142 176 C186 176 204 150 226 118\"/><path class=\"r\" d=\"M236 88 L230 136 L198 112 Z\"/><\/g>"],["#D6F25A","#6CC24A","#14120B","<g transform=\"translate(-10.01 -10.553) scale(1.083)\" stroke-width=\"14.774\"><path class=\"t\" d=\"M30 214 L96 26 M210 214 L144 26 M120 40 V66 M120 98 V130 M120 164 V206\"/><\/g>"]],"k":{"q":"¿Por qué camino vas hoy?","t":["Subiendo la montaña","Dando vueltas","Derechito a jugar"],"e":["Aquí hay una piedra para sentarse.","Dando vueltas se encuentran cosas.","¡Lleva un libro en la mochila!"],"en":{"q":"What road are you on today?","a":1,"t":["Up the mountain","Round and round","Straight to playtime"],"e":["Here's a rock to sit on.","You find things going round and round.","Pack a book in your backpack!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(2.536 -2.061) scale(0.972)\" stroke-width=\"10.173\"><path class=\"t\" d=\"M118 78 V18\"/><path class=\"c\" d=\"M118 18 L164 35 L118 52 Z\"/><path class=\"c\" d=\"M12 212 L118 74 L150 114 L228 212 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-6.885 -15.797) scale(0.959)\" stroke-width=\"10.311\"><path class=\"t\" d=\"M14 196 H112 C190 196 206 84 134 84 C74 84 82 176 142 176 C186 176 204 150 222 124\"/><path class=\"n\" d=\"M238 84 L234 140 L194 112 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-8.791 -16.099) scale(1.073)\" stroke-width=\"9.216\"><path class=\"c\" d=\"M90 22 H150 L216 218 H24 Z\"/><path class=\"t\" d=\"M120 46 V70 M120 102 V134 M120 166 V204\"/><\/g>"]]}},"hora":{"q":"¿Qué hora es adentro de ti?","t":["Las tres de la mañana","Hora pico","Las diez de la mañana"],"e":["Baja la luz. Con esto basta.","Oríllate treinta segundos.","Tu mejor hora. Dásela a esto."],"en":{"q":"What time is it inside you?","a":0,"t":["Three in the morning","Rush hour","Ten in the morning"],"e":["Dim the lights. This is enough.","Pull over for thirty seconds.","Your best hour. Give it to this."]},"c":[["#4A4FC4","#1C1E5E","#FFFFFF","<g transform=\"translate(-7.986 -5.719) scale(1.061)\" stroke-width=\"15.08\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L166.0 120.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"],["#FF6B4A","#C42A3E","#FFFFFF","<g transform=\"translate(-7.275 -6.44) scale(1.061)\" stroke-width=\"15.08\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L120.0 166.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"],["#FFE36A","#FFAF3F","#14120B","<g transform=\"translate(-6.944 -5.559) scale(1.063)\" stroke-width=\"15.052\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L80.2 97.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"]],"k":{"q":"¿Qué hora es dentro de ti?","t":["Hora de la siesta","Hora de las prisas","Hora del recreo"],"e":["Cinco minutitos más, con cuento.","El reloj también se sienta a leer.","¡Ya sonó la campana!"],"en":{"q":"What time is it inside you?","a":0,"t":["Nap time","Rush time","Recess"],"e":["Five more minutes, with a story.","Even clocks sit down to read.","The bell just rang!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(2.467 4.082) scale(0.972)\" stroke-width=\"10.173\"><path class=\"t\" d=\"M14 124 H98 L14 220 H98 M116 66 H176 L116 134 H176 M190 18 H230 L190 64 H230\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(3.222 0.597) scale(0.971)\" stroke-width=\"10.184\"><path class=\"t\" d=\"M70 186 L52 214 M170 186 L188 214 M120 58 V42 M104 40 H136 M18 118 q-12 22 0 44 M222 118 q12 22 0 44\"/><circle class=\"c\" cx=\"64\" cy=\"66\" r=\"26\"/><circle class=\"c\" cx=\"176\" cy=\"66\" r=\"26\"/><circle class=\"c\" cx=\"120\" cy=\"132\" r=\"74\"/><path class=\"t\" d=\"M120 90 V134 L148 150\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-4.585 6.85) scale(0.981)\" stroke-width=\"10.08\"><path class=\"c\" d=\"M150 12 L214 84 L134 170 L74 74 Z\"/><path class=\"t\" d=\"M150 12 L134 170 M74 74 L214 84 M134 170 C120 196 96 180 84 200 C74 218 50 206 34 226\"/><path class=\"c\" d=\"M100 178 L112 200 L86 206 Z\"/><\/g>"]]}},"regalo":{"q":"¿Qué te caería bien hoy?","t":["Una pausa","Un poco de orden","Un empujón"],"e":["Concedida.","Empieza por una cosa.","Va."],"en":{"q":"What would do you good today?","a":1,"t":["A pause","A bit of order","A little push"],"e":["Granted.","Start with one thing.","You got it."]},"c":[["#3F9BE8","#1C4DA0","#FFFFFF","<g transform=\"translate(1.481 1.499) scale(0.988)\" stroke-width=\"16.194\"><path class=\"t gordo\" d=\"M84 46 V194 M156 46 V194\"/><\/g>"],["#F55F8D","#A62A86","#FFFFFF","<g transform=\"translate(-5.318 -9.24) scale(1.05)\" stroke-width=\"15.238\"><path class=\"t\" d=\"M24 62 L42 80 L72 44 M24 122 L42 140 L72 104 M24 182 L42 200 L72 164 M108 66 H218 M108 126 H218 M108 186 H218\"/><\/g>"],["#FFDB4F","#FF9F2F","#14120B","<g transform=\"translate(3.862 3.429) scale(0.971)\" stroke-width=\"16.478\"><path class=\"t\" d=\"M96 120 H220 M168 64 L224 120 L168 176\"/><path class=\"t\" d=\"M14 78 H70 M14 120 H58 M14 162 H70\"/><\/g>"]],"k":{"q":"¿Qué te gustaría hoy?","t":["Un abrazo","Un escondite","Una aventura"],"e":["Aquí va uno, hecho de palabras.","Un libro abierto es un techo.","Empieza en la página uno."],"en":{"q":"What would you like today?","a":1,"t":["A hug","A hiding place","An adventure"],"e":["Here's one made of words.","An open book makes a good roof.","It starts on page one."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(10.104 21.054) scale(0.916)\" stroke-width=\"10.795\"><path class=\"c\" d=\"M120 214 C40 158 14 118 14 80 A50 50 0 0 1 120 60 A50 50 0 0 1 226 80 C226 118 200 158 120 214 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(9.468 1.017) scale(0.921)\" stroke-width=\"10.737\"><path class=\"t\" d=\"M106 14 L120 38 L134 14 M6 212 H234\"/><path class=\"c\" d=\"M120 38 L218 212 H22 Z\"/><path class=\"n\" d=\"M120 104 L158 212 H82 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(8.304 3.22) scale(0.931)\" stroke-width=\"10.621\"><path class=\"t\" d=\"M104 198 V224 M120 204 V234 M136 198 V224\"/><path class=\"c\" d=\"M82 118 L46 166 V196 L86 176 Z\"/><path class=\"c\" d=\"M158 118 L194 166 V196 L154 176 Z\"/><path class=\"c\" d=\"M120 8 C156 40 164 84 162 122 C161 146 158 166 154 184 H86 C82 166 79 146 78 122 C76 84 84 40 120 8 Z\"/><circle class=\"c\" cx=\"120\" cy=\"94\" r=\"21\"/><\/g>"]]}}},"libros":{"1":["carta-desde-japon","el-gato-que-amaba-los-libros","el-poder-del-ahora","las-cuatro-puertas","el-hombre-en-busca-de-sentido","excelencia-interior","tiende-tu-cama"],"2":["esencialismo","en-pocas-palabras","el-obstaculo-es-el-camino","12-reglas-para-vivir-un-antidoto-al-caos","conciencia"],"3":["el-alquimista","principios","la-ciencia-del-exito","los-habitos-secretos-de-los-genios","el-cisne-negro","grit","despertando-al-gigante-interior","el-libro-de-elon"]},"reserva":{"1":["ganbatte","frida-para-apasionados","why-we-sleep","the-last-lecture","natural-questions"],"2":["las-leyes-de-la-simplicidad","the-next-conversation","goodbye-things","the-5-resets","don-t-believe-everything-you-think","the-algorithm","too-soon-old-to-late-smart"],"3":["rafa","bruce-lee","the-5-types-of-wealth","a-thousand-brains","what-we-owe-the-future","words-that-work","piensalo-otra-vez"]},"en":{"libros":{"1":["carta-desde-japon","el-gato-que-amaba-los-libros","el-poder-del-ahora","tiende-tu-cama","the-last-lecture","excelencia-interior"],"2":["esencialismo","en-pocas-palabras","el-obstaculo-es-el-camino","12-reglas-para-vivir-un-antidoto-al-caos","conciencia","goodbye-things","the-next-conversation"],"3":["el-alquimista","principios","la-ciencia-del-exito","los-habitos-secretos-de-los-genios","el-libro-de-elon","el-cisne-negro","grit","a-thousand-brains","words-that-work"]},"reserva":{"1":["why-we-sleep","ganbatte","el-hombre-en-busca-de-sentido","natural-questions"],"2":["the-5-resets","don-t-believe-everything-you-think","las-leyes-de-la-simplicidad","the-algorithm","too-soon-old-to-late-smart"],"3":["despertando-al-gigante-interior","what-we-owe-the-future","the-5-types-of-wealth","rafa","bruce-lee","piensalo-otra-vez"]}},"kids":{"libros":{"1":["a-que-sabe-la-luna","buenas-noches-luna","adivina-cuanto-te-quiero","frederick","corduroy-el-osito","la-pequena-locomotora-que-si-pudo","el-pajaro-del-alma-1-edicion"],"2":["el-monstruo-de-colores","donde-viven-los-monstruos","el-gato-ensombrerado","olivia","cuentos-de-la-selva","el-principito"],"3":["el-grufalo","clifford-el-gran-perro-rojo","la-pequena-oruga-glotona","charlie-y-la-fabrica-de-chocolate","peter-pan","matilda","el-gato-con-botas"]},"reserva":{"1":["el-viento-en-los-sauces","el-osito-polar"],"2":["nadarin","una-jirafa-y-media","jorge-el-curioso","el-reino-del-reves"],"3":["james-y-el-melocoton-gigante","pippi-calzaslargas"]},"en":{"libros":{"1":["a-que-sabe-la-luna","buenas-noches-luna","adivina-cuanto-te-quiero","frederick","corduroy-el-osito","la-pequena-locomotora-que-si-pudo","el-pajaro-del-alma-1-edicion"],"2":["el-monstruo-de-colores","donde-viven-los-monstruos","el-gato-ensombrerado","olivia","cuentos-de-la-selva","el-principito"],"3":["el-grufalo","clifford-el-gran-perro-rojo","la-pequena-oruga-glotona","charlie-y-la-fabrica-de-chocolate","peter-pan","matilda","el-gato-con-botas"]},"reserva":{"1":["el-viento-en-los-sauces","el-osito-polar"],"2":["nadarin","una-jirafa-y-media","jorge-el-curioso"],"3":["james-y-el-melocoton-gigante","pippi-calzaslargas"]}}}}, MARCA = '§pregunta', DURA = 1500, LENTAS = /ansiedad|sufrimiento|culpa|soledad|depresi|muerte/i;
+  var P = {"calendario":[{"lunes":"2026-12-28","puerta":"como-llegas"},{"lunes":"2027-01-04","puerta":"clima"},{"lunes":"2027-01-11","puerta":"cabeza"},{"lunes":"2027-01-18","puerta":"cancion"}],"puertas":{"como-llegas":{"q":"¿Cómo llegas hoy?","a":"llegas","t":["Con cansancio","Con mil cosas","Con ganas"],"e":["Entonces hoy va despacio.","Entonces hoy va una sola.","Entonces va con todo."],"en":{"q":"How are you showing up today?","a":"showing up","t":["Tired","Juggling a lot","Ready to go"],"e":["Then let's go slow today.","Then just one thing today.","Then let's go all in."]},"c":[["#3A6BFF","#1B2A9E","#FFFFFF","<g transform=\"translate(-2.747 -8.914) scale(1.043)\" stroke-width=\"15.34\"><path class=\"t\" d=\"M150 34 A92 92 0 1 0 210 150 A74 74 0 0 1 150 34 Z\"/><\/g>"],["#FF5C7A","#C2185B","#FFFFFF","<g transform=\"translate(-3.6 -7.285) scale(1.112)\" stroke-width=\"14.388\"><path class=\"t\" d=\"M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 \"/><\/g>"],["#FFE14D","#FFA62B","#14120B","<g transform=\"translate(-0.004 0.009) scale(1)\" stroke-width=\"16\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"42\"/><path class=\"t\" d=\"M120.0 50.0 L120.0 18.0 M169.5 70.5 L192.1 47.9 M190.0 120.0 L222.0 120.0 M169.5 169.5 L192.1 192.1 M120.0 190.0 L120.0 222.0 M70.5 169.5 L47.9 192.1 M50.0 120.0 L18.0 120.0 M70.5 70.5 L47.9 47.9\"/><\/g>"]],"k":{"q":"¿Cómo llegas hoy?","a":"llegas","t":["Con sueño","Como remolino","Con ganas de jugar"],"e":["Entonces un cuento quedito.","Da otra vuelta y siéntate aquí.","¡Entonces a jugar con un cuento!"],"en":{"q":"How are you today?","a":"are you","t":["Sleepy","Like a whirlwind","Ready to play"],"e":["Then a story in a soft voice.","One more spin, then sit right here.","Then let's play with a story!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-21.448 -11.842) scale(1.115)\" stroke-width=\"8.869\"><path class=\"c\" d=\"M150 34 A92 92 0 1 0 210 150 A74 74 0 0 1 150 34 Z\"/><path class=\"c\" d=\"M196.0 34.0 L202.3 49.3 L218.8 50.6 L206.3 61.3 L210.1 77.4 L196.0 68.8 L181.9 77.4 L185.7 61.3 L173.2 50.6 L189.7 49.3 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-7.42 -11.297) scale(1.146)\" stroke-width=\"8.629\"><path class=\"t\" d=\"M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 \"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-1.158 -1.153) scale(1.01)\" stroke-width=\"9.791\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"46\"/><path class=\"t\" d=\"M120.0 48.0 L120.0 16.0 M170.9 69.1 L193.5 46.5 M192.0 120.0 L224.0 120.0 M170.9 170.9 L193.5 193.5 M120.0 192.0 L120.0 224.0 M69.1 170.9 L46.5 193.5 M48.0 120.0 L16.0 120.0 M69.1 69.1 L46.5 46.5\"/><\/g>"]]}},"clima":{"q":"¿Qué clima traes por dentro?","a":"clima","t":["Nublado","Con mucho viento","Soleado"],"e":["Con nubes se lee más rico.","Que el viento te pase la página.","Buen día para abrir algo."],"en":{"q":"What's the weather like inside you?","a":"weather","t":["Cloudy","Very windy","Sunny"],"e":["Clouds make reading cozier.","Let the wind turn the page.","A good day to open something."]},"c":[["#6E8BB8","#33487A","#FFFFFF","<g transform=\"translate(-13.751 -9.947) scale(1.079)\" stroke-width=\"14.829\"><path class=\"t\" d=\"M74 184 A46 46 0 0 1 66 93 A62 62 0 0 1 184 92 A47 47 0 0 1 176 184 Z\"/><\/g>"],["#F2694E","#B22C5E","#FFFFFF","<g transform=\"translate(3.572 4.936) scale(0.981)\" stroke-width=\"16.31\"><path class=\"t\" d=\"M14 92 H140 A32 32 0 1 0 108 60 M14 132 H188 A34 34 0 1 1 154 166 M14 172 H100\"/><\/g>"],["#FFE866","#FFB52E","#14120B","<g transform=\"translate(6.665 6.666) scale(0.944)\" stroke-width=\"16.949\"><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"50\"/><path class=\"t\" d=\"M120.0 42.0 L120.0 12.0 M159.0 52.5 L174.0 26.5 M187.5 81.0 L213.5 66.0 M198.0 120.0 L228.0 120.0 M187.5 159.0 L213.5 174.0 M159.0 187.5 L174.0 213.5 M120.0 198.0 L120.0 228.0 M81.0 187.5 L66.0 213.5 M52.5 159.0 L26.5 174.0 M42.0 120.0 L12.0 120.0 M52.5 81.0 L26.5 66.0 M81.0 52.5 L66.0 26.5\"/><\/g>"]],"k":{"q":"¿Qué clima hay dentro de ti?","a":"clima","t":["Nublado","Con mucho viento","Soleado"],"e":["Con nubes se lee más rico.","Que el viento te pase la página.","¡Día perfecto para abrir un cuento!"],"en":{"q":"What's the weather like inside you?","a":"weather","t":["Cloudy","Very windy","Sunny"],"e":["Clouds make stories cozier.","Let the wind turn the page.","A perfect day to open a story!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(-17.948 -14.049) scale(1.113)\" stroke-width=\"8.885\"><path class=\"c\" d=\"M74 184 A46 46 0 0 1 66 93 A62 62 0 0 1 184 92 A47 47 0 0 1 176 184 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-0.324 1.555) scale(1.01)\" stroke-width=\"9.791\"><path class=\"t\" d=\"M14 92 H140 A32 32 0 1 0 108 60 M14 132 H188 A34 34 0 1 1 154 166 M14 172 H100\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(1.137 1.144) scale(0.991)\" stroke-width=\"9.978\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"56\"/><path class=\"t\" d=\"M120.0 40.0 L120.0 14.0 M160.0 50.7 L173.0 28.2 M189.3 80.0 L211.8 67.0 M200.0 120.0 L226.0 120.0 M189.3 160.0 L211.8 173.0 M160.0 189.3 L173.0 211.8 M120.0 200.0 L120.0 226.0 M80.0 189.3 L67.0 211.8 M50.7 160.0 L28.2 173.0 M40.0 120.0 L14.0 120.0 M50.7 80.0 L28.2 67.0 M80.0 50.7 L67.0 28.2\"/><\/g>"]]}},"cabeza":{"q":"¿Cómo está tu cabeza hoy?","a":"tu cabeza","t":["En modo avión","Con veinte pestañas","Despejada"],"e":["Buen modo para leer.","Cierra diecinueve.","Aprovecha la vista."],"en":{"q":"How's your mind today?","a":"your mind","t":["In airplane mode","Twenty tabs open","Clear skies"],"e":["Good mode for reading.","Close nineteen.","Enjoy the view."]},"c":[["#2FA8F5","#12479C","#FFFFFF","<g transform=\"translate(-2.199 -9.425) scale(1.018)\" stroke-width=\"15.717\"><path class=\"r\" d=\"M120 14 C131 14 137 30 137 48 V92 L226 146 V170 L137 144 V192 L164 212 V230 L120 218 L76 230 V212 L103 192 V144 L14 170 V146 L103 92 V48 C103 30 109 14 120 14 Z\"/><\/g>"],["#FF4FA3","#A3159A","#FFFFFF","<g transform=\"translate(15.052 0.686) scale(0.959)\" stroke-width=\"16.684\"><path class=\"t\" d=\"M84 36 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><path class=\"t\" d=\"M56 72 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><g class=\"tapa\"><path class=\"t\" d=\"M28 108 h112 a14 14 0 0 1 14 14 v70 a14 14 0 0 1 -14 14 h-112 a14 14 0 0 1 -14 -14 v-70 a14 14 0 0 1 14 -14 Z\"/><\/g><path class=\"t\" d=\"M14 138 H140\"/><\/g>"],["#FFD24A","#FF9447","#14120B","<g transform=\"translate(4.527 3.102) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 170 H226 M60 170 A60 60 0 0 1 180 170\"/><path class=\"t\" d=\"M120 84 V54 M52 112 L31 91 M188 112 L209 91\"/><\/g>"]],"k":{"q":"¿Dónde anda tu cabeza hoy?","a":"tu cabeza","t":["En las nubes","En mil juegos","Bien despierta"],"e":["En las nubes también se lee.","Atrapa uno. Los demás te esperan.","Con esa luz se lee muy bien."],"en":{"q":"Where is your head today?","a":"your head","t":["Up in the clouds","In a thousand games","Wide awake"],"e":["You can read up there too.","Catch one. The rest will wait.","That's a great light to read by."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(4.593 4.818) scale(0.962)\" stroke-width=\"10.279\"><path class=\"c\" d=\"M120 14 C168 14 200 48 200 92 C200 134 160 158 146 180 H94 C80 158 40 134 40 92 C40 48 72 14 120 14 Z\"/><path class=\"t\" d=\"M120 14 C92 48 92 138 110 180 M120 14 C148 48 148 138 130 180\"/><path class=\"c\" d=\"M100 200 H140 V226 A6 6 0 0 1 134 232 H106 A6 6 0 0 1 100 226 Z\"/><path class=\"t\" d=\"M96 180 L100 200 M144 180 L140 200\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-6.905 -6.477) scale(1.023)\" stroke-width=\"9.666\"><circle class=\"c\" cx=\"62\" cy=\"62\" r=\"40\"/><path class=\"c\" d=\"M176 20 L222 100 H130 Z\"/><path class=\"c\" d=\"M24 146 H92 V214 H24 Z\"/><path class=\"c\" d=\"M176.0 124.0 L190.3 158.3 L227.4 161.3 L199.1 185.5 L207.7 221.7 L176.0 202.3 L144.3 221.7 L152.9 185.5 L124.6 161.3 L161.7 158.3 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-8.565 -3.613) scale(1.071)\" stroke-width=\"9.233\"><path class=\"c\" d=\"M120 26 A66 66 0 0 1 158 146 C148 154 146 164 146 176 H94 C94 164 92 154 82 146 A66 66 0 0 1 120 26 Z\"/><path class=\"t\" d=\"M102 104 L120 122 L138 104 M120 122 V176 M98 196 H142 M108 216 H132 M22 92 H36 M218 92 H204 M48 20 L58 30 M192 20 L182 30\"/><\/g>"]]}},"cancion":{"q":"¿Qué canción suena hoy en tu cabeza?","a":"canción","t":["Una muy lenta","Tres a la vez","Una para bailar"],"e":["Entonces sin prisa.","Bájale a dos.","Súbele."],"en":{"q":"What song is stuck in your head?","a":"song","t":["A really slow one","Three at once","One to dance to"],"e":["No rush, then.","Turn two of them down.","Turn it up."]},"c":[["#7C5CFF","#33208F","#FFFFFF","<g transform=\"translate(4.537 4.539) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 120 C50 60 84 60 120 120 S190 180 226 120\"/><\/g>"],["#FF7A45","#D62F4B","#FFFFFF","<g transform=\"translate(4.997 4.571) scale(0.961)\" stroke-width=\"16.649\"><path class=\"t\" d=\"M14 74 q17.7 -44 35.3 0 t35.3 0 t35.3 0 t35.3 0 t35.3 0 t35.3 0 M14 120 q26.5 44 53 0 t53 0 t53 0 t53 0 M14 166 q13.3 -40 26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0 t26.5 0\"/><\/g>"],["#B8F24A","#35C46A","#14120B","<g transform=\"translate(-20.701 -25.331) scale(1.133)\" stroke-width=\"14.122\"><path class=\"t\" d=\"M30 150 V198 M75 92 V198 M120 44 V198 M165 112 V198 M210 70 V198\"/><\/g>"]],"k":{"q":"¿Qué canción suena en tu cabeza?","a":"canción","t":["Una de cuna","Tres a la vez","Una para bailar"],"e":["Shhh, que la oiga el libro.","Escoge una y cántala.","¡Súbele y da una vuelta!"],"en":{"q":"What song is playing in your head?","a":"song","t":["A lullaby","Three at once","One to dance to"],"e":["Shhh, let the book hear it too.","Pick one and sing it.","Turn it up and take a spin!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(-22.785 -20.887) scale(1.135)\" stroke-width=\"8.712\"><path class=\"c\" d=\"M112 40 A88 88 0 1 0 206 158 A72 72 0 0 1 112 40 Z\"/><g transform=\"translate(168 112) scale(0.92) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-19.121 -22.924) scale(1.023)\" stroke-width=\"9.666\"><g transform=\"translate(48 196) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><g transform=\"translate(124 130) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><g transform=\"translate(186 214) scale(1) rotate(6)\"><ellipse class=\"n\" cx=\"0\" cy=\"0\" rx=\"21\" ry=\"16\" transform=\"rotate(-20)\"/><path class=\"t\" d=\"M19 -6 V-92 C24 -70 52 -66 46 -34\"/><\/g><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-12.677 -1.213) scale(1.041)\" stroke-width=\"9.499\"><path class=\"t\" d=\"M88 178 V62 L186 40 V156 M88 94 L186 72\"/><ellipse class=\"n\" cx=\"67\" cy=\"180\" rx=\"24\" ry=\"18\" transform=\"rotate(-20 67 180)\"/><ellipse class=\"n\" cx=\"165\" cy=\"158\" rx=\"24\" ry=\"18\" transform=\"rotate(-20 165 158)\"/><path class=\"t\" d=\"M34 60 q-16 24 0 48 M220 60 q16 24 0 48\"/><\/g>"]]}},"cafe":{"q":"¿Cómo va tu café?","a":"tu café","t":["Ya van tres","Se me enfrió","Recién hecho"],"e":["Que el cuarto sea un libro.","Caliéntalo. Esto dura treinta segundos.","Ya solo falta el libro."],"en":{"q":"How's your coffee going?","a":"your coffee","t":["On my third","Gone cold","Freshly made"],"e":["Make the fourth one a book.","Warm it up. This takes thirty seconds.","All it needs is a book."]},"c":[["#5A6BD8","#2B2F78","#FFFFFF","<g transform=\"translate(6.102 17.138) scale(0.929)\" stroke-width=\"17.223\"><g transform=\"translate(0 84) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><g transform=\"translate(118 84) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><g transform=\"translate(59 -22) scale(0.62)\" stroke-width=\"23.4\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><\/g>"],["#F0705A","#A83248","#FFFFFF","<g transform=\"translate(-41.411 -54.01) scale(1.214)\" stroke-width=\"13.18\"><g transform=\"translate(30 26) scale(1)\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><\/g><\/g>"],["#FFD777","#F2994A","#14120B","<g transform=\"translate(-40.2 -39.15) scale(1.214)\" stroke-width=\"13.18\"><g transform=\"translate(30 40) scale(1)\"><path class=\"t\" d=\"M20 70 H150 V120 A50 50 0 0 1 100 170 H70 A50 50 0 0 1 20 120 Z M150 84 H164 A24 24 0 0 1 164 132 H148\"/><path class=\"t\" d=\"M58 44 C46 30 70 20 58 4 M110 44 C98 30 122 20 110 4\"/><\/g><\/g>"]],"k":{"q":"¿A qué sabe tu día?","a":"sabe","t":["A leche tibia","A limón con chile","A helado"],"e":["Rico para acurrucarse.","Uy, pica. Dale un trago al cuento.","¡Ábrelo antes de que se derrita!"],"en":{"q":"What does your day taste like?","a":"taste","t":["Warm milk","Super sour lemon","Ice cream"],"e":["Just right for snuggling.","Ooh, tangy! Take a sip of story.","Open it before it melts!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-42.071 -35.141) scale(1.235)\" stroke-width=\"8.007\"><path class=\"c\" d=\"M50 104 H178 V156 A50 50 0 0 1 128 206 H100 A50 50 0 0 1 50 156 Z\"/><path class=\"t\" d=\"M178 120 H192 A24 24 0 0 1 192 168 H177\"/><path class=\"t\" d=\"M90 78 C78 64 102 54 90 36 M138 78 C126 64 150 54 138 36\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-1.216 -1.241) scale(1.01)\" stroke-width=\"9.791\"><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"98\"/><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"74\"/><path class=\"t\" d=\"M120.0 120.0 L120.0 46.0 M120.0 120.0 L172.3 67.7 M120.0 120.0 L194.0 120.0 M120.0 120.0 L172.3 172.3 M120.0 120.0 L120.0 194.0 M120.0 120.0 L67.7 172.3 M120.0 120.0 L46.0 120.0 M120.0 120.0 L67.7 67.7\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-0.572 -5.818) scale(1.005)\" stroke-width=\"9.839\"><path class=\"c\" d=\"M66 118 L120 230 L174 118 Z\"/><path class=\"t\" d=\"M87 161 L136 196 M153 161 L104 196\"/><path class=\"c\" d=\"M60 118 A60 60 0 1 1 180 118 A15 15 0 0 1 150 118 A15 15 0 0 1 120 118 A15 15 0 0 1 90 118 A15 15 0 0 1 60 118 Z\"/><circle class=\"c\" cx=\"120\" cy=\"38\" r=\"17\"/><\/g>"]]}},"color":{"q":"¿De qué color amaneciste?","a":"color","t":["De azul","De rojo","De amarillo"],"e":["Al azul le va bien esto.","Para bajarle un tono.","Se te nota."],"en":{"q":"What color is your mood today?","a":"color","t":["Blue","Red","Yellow"],"e":["Blue and books go well together.","Let's bring it down a shade.","It shows."]},"c":[["#3D8BFF","#1546D6","#FFFFFF",""],["#FF5A4E","#D3152F","#FFFFFF",""],["#FFE94A","#FFC21A","#14120B",""]],"k":{"q":"¿De qué color amaneciste?","a":"color","t":["De azul","De rojo","De amarillo"],"e":["Azul, como el mar cuando duerme.","Rojo volcán: sóplale despacito.","Amarillo sol. ¡Se te nota!"],"en":{"q":"What color are you today?","a":"color","t":["Blue","Red","Yellow"],"e":["Blue, like the sea when it sleeps.","Volcano red. Blow on it slowly.","Sunny yellow. It shows!"]},"c":[["#3D9BFF","#3D9BFF","#000000",""],["#FF5148","#FF5148","#000000",""],["#FFD60A","#FFD60A","#000000",""]]}},"pila":{"q":"¿Cuánta pila traes hoy?","a":"pila","t":["Casi nada","Se me va muy rápido","Completa"],"e":["Esto no gasta: carga.","Cierra lo que no estás usando.","Úsala en algo tuyo."],"en":{"q":"How's your battery today?","a":"your battery","t":["Almost empty","Draining fast","Fully charged"],"e":["This doesn't use battery. It charges you.","Close what you're not using.","Use it on something of your own."]},"c":[["#4C7DF0","#24308E","#FFFFFF","<g transform=\"translate(7.944 2.309) scale(0.981)\" stroke-width=\"16.31\"><rect class=\"t\" x=\"14\" y=\"70\" width=\"188\" height=\"100\" rx=\"22\"/><path class=\"t\" d=\"M222 104 V136\"/><rect class=\"r\" x=\"34\" y=\"90\" width=\"22\" height=\"60\" rx=\"6\"/><\/g>"],["#FF6A5C","#C7255A","#FFFFFF","<g transform=\"translate(5.221 2.627) scale(0.979)\" stroke-width=\"16.343\"><path class=\"t\" d=\"M88 70 H36 A22 22 0 0 0 14 92 V148 A22 22 0 0 0 36 170 H72 M138 70 H180 A22 22 0 0 1 202 92 V148 A22 22 0 0 1 180 170 H122 M222 104 V136\"/><path class=\"r\" d=\"M126 42 L70 128 H106 L92 198 L150 108 H113 Z\"/><\/g>"],["#A6F05A","#2FB65A","#14120B","<g transform=\"translate(6.356 2.307) scale(0.981)\" stroke-width=\"16.31\"><rect class=\"t\" x=\"14\" y=\"70\" width=\"188\" height=\"100\" rx=\"22\"/><path class=\"t\" d=\"M222 104 V136\"/><rect class=\"r\" x=\"34\" y=\"90\" width=\"148\" height=\"60\" rx=\"8\"/><\/g>"]],"k":{"q":"¿Cuánta pila traes hoy?","a":"pila","t":["Casi nada","Se me va en brincos","Toda"],"e":["Los cuentos también recargan.","Que brinque aquí, página por página.","¡Préstale tantita al libro!"],"en":{"q":"How much battery do you have today?","a":"battery","t":["Almost none","It keeps jumping","All of it"],"e":["Stories recharge you too.","Let it jump here, page by page.","Lend a little to the book!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(6.864 -0.012) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><rect class=\"n\" x=\"36\" y=\"88\" width=\"24\" height=\"64\" rx=\"7\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(2.86 0.07) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><path class=\"c\" d=\"M130 26 L66 130 H104 L88 214 L154 108 H116 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(3.486 -0.008) scale(1)\" stroke-width=\"9.889\"><rect class=\"c\" x=\"14\" y=\"66\" width=\"190\" height=\"108\" rx=\"24\"/><path class=\"t\" d=\"M224 102 V138\"/><rect class=\"n\" x=\"36\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><rect class=\"n\" x=\"89\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><rect class=\"n\" x=\"142\" y=\"88\" width=\"40\" height=\"64\" rx=\"7\"/><\/g>"]]}},"animal":{"q":"¿Qué animal eres hoy?","a":"animal","t":["Un oso con sueño","Un colibrí","Un león"],"e":["Los osos saben lo que hacen.","Hasta el colibrí se posa.","Ruge bajito: hay quien está leyendo."],"en":{"q":"What animal are you today?","a":"animal","t":["A sleepy bear","A busy bird","A lion"],"e":["Bears know what they're doing.","Even hummingbirds stop to rest.","Roar softly: someone is reading."]},"c":[["#6D6BD6","#322E80","#FFFFFF","<g transform=\"translate(-2.609 -1.994) scale(1.022)\" stroke-width=\"15.656\"><circle class=\"t\" cx=\"56\" cy=\"62\" r=\"28\"/><circle class=\"t\" cx=\"184\" cy=\"62\" r=\"28\"/><path class=\"tapa\" d=\"M120 40 A84 84 0 1 0 120 208 A84 84 0 1 0 120 40 Z\"/><circle class=\"t\" cx=\"120\" cy=\"124\" r=\"84\"/><path class=\"t\" d=\"M72 112 q14 14 28 0 M140 112 q14 14 28 0\"/><ellipse class=\"r\" cx=\"120\" cy=\"146\" rx=\"17\" ry=\"12\"/><path class=\"t\" d=\"M120 158 V172\"/><\/g>"],["#FF6F91","#C0297A","#FFFFFF","<g transform=\"translate(5.21 11.6) scale(0.934)\" stroke-width=\"17.131\"><path class=\"r\" d=\"M66 86 C80 66 106 66 118 84 C150 100 158 140 128 182 C124 150 104 134 84 120 C70 112 62 100 66 86 Z\"/><path class=\"t\" d=\"M66 88 L8 74 M126 180 L150 226 M126 180 L128 228\"/><path class=\"t\" d=\"M112 96 C130 50 172 24 226 20 C222 66 178 104 134 116\"/><circle class=\"ojo\" cx=\"88\" cy=\"88\" r=\"6\"/><\/g>"],["#FFD85A","#F59A35","#14120B","<g transform=\"translate(1.218 0.591) scale(0.99)\" stroke-width=\"16.162\"><path class=\"t\" d=\"M208.0 120.0 A24 24 0 0 1 196.2 164.0 A24 24 0 0 1 164.0 196.2 A24 24 0 0 1 120.0 208.0 A24 24 0 0 1 76.0 196.2 A24 24 0 0 1 43.8 164.0 A24 24 0 0 1 32.0 120.0 A24 24 0 0 1 43.8 76.0 A24 24 0 0 1 76.0 43.8 A24 24 0 0 1 120.0 32.0 A24 24 0 0 1 164.0 43.8 A24 24 0 0 1 196.2 76.0 A24 24 0 0 1 208.0 120.0 Z\"/><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"58\"/><circle class=\"r\" cx=\"99\" cy=\"108\" r=\"7\"/><circle class=\"r\" cx=\"141\" cy=\"108\" r=\"7\"/><path class=\"r\" d=\"M106 126 H134 L120 142 Z\"/><path class=\"t\" d=\"M120 142 V150 M102 150 q9 12 18 0 q9 12 18 0\"/><\/g>"]],"k":{"q":"¿Qué animal eres hoy?","a":"animal","t":["Un oso con sueño","Un colibrí","Un león"],"e":["Hazle un lugarcito al libro en tu cueva.","Hasta el colibrí se para a descansar.","Ruge bajito: el cuento va a empezar."],"en":{"q":"What animal are you today?","a":"animal","t":["A sleepy bear","A busy bird","A lion"],"e":["Make room in your cave for a book.","Even hummingbirds stop to rest.","Roar softly: the story is about to start."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(-7.649 -4.047) scale(1.064)\" stroke-width=\"9.294\"><circle class=\"c\" cx=\"56\" cy=\"62\" r=\"30\"/><circle class=\"c\" cx=\"184\" cy=\"62\" r=\"30\"/><circle class=\"c\" cx=\"120\" cy=\"124\" r=\"86\"/><path class=\"t\" d=\"M72 112 q14 14 28 0 M140 112 q14 14 28 0\"/><ellipse class=\"n\" cx=\"120\" cy=\"146\" rx=\"18\" ry=\"13\"/><path class=\"t\" d=\"M120 158 V172\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(1.789 7.385) scale(0.963)\" stroke-width=\"10.268\"><path class=\"t\" d=\"M66 88 L8 74 M126 180 L150 226 M126 180 L128 228\"/><path class=\"c\" d=\"M66 86 C80 66 106 66 118 84 C150 100 158 140 128 182 C124 150 104 134 84 120 C70 112 62 100 66 86 Z\"/><path class=\"c\" d=\"M112 96 C130 50 172 24 226 20 C222 66 178 104 134 118 Z\"/><circle class=\"n\" cx=\"87\" cy=\"91\" r=\"7\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-2.631 -3.222) scale(1.022)\" stroke-width=\"9.676\"><path class=\"c\" d=\"M208.0 120.0 A24 24 0 0 1 196.2 164.0 A24 24 0 0 1 164.0 196.2 A24 24 0 0 1 120.0 208.0 A24 24 0 0 1 76.0 196.2 A24 24 0 0 1 43.8 164.0 A24 24 0 0 1 32.0 120.0 A24 24 0 0 1 43.8 76.0 A24 24 0 0 1 76.0 43.8 A24 24 0 0 1 120.0 32.0 A24 24 0 0 1 164.0 43.8 A24 24 0 0 1 196.2 76.0 A24 24 0 0 1 208.0 120.0 Z\"/><circle class=\"c\" cx=\"120\" cy=\"120\" r=\"60\"/><circle class=\"n\" cx=\"98\" cy=\"108\" r=\"8\"/><circle class=\"n\" cx=\"142\" cy=\"108\" r=\"8\"/><path class=\"n\" d=\"M105 126 H135 L120 143 Z\"/><path class=\"t\" d=\"M120 142 V151 M101 151 q9.500 12 19 0 q9.500 12 19 0\"/><\/g>"]]}},"mar":{"q":"Si hoy fueras el mar, ¿cómo estarías?","a":"el mar","t":["En calma y hondo","Con mucho oleaje","Con buen viento"],"e":["En lo hondo está lo bueno.","Abajo de las olas hay calma.","Levanta la vela."],"en":{"q":"If you were the sea today, how would you be?","a":"the sea","t":["Calm and deep","Lots of waves","With a good wind"],"e":["The good stuff is deep down.","Below the waves, it's calm.","Raise the sail."]},"c":[["#2B7FD6","#10346F","#FFFFFF","<g transform=\"translate(4.53 2.621) scale(0.962)\" stroke-width=\"16.632\"><circle class=\"r\" cx=\"120\" cy=\"66\" r=\"38\"/><path class=\"t\" d=\"M14 132 H226 M62 172 H178 M96 210 H144\"/><\/g>"],["#F4645F","#9B2468","#FFFFFF","<g transform=\"translate(8.62 -2.64) scale(0.926)\" stroke-width=\"17.279\"><path class=\"t\" d=\"M10 92 C40 92 46 48 78 48 C102 48 108 70 96 84 M96 92 C126 92 132 48 164 48 C188 48 194 70 182 84 M182 92 H230 M10 150 q36.7 -44 73.4 0 t73.4 0 t73.4 0 M10 196 q36.7 -44 73.4 0 t73.4 0 t73.4 0\"/><\/g>"],["#7FF0C8","#23B79B","#14120B","<g transform=\"translate(-4.412 -15.285) scale(1.041)\" stroke-width=\"15.37\"><path class=\"r\" d=\"M112 20 V150 H30 Z\"/><path class=\"t\" d=\"M134 44 V150 H206 Z\"/><path class=\"t\" d=\"M22 178 H218 L190 216 H50 Z\"/><\/g>"]],"k":{"q":"Si fueras el mar, ¿cómo estarías?","a":"el mar","t":["Quietecito","Con muchas olas","Listo para navegar"],"e":["Shhh, los peces están leyendo.","Súbete a una: va hacia un cuento.","¡Todos a bordo!"],"en":{"q":"If you were the sea, how would you be?","a":"the sea","t":["Very still","Full of waves","Ready to sail"],"e":["Shhh, the fish are reading.","Hop on one. It goes to a story.","All aboard!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(1.134 1.941) scale(0.991)\" stroke-width=\"9.978\"><circle class=\"c\" cx=\"120\" cy=\"66\" r=\"44\"/><path class=\"t\" d=\"M14 136 H226 M56 174 H184 M92 212 H148\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(5.196 -6.167) scale(0.953)\" stroke-width=\"10.376\"><path class=\"t\" d=\"M10 92 C40 92 46 48 78 48 C102 48 108 70 96 84 M96 92 C126 92 132 48 164 48 C188 48 194 70 182 84 M182 92 H230 M10 150 q36.7 -44 73.4 0 t73.4 0 t73.4 0 M10 196 q36.7 -44 73.4 0 t73.4 0 t73.4 0\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-5.61 -12.592) scale(1.05)\" stroke-width=\"9.418\"><path class=\"c\" d=\"M112 18 V148 H28 Z\"/><path class=\"c\" d=\"M134 44 V148 H208 Z\"/><path class=\"c\" d=\"M20 174 H220 L190 218 H50 Z\"/><\/g>"]]}},"camino":{"q":"¿Por qué camino vas hoy?","a":"camino","t":["Cuesta arriba","Dando vueltas","Derecho, sin tráfico"],"e":["Descansa tantito en esta piedra.","Dando vueltas también se conoce.","Disfrútalo: casi nunca pasa."],"en":{"q":"What road are you on today?","a":"road","t":["Uphill","Going in circles","Straight, no traffic"],"e":["Sit on this rock for a bit.","You see more going in circles.","Enjoy it: it hardly ever happens."]},"c":[["#5677E0","#28357F","#FFFFFF","<g transform=\"translate(3.732 -0.52) scale(0.962)\" stroke-width=\"16.632\"><path class=\"t\" d=\"M14 210 L118 74 L150 112 L226 210 Z\"/><path class=\"t\" d=\"M118 74 V18 L160 34 L118 50\"/><\/g>"],["#FF7B54","#C4314F","#FFFFFF","<g transform=\"translate(-1.157 -16.661) scale(0.955)\" stroke-width=\"16.754\"><path class=\"t\" d=\"M14 196 H112 C190 196 206 84 134 84 C74 84 82 176 142 176 C186 176 204 150 226 118\"/><path class=\"r\" d=\"M236 88 L230 136 L198 112 Z\"/><\/g>"],["#D6F25A","#6CC24A","#14120B","<g transform=\"translate(-10.01 -10.553) scale(1.083)\" stroke-width=\"14.774\"><path class=\"t\" d=\"M30 214 L96 26 M210 214 L144 26 M120 40 V66 M120 98 V130 M120 164 V206\"/><\/g>"]],"k":{"q":"¿Por qué camino vas hoy?","a":"camino","t":["Subiendo la montaña","Dando vueltas","Derechito a jugar"],"e":["Aquí hay una piedra para sentarse.","Dando vueltas se encuentran cosas.","¡Lleva un libro en la mochila!"],"en":{"q":"What road are you on today?","a":"road","t":["Up the mountain","Round and round","Straight to playtime"],"e":["Here's a rock to sit on.","You find things going round and round.","Pack a book in your backpack!"]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(2.536 -2.061) scale(0.972)\" stroke-width=\"10.173\"><path class=\"t\" d=\"M118 78 V18\"/><path class=\"c\" d=\"M118 18 L164 35 L118 52 Z\"/><path class=\"c\" d=\"M12 212 L118 74 L150 114 L228 212 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(-6.885 -15.797) scale(0.959)\" stroke-width=\"10.311\"><path class=\"t\" d=\"M14 196 H112 C190 196 206 84 134 84 C74 84 82 176 142 176 C186 176 204 150 222 124\"/><path class=\"n\" d=\"M238 84 L234 140 L194 112 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-8.791 -16.099) scale(1.073)\" stroke-width=\"9.216\"><path class=\"c\" d=\"M90 22 H150 L216 218 H24 Z\"/><path class=\"t\" d=\"M120 46 V70 M120 102 V134 M120 166 V204\"/><\/g>"]]}},"hora":{"q":"¿Qué hora es adentro de ti?","a":"adentro de ti","t":["Las tres de la mañana","Hora pico","Las diez de la mañana"],"e":["Baja la luz. Con esto basta.","Oríllate treinta segundos.","Tu mejor hora. Dásela a esto."],"en":{"q":"What time is it inside you?","a":"inside you","t":["Three in the morning","Rush hour","Ten in the morning"],"e":["Dim the lights. This is enough.","Pull over for thirty seconds.","Your best hour. Give it to this."]},"c":[["#4A4FC4","#1C1E5E","#FFFFFF","<g transform=\"translate(-7.986 -5.719) scale(1.061)\" stroke-width=\"15.08\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L166.0 120.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"],["#FF6B4A","#C42A3E","#FFFFFF","<g transform=\"translate(-7.275 -6.44) scale(1.061)\" stroke-width=\"15.08\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L120.0 166.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"],["#FFE36A","#FFAF3F","#14120B","<g transform=\"translate(-6.944 -5.559) scale(1.063)\" stroke-width=\"15.052\"><circle class=\"t\" cx=\"120\" cy=\"120\" r=\"96\"/><path class=\"t\" d=\"M120 120 L80.2 97.0 M120 120 L120.0 50.0\"/><circle class=\"r\" cx=\"120\" cy=\"120\" r=\"9\"/><\/g>"]],"k":{"q":"¿Qué hora es dentro de ti?","a":"dentro de ti","t":["Hora de la siesta","Hora de las prisas","Hora del recreo"],"e":["Cinco minutitos más, con cuento.","El reloj también se sienta a leer.","¡Ya sonó la campana!"],"en":{"q":"What time is it inside you?","a":"inside you","t":["Nap time","Rush time","Recess"],"e":["Five more minutes, with a story.","Even clocks sit down to read.","The bell just rang!"]},"c":[["#14C7DA","#14C7DA","#000000","<g transform=\"translate(2.467 4.082) scale(0.972)\" stroke-width=\"10.173\"><path class=\"t\" d=\"M14 124 H98 L14 220 H98 M116 66 H176 L116 134 H176 M190 18 H230 L190 64 H230\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(3.222 0.597) scale(0.971)\" stroke-width=\"10.184\"><path class=\"t\" d=\"M70 186 L52 214 M170 186 L188 214 M120 58 V42 M104 40 H136 M18 118 q-12 22 0 44 M222 118 q12 22 0 44\"/><circle class=\"c\" cx=\"64\" cy=\"66\" r=\"26\"/><circle class=\"c\" cx=\"176\" cy=\"66\" r=\"26\"/><circle class=\"c\" cx=\"120\" cy=\"132\" r=\"74\"/><path class=\"t\" d=\"M120 90 V134 L148 150\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(-4.585 6.85) scale(0.981)\" stroke-width=\"10.08\"><path class=\"c\" d=\"M150 12 L214 84 L134 170 L74 74 Z\"/><path class=\"t\" d=\"M150 12 L134 170 M74 74 L214 84 M134 170 C120 196 96 180 84 200 C74 218 50 206 34 226\"/><path class=\"c\" d=\"M100 178 L112 200 L86 206 Z\"/><\/g>"]]}},"regalo":{"q":"¿Qué te caería bien hoy?","a":"te caería bien","t":["Una pausa","Un poco de orden","Un empujón"],"e":["Concedida.","Empieza por una cosa.","Va."],"en":{"q":"What would do you good today?","a":"do you good","t":["A pause","A bit of order","A little push"],"e":["Granted.","Start with one thing.","You got it."]},"c":[["#3F9BE8","#1C4DA0","#FFFFFF","<g transform=\"translate(1.481 1.499) scale(0.988)\" stroke-width=\"16.194\"><path class=\"t gordo\" d=\"M84 46 V194 M156 46 V194\"/><\/g>"],["#F55F8D","#A62A86","#FFFFFF","<g transform=\"translate(-5.318 -9.24) scale(1.05)\" stroke-width=\"15.238\"><path class=\"t\" d=\"M24 62 L42 80 L72 44 M24 122 L42 140 L72 104 M24 182 L42 200 L72 164 M108 66 H218 M108 126 H218 M108 186 H218\"/><\/g>"],["#FFDB4F","#FF9F2F","#14120B","<g transform=\"translate(3.862 3.429) scale(0.971)\" stroke-width=\"16.478\"><path class=\"t\" d=\"M96 120 H220 M168 64 L224 120 L168 176\"/><path class=\"t\" d=\"M14 78 H70 M14 120 H58 M14 162 H70\"/><\/g>"]],"k":{"q":"¿Qué te gustaría hoy?","a":"te gustaría","t":["Un abrazo","Un escondite","Una aventura"],"e":["Aquí va uno, hecho de palabras.","Un libro abierto es un techo.","Empieza en la página uno."],"en":{"q":"What would you like today?","a":"would you like","t":["A hug","A hiding place","An adventure"],"e":["Here's one made of words.","An open book makes a good roof.","It starts on page one."]},"c":[["#9B6BFF","#9B6BFF","#000000","<g transform=\"translate(10.104 21.054) scale(0.916)\" stroke-width=\"10.795\"><path class=\"c\" d=\"M120 214 C40 158 14 118 14 80 A50 50 0 0 1 120 60 A50 50 0 0 1 226 80 C226 118 200 158 120 214 Z\"/><\/g>"],["#FF6B9D","#FF6B9D","#000000","<g transform=\"translate(9.468 1.017) scale(0.921)\" stroke-width=\"10.737\"><path class=\"t\" d=\"M106 14 L120 38 L134 14 M6 212 H234\"/><path class=\"c\" d=\"M120 38 L218 212 H22 Z\"/><path class=\"n\" d=\"M120 104 L158 212 H82 Z\"/><\/g>"],["#FFD60A","#FFD60A","#000000","<g transform=\"translate(8.304 3.22) scale(0.931)\" stroke-width=\"10.621\"><path class=\"t\" d=\"M104 198 V224 M120 204 V234 M136 198 V224\"/><path class=\"c\" d=\"M82 118 L46 166 V196 L86 176 Z\"/><path class=\"c\" d=\"M158 118 L194 166 V196 L154 176 Z\"/><path class=\"c\" d=\"M120 8 C156 40 164 84 162 122 C161 146 158 166 154 184 H86 C82 166 79 146 78 122 C76 84 84 40 120 8 Z\"/><circle class=\"c\" cx=\"120\" cy=\"94\" r=\"21\"/><\/g>"]]}}},"libros":{"1":["carta-desde-japon","el-gato-que-amaba-los-libros","el-poder-del-ahora","las-cuatro-puertas","el-hombre-en-busca-de-sentido","excelencia-interior","tiende-tu-cama"],"2":["esencialismo","en-pocas-palabras","el-obstaculo-es-el-camino","12-reglas-para-vivir-un-antidoto-al-caos","conciencia"],"3":["el-alquimista","principios","la-ciencia-del-exito","los-habitos-secretos-de-los-genios","el-cisne-negro","grit","despertando-al-gigante-interior","el-libro-de-elon"]},"reserva":{"1":["ganbatte","frida-para-apasionados","why-we-sleep","the-last-lecture","natural-questions"],"2":["las-leyes-de-la-simplicidad","the-next-conversation","goodbye-things","the-5-resets","don-t-believe-everything-you-think","the-algorithm","too-soon-old-to-late-smart"],"3":["rafa","bruce-lee","the-5-types-of-wealth","a-thousand-brains","what-we-owe-the-future","words-that-work","piensalo-otra-vez"]},"en":{"libros":{"1":["carta-desde-japon","el-gato-que-amaba-los-libros","el-poder-del-ahora","tiende-tu-cama","the-last-lecture","excelencia-interior"],"2":["esencialismo","en-pocas-palabras","el-obstaculo-es-el-camino","12-reglas-para-vivir-un-antidoto-al-caos","conciencia","goodbye-things","the-next-conversation"],"3":["el-alquimista","principios","la-ciencia-del-exito","los-habitos-secretos-de-los-genios","el-libro-de-elon","el-cisne-negro","grit","a-thousand-brains","words-that-work"]},"reserva":{"1":["why-we-sleep","ganbatte","el-hombre-en-busca-de-sentido","natural-questions"],"2":["the-5-resets","don-t-believe-everything-you-think","las-leyes-de-la-simplicidad","the-algorithm","too-soon-old-to-late-smart"],"3":["despertando-al-gigante-interior","what-we-owe-the-future","the-5-types-of-wealth","rafa","bruce-lee","piensalo-otra-vez"]}},"kids":{"libros":{"1":["a-que-sabe-la-luna","buenas-noches-luna","adivina-cuanto-te-quiero","frederick","corduroy-el-osito","la-pequena-locomotora-que-si-pudo","el-pajaro-del-alma-1-edicion"],"2":["el-monstruo-de-colores","donde-viven-los-monstruos","el-gato-ensombrerado","olivia","cuentos-de-la-selva","el-principito"],"3":["el-grufalo","clifford-el-gran-perro-rojo","la-pequena-oruga-glotona","charlie-y-la-fabrica-de-chocolate","peter-pan","matilda","el-gato-con-botas"]},"reserva":{"1":["el-viento-en-los-sauces","el-osito-polar"],"2":["nadarin","una-jirafa-y-media","jorge-el-curioso","el-reino-del-reves"],"3":["james-y-el-melocoton-gigante","pippi-calzaslargas"]},"en":{"libros":{"1":["a-que-sabe-la-luna","buenas-noches-luna","adivina-cuanto-te-quiero","frederick","corduroy-el-osito","la-pequena-locomotora-que-si-pudo","el-pajaro-del-alma-1-edicion"],"2":["el-monstruo-de-colores","donde-viven-los-monstruos","el-gato-ensombrerado","olivia","cuentos-de-la-selva","el-principito"],"3":["el-grufalo","clifford-el-gran-perro-rojo","la-pequena-oruga-glotona","charlie-y-la-fabrica-de-chocolate","peter-pan","matilda","el-gato-con-botas"]},"reserva":{"1":["el-viento-en-los-sauces","el-osito-polar"],"2":["nadarin","una-jirafa-y-media","jorge-el-curioso"],"3":["james-y-el-melocoton-gigante","pippi-calzaslargas"]}}}}, MARCA = '§pregunta', DURA = 1500, LENTAS = /ansiedad|sufrimiento|culpa|soledad|depresi|muerte/i;
   var ir = new URLSearchParams(location.search), ver = ir.get('pregunta') || '', toque = Number(ir.get('toque')) || 0, medio = ir.get('utm_medium') || '';
   var clave = '', cual = '', escribe = false, pendiente = '', cuenta = 0, t0 = 0, vigila = 0, ocupado = false, hecho = null, reloj = 0;
   try { if (!ver && !toque) ver = sessionStorage.getItem('pregunta_ver') || ''; } catch (e) {}
@@ -2894,8 +2926,7 @@ window.TrigguiPregunta = (function () {
   }
   /** Vuelve a escribir la pregunta con su entrada de siempre: al pasar de los bloques a escribir, y entre adultos y Kids. */
   function reescribe() {
-    try { BarraMagica.applyStrings(); } catch (e) {}
-    var w = document.querySelectorAll('#barraQuestion .bm-w'); [].forEach.call(w, function (e) { e.style.animation = 'none'; }); void $('barraQuestion').offsetWidth; [].forEach.call(w, function (e) { e.style.animation = ''; });
+    try { BarraMagica.entraPregunta(); } catch (e) {}
   }
   function cambiaDePuerta() {
     escribe = !escribe; guarda(escribeAqui(), escribe ? lunes() : ''); reescribe();
@@ -2930,14 +2961,17 @@ window.TrigguiPregunta = (function () {
   }
 
   function es(q) { return String(q || '').indexOf(MARCA) === 0; }
-  /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que tienen librería en México y ninguna palabra que pese; luego los demás.
+  /** ¿Hoy se puede comprar? (public/tiendas.js). Mientras ese archivo no llega, sí. */
+  function hay(b) { try { return !window.TrigguiTiendas || !TrigguiTiendas.seConsigue || TrigguiTiendas.seConsigue(b); } catch (e) { return true; } }
+  /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que hoy se consiguen y no traen ninguna palabra que pese; luego los demás.
    *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. En Kids, sus cuentos. */
   function lista(libros, k) {
     var en = {}; libros.forEach(function (b, i) { if (b && b._slug) en[b._slug] = i; });
     var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), vistos = lee('pregunta_vistos') || [];
     var ligero = function (s) { return !(libros[en[s]].palabras || []).some(function (w) { return LENTAS.test(w); }); }, nuevo = function (s) { return vistos.indexOf(s) < 0; };
     var revuelve = function (g) { g = g.slice(); for (var i = g.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = g[i]; g[i] = g[j]; g[j] = t; } return g; };
-    var todos = a.concat(r), orden = revuelve(a.filter(ligero).filter(nuevo)).concat(revuelve(r.filter(ligero).filter(nuevo)), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
+    var todos = a.concat(r), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo));
+    var orden = a1.filter(venta).concat(r1.filter(venta), a1.filter(falta), r1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
     return orden.concat(todos.filter(function (s) { return !nuevo(s); }).sort(function (x, y) { return vistos.indexOf(x) - vistos.indexOf(y); })).map(function (s) { return en[s]; });
   }
   /** Lo que el filtro pregunta primero. Contesta lo mismo las veces que le pregunten por el mismo toque; null si no es un toque o no hay libros de la lista. */
@@ -2965,7 +2999,7 @@ window.TrigguiPregunta = (function () {
     if (ver && !toque) { try { sessionStorage.setItem('pregunta_ver', ver); } catch (e) {} }
   } catch (e) { clave = ''; }
   return {
-    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a || 0; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
+    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
     /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== b._slug; }); v.push(b._slug); guarda('pregunta_vistos', v.slice(-120)); } catch (e) {} },
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };
@@ -3990,13 +4024,6 @@ function normalizeHighlightSyntax(text) {
     .replace(/\[h\]/g, '[H]')
     .replace(/\[\/h\]/g, '[/H]');
 
-  let toggleOpen = true;
-  value = value.replace(/\[H\]/g, () => {
-    const token = toggleOpen ? '[H]' : '[/H]';
-    toggleOpen = !toggleOpen;
-    return token;
-  });
-
   const openCount = (value.match(/\[H\]/g) || []).length;
   const closeCount = (value.match(/\[\/H\]/g) || []).length;
 
@@ -4019,8 +4046,11 @@ function cleanHighlightTokens(text) {
   return normalizeHighlightSyntax(text).replace(/\[H\]|\[\/H\]/gi, '');
 }
 
+// Un subrayado no deja una palabrita sola en su renglón: la primera, si es corta, va con la que sigue, y la última, con la de antes. Igual en la página y en la imagen de la tarjeta.
+function juntaOrillas(s) { return s.replace(/^(\S{1,3}) /, '$1\u00a0').replace(/ (\S{1,8})$/, '\u00a0$1'); }
+
 function renderMarkerHTML(text) {
-  return normalizeHighlightSyntax(text).replace(/\[H\]([\s\S]*?)\[\/H\]/gi, '<span class="marker-highlight">$1</span>');
+  return normalizeHighlightSyntax(text).replace(/\[H\]([\s\S]*?)\[\/H\]/gi, (_, s) => '<span class="marker-highlight">' + juntaOrillas(s) + '</span>');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -4207,7 +4237,7 @@ btnShare.onclick = () => {
     <div class="card-content-wrap">
       
       <div class="card-header-logo">
-        <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" 
+        <img src="/trigguiletras2.png" 
              alt="Triggui"
              style="filter: ${isDark ? 'invert(1) brightness(1.5)' : 'none'};">
       </div>
@@ -4337,6 +4367,15 @@ btnShare.onclick = () => {
     activeResetTimers.set(target, timerId);
   };
   
+  // 🔎 Si la librería contesta que el libro ya no está donde decía el catálogo (tiendas.js pregunta al pedir la liga), el botón cambia de liga y de logo antes de que alguien lo toque.
+  window.__tiendaDeLaTarjeta = () => {
+    const a = card.querySelector('.btn-comprar'), T = window.TrigguiTiendas; if (!a || !T) return;
+    const c = T.comprar(libro, __idiomaCard, T.enMexico(), __lugar, __slugUtm); if (a.getAttribute('href') === c.url || a.classList.contains('is-opening')) return;
+    const l = { casadelibro: ['/tiendas/casadellibro-blanco.png', 'logo-casadelibro', 'Casa del Libro'], gandhi: ['/tiendas/gandhi-blanco.png', 'logo-gandhi', 'Gandhi'] }[c.tienda], img = a.querySelector('img'), txt = a.querySelector('span');
+    a.href = c.url; a.dataset.tienda = c.tienda; if (img && l) { img.src = l[0]; img.className = l[1]; img.alt = l[2]; img.style.display = ''; } else if (img) img.style.display = 'none';
+    a.dataset.etiqueta = TriggguiI18n.get(l ? 'tienda.comprar' : 'tienda.comprarAmazon'); if (txt) txt.textContent = a.dataset.etiqueta;
+  };
+
   // Registrar listeners
   document.addEventListener('visibilitychange', visibilityHandler);
   window.addEventListener('pagehide', pagehideHandler);
@@ -4347,6 +4386,8 @@ btnShare.onclick = () => {
   setTimeout(() => overlay.classList.add('visible'), 10);
   track('card_viewed', { book: libro.titulo });
 };
+
+window.addEventListener('trigguitiendas', () => { try { if (window.__tiendaDeLaTarjeta) window.__tiendaDeLaTarjeta(); } catch (e) {} });
 
 // LOGICA DE CIERRE (MÁXIMA PRIORIDAD + LIMPIEZA DE MEMORIA)
 window.handleCardClick = function(e) {
@@ -6138,7 +6179,7 @@ function inferPuntoCiclo(date) {
 //
 // FALLBACK: si por cualquier razón el banco falla o el idioma no existe,
 // la función devuelve null y applyStrings cae al sistema i18n original
-// (barra.question.word1/word2/word3) que sigue intacto. Cero riesgo.
+// (barra.question.fixed).
 // ══════════════════════════════════════════════════════════════════════════
 BarraMagica.QUESTIONS = {
   es: [
@@ -6360,42 +6401,34 @@ BarraMagica.QUESTIONS_KIDS = {
   en: ["How do you feel today?", "How was your day?", "What is in your heart?", "What do you want to tell me?", "How is your heart today?", "What happened to you today?"]
 };
 
-// Segmenta una frase en [w1, w2, w3] con regla C.
-// w3 es la ancla (1 palabra si ≤4 palabras totales, 2 si ≥5).
-// La concatenación con espacios de las piezas no vacías = frase original.
-BarraMagica.segmentQuestion = function(phrase, acento) {
-  try {
-    const words = String(phrase).split(/\s+/).filter(w => w.length > 0);
-    const n = words.length;
-    if (n < 2) return ['', '', words.join(' ')];
-    const anchorCount = acento || (n <= 4 ? 1 : 2);
-    const w3 = words.slice(n - anchorCount).join(' ');
-    const remaining = words.slice(0, n - anchorCount);
-    if (remaining.length === 0) return ['', '', w3];
-    if (remaining.length === 1) return [remaining[0], '', w3];
-    return [remaining[0], remaining.slice(1).join(' '), w3];
-  } catch (_) {
-    return null;
-  }
+// 🖍️ El acento de cada pregunta del banco: lo que pregunta de verdad (el ánimo, la emoción, lo que sientes), esté donde esté. Gana la primera de la lista que aparezca.
+BarraMagica.ACENTOS = {
+  es: [/ánimo/, /emocional(?:mente)?|emoci(?:ón|ones)/, /sentimientos?/, /sientes|sintiendo|sentido|sentir|siente/, /amaneciste|amaneció/, /encuentras/, /estás/],
+  en: [/mood/, /emotional(?:ly)?|emotions?/, /feelings?/, /feel/, /are you|you are|you're/],
+  kids: { es: ["sientes", "tu día", "tu corazón", "contar", "tu corazón", "te pasó"], en: ["feel", "your day", "your heart", "tell me", "your heart", "happened"] }
+};
+BarraMagica.acentoDe = function(q, lang, kids) {
+  if (kids) return BarraMagica.ACENTOS.kids[lang][BarraMagica.QUESTIONS_KIDS[lang].indexOf(q)] || '';
+  for (const re of BarraMagica.ACENTOS[lang]) { const m = q.toLowerCase().match(re); if (m) return m[0]; }
+  return '';
 };
 
 BarraMagica.DE_MANANA = /amanec|this morning|wake up/i;   // las preguntas que solo van de mañana
 
-// Selecciona una variante aleatoria del idioma activo y la segmenta.
-// Devuelve [w1, w2, w3] o null si algo falla (cae al fallback i18n).
+// Escoge la pregunta de esta apertura y su acento: [pregunta, acento], o null si algo falla (cae al fallback i18n).
 BarraMagica.pickQuestion = function() {
   try {
     const deLaSemana = typeof TrigguiPregunta === 'undefined' ? '' : TrigguiPregunta.texto();   // 🚪 la pregunta de la semana, si es su pantalla
-    if (deLaSemana) return BarraMagica.segmentQuestion(deLaSemana, TrigguiPregunta.acento());
+    if (deLaSemana) return [deLaSemana, TrigguiPregunta.acento()];
     const lang = (TriggguiI18n && TriggguiI18n.lang) || 'es';
-    const bank = window.TRIGGUI_MODE === 'kids' ? BarraMagica.QUESTIONS_KIDS[lang] : BarraMagica.QUESTIONS[lang];
+    const kids = window.TRIGGUI_MODE === 'kids', bank = kids ? BarraMagica.QUESTIONS_KIDS[lang] : BarraMagica.QUESTIONS[lang];
     if (!Array.isArray(bank) || bank.length === 0) return null;
     // 🌒 v4.4: UNA sola pregunta por apertura de la barra (no cambia al llegar el catalogo); rotarPregunta() la renueva.
     if (BarraMagica._preguntaActual && BarraMagica._preguntaLang === lang) return BarraMagica._preguntaActual;
     // «¿Cómo amaneciste?» solo se pregunta de mañana (de 4 a 12, con la hora del teléfono): de noche desentona.
     const hora = new Date().getHours(), deDia = (hora >= 4 && hora < 12) ? bank : bank.filter(q => !BarraMagica.DE_MANANA.test(q));
     const phrase = deDia[Math.floor(Math.random() * deDia.length)];
-    BarraMagica._preguntaActual = BarraMagica.segmentQuestion(phrase);
+    BarraMagica._preguntaActual = [phrase, BarraMagica.acentoDe(phrase, lang, kids)];
     BarraMagica._preguntaLang = lang;
     return BarraMagica._preguntaActual;
   } catch (_) {
@@ -6409,23 +6442,12 @@ BarraMagica.applyStrings = function() {
   const iEl = document.getElementById('barraInput');
   const sEl = document.getElementById('barraSkip');
   const eyEl = document.getElementById('barraEyebrow');
-  const w1El = qEl ? qEl.querySelector('.bm-w1') : null;
-  const w2El = qEl ? qEl.querySelector('.bm-w2') : null;
-  const w3El = qEl ? qEl.querySelector('.bm-w3') : null;
   const enKids = window.TRIGGUI_MODE === 'kids';   // 🧸 se lee en voz alta, con un niño
   if (eyEl) eyEl.textContent = TriggguiI18n.get(enKids ? 'barra.kids.eyebrow' : 'barra.eyebrow');
   // 🌒 v10: pregunta rotatoria. Si pickQuestion falla, fallback al i18n original.
-  const seg = BarraMagica.pickQuestion();
+  const seg = BarraMagica.pickQuestion() || [TriggguiI18n.get('barra.question.fixed'), ''];
   if (qEl) qEl.classList.add('q-lista');   // 🌒 v4.13: ya es la pregunta real de esta apertura: mostrarla (una vez, sin brincos)
-  if (seg && Array.isArray(seg) && seg.length === 3) {
-    if (w1El) w1El.textContent = seg[0];
-    if (w2El) w2El.textContent = seg[1];
-    if (w3El) w3El.textContent = seg[2];
-  } else {
-    if (w1El) w1El.textContent = TriggguiI18n.get('barra.question.word1');
-    if (w2El) w2El.textContent = TriggguiI18n.get('barra.question.word2');
-    if (w3El) w3El.textContent = TriggguiI18n.get('barra.question.word3');
-  }
+  if (qEl && qEl.dataset.frase !== seg.join('|')) { qEl.dataset.frase = seg.join('|'); TrigguiAcento.pinta(qEl, seg[0], seg[1]); }   // la misma pregunta no vuelve a entrar
 
   // 🌒 v9: Color rotatorio + 2 auroras cromáticas — todo del catálogo real.
   //
@@ -6548,6 +6570,8 @@ BarraMagica.applyStrings = function() {
   }
   if (window.TrigguiPregunta) TrigguiPregunta.vestir();   // 🚪 sus bloques y sus colores
 };
+/** Vuelve a pintar la pregunta que está puesta, para que entre otra vez. */
+BarraMagica.entraPregunta = function() { const q = document.getElementById('barraQuestion'); if (q) q.dataset.frase = ''; BarraMagica.applyStrings(); };
 BarraMagica.openOverlay = function(force) {
   if (!force && !this.shouldShowToday()) return false;
   const overlay = document.getElementById('barraMagicaOverlay');
@@ -6566,17 +6590,7 @@ BarraMagica.openOverlay = function(force) {
   document.documentElement.classList.remove('booting');
   document.body.classList.remove('booting');
 
-  this.applyStrings();
-  // v4.16 D3: la animacion de las 3 palabras se reinicia en CADA apertura — la pregunta entra con su fade siempre, sin importar historia previa (fill-mode, bfcache o switch no la pueden dejar en blanco)
-  try {
-    const __q = document.getElementById('barraQuestion');
-    if (__q) {
-      const __ws = __q.querySelectorAll('.bm-w');
-      __ws.forEach(function(el){ el.style.animation = 'none'; });
-      void __q.offsetWidth;
-      __ws.forEach(function(el){ el.style.animation = ''; });
-    }
-  } catch(_) {}
+  this.entraPregunta();   // v4.16 D3: la pregunta entra con su animación en CADA apertura, sin importar la historia previa
 
   overlay.classList.remove('visible');
   overlay.style.display = 'flex';
@@ -7135,7 +7149,7 @@ window.addEventListener('popstate', function(e) {
 
 // 🌒 v3.8.9 — Sincroniza segmented pill: texto + estado activo según TRIGGUI_MODE + idioma
 // El color del segmento activo lo aplica el CSS automáticamente via var(--bm-accent),
-// heredado del libro current (mismo color que .bm-w3 "sientes?" en la pregunta).
+// heredado del libro current (mismo color que el acento de la pregunta).
 // Cero JS para color: todo declarativo via CSS variable cuántico-quark.
 function applyKidsBtnStrings() {
   const allEl = document.querySelector('#barraSkip .bm-skip-seg-all');
@@ -7278,12 +7292,12 @@ function showLoadingOrError(state, opts) {
 
 // Fetch con timeout duro + retry con backoff exponencial.
 // No confía en el default del browser (30-60s). 10s max por intento.
-async function fetchWithTimeout(url, timeoutMs) {
+async function fetchWithTimeout(url, timeoutMs, cache) {
   timeoutMs = timeoutMs || 10000;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    const res = await fetch(url, { signal: ctrl.signal, cache: cache || 'no-store' });
     clearTimeout(timer);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res;
@@ -7388,11 +7402,11 @@ window.__TRIGGUI_SANITIZE__ = __triggguiSanitizeAll;
 // 🗄️ v4.12 — CATALOGO INSTANTANEO (Cache API) con revalidacion silenciosa.
 // El catalogo guardado (menos de 7 dias) se sirve en ~50 ms; el fresco se baja
 // por detras y queda para la SIGUIENTE apertura (sin swaps a media sesion).
-// Compartimento propio ('triggui-catalogo-v1'): no toca racha, libros, contador
+// Compartimento propio ('triggui-catalogo-v2'): no toca racha, libros, contador
 // global ni ningun otro almacen. Si la Cache API falta o falla, el flujo de red
 // de siempre queda intacto (la cache es un atajo, nunca un requisito).
 // ═══════════════════════════════════════════════════════════════════════════
-const __CAT_CACHE = 'triggui-catalogo-v1';
+const __CAT_CACHE = 'triggui-catalogo-v2'; try { if ('caches' in window) caches.delete('triggui-catalogo-v1').catch(function () {}); } catch (e) {}   // la v1 guardaba el catálogo completo
 const __CAT_MAX_MS = 7 * 24 * 3600 * 1000;
 
 async function __catalogoGuardado(catalogFile) {
@@ -7423,12 +7437,15 @@ function __catalogoRevalida(catalogFile) {
   try { __catalogoRed(catalogFile, 1).then(function (data) { __catalogoGuarda(catalogFile, data); }).catch(function () {}); } catch (e) {}
 }
 
+// C293: el catálogo de la app trae solo lo que usa y vive en su mismo dominio (scripts/catalogo.mjs): el navegador pregunta si cambió y solo entonces lo baja.
+// Si no llega, el segundo intento es el completo, como siempre.
+const __CAT_LIGERO = { 'contenido.json': '/catalogo.json', 'contenido_kids.json': '/catalogo-kids.json' };
 async function __catalogoRed(catalogFile, maxAttempts) {
-  const url = "https://raw.githubusercontent.com/badirnakid/triggui-content/main/" + catalogFile + "?ts=" + Date.now();
+  const completo = "https://raw.githubusercontent.com/badirnakid/triggui-content/main/" + catalogFile + "?ts=" + Date.now();
   let lastErr;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const r = await fetchWithTimeout(url, 10000);
+      const r = attempt % 2 && __CAT_LIGERO[catalogFile] ? await fetchWithTimeout(__CAT_LIGERO[catalogFile], 10000, 'no-cache') : await fetchWithTimeout(completo, 10000);
       const text = await r.text();
       // .trim() tolera BOM UTF-8 (U+FEFF es whitespace)
       const clean = text.trim();
@@ -7526,10 +7543,15 @@ function deactivateInputVisual() {
   if (inp) inp.classList.remove('touch-active');
 }
 
+// 🛒 Los que hoy se pueden comprar (public/tiendas.js; fuera de México, todos). Si fueran muy pocos, todos.
+function losQueHay(libros, minimo){
+  try { const T=window.TrigguiTiendas, si=T&&T.seConsigue?libros.filter(b=>T.seConsigue(b)):libros; return si.length>=(minimo||2)?si:libros; } catch(e){ return libros; }
+}
 function pickLibroNoRepetido(libros){
   let last=sessionStorage.getItem("lastLibroIdx"); if(last!==null)last=parseInt(last);
-  let idx=Math.floor(Math.random()*libros.length);
-  if(idx===last){ idx=Math.floor(Math.random()*libros.length); if(idx===last)idx=(idx+1)%libros.length; }
+  const de=losQueHay(libros).map(b=>libros.indexOf(b));
+  let idx=de[Math.floor(Math.random()*de.length)];
+  if(idx===last)idx=de[(de.indexOf(idx)+1+Math.floor(Math.random()*Math.max(1,de.length-1)))%de.length];
   sessionStorage.setItem("lastLibroIdx", idx); return idx;
 }
 
@@ -9012,7 +9034,7 @@ bootTriggui();
       }
       return s.slice(0, n);
     }
-    if (!cleanQuery) return shuffleSlice(libros, k);
+    if (!cleanQuery) return shuffleSlice(losQueHay(libros, k), k);
     if (typeof TrigguiFiltro === 'undefined' || !TrigguiFiltro._idxCache || TrigguiFiltro._idxCacheLibros !== libros) return shuffleSlice(libros, k);   // 🖼️ C292: índice de otro catálogo → al azar
     var idx = TrigguiFiltro._idxCache;
     var tokens = TrigguiFiltro.tokenize ? TrigguiFiltro.tokenize(cleanQuery) : cleanQuery.toLowerCase().split(/\s+/);
@@ -9061,7 +9083,7 @@ bootTriggui();
           var cleanPh = cleanText(b.phrase);
           if (cleanPh.length >= 8 && cleanPh.length <= 140) {
             pool.push({
-              text: cleanPh,
+              text: cleanPh, marca: b.marca || '',
               source: libro.titulo || 'unknown',
               rol_sinfonico: rolComun(b.rol_sinfonico || b.role_symphonic),
               eje_animo: typeof b.eje_animo === 'number' ? b.eje_animo : (typeof b.mood_axis === 'number' ? b.mood_axis : 0.5),
@@ -9097,7 +9119,7 @@ bootTriggui();
       if (Array.isArray(ogField) && ogField.length > 0) {
         for (var o = 0; o < ogField.length; o++) {
           var ogItem = ogField[o];
-          var ogText, ogRol, ogAnimo, ogValor;
+          var ogText, ogRol, ogAnimo, ogValor, ogMarca = (ogItem && ogItem.marca) || '';
           if (typeof ogItem === 'string') {
             ogText = ogItem; ogRol = null; ogAnimo = 0.5; ogValor = null;
           } else if (ogItem && ogItem.phrase) {
@@ -9109,7 +9131,7 @@ bootTriggui();
           var cleanOg = cleanText(ogText);
           if (cleanOg.length >= 8 && cleanOg.length <= 140) {
             pool.push({
-              text: cleanOg, source: libro.titulo || 'unknown',
+              text: cleanOg, marca: ogMarca, source: libro.titulo || 'unknown',
               rol_sinfonico: ogRol, eje_animo: ogAnimo, eje_valor: ogValor,
               origin: 'og_phrase'
             });
@@ -9123,7 +9145,7 @@ bootTriggui();
         var cleanSub = cleanText(tarjeta.subtitulo);
         if (cleanSub.length >= 8 && cleanSub.length <= 140) {
           pool.push({
-            text: cleanSub, source: libro.titulo || 'unknown',
+            text: cleanSub, marca: tarjeta.marca || '', source: libro.titulo || 'unknown',
             rol_sinfonico: null, eje_animo: 0.5, eje_valor: null,
             origin: 'subtitulo'
           });
@@ -9289,31 +9311,7 @@ bootTriggui();
     return available[Math.floor(trueRandom() * available.length)];
   }
 
-  function segmentPhrase(text) {
-    var words = String(text || '').split(/\s+/).filter(function(w) { return w.length > 0; });
-    var n = words.length;
-    if (n < 2) return { body: '', anchor: words.join(' ') };
-    var anchorCount = n <= 4 ? 1 : 2;
-    return {
-      body: words.slice(0, n - anchorCount).join(' '),
-      anchor: words.slice(n - anchorCount).join(' ')
-    };
-  }
-
-  function buildPhraseHTML(text, accentColor) {
-    var seg = segmentPhrase(text);
-    var html = '';
-    var delay = 0;
-    if (seg.body) {
-      var bodyWords = seg.body.split(/\s+/);
-      for (var i = 0; i < bodyWords.length; i++) {
-        html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + bodyWords[i] + '&nbsp;</span>';
-        delay += WORD_STAGGER_MS;
-      }
-    }
-    html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';position:relative;">' + seg.anchor + '</span>';
-    return html;
-  }
+  // El acento de cada frase lo pinta TrigguiAcento (scripts/acento/), con la `marca` del catálogo.
 
   // ══════════════════════════════════════════════════════════════════════
   // STYLES — incluye override de Modal viejo + popup nuevo
@@ -9323,29 +9321,6 @@ bootTriggui();
     var style = document.createElement('style');
     style.id = 'triggui-bocado-eco-styles';
     style.textContent = [
-      // ── Word + underline animations ──
-      '@keyframes triggui-word-appear {',
-      '  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }',
-      '  100% { opacity: 1; transform: translateY(0); filter: blur(0); }',
-      '}',
-      '@keyframes triggui-underline-appear {',
-      '  0%   { opacity: 0; transform: scaleX(0); }',
-      '  60%  { opacity: 1; transform: scaleX(1); }',
-      '  100% { opacity: 0.65; transform: scaleX(1); }',
-      '}',
-      '.bm-bocado-w, .bm-bocado-anchor {',
-      '  display: inline-block; opacity: 0;',
-      '  animation: triggui-word-appear ' + APPEAR_MS + 'ms cubic-bezier(0.19, 1, 0.22, 1) forwards;',
-      '  will-change: opacity, transform, filter;',
-      '}',
-      '.bm-bocado-anchor { font-weight: 400; }',
-      '.bm-bocado-anchor::after {',
-      '  content: ""; position: absolute;',
-      '  left: 8%; right: 8%; bottom: -6px; height: 1px;',
-      '  opacity: 0; transform: scaleX(0);',
-      '  animation: triggui-underline-appear ' + (APPEAR_MS + 600) + 'ms cubic-bezier(0.19, 1, 0.22, 1) forwards;',
-      '  animation-delay: ' + (APPEAR_MS * 0.6) + 'ms;',
-      '}',
       '.bm-bocado-fading {',
       '  transition: opacity ' + DISAPPEAR_MS + 'ms cubic-bezier(0.55, 0, 0.55, 1), filter ' + DISAPPEAR_MS + 'ms cubic-bezier(0.55, 0, 0.55, 1) !important;',
       '  opacity: 0 !important; filter: blur(10px) !important;',
@@ -9519,12 +9494,7 @@ bootTriggui();
     var phraseEl = document.createElement('div');
     phraseEl.className = 'bm-bocado-phrase';
     phraseEl.style.cssText = "font-family:'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Archivo', sans-serif;font-weight:300;font-size:clamp(22px, 6vw, 30px);line-height:1.32;color:#fff;text-align:center;max-width:640px;letter-spacing:-0.5px;-webkit-font-smoothing:antialiased";
-    phraseEl.innerHTML = buildPhraseHTML(phrase.text, accentColor);
-
-    var customStyle = document.createElement('style');
-    customStyle.id = 'triggui-bocado-anchor-color';
-    customStyle.textContent = '#triggui-bocado-box .bm-bocado-anchor::after { background: linear-gradient(90deg, transparent, ' + accentColor + ', transparent); }';
-    document.head.appendChild(customStyle);
+    TrigguiAcento.pinta(phraseEl, phrase.text, phrase.marca, accentColor);
 
     bocadoBox.appendChild(phraseEl);
     overlay.appendChild(bocadoBox);
@@ -9539,8 +9509,6 @@ bootTriggui();
     // openOverlay/applyStrings cuando el overlay se reabre.
     setTimeout(function() {
       if (bocadoBox.parentNode) bocadoBox.parentNode.removeChild(bocadoBox);
-      var cs = document.getElementById('triggui-bocado-anchor-color');
-      if (cs && cs.parentNode) cs.parentNode.removeChild(cs);
       bocadoActive = false;
     }, holdEndMs + DISAPPEAR_MS + 100);
 
@@ -9682,12 +9650,7 @@ bootTriggui();
       var phraseEl = document.createElement('div');
       phraseEl.className = 'bm-eco-phrase';
       phraseEl.style.cssText = "font-family:'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Archivo', sans-serif;font-weight:300;font-size:clamp(22px, 6vw, 30px);line-height:1.32;color:#fff;text-align:center;max-width:640px;letter-spacing:-0.5px;-webkit-font-smoothing:antialiased";
-      phraseEl.innerHTML = buildPhraseHTML(phrase.text, accentColor);
-
-      var customStyle = document.createElement('style');
-      customStyle.id = 'triggui-eco-anchor-color';
-      customStyle.textContent = '#triggui-eco-box .bm-bocado-anchor::after { background: linear-gradient(90deg, transparent, ' + accentColor + ', transparent); }';
-      document.head.appendChild(customStyle);
+      TrigguiAcento.pinta(phraseEl, phrase.text, phrase.marca, accentColor);
 
       ecoBox.appendChild(phraseEl);
       overlay.appendChild(ecoBox);
@@ -9702,8 +9665,6 @@ bootTriggui();
 
       setTimeout(function() {
         if (ecoBox.parentNode) ecoBox.parentNode.removeChild(ecoBox);
-        var cs = document.getElementById('triggui-eco-anchor-color');
-        if (cs && cs.parentNode) cs.parentNode.removeChild(cs);
 
         if (inner) {
           inner.classList.remove('bm-content-fading');
@@ -10564,7 +10525,7 @@ bootTriggui();
   function material(L){ var c=(L&&L.colores)||[]; if(c.length>=2){ el.style.backgroundImage='linear-gradient(135deg,'+c[0]+','+c[1]+')'; el.style.backgroundSize='200% 200%'; el.style.setProperty('--vin-accent',c[0]); try{ nuc.style.color=(typeof pickTextColor==='function')?pickTextColor(c[0]):'#fff'; }catch(e){ nuc.style.color='#fff'; } } }
   function pieDe(c){ return (lang()==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; if(!c) return; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; } el.style.setProperty('--vin-p','0%'); el.style.setProperty('--vin-a','0deg'); badgeLang(); }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; } el.style.setProperty('--vin-p','0%'); el.style.setProperty('--vin-a','0deg'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none'; el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?(lang()==='en'?'Pause':'Pausa'):(lang()==='en'?'Play 30 seconds':'Reproducir 30 segundos')); }
   function abre(){ el.classList.add('abierta'); reagenda(); }
   function cierra(){ el.classList.remove('abierta'); }

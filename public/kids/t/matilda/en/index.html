@@ -242,11 +242,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -263,6 +263,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -272,10 +274,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -653,38 +655,16 @@ body::before {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes triggui-word-appear {
-  0%   { opacity: 0; transform: translateY(8px); filter: blur(12px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes triggui-underline-appear {
-  0%   { opacity: 0; transform: scaleX(0); }
-  60%  { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0.65; transform: scaleX(1); }
-}
-.bm-bocado-w, .bm-bocado-anchor {
-  display: inline-block;
-  opacity: 0;
-  animation: triggui-word-appear 1500ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  will-change: opacity, transform, filter;
-}
-.bm-bocado-anchor {
-  font-weight: 400;
-  position: relative;
-}
-.bm-bocado-anchor::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -6px;
-  height: 1px;
-  opacity: 0;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, transparent, var(--bocado-anchor-color, #FF5E00), transparent);
-  animation: triggui-underline-appear 2100ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
-  animation-delay: 900ms;
-}
+/* 🖍️ El acento de una frase (scripts/acento/): la frase entra palabra por palabra y, cuando ya se leyó, la raya se dibuja debajo de lo que más dice.
+   --tr-c, su color; --tr-dura, --tr-paso y --tr-t0, el ritmo; --tr-n, cuántas palabras son; --tr-y y --tr-b, de dónde viene cada una. */
+.tr-f{text-wrap:balance}
+.tr-w{display:inline-block;opacity:0;animation:tr-entra var(--tr-dura,1.5s) cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--n,0)*var(--tr-paso,60ms)) forwards;will-change:opacity,transform,filter}
+.tr-a{font-weight:400;color:var(--tr-c,#FF5E00);transition:color 1.5s ease;padding-bottom:var(--tr-baja,.12em);-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(90deg,transparent,var(--tr-c,#FF5E00),transparent) 50% 100%/0 1px no-repeat;animation:tr-raya 1.6s cubic-bezier(.19,1,.22,1) calc(var(--tr-t0,0ms) + var(--tr-n,8)*var(--tr-paso,60ms) + var(--tr-dura,1.5s)*.35) forwards}
+.tr-j{display:inline-block;white-space:nowrap}
+.tr-i{color:var(--tr-tinta,#fff);font-weight:300}
+@keyframes tr-entra{from{opacity:0;transform:translateY(var(--tr-y,8px));filter:blur(var(--tr-b,12px))}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tr-raya{to{background-size:84% 1px}}
+@media (prefers-reduced-motion:reduce){.tr-w{animation:none;opacity:1}.tr-a{animation:none;background-size:84% 1px}}
 .bm-bocado-fading {
   transition: opacity 1200ms cubic-bezier(0.55, 0, 0.55, 1), filter 1200ms cubic-bezier(0.55, 0, 0.55, 1) !important;
   opacity: 0 !important;
@@ -707,14 +687,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -888,13 +868,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
           </div>
           <div class="ed-title" id="editorialTitle">La niña que movía cosas con los ojos</div>
           <div class="ed-chip" id="editorialChip">Roald Dahl</div>
-          <div class="ed-para" id="editorialTopPara">En su casa nadie lee. Matilda descubre la biblioteca y se termina todos los libros para niños. <span class="tg-hl">Luego pide los de los grandes.</span> En la escuela la esperan una maestra muy dulce y una directora que asusta hasta a los papás.</div>
+          <div class="ed-para" id="editorialTopPara">En su casa nadie lee. Matilda descubre la biblioteca y se termina todos los libros para niños. <span class="tg-hl">Luego pide los de los grandes.</span> En la escuela la esperan una maestra muy dulce y una directora que asusta hasta a los papás.</div>
         </div>
       </div>
       <div class="ed-gap"></div>
       <div class="ed-block" id="editorialBlockBottom">
         <div class="ed-sub" id="editorialSub">¿Qué harías tú con un poder secreto?</div>
-        <div class="ed-para" id="editorialBottomPara">Un día se enoja tanto que mira un vaso de agua con todas sus fuerzas. <span class="tg-hl">El vaso se mueve.</span> Abre el libro en cualquier página, lee en voz alta un párrafo y mira fijo algo chiquito, por si acaso.</div>
+        <div class="ed-para" id="editorialBottomPara">Un día se enoja tanto que mira un vaso de agua con todas sus fuerzas. <span class="tg-hl">El vaso se mueve.</span> Abre el libro en cualquier página, lee en voz alta un párrafo y mira fijo algo chiquito, por si acaso.</div>
       </div>
 
       
@@ -902,7 +882,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
       <div class="card-actions">
         <div class="btn-row btn-row-2 btn-row-marca">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -921,7 +901,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
         </div>
 
         <div class="btn-row btn-row-3" id="tgTiendas">
-          <a class="btn-dark btn-comprar" id="btnComprar" href="https://casadelibro.com.mx/productos/matilda1/?utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=comprar&amp;utm_content=matilda&amp;utm_term=edicion-ninos" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
+          <a class="btn-dark btn-comprar" id="btnComprar" href="https://casadelibro.com.mx/productos/matilda-coleccion-alfaguara-clasicos/?utm_source=triggui&amp;utm_medium=referral&amp;utm_campaign=comprar&amp;utm_content=matilda&amp;utm_term=edicion-ninos" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">
             <img class="logo-casadelibro" src="/tiendas/casadellibro-blanco.png" alt="Casa del Libro"><span class="btn-tienda-txt">Comprar</span>
           </a>
 
@@ -945,13 +925,13 @@ body.tg-tarjeta .tg-cta{display:none !important}
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "matilda", "titulo": "Matilda", "autor": "Roald Dahl", "palabra": "La niña que movía cosas con los ojos", "descripcion": "En su casa nadie lee. Matilda descubre la biblioteca y se termina todos los libros para niños. Luego pide los de los grandes. En la escuela la esperan una maestra muy dulce y una directora que asusta hasta a los papás.", "palabras": ["libros", "ingenio", "magia", "maestra"], "frases": ["📚 A los cuatro años, Matilda ya había leído todos los libros para niños de la biblioteca.", "✨ Si pudieras mover algo con los ojos, ¿qué moverías primero?", "👀 Mira fijo un lápiz y dile con los ojos que se mueva. A ver quién se ríe primero.", "🧠 Era chiquita, y tenía las ideas más grandes del salón."], "colores": ["#F1957E", "#30C4E8", "#AE5913", "#0B3D65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/matilda/og_en.jpg", "portada": "https://images-na.ssl-images-amazon.com/images/P/6075852255.01._SCRMZZZZZZ_.jpg", "tagline": "", "frases_en": ["📚 By the time she was four, Matilda had read every children's book in the library.", "✨ If you could move something with your eyes, what would you move first?", "👀 Stare at a pencil and tell it to move with your eyes. Let's see who laughs first.", "🧠 She was small, and she had the biggest ideas in the class."], "palabras_en": ["books", "wit", "magic", "teacher"], "i18nEn": {"cardTitle": "The Girl Who Moved Things With Her Eyes", "top": "Nobody reads in her house. Matilda finds the library and finishes all the children&#x27;s books. <span class=\"tg-hl\">Then she asks for the grown-up ones.</span> At school, a very sweet teacher is waiting for her, and so is a headmistress who scares even the parents.", "sub": "What would you do with a secret power?", "bot": "One day she gets so angry that she stares at a glass of water with all her might. <span class=\"tg-hl\">The glass moves.</span> Open the book to any page, read a paragraph out loud and stare at something tiny, just in case."}, "bocadoEcoPool": [{"phrase": "📚 A los cuatro años, Matilda ya había leído todos los libros para niños de la biblioteca.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "✨ Si pudieras mover algo con los ojos, ¿qué moverías primero?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "👀 Mira fijo un lápiz y dile con los ojos que se mueva. A ver quién se ríe primero.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "🧠 Era chiquita, y tenía las ideas más grandes del salón.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es"}, {"phrase": "📚 Descubrió la biblioteca, y ya nadie la paró.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "✨ Mira el vaso. Míralo fuerte. ¿Se movió?", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "🍎 ¿Qué maestra te ha hecho sentir especial?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es"}, {"phrase": "🧠 Las ideas grandes caben en alguien chiquito.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es"}], "bocadoEcoPool_en": ["📚 By the time she was four, Matilda had read every children's book in the library.", "✨ If you could move something with your eyes, what would you move first?", "👀 Stare at a pencil and tell it to move with your eyes. Let's see who laughs first.", "🧠 She was small, and she had the biggest ideas in the class."], "musica": [{"id": "471417256", "cancion": "Revolting Children", "artista": "Matilda the Musical Original Cast", "album": "Matilda the Musical (Original London Cast Recording)", "genero": "Bandas sonoras", "dur": 152, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/33/51/69/33516985-56a0-f8a2-8637-51ea1ddd9391/mzaf_15510811048939816754.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/revolting-children/471417216?i=471417256&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg", "canon": true, "armonia": 10, "rol": "abrir", "pie": "Toda la escuela cantando al mismo tiempo.", "pie_en": "The whole school singing at once.", "frase_eco": "🌿 La imaginación de Matilda es su mayor aliada contra la opresión."}, {"id": "471417250", "cancion": "When I Grow Up", "artista": "Matilda the Musical Original Cast", "album": "Matilda the Musical (Original London Cast Recording)", "genero": "Bandas sonoras", "dur": 216, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/f2/e3/5bf2e355-4fad-76eb-f2f2-64df80dc0db3/mzaf_745581915715723179.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/when-i-grow-up/471417216?i=471417250&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg", "canon": true, "armonia": 10, "rol": "profundizar", "pie": "'When I Grow Up' inspira a soñar y a luchar por un futuro mejor, resonando con la valentía de Matilda.", "pie_en": "'When I Grow Up' inspires you to dream and fight for a better future, resonating with Matilda's courage.", "frase_eco": "🔍 La lucha de Matilda contra los adultos revela su valentía innata."}, {"id": "1651697759", "cancion": "School Song", "artista": "Meesha Garbett, Sadie Victoria Lim & The Cast of Roald Dahl's Matilda ", "album": "Roald Dahl's Matilda The Musical (Soundtrack from the Netflix Film)", "genero": "Bandas sonoras", "dur": 201, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/27/e0/7e27e059-bd30-6526-0270-093bb70c3ca2/mzaf_4209593968714172539.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/school-song/1651697754?i=1651697759&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/be/3d/69/be3d6915-653d-c45c-0077-1c626e78b539/196589602411.jpg/600x600bb.jpg", "canon": true, "armonia": 9, "rol": "aterrizar", "pie": "La 'School Song' refuerza la idea de la identidad y la valentía en la lucha contra la opresión, apoyando el valor del cuento.", "pie_en": "The 'School Song' reinforces the idea of identity and courage in the fight against oppression, supporting the story's value.", "frase_eco": "💠 Conocerse a uno mismo es el primer paso para transformar el mundo."}, {"id": "1442462503", "cancion": "Do You Hear the People Sing?", "artista": "Aaron Tveit, Eddie Redmayne, Students & Les Misérables Cast", "album": "Les Misérables (The Motion Picture Soundtrack Deluxe) [Deluxe Edition]", "genero": "Bandas sonoras", "dur": 122, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/05/e3/c305e3ab-5f0a-09bc-bced-42a54c97be31/mzaf_14296610062806839879.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/do-you-hear-the-people-sing/1442461358?i=1442462503&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/9f/a4/11/9fa411eb-ee1f-9a67-101c-3197a9637244/00602537250028.rgb.jpg/600x600bb.jpg", "canon": true, "armonia": 7, "rol": "abrir", "pie": "'Do You Hear the People Sing?' invita a la lucha y la resistencia, resonando con el espíritu de Matilda.", "pie_en": "'Do You Hear the People Sing?' invites struggle and resistance, resonating with Matilda's spirit.", "frase_eco": ""}, {"id": "1594677758", "cancion": "Waiting On A Miracle", "artista": "Stephanie Beatriz", "album": "Encanto (Original Motion Picture Soundtrack)", "genero": "Musicales", "dur": 161, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/49/4b/fd494ba9-0b17-6c17-d714-7ee5beff46a9/mzaf_17907062781142189431.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/waiting-on-a-miracle/1594677532?i=1594677758&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/4d/9a/944d9a8d-0549-f537-5706-5b083bd84a7d/21UM1IM38949.rgb.jpg/600x600bb.jpg", "canon": true, "armonia": 6, "rol": "profundizar", "pie": "'Waiting On A Miracle' refleja esperanza.", "pie_en": "'Waiting On A Miracle' reflects hope.", "frase_eco": ""}], "titulo_en": "Matilda"};
+const state = {"id": "matilda", "titulo": "Matilda", "autor": "Roald Dahl", "palabra": "La niña que movía cosas con los ojos", "descripcion": "En su casa nadie lee. Matilda descubre la biblioteca y se termina todos los libros para niños. Luego pide los de los grandes. En la escuela la esperan una maestra muy dulce y una directora que asusta hasta a los papás.", "palabras": ["libros", "ingenio", "magia", "maestra"], "frases": ["📚 A los cuatro años, Matilda ya había leído todos los libros para niños de la biblioteca.", "✨ Si pudieras mover algo con los ojos, ¿qué moverías primero?", "👀 Mira fijo un lápiz y dile con los ojos que se mueva. A ver quién se ríe primero.", "🧠 Era chiquita, y tenía las ideas más grandes del salón."], "colores": ["#F1957E", "#30C4E8", "#AE5913", "#0B3D65"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/kids/t/matilda/og_en.jpg", "portada": "https://images-na.ssl-images-amazon.com/images/P/6075852255.01._SCRMZZZZZZ_.jpg", "tagline": "", "frases_en": ["📚 By the time she was four, Matilda had read every children's book in the library.", "✨ If you could move something with your eyes, what would you move first?", "👀 Stare at a pencil and tell it to move with your eyes. Let's see who laughs first.", "🧠 She was small, and she had the biggest ideas in the class."], "palabras_en": ["books", "wit", "magic", "teacher"], "i18nEn": {"cardTitle": "The Girl Who Moved Things With Her Eyes", "top": "Nobody reads in her house. Matilda finds the library and finishes all the children&#x27;s books. <span class=\"tg-hl\">Then she asks for the grown-up ones.</span> At school, a very sweet teacher is waiting for her, and so is a headmistress who scares even the parents.", "sub": "What would you do with a secret power?", "bot": "One day she gets so angry that she stares at a glass of water with all her might. <span class=\"tg-hl\">The glass moves.</span> Open the book to any page, read a paragraph out loud and stare at something tiny, just in case."}, "bocadoEcoPool": [{"phrase": "📚 A los cuatro años, Matilda ya había leído todos los libros para niños de la biblioteca.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "todos los libros"}, {"phrase": "✨ Si pudieras mover algo con los ojos, ¿qué moverías primero?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "con los ojos"}, {"phrase": "👀 Mira fijo un lápiz y dile con los ojos que se mueva. A ver quién se ríe primero.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "que se mueva"}, {"phrase": "🧠 Era chiquita, y tenía las ideas más grandes del salón.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "las ideas más grandes"}, {"phrase": "📚 Descubrió la biblioteca, y ya nadie la paró.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "la biblioteca"}, {"phrase": "✨ Mira el vaso. Míralo fuerte. ¿Se movió?", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Se movió"}, {"phrase": "🍎 ¿Qué maestra te ha hecho sentir especial?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Qué maestra"}, {"phrase": "🧠 Las ideas grandes caben en alguien chiquito.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Las ideas grandes"}], "bocadoEcoPool_en": [{"phrase": "📚 By the time she was four, Matilda had read every children's book in the library.", "rol": "abrir", "animo": 0.75, "origin": "edition_block_es", "marca": "every children's book"}, {"phrase": "✨ If you could move something with your eyes, what would you move first?", "rol": "profundizar", "animo": 0.75, "origin": "edition_block_es", "marca": "with your eyes"}, {"phrase": "👀 Stare at a pencil and tell it to move with your eyes. Let's see who laughs first.", "rol": "aterrizar", "animo": 0.75, "origin": "edition_block_es", "marca": "tell it to move"}, {"phrase": "🧠 She was small, and she had the biggest ideas in the class.", "rol": "resonar", "animo": 0.75, "origin": "edition_block_es", "marca": "the biggest ideas"}, {"phrase": "📚 She found the library, and nobody could stop her.", "rol": "abrir", "animo": 0.75, "origin": "og_phrase_es", "marca": "the library"}, {"phrase": "✨ Look at the glass. Look hard. Did it move?", "rol": "profundizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Did it move"}, {"phrase": "🍎 Which teacher has made you feel special?", "rol": "aterrizar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Which teacher"}, {"phrase": "🧠 Big ideas can fit in someone small.", "rol": "resonar", "animo": 0.75, "origin": "og_phrase_es", "marca": "Big ideas"}], "musica": [{"id": "471417256", "cancion": "Revolting Children", "artista": "Matilda the Musical Original Cast", "album": "Matilda the Musical (Original London Cast Recording)", "genero": "Bandas sonoras", "dur": 152, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/33/51/69/33516985-56a0-f8a2-8637-51ea1ddd9391/mzaf_15510811048939816754.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/revolting-children/471417216?i=471417256&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg", "canon": true, "armonia": 10, "rol": "abrir", "pie": "Toda la escuela cantando al mismo tiempo.", "pie_en": "The whole school singing at once.", "frase_eco": "🌿 La imaginación de Matilda es su mayor aliada contra la opresión."}, {"id": "471417250", "cancion": "When I Grow Up", "artista": "Matilda the Musical Original Cast", "album": "Matilda the Musical (Original London Cast Recording)", "genero": "Bandas sonoras", "dur": 216, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/f2/e3/5bf2e355-4fad-76eb-f2f2-64df80dc0db3/mzaf_745581915715723179.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/when-i-grow-up/471417216?i=471417250&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg", "canon": true, "armonia": 10, "rol": "profundizar", "pie": "'When I Grow Up' inspira a soñar y a luchar por un futuro mejor, resonando con la valentía de Matilda.", "pie_en": "'When I Grow Up' inspires you to dream and fight for a better future, resonating with Matilda's courage.", "frase_eco": "🔍 La lucha de Matilda contra los adultos revela su valentía innata."}, {"id": "1651697759", "cancion": "School Song", "artista": "Meesha Garbett, Sadie Victoria Lim & The Cast of Roald Dahl's Matilda ", "album": "Roald Dahl's Matilda The Musical (Soundtrack from the Netflix Film)", "genero": "Bandas sonoras", "dur": 201, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/27/e0/7e27e059-bd30-6526-0270-093bb70c3ca2/mzaf_4209593968714172539.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/school-song/1651697754?i=1651697759&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/be/3d/69/be3d6915-653d-c45c-0077-1c626e78b539/196589602411.jpg/600x600bb.jpg", "canon": true, "armonia": 9, "rol": "aterrizar", "pie": "La 'School Song' refuerza la idea de la identidad y la valentía en la lucha contra la opresión, apoyando el valor del cuento.", "pie_en": "The 'School Song' reinforces the idea of identity and courage in the fight against oppression, supporting the story's value.", "frase_eco": "💠 Conocerse a uno mismo es el primer paso para transformar el mundo."}, {"id": "1442462503", "cancion": "Do You Hear the People Sing?", "artista": "Aaron Tveit, Eddie Redmayne, Students & Les Misérables Cast", "album": "Les Misérables (The Motion Picture Soundtrack Deluxe) [Deluxe Edition]", "genero": "Bandas sonoras", "dur": 122, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/05/e3/c305e3ab-5f0a-09bc-bced-42a54c97be31/mzaf_14296610062806839879.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/do-you-hear-the-people-sing/1442461358?i=1442462503&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/9f/a4/11/9fa411eb-ee1f-9a67-101c-3197a9637244/00602537250028.rgb.jpg/600x600bb.jpg", "canon": true, "armonia": 7, "rol": "abrir", "pie": "'Do You Hear the People Sing?' invita a la lucha y la resistencia, resonando con el espíritu de Matilda.", "pie_en": "'Do You Hear the People Sing?' invites struggle and resistance, resonating with Matilda's spirit.", "frase_eco": ""}, {"id": "1594677758", "cancion": "Waiting On A Miracle", "artista": "Stephanie Beatriz", "album": "Encanto (Original Motion Picture Soundtrack)", "genero": "Musicales", "dur": 161, "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/49/4b/fd494ba9-0b17-6c17-d714-7ee5beff46a9/mzaf_17907062781142189431.plus.aac.p.m4a", "link": "https://music.apple.com/mx/album/waiting-on-a-miracle/1594677532?i=1594677758&uo=4", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/4d/9a/944d9a8d-0549-f537-5706-5b083bd84a7d/21UM1IM38949.rgb.jpg/600x600bb.jpg", "canon": true, "armonia": 6, "rol": "profundizar", "pie": "'Waiting On A Miracle' refleja esperanza.", "pie_en": "'Waiting On A Miracle' reflects hope.", "frase_eco": ""}], "titulo_en": "Matilda"};
 const TG_COVER_SRC = "https://app.triggui.com/kids/t/matilda/portada.jpg";
 
 /* 🎵 vinilo v4 — morfosis. Material clonado en runtime del primer botón cta (herencia literal).
@@ -985,7 +965,7 @@ const TG_COVER_SRC = "https://app.triggui.com/kids/t/matilda/portada.jpg";
     if(intento<30) setTimeout(function(){heredaMaterial(intento+1);},100); }
   function pieDe(c){ var L=window.tgLang||document.documentElement.lang; return (L==='en'&&c.pie_en)?c.pie_en:(c.pie||''); }
   function pinta(){ var c=cola[i]; tit.textContent=c.cancion; art.textContent=c.artista; pie.textContent=pieDe(c);
-    if(c.link) lnk.href=c.link; if(c.art){ cov.src=c.art; cov.alt=c.album||c.cancion; }
+    if(c.link) lnk.href=c.link; if(c.art){ cov.src=String(c.art).replace(/\/\d+x\d+bb\./,'/200x200bb.'); cov.alt=c.album||c.cancion; }
     el.style.setProperty('--vin-p','0%'); badgeLang(); }
   function icon(p){ icoP.style.display=p?'none':'block'; icoS.style.display=p?'block':'none';
     el.classList.toggle('sonando',p); nuc.setAttribute('aria-label',p?'Pausa':'Reproducir 30 segundos'); }
@@ -1502,7 +1482,7 @@ function pickFromPool(roleHints) {
     bocadoEcoState.used.add(chosen.phrase);
 
     return {
-      phrase: chosen.phrase,
+      phrase: chosen.phrase, marca: chosen.marca,
       rol_solicitado: (roleHints && roleHints.length > 0) ? roleHints.join(',') : '(cualquiera)',
       rol_obtenido: chosen.rol,
       eje_animo: chosen.animo,
@@ -1530,16 +1510,61 @@ function pickFromPool(roleHints) {
   };
 }
 
-function segmentPhrase(text) {
-  const words = String(text || '').split(/\s+/).filter(w => w.length > 0);
-  const n = words.length;
-  if (n < 2) return { body: '', anchor: words.join(' ') };
-  const anchorCount = n <= 4 ? 1 : 2;
-  return {
-    body: words.slice(0, n - anchorCount).join(' '),
-    anchor: words.slice(n - anchorCount).join(' '),
-  };
-}
+/* 🖍️ EL ACENTO DE UNA FRASE: la palabra o el grupo corto sin el cual la frase pierde su chiste (la sorpresa, la acción o la imagen). Lleva el color y la raya.
+   Lo dice `marca`, que viene en el catálogo frase por frase; el lugar lo da el sentido, nunca la posición (Badir, 27 de diciembre de 2026, 00:30).
+   Vive en scripts/acento/ y es el mismo en la app y en la página de cada libro. Sin marca (una copia vieja del catálogo), la última palabra con peso. */
+window.TrigguiAcento = (function () {
+  'use strict';
+  var LETRA = /[\p{L}\p{N}]/u;
+  var LIGERAS = ' a al algo ante así aún bajo cada casi como cómo con cual cuál cuando cuándo de del desde donde dónde e el él ella ellas ellos en entre era eres es esa esas ese eso esos esta está están estás este esto estos fue ha hace han has hasta hay hoy la las le les lo los más me mi mis mismo misma mucho muy nada ni no nos o otra otro para pero poco por porque pues que qué quien quién se sea ser si sí siempre sin sobre son su sus tan tanto te ti tiene todo todos tu tú tus un una uno unos y ya yo about again all am an and any are as at away be been but by can did do does down for from get had has have he her here him his how i if in into is it its just like me more most my never no not now of off on one or our out over she so some than that the their them then there these they this those to today too up us very was we were what when where which who why will with would you your yours ';
+  // Las que no se quedan solas al final de un renglón: van con la palabra que sigue («los calcetines», «no recuerdas», «of the house»).
+  var PEGAN = ' a al con de del e el en la las le les lo los me mi mis ni no nos o para por que se si sin su sus te tu tus u un una unas unos y an and at by for from her his i if in its my not of on or our the their to with your ';
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  /** Dónde está la marca, como palabra completa; -1 si no está. */
+  function busca(t, m) {
+    var a = t.toLowerCase(), b = m.toLowerCase(), i = -1; if (a.length !== t.length) a = t;
+    while ((i = a.indexOf(b, i + 1)) >= 0) if (!(LETRA.test(a.charAt(i - 1)) && LETRA.test(b.charAt(0))) && !(LETRA.test(a.charAt(i + b.length)) && LETRA.test(b.charAt(b.length - 1)))) return i;
+    return -1;
+  }
+  function conPeso(t) {
+    var p = t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], k = p.length - 1; if (k < 0) return [0, t.length];
+    while (k > 0 && LIGERAS.indexOf(' ' + p[k].toLowerCase() + ' ') >= 0) k--; if (!k && LIGERAS.indexOf(' ' + p[0].toLowerCase() + ' ') >= 0) k = p.length - 1;
+    for (var i = 0, j = 0; j <= k; j++) i = t.indexOf(p[j], i) + (j < k ? p[j].length : 0);
+    return [i, i + p[k].length];
+  }
+  /** [antes, el acento, después]. Los signos del final llevan el color solo si el acento cierra la frase, y los que abren, solo si la empieza. */
+  function parte(texto, marca) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim(), i = marca ? busca(t, String(marca)) : -1, j = i + String(marca || '').length;
+    if (i < 0) { var c = conPeso(t); i = c[0]; j = c[1]; }
+    if (!LETRA.test(t.slice(j))) j = t.length;
+    if (!LETRA.test(t.slice(0, i))) while (i && '¿¡«“"('.indexOf(t.charAt(i - 1)) >= 0) i--;   // el dibujito del principio nunca es acento
+    return [t.slice(0, i), t.slice(i, j), t.slice(j)];
+  }
+  /** Los pedazos que no se parten entre renglones, de atrás para adelante y de 18 letras o menos: una palabra ligera con la que sigue, el dibujito con la primera palabra y un acento de
+      hasta 12 letras, sin contar sus signos. Uno que cruce la orilla del acento sin traerlo completo se corta ahí. [[primera, última], …] */
+  function pedazos(ws, x, y, corto) {
+    var r = [], e = ws.length - 1, s;
+    while (e >= 0) { s = e; while (s > 0 && (ws[s - 1].pega || (corto && s > x && s <= y)) && ws[e].b - ws[s - 1].a <= 18) s--; r.unshift([s, e]); e = s - 1; }
+    return r.reduce(function (l, q) { var a = q[0], b = q[1], c = a < x && b >= x && b < y ? x : a > x && a <= y && b > y ? y + 1 : 0; return l.concat(c ? [[a, c - 1], [c, b]] : [q]); }, []);
+  }
+  /** Escribe la frase en `el`, palabra por palabra, cada una con su turno (--n). Un signo pegado al acento (la coma de «tu cabeza, hoy») va con la tinta de la frase. */
+  function pinta(el, texto, marca, color) {
+    var p = parte(texto, marca), t = p.join(''), i = p[0].length, j = i + p[1].length, k = 0, x = -1, y = -1;
+    var ws = t.split(' ').map(function (w, n) {
+      var a = k, b = k + w.length, u = Math.max(a, i), v = Math.min(b, j), va = u < v, s = esc(w), solo = w.toLowerCase().replace(/[^\p{L}\p{N}'’]/gu, ''); k = b + 1;
+      if (va) { if (x < 0) x = n; y = n; s = (u > a ? '<span class="tr-i">' + esc(t.slice(a, u)) + '</span>' : '') + esc(t.slice(u, v)) + (v < b ? '<span class="tr-i">' + esc(t.slice(v, b)) + '</span>' : ''); }
+      return { a: a, b: b, pega: !solo || (LETRA.test(w.charAt(w.length - 1)) && PEGAN.indexOf(' ' + solo + ' ') >= 0), h: '<span class="tr-w" style="--n:' + n + '">' + s + '</span>' };
+    });
+    var h = pedazos(ws, x, y, p[1].replace(/[^\p{L}\p{N}'’ ]/gu, '').length <= 12).map(function (q) {
+      var s = ''; for (var n = q[0]; n <= q[1]; n++) s += (n > q[0] ? ' ' : '') + (n === x && q[0] < x ? '<span class="tr-a">' : '') + ws[n].h + (n === y && q[0] < x ? '</span>' : '');
+      if (q[0] >= x && q[0] <= y && q[1] > y) s = s.replace(ws[y].h, ws[y].h + '</span>').replace(ws[x].h, (q[0] === x ? '<span class="tr-a">' : '') + ws[x].h);
+      if (q[1] > q[0]) s = '<span class="tr-j">' + s + '</span>';
+      return (q[0] === x && q[1] <= y ? '<span class="tr-a">' : '') + s + (q[1] === y && q[0] >= x ? '</span>' : '');
+    }).join(' ');
+    el.classList.add('tr-f'); el.style.setProperty('--tr-n', ws.length); if (color) el.style.setProperty('--tr-c', color); el.innerHTML = h;
+  }
+  return { parte: parte, pinta: pinta };
+})();
 
 // El color del libro, aclarado hasta que se lea sobre el fondo oscuro (contraste de 4.5): un azul noche no se veía.
 function legibleEnOscuro(hex) {
@@ -1549,21 +1574,6 @@ function legibleEnOscuro(hex) {
   const lum = function (x) { const f = x.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   for (let i = 0; i < 60 && (lum(c) + 0.05) / 0.0553 < 4.5; i++) c = c.map(function (v) { return Math.min(255, Math.round(v + (255 - v) * 0.05 + 1)); });
   return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-}
-
-function buildPhraseHTML(text, accentColor) {
-  const seg = segmentPhrase(text);
-  let html = '';
-  let delay = 0;
-  if (seg.body) {
-    const bodyWords = seg.body.split(/\s+/);
-    for (const w of bodyWords) {
-      html += '<span class="bm-bocado-w" style="animation-delay:' + delay + 'ms">' + w + '&nbsp;</span>';
-      delay += BOCADO_TIMING.wordStagger;
-    }
-  }
-  html += '<span class="bm-bocado-anchor" style="animation-delay:' + delay + 'ms;color:' + accentColor + ';">' + seg.anchor + '</span>';
-  return html;
 }
 
 function showBocadoEco(kind, onComplete, roleHints) {
@@ -1592,10 +1602,9 @@ function showBocadoEco(kind, onComplete, roleHints) {
     }
   } catch (_) {}
   accentColor = legibleEnOscuro(accentColor);
-  overlay.style.setProperty('--bocado-anchor-color', accentColor);
 
   phraseEl.classList.remove('bm-bocado-fading');
-  phraseEl.innerHTML = buildPhraseHTML(phrase, accentColor);
+  TrigguiAcento.pinta(phraseEl, phrase, picked.marca, accentColor);
   overlay.classList.add('visible');
 
   const totalWords = phrase.split(/\s+/).length;

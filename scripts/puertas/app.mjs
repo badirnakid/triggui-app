@@ -1,13 +1,13 @@
 // Pone la pregunta de la semana en la primera pantalla de la app: escribe pregunta.css, pregunta.js y lo que necesita de public/puertas.json entre las marcas de
 // public/index.html, y deja al día sus gemelas (scripts/gemelas.mjs). Correr después de arma.mjs: node scripts/puertas/app.mjs. Lo cuida scripts/test-pregunta-de-la-semana.mjs.
-import fs from 'node:fs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } from './bloques.mjs'; import { CK, TINTA_K, dibujoK, REGLA_K, TRAZOS_K } from './kids.mjs'; import { escribe } from '../gemelas.mjs';
+import fs from 'node:fs'; import { C, tinta, dibujo, F, REGLA, PINTA, TRAZOS } from './bloques.mjs'; import { CK, TINTA_K, dibujoK, REGLA_K, TRAZOS_K } from './kids.mjs'; import { LIBROS, RESERVA, LIBROS_EN, RESERVA_EN, CUENTOS, CUENTOS_RESERVA, CUENTOS_EN, CUENTOS_RESERVA_EN } from './listas.mjs'; import { escribe } from '../gemelas.mjs';
 const RAIZ = new URL('../../', import.meta.url).pathname, aqui = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8').trim();
-const enIngles = (p) => ({ q: p.en.pregunta, a: p.en.acento || 0, t: p.en.toques, e: p.en.ecos });
+const enIngles = (p) => ({ q: p.en.pregunta, a: p.en.acento, t: p.en.toques, e: p.en.ecos });
 export function datos() {
   const j = JSON.parse(fs.readFileSync(RAIZ + 'public/puertas.json', 'utf8')), solo = (x) => Object.fromEntries(Object.entries(x).map(([a, l]) => [a, l.map((b) => b[0])]));
-  return { calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })), puertas: Object.fromEntries(Object.entries(j.puertas).map(([k, p]) => [k, { q: p.pregunta, t: p.toques, e: p.ecos, en: enIngles(p), c: C[k].map((t, i) => [t[0], t[1], tinta(t), dibujo(k, i)]),
-    k: { q: p.kids.pregunta, t: p.kids.toques, e: p.kids.ecos, en: enIngles(p.kids), c: CK[k].map((c, i) => [c, c, TINTA_K, dibujoK(k, i)]) } }])), libros: solo(j.libros), reserva: solo(j.reserva), en: { libros: solo(j.en.libros), reserva: solo(j.en.reserva) },
-    kids: { libros: solo(j.kids.libros), reserva: solo(j.kids.reserva), en: { libros: solo(j.kids.en.libros), reserva: solo(j.kids.en.reserva) } } };
+  return { calendario: j.calendario.map(({ lunes, puerta }) => ({ lunes, puerta })), puertas: Object.fromEntries(Object.entries(j.puertas).map(([k, p]) => [k, { q: p.pregunta, a: p.acento, t: p.toques, e: p.ecos, en: enIngles(p), c: C[k].map((t, i) => [t[0], t[1], tinta(t), dibujo(k, i)]),
+    k: { q: p.kids.pregunta, a: p.kids.acento, t: p.kids.toques, e: p.kids.ecos, en: enIngles(p.kids), c: CK[k].map((c, i) => [c, c, TINTA_K, dibujoK(k, i)]) } }])), libros: solo(LIBROS), reserva: solo(RESERVA), en: { libros: solo(LIBROS_EN), reserva: solo(RESERVA_EN) },
+    kids: { libros: solo(CUENTOS), reserva: solo(CUENTOS_RESERVA), en: { libros: solo(CUENTOS_EN), reserva: solo(CUENTOS_RESERVA_EN) } } };
 }
 const MEDIDAS = { ...REGLA, ...REGLA_K, f: F, f2: F * F, tres: 3 + 2 * REGLA.aire, pinta: PINTA, trazos: TRAZOS.replace(/(^|\})\./g, '$1.tp-ico .'), trazosk: TRAZOS_K.replace(/(^|\})\./g, '$1html[data-mode="kids"] .tp-ico .') };
 const conMedidas = (css) => css.replace(/\{([a-z]\w*)\}/g, (t, k) => { if (!(k in MEDIDAS)) throw new Error('No hay medida ' + t); return typeof MEDIDAS[k] === 'number' ? String(Math.round(MEDIDAS[k] * 1e6) / 1e6) : MEDIDAS[k]; });

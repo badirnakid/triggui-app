@@ -457,7 +457,8 @@ function renderHighlightHTML(text) {
     if (before) out += escapeWithBreaks(before);
 
     const inner = String(match[1] || "").trim();
-    if (inner) out += `<span class="highlight">${escapeWithBreaks(inner)}</span>`;
+    // Un subrayado no deja una palabrita sola en su renglón: la primera, si es corta, va con la que sigue, y la última, con la de antes. Igual que en la app.
+    if (inner) out += `<span class="highlight">${escapeWithBreaks(inner.replace(/^(\S{1,3}) /, "$1\u00a0").replace(/ (\S{1,8})$/, "\u00a0$1"))}</span>`;
     last = re.lastIndex;
   }
 

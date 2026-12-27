@@ -43,14 +43,16 @@
   var accion = v('a');
   var idioma = v('i') === 'en' ? 'en' : 'es';
   var T = window.TrigguiTiendas || null;
-  var destino = { url: 'https://app.triggui.com/', tienda: '' };
+  var destino = { url: 'https://app.triggui.com/', tienda: '' }, otraVez = null;
 
   if (T) {
     var mx = T.enMexico();
     var lugar = v('o') === 'whatsapp' ? 'whatsapp' : 'correo';   // de dónde viene la liga: el correo o el chat de WhatsApp
     // 🏷️ BC56: la marca UTM del correo (utm_medium=email, utm_term=correo) y el libro por su slug (s).
     if (accion === 'comprar' && (v('t') || /^https:\/\/(casadelibro\.com\.mx|www\.gandhi\.com\.mx)\//.test(v('u')))) {
-      destino = T.comprar({ titulo: v('t'), titulo_en: v('te'), autor: v('au'), tienda_compra: { tienda: v('tn'), url: v('u') } }, idioma, mx, lugar, v('s'));
+      var compra = function () { return T.comprar({ titulo: v('t'), titulo_en: v('te'), autor: v('au'), tienda_compra: { tienda: v('tn'), url: v('u') } }, idioma, mx, lugar, v('s')); };
+      destino = compra();
+      if (mx && T.pregunta) otraVez = compra;   // un correo se abre días después: antes de irse se confirma que el libro sigue ahí
     } else if (accion === 'explorar' && v('p')) {
       destino = T.explorar(v('p'), mx, lugar, v('s'));
     } else if (accion === 'gandhi' && v('p')) {
@@ -68,8 +70,14 @@
   var enlace = document.getElementById('ir');
   if (enlace) enlace.href = destino.url;
 
-  var listo = false;
-  var ir = function () { if (listo) return; listo = true; location.replace(destino.url); };
+  var listo = false, medido = false, confirmado = !otraVez;
+  var sale = function () { if (listo || !medido || !confirmado) return; listo = true; location.replace(destino.url); };
+  var ir = function () { medido = true; sale(); };
+  if (otraVez) {
+    var confirma = function () { if (confirmado) return; confirmado = true; destino = otraVez(); if (enlace) enlace.href = destino.url; sale(); };
+    T.pregunta(v('s'), confirma);
+    setTimeout(confirma, 2500);   // si la librería tarda, se va con la tienda que traía el correo
+  }
   try {
     gtag('event', (accion === 'gandhi' ? 'explorar_gandhi' : (accion || 'ir')) + '_clicked', {
       tienda: destino.tienda || '', contexto: v('o') || 'correo', slug: v('s'), book: v('t'), idioma: idioma,

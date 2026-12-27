@@ -213,11 +213,11 @@ body::before {
 
 .btn-close {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 6px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 50%;
   background: rgba(0,0,0,0.06);
@@ -234,6 +234,8 @@ body::before {
 }
 .btn-close:hover { background: rgba(0,0,0,0.12); }
 .btn-close:active { transform: scale(0.9); }
+/* En la esquina, sin tocar el título; se toca en 46 px aunque se vea de 30. */
+.btn-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 
 .ed-block {
   margin: 0 5px;
@@ -243,10 +245,10 @@ body::before {
   padding: 20px 22px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.03);
 }
-.ed-block:first-child { margin-top: 18px; }
+.ed-block:first-child { margin-top: 18px; padding-top: 24px; }
 
 .ed-flow {
-  overflow: hidden;
+  display: flow-root;   /* rodea la portada sin recortarle la sombra */
 }
 
 .ed-block .ed-title {
@@ -543,14 +545,14 @@ body::before {
   .reveal-card { border-radius: 18px; max-width: 100%; }
   .reveal-card::after { border-radius: 18px; }
   .ed-block { padding: 20px 18px; margin: 0 4px; }
-  .ed-block:first-child { margin-top: 12px; }
+  .ed-block:first-child { margin-top: 12px; padding-top: 24px; }
   .ed-cover-wrap { width: var(--ed-cover-width-mobile, 110px); margin: 0 0 10px 14px; }
   .ed-block .ed-title { font-size: var(--ed-title-size-mobile, 24px); line-height: 1.18; }
   .ed-block .ed-para { font-size: var(--ed-para-size-mobile, 18px); line-height: 1.65; }
   .ed-block .ed-sub { font-size: var(--ed-sub-size-mobile, 18px); }
   .ed-block .ed-chip { font-size: var(--ed-chip-size-mobile, 14px); margin-bottom: 10px; }
   .card-actions { padding: 14px 18px 20px; }
-  .btn-close { top: 8px; left: 8px; }
+  .btn-close { top: 5px; left: 5px; }
   .silence-screen .sil-cover { width: 140px; margin-bottom: 25px; }
   .silence-screen .sil-pulse { min-height: 100px; }
 }
@@ -591,7 +593,7 @@ body::before {
       <div class="card-actions">
         <div class="btn-row btn-row-2">
           <a class="btn-light" href="https://triggui.com" target="_blank" rel="noopener noreferrer">
-            <img class="btn-triggui-logo" src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+            <img class="btn-triggui-logo" src="/trigguiletras2.png" alt="Triggui">
           </a>
           <a class="btn-light" href="https://www.instagram.com/triggui/" target="_blank" rel="noopener noreferrer">
             <svg class="btn-ig-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -627,13 +629,13 @@ body::before {
     <div class="sil-sub">Eso es Triggui.</div>
     <div class="sil-pulse" id="silPulse"></div>
     <div class="sil-mark">
-      <img src="https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png" alt="Triggui">
+      <img src="/trigguiletras2.png" alt="Triggui">
     </div>
   </div>
 </div>
 
 <script>
-const state = {"id": "el-poder-de-la-soledad", "titulo": "El Poder de la Soledad", "autor": "MAHOGANY. CLARK", "palabra": "Abrazar la autorreflexión en soledad", "descripcion": "La soledad no es un castigo, sino un refugio donde se cultiva la autorreflexión. Permite que el silencio hable y desvele las verdades que oculta el ruido del mundo.", "palabras": ["introspección", "tranquilidad", "autenticidad", "renovación"], "frases": ["🕰 Dedica un momento al día para estar a solas contigo mismo.", "🌌 ¿Cuándo fue la última vez que disfrutaste de tu propia compañía?", "👁 Imagina un lugar tranquilo donde tu mente puede hallar claridad.", "🫁 La paz interior se encuentra en el abrazo de la soledad."], "colores": ["#90DFD2", "#4DC1CB", "#2C5896", "#192457"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/el-poder-de-la-soledad/og.png", "portada": "https://books.google.com/books/content?id=xruA0QEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api", "tagline": "El Poder de la Soledad: Solo, No Solitario enseña a los lectores a abrazar la autorreflexión y a comprender su yo más profundo."};
+const state = {"id": "el-poder-de-la-soledad", "titulo": "El Poder de la Soledad", "autor": "MAHOGANY. CLARK", "palabra": "Abrazar la autorreflexión en soledad", "descripcion": "La soledad no es un castigo, sino un refugio donde se cultiva la autorreflexión. Permite que el silencio hable y desvele las verdades que oculta el ruido del mundo.", "palabras": ["introspección", "tranquilidad", "autenticidad", "renovación"], "frases": ["🕰️ Dedica un momento al día para estar a solas contigo mismo.", "🌌 ¿Cuándo fue la última vez que disfrutaste de tu propia compañía?", "👁️ Imagina un lugar tranquilo donde tu mente puede hallar claridad.", "🫁 La paz interior se encuentra en el abrazo de la soledad."], "colores": ["#90DFD2", "#4DC1CB", "#2C5896", "#192457"], "textColors": ["#000000", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "ogImage": "https://app.triggui.com/t/el-poder-de-la-soledad/og.png", "portada": "https://books.google.com/books/content?id=xruA0QEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api", "tagline": "El Poder de la Soledad: Solo, No Solitario enseña a los lectores a abrazar la autorreflexión y a comprender su yo más profundo."};
 const grid = document.getElementById('grid');
 const revealOverlay = document.getElementById('revealOverlay');
 const btnBack = document.getElementById('btnBack');
