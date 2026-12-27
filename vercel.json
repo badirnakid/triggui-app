@@ -2,6 +2,28 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/t/ok/:resto*",
+      "destination": "/t/el-libro-de-elon/",
+      "permanent": false
+    },
+    {
+      "source": "/t/sex-code/:resto*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/t/take-nothing-personally/:resto*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/t/el-arte-de-la-indiferencia/:resto*",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/t/:slug/",
