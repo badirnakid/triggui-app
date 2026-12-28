@@ -8,11 +8,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARCHIVOS = ["public/index.html", "public/mi/index.html", "public/espiral/index.html", "public/espiral/spiral.js", "public/radio.js", "scripts/build-editions.py", "scripts/paginas_medios.py", "scripts/templates/og-pieza.html", "scripts/templates/og-video.html",
-  "apps-script/Triggui Correos Semanales.js", "apps-script/Triggui WhatsApp.js", "apps-script/Triggui Ensayos.js"];
+  "apps-script/Triggui Correos Semanales.js", "apps-script/Triggui WhatsApp.js", "apps-script/Triggui Puertas.js", "apps-script/Triggui Stripe.js", "apps-script/Triggui Ensayos.js"];
 const NO = [
   [/\bchispas?\b|\bsparks?\b/i, "«chispa» se retiró: idea, señal o libro"], [/fricci[oó]n|\bfriction\b/i, "jerga: «fricción»"], [/micro-?h[aá]bito|micro-?habit/i, "jerga: «micro-hábito»"], [/\binsights?\b/i, "jerga: «insight»"],
   [/\bsin tarjeta\b|\bno card\b/i, "es ambiguo: «sin datos de pago»"], [/\busted\b|\bustedes\b(?! cuál)/i, "se habla de tú (de ustedes, solo a la familia: «¿A ustedes cuál?»)"], [/(^|[^\wáéíóúñ/])([Tt]u|[Mm]i|[Ll]a) espiral\b|\b([Yy]our|[Mm]y) spiral\b/, "«Tu Espiral» lleva mayúscula"],
-  [/\bracha acumulada\b/i, "es «Tu racha»"], [/suscr[ií]bete por \$|quiero suscribirme/i, "sin venta dentro de la app"], [/edici[oó]n viva|living edition/i, "para el cliente es «el libro»"], [/\bcombos?\b/i, "para el cliente son «los que te gustaron»"], [/ — /, "sin rayas largas"]
+  [/\bracha acumulada\b/i, "es «Tu racha»"], [/suscr[ií]bete por \$|quiero suscribirme/i, "sin venta dentro de la app"], [/edici[oó]n viva|living edition/i, "para el cliente es «el libro»"], [/\bcombos?\b/i, "para el cliente son «los que te gustaron»"], [/ — /, "sin rayas largas"],
+  // 28 de diciembre de 2026, Badir: «tampoco quiero proyectar ese miedo, esa duda […] sólo lo que es, con un toque de optimismo sano». El respeto va en la regla (dejar de escribir), no en el tono.
+  [/\bno s[eé] si (te|les|lo|la|esto|est[aá]s)\b|\bno (quiero|queremos|quisiera) (ser|molestar|abrumar|insistir|quitarte)\b|\bperd[oó]n(a|ar|en)? (por|que|la)\b|\bdisculpa|\blamentamos\b|\blo sentimos\b|\bojal[aá] (te|les)\b|\besper(o|amos) que (te|les) (guste|sirva)|\b(te|los) extra[ñn]a(mos|ba)|\bsigues ah[ií]\b|\bno te vayas\b|\bqu[eé] (pena|l[aá]stima)\b|\bdejo de escribirte\b|\bno te molesto\b|\bcan't tell if\b|\bnot sure if\b|\bdon't want to (be|bother)\b|\bsorry\b|\bapologi[sz]e|\bhope you (like|enjoy)\b|\bmiss you\b|\bsad to see you\b/i, "proyecta duda: di qué trae y para qué sirve"],
+  [/\bincre[ií]bles?\b|\bespectacular|\brevolucionari[oa]|\bcambiar[aá] tu vida|\bte va a cambiar la vida|\bel mejor (libro|producto) del\b|\bgarantizad[oa]|\bamazing\b|\bincredible\b|\blife-changing\b|\bchange your life\b/i, "exagera: solo lo que es"]
 ];
 // Lo que no lee el cliente: comentarios, avisos de la consola, registros y nombres internos.
 const sinComentarios = (s, py) => s.replace(/<!--[\s\S]*?-->/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(py ? /(^|\n)[ \t]*#[^\n]*/g : /(^|[^:"'`\\])\/\/[^\n]*/g, "$1 ").replace(/"""[\s\S]{0,4000}?"""/g, (d) => (/<(html|div|style|script|p|span|button)\b/i.test(d) ? d : " "))

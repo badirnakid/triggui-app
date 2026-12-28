@@ -408,7 +408,7 @@ function waCorrer_(ensayo, continuacion) {
     waCorreo_("Triggui WhatsApp: " + resumen.aceptados + " de " + resumen.personas + (continuacion ? " (continuación)" : " este lunes"),
       "Salieron: " + resumen.aceptados + " de " + resumen.personas + "\n" +
       "Ya la tenían de antes: " + resumen.yaTenian + "\n" +
-      (resumen.sigues ? "Llevaban " + PU_SILENCIO + " lunes o más sin dar señal y hoy les pregunté si les sigo escribiendo: " + resumen.sigues + "\n" : "") +
+      (resumen.sigues ? "Llevaban " + PU_SILENCIO + " lunes o más sin dar señal y hoy les pregunté si seguimos: " + resumen.sigues + "\n" : "") +
       (callados.length ? "Ya no les escribo, porque no contestaron: " + callados.length + "\n" + callados.map(function (a) { return "  · " + (waLimpia_(a.p.nombre, 40) || "Sin nombre") + " (termina en " + a.p.tel.slice(-4) + ")"; }).join("\n") + "\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
