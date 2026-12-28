@@ -35,9 +35,10 @@ const PU_ABRE = { es: "¡{{1}}! ", en: "Hi, {{1}}! ", kids_es: "¡{{1}}! Pregún
 const PU_SALIDA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.", en: "Changes, a break or no more messages: write SETTINGS." };
 /** Quien apenas empieza sabe quién le escribe: en sus dos primeros lunes, mientras no haya tocado nada (28 de diciembre de 2026: de los 18 que entraron ese lunes, a las tres horas
  *  14 no habían dado señal, y el mensaje no decía qué es Triggui). Va en el saludo, que es lo que cambia de persona a persona; la plantilla de Meta le pone lo demás:
- *  «¡Buenos días, Ana! Soy Triggui: cada lunes, una pregunta y un libro para ti. ¡Va! ¿Cómo llegas hoy?». */
-const PU_SE_PRESENTA = { es: "Soy Triggui: cada lunes, una pregunta y un libro para ti. ¡Va", en: "I'm Triggui: every Monday, one question and a book for you. Here goes",
-  kids_es: "Soy Triggui Kids: cada lunes, una pregunta y un cuento para leer juntos. ¡Va", kids_en: "I'm Triggui Kids: every Monday, one question and a story to read together. Here goes" };
+ *  «¡Buenos días, Ana! Soy Triggui: ¡cada lunes, un libro para ti! ¿Cómo llegas hoy?». Corto a propósito: un mensaje con imagen enseña tres renglones antes de «Leer más», y la
+ *  pregunta tiene que caber ahí. */
+const PU_SE_PRESENTA = { es: "Soy Triggui: ¡cada lunes, un libro para ti", en: "I'm Triggui: a book for you, every Monday",
+  kids_es: "Soy Triggui Kids: ¡cada lunes, un cuento para leer juntos", kids_en: "I'm Triggui Kids: a story to read together, every Monday" };
 const PU_LUNES_CON_PRESENTACION = 2;
 /** Para no ser ruido: a quien lleva cuatro lunes entregados sin una sola señal (ni leído ni un toque) se le pregunta, una vez y en lugar de la pregunta de la semana, si se le sigue
  *  escribiendo. Si dice que sí, no se le vuelve a preguntar en doce; si pide una pausa o ya no quiere, entra al camino de AJUSTES, que ya existía; si no contesta, no se le escribe más
