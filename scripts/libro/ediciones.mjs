@@ -1,4 +1,4 @@
-// Pone «Abre tu libro» en la página de cada libro (public/t/<libro>/ y public/kids/t/<libro>/, en español y en inglés). C1069.
+// Pone «Abre tu libro» en la página de cada libro (public/t/<libro>/ y public/kids/t/<libro>/, en español y en inglés). C1076.
 //   node scripts/libro/ediciones.mjs            arma public/libro/edicion.js y edicion.css (los mismos libro.js y libro.css de la app, con lo de edicion.js y edicion.css) y pone sus tres renglones en cada página
 //   node scripts/libro/ediciones.mjs --revisa   no escribe: dice qué página no los trae o qué archivo no está al día, y sale con 1
 //   node scripts/libro/ediciones.mjs --apaga    los quita de todas las páginas: vuelven los cuatro bloques. Para una sola persona, en su navegador: ?libro=no (y ?libro=si para que regrese)
@@ -12,11 +12,15 @@ export const CABEZA = '<!--LIBRO:CABEZA--><link rel="stylesheet" href="/libro/ed
 // 3 · El libro. Si el archivo no llega, los bloques, en ese momento.
 export const PIE = '<!--LIBRO:PIE--><script>(function(){try{if(!document.documentElement.classList.contains(\'libro-viene\'))return;var de=pickFromPool;pickFromPool=function(r){var p=state.bocadoEcoPool,suyas=(state.frases||[]).concat(state._fes||[]);state.bocadoEcoPool=(p||[]).filter(function(x){return suyas.indexOf(x&&x.phrase||x)<0});try{return de(r)}finally{state.bocadoEcoPool=p}};if(grid.classList.contains(\'bocado-active\')&&!bocadoEcoState.active&&!showBocado(function(){grid.classList.remove(\'bocado-active\')})){var o=document.getElementById(\'bocadoEcoOverlay\');o.classList.add(\'visible\');Promise.resolve().then(function(){o.classList.remove(\'visible\')})}}catch(e){}})()</script><script src="/libro/edicion.js" onerror="document.documentElement.classList.remove(\'libro-viene\')"></script><!--/LIBRO:PIE-->';
 
+// 0 · La liga corta (?w=c, la que manda un amigo) dice de dónde viene quien llega: las páginas de antes no la traían, y ahí el libro no preguntaba «¿Y a ti qué te toca?». Se toma de la plantilla del horno, para que sea la misma.
+export const CORTA = (fs.readFileSync(path.join(RAIZ, 'scripts/build-editions.py'), 'utf8').match(/<!-- Link corto con rastreo intacto[^\n]*-->\n<script>[^\n]*<\/script>/) || [''])[0]; if (!CORTA) throw new Error('la plantilla del horno ya no trae la liga corta');
+
 const MARCAS = { CABEZA: /<!--LIBRO:CABEZA-->[\s\S]*?<!--\/LIBRO:CABEZA-->\n?/g, PIE: /<!--LIBRO:PIE-->[\s\S]*?<!--\/LIBRO:PIE-->\n?/g };
 export const paginas = () => ['t', 'kids/t'].flatMap((d) => fs.readdirSync(path.join(PUB, d)).sort().flatMap((s) => ['index.html', 'en/index.html'].map((f) => path.join(PUB, d, s, f)))).filter((f) => fs.existsSync(f));
 /** La página con sus renglones, una sola vez. Si no es la página de un libro (sin su `state`, sin sus bloques o sin su tarjeta), null. */
 export function pon(h, apaga) {
   if (!h.includes('const state = {') || !h.includes('id="grid"') || !h.includes('function openOverlayFromBlocks')) return null;
+  if (!apaga && !h.includes(CORTA)) { if (h.includes('Link corto con rastreo intacto') || !/<meta charset="UTF-8">\n/i.test(h)) return null; h = h.replace(/<meta charset="UTF-8">\n/i, (m) => m + CORTA + '\n'); }
   if (!apaga && h.split(CABEZA).length === 2 && h.split(PIE).length === 2) return h;   // ya los trae: la plantilla del horno los pone en otro renglón de la cabeza, y da igual
   h = h.replace(MARCAS.CABEZA, '').replace(MARCAS.PIE, ''); if (apaga) return h;
   const c = h.indexOf('</head>'), p = h.lastIndexOf('</body>'); if (c < 0 || p < c) return null;

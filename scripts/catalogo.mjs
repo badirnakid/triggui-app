@@ -3,17 +3,20 @@
 // Va un libro por renglón y sin sangría: comprimido pesa menos de la tercera parte, sale del mismo dominio de la app y el teléfono solo lo vuelve a bajar cuando cambió.
 //   node scripts/catalogo.mjs --contenido <contenido.json> --kids <contenido_kids.json> [--revisa]     --revisa no escribe: sale con 1 si no van al día
 // Si la app empieza a leer otro campo, se agrega aquí: scripts/test-catalogo.mjs avisa cuando lee uno que no viene.
-import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { nombresDe, delCatalogo } from '../experiments/nucleus/tiendas.mjs';
+import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { nombresDe, delCatalogo } from '../experiments/nucleus/tiendas.mjs'; import { clave as suClave, ARCHIVO as ANIMOS } from './animo.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
 const de = (o, ...ks) => { if (!o || typeof o !== 'object') return undefined; const r = {}; for (const k of ks) if (o[k] !== undefined && o[k] !== null) r[k] = o[k]; return r; }, lista = (l, f) => (Array.isArray(l) ? l.map(f) : undefined);
+const animos = JSON.parse(fs.readFileSync(ANIMOS, 'utf8'));   // a cuál de los tres botones le va un libro que todavía no está en las listas de a mano (scripts/animo.mjs)
 const FRASE = ['phrase', 'marca', 'rol_sinfonico', 'role_symphonic', 'eje_animo', 'mood_axis', 'eje_valor', 'value_axis'], TARJETA = ['titulo', 'parrafoTop', 'subtitulo', 'parrafoBot', 'marca', 'style'];
-export function ligero(b) {
+export function ligero(b, notas = animos) {
   const n = b._nucleus || {}, c = b._csal || {}, a = n.book_grounding_anchors, r = de(b, 'titulo', 'titulo_en', 'autor', 'tagline', 'dimension', 'punto', '_slug', 'portada', 'portada_url', 'portada_app', 'palabras', 'palabras_en', 'frases', 'frases_en', 'frases_og', 'frases_og_en', 'colores', 'textColors', 'fondo', 'tienda_compra', 'isbn', '_lens_compatibility');
+  if (r.tienda_compra) { r.tienda_compra = { ...r.tienda_compra }; delete r.tienda_compra.revisado; }   // la fecha de la última mirada no la lee la app: con ella, la revisión de cada domingo cambiaba el catálogo entero aunque nada cambiara
   if (b.edicion_en) r.edicion_en = de(b.edicion_en, 'portada', 'portada_url', 'portada_app', 'colores', 'textColors', 'fondo', 'style');   // la edición en inglés del que aquí se vende traducido
   r.tarjeta = de(b.tarjeta, ...TARJETA); if (b.tarjeta_en) r.tarjeta_en = de(b.tarjeta_en, ...TARJETA);
   r._nucleus = { book_grounding_anchors: de(a, 'concepts', 'key_terms') }; for (const k of ['edition_blocks_es', 'edition_blocks_en', 'og_phrases_es', 'og_phrases_en']) if (n[k]) r._nucleus[k] = lista(n[k], (x) => (typeof x === 'string' ? x : de(x, ...FRASE)));
   r._csal = { ...de(c, 'trigger_situations', 'concept_tags', 'anti_patterns'), trigger_keywords: de(c.trigger_keywords, 'emociones', 'objetos', 'contextos', 'verbos'), bloques: lista(c.bloques, (x) => de(x, 'index', 'emoji_specific')) };
   if (b._musica && Array.isArray(b._musica.candidatos)) r._musica = { candidatos: b._musica.candidatos.map((x) => de(x, 'id', 'cancion', 'artista', 'album', 'pie', 'pie_en', 'link', 'art', 'preview', 'rol', 'armonia')) };
+  const m = (notas[(b._curator_meta || {}).catalog_mode === 'kids' ? 'kids' : 'adultos'] || {})[suClave(b)]; if (m && m.animo) { r._animo = m.animo; if (m.en) r._animo_en = m.animo; }
   return JSON.parse(JSON.stringify(r));
 }
 export const escrito = (libros) => '{"libros":[\n' + libros.map((b) => JSON.stringify(ligero(b))).join(',\n') + '\n]}\n';

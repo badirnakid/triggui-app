@@ -1,6 +1,6 @@
 /* Lo arma scripts/libro/ediciones.mjs con edicion.js, dibujo.js y libro.js: no se edita aquí. */
 (function () {
-/* 📖 ABRE TU LIBRO, EN LA PÁGINA DE CADA LIBRO (/t/<libro>/ y /kids/t/<libro>/; C1069, go de Badir del 27 de diciembre de 2026, 20:07). A esa página llegan las ligas del correo, del WhatsApp, de
+/* 📖 ABRE TU LIBRO, EN LA PÁGINA DE CADA LIBRO (/t/<libro>/ y /kids/t/<libro>/; C1076, go de Badir del 27 de diciembre de 2026, 20:07). A esa página llegan las ligas del correo, del WhatsApp, de
    triggui.com, de la Espiral y de Google. Antes de esto enseñaba los cuatro bloques.
    Aquí solo va lo que libro.js le pide a la app y, en la página, se lo da la página: su libro (`state`), su tarjeta, su dado, su 😍, su Espiral y su tienda. El dibujo, los textos y los pasos son
    los mismos de la app. El librero también: vive en el mismo lugar del aparato, así que lo que abres aquí queda en tu librero de la app.

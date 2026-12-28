@@ -484,7 +484,7 @@ def resolve_palabra_dominante(libro_data):
 
 # 🖍️ El acento de cada frase (qué palabra lleva el color): el mismo módulo de la app, scripts/acento/, y la `marca` del catálogo.
 ACENTO = {k: (Path(__file__).resolve().parent / "acento" / f"acento.{k}").read_text(encoding="utf-8").strip() for k in ("css", "js")}
-# 📖 «Abre tu libro» (C1069): los dos renglones con que nace cada página. Los escribe scripts/libro/ediciones.mjs en public/libro/; sin ellos, la página sale con sus cuatro bloques.
+# 📖 «Abre tu libro» (C1076): los dos renglones con que nace cada página. Los escribe scripts/libro/ediciones.mjs en public/libro/; sin ellos, la página sale con sus cuatro bloques.
 LIBRO = {k: (Path(__file__).resolve().parent.parent / "public" / "libro" / f"{k}.html").read_text(encoding="utf-8") if (Path(__file__).resolve().parent.parent / "public" / "libro" / f"{k}.html").exists() else "" for k in ("cabeza", "pie")}
 # El papel de cada frase viene en el idioma de la frase: «open» en inglés es «abrir». Sin esto, las páginas en inglés no lo sabían y la frase salía al azar.
 ROL_COMUN = {"open": "abrir", "deepen": "profundizar", "land": "aterrizar", "resonate": "resonar"}

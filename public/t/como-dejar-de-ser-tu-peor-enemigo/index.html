@@ -2,6 +2,8 @@
 <html lang="es" style="background:#000;">
 <head>
 <meta charset="UTF-8">
+<!-- Link corto con rastreo intacto: ?w=s (sala) / ?w=c (compartir) se expande a utm_* ANTES de que GA mire -->
+<script>(function(){try{var q=new URLSearchParams(location.search),w=q.get('w');if(!w||q.get('utm_source'))return;var med={s:'sala',c:'compartir',e:'lunes'}[w];if(!med)return;var p=location.pathname.split('/').filter(Boolean);var slug=p[p.length-1]==='en'?p[p.length-2]:p[p.length-1];q.delete('w');q.set('utm_source',w==='e'?'email':'whatsapp');q.set('utm_medium',med);q.set('utm_campaign',slug||'');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Edición #037 · Cómo dejar de ser tu peor enemigo · Triggui</title>

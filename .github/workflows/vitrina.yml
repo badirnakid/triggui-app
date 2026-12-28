@@ -9,7 +9,12 @@ on:
   workflow_run:
     workflows: ["🌒 Triggui — Generar contenido", "🛒 Tiendas", "Musica uno (juez)", "Video uno (faltantes)", "🌐 Gemelos EN (voz + pie)"]
     types: [completed]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      probar_animos:
+        description: 'Solo probar, sin guardar nada: ¿la IA pondría los libros de a mano en el mismo botón? Escribe cuántos (por ejemplo, 45). Vacío: prepara la vitrina, como siempre'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   vitrina:
-    if: ${{ github.event_name == 'workflow_dispatch' || ((github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.name == '🛒 Tiendas') && github.event.workflow_run.head_branch == 'main') }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.probar_animos) || ((github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.name == '🛒 Tiendas') && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,6 +44,12 @@ jobs:
         run: node scripts/vitrina.mjs --contenido triggui-content
       - name: 🔎 Completa y con la voz de Triggui
         run: node scripts/test-vitrina.mjs
+      # Un libro recién horneado no está en las listas que se escogieron a mano (C1077): aquí se sabe a cuál de los tres botones de la app le va. Si la IA no contesta, espera a la siguiente vuelta.
+      - name: 🎚️ A qué ánimo le va cada libro nuevo
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/animo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json
       - name: 🗂️ El catálogo ligero de la app y dónde se compra cada libro
         run: node scripts/catalogo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json
       - name: 🚪 Los libros de la pregunta de la semana, primero los que se consiguen
@@ -49,7 +60,7 @@ jobs:
       - name: 💾 Guardar
         run: |
           set -euo pipefail
-          LO_SUYO="public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
+          LO_SUYO="scripts/puertas/animos.json public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
           if git diff --quiet -- $LO_SUYO; then echo "🟡 sin cambios"; exit 0; fi
           git config user.name "Triggui Bot"
           git config user.email "bot@triggui.com"
@@ -60,3 +71,28 @@ jobs:
             sleep 4
           done
           echo "🔴 No se pudo guardar"; exit 1
+
+  # 🎚️ La prueba de scripts/animo.mjs contra lo que se escogió a mano. No escribe nada; cuesta unos 25 centavos de dólar con 45 libros.
+  prueba-animos:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.probar_animos }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: badirnakid/triggui-content
+          path: triggui-content
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 🎚️ ¿Coinciden?
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CUANTOS: ${{ inputs.probar_animos }}
+        run: node scripts/animo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json --prueba "$CUANTOS"

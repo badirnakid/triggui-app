@@ -114,14 +114,17 @@ window.TrigguiPregunta = (function () {
   function hay(b) { try { return !window.TrigguiTiendas || !TrigguiTiendas.seConsigue || TrigguiTiendas.seConsigue(b); } catch (e) { return true; } }
   /** Los libros de ese ánimo que están en el catálogo, sin repetir en este aparato. Primero los que hoy se consiguen y no traen ninguna palabra que pese; luego los demás.
    *  Cuando ya le tocaron los de las listas, sigue el resto del catálogo de ese ánimo: cada día hay uno nuevo.
+   *  Un libro recién horneado todavía no está en ninguna lista: trae su ánimo en el catálogo (scripts/animo.mjs) y sale en cuanto se acaban los escogidos a mano, antes que el resto.
    *  En inglés, los de sus propias listas: los que se consiguen en inglés y cuyas frases en inglés van con el ánimo. En Kids, sus cuentos. */
   function lista(libros, k) {
     var en = {}; libros.forEach(function (b, i) { if (b) en[clave_(b)] = i; });
-    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), z = de(g.resto), vistos = lee('pregunta_vistos') || [];
+    var de = function (g) { return ((g || {})[k] || []).filter(function (s) { return en[s] !== undefined; }); }, m = kids() ? P.kids : P, g = ingles() ? m.en : m, a = de(g.libros), r = de(g.reserva), z = de(g.resto), vistos = lee('pregunta_vistos') || [], de_lista = {}, suyo = ingles() ? '_animo_en' : '_animo';
+    [m, m.en].forEach(function (x) { [x.libros, x.reserva, x.resto].forEach(function (y) { [1, 2, 3].forEach(function (q) { ((y || {})[q] || []).forEach(function (s) { de_lista[s] = 1; }); }); }); });
+    var n = Object.keys(en).filter(function (s) { return Number(libros[en[s]][suyo]) === Number(k) && !de_lista[s]; });
     var ligero = function (s) { return !(libros[en[s]].palabras || []).some(function (w) { return LENTAS.test(w); }); }, nuevo = function (s) { return vistos.indexOf(s) < 0; };
     var revuelve = function (g) { g = g.slice(); for (var i = g.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = g[i]; g[i] = g[j]; g[j] = t; } return g; };
-    var todos = a.concat(r, z), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo)), z1 = revuelve(z.filter(ligero).filter(nuevo));
-    var orden = a1.filter(venta).concat(r1.filter(venta), z1.filter(venta), a1.filter(falta), r1.filter(falta), z1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
+    var todos = a.concat(r, n, z), venta = function (s) { return hay(libros[en[s]]); }, falta = function (s) { return !venta(s); }, a1 = revuelve(a.filter(ligero).filter(nuevo)), r1 = revuelve(r.filter(ligero).filter(nuevo)), n1 = n.filter(ligero).filter(nuevo), z1 = revuelve(z.filter(ligero).filter(nuevo));
+    var orden = a1.filter(venta).concat(r1.filter(venta), n1.filter(venta), z1.filter(venta), a1.filter(falta), r1.filter(falta), n1.filter(falta), z1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
     return orden.concat(todos.filter(function (s) { return !nuevo(s); }).sort(function (x, y) { return vistos.indexOf(x) - vistos.indexOf(y); })).map(function (s) { return en[s]; });
   }
   /** Lo que el filtro pregunta primero. Contesta lo mismo las veces que le pregunten por el mismo toque; null si no es un toque o no hay libros de la lista. */

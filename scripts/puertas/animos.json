@@ -1,0 +1,17 @@
+{
+ "adultos": {
+  "ansiedad": {"animo":0,"en":false,"deja":"el título le pone una etiqueta a quien lo recibe","por":"a mano"},
+  "eutanasia-para-vivir": {"animo":0,"en":false,"deja":"trata de la muerte","por":"a mano"},
+  "networking-for-introverts": {"animo":0,"en":false,"deja":"su portada es de otro libro de su autora","por":"a mano"},
+  "las-intermitencias-de-la-muerte": {"animo":0,"en":false,"deja":"trata de la muerte","por":"a mano"},
+  "el-prozac-de-seneca": {"animo":0,"en":false,"deja":"nombra un medicamento","por":"a mano"},
+  "la-dieta-del-alma": {"animo":0,"en":false,"deja":"nombra una dieta","por":"a mano"},
+  "la-inflamacion-de-la-mente": {"animo":0,"en":false,"deja":"nombra una enfermedad","por":"a mano"},
+  "think-big-and-kick-ass-in-business-and-life": {"animo":0,"en":false,"deja":"es de un político","por":"a mano"}
+ },
+ "kids": {
+  "el-principe-feliz": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"},
+  "orejas-de-mariposa": {"animo":0,"en":false,"deja":"empieza por las burlas","por":"a mano"},
+  "el-gigante-egoista": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"}
+ }
+}
