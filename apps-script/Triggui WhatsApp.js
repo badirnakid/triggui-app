@@ -752,6 +752,35 @@ function waComoVa() {
   const r = waLunes_(filas(WA_HOJA_ENVIOS), filas(WA_HOJA_EVENTOS), new Date(), function (f, forma) { return Utilities.formatDate(f, tz, forma); });
   if (!r.length) Logger.log("Todavía no ha salido ningún lunes.");
   r.forEach(function (x) { Logger.log("Lunes " + JSON.stringify(x)); });
+  if (r.length) Logger.log("Gente " + JSON.stringify(waGente_(filas(WA_HOJA_ENVIOS), filas(WA_HOJA_EVENTOS), function (f, forma) { return Utilities.formatDate(f, tz, forma); })));
+  return r;
+}
+
+/** De quienes recibieron el último lunes: cuántos lunes llevan y cuántos no han dado una sola señal en todo ese tiempo (ni leído ni un toque; quien tiene apagado el
+ *  aviso de leído también sale aquí). numeroSinWhatsApp: a cuántos les falló dos lunes o más porque ese número no tiene WhatsApp o no acepta empresas. */
+function waGente_(envios, eventos, fecha) {
+  const quien = {}, deW = {}, esFecha = function (x) { return !!x && typeof x.getTime === "function"; };
+  let ultimo = "";
+  envios.forEach(function (f) {
+    if (!esFecha(f[0]) || String(f[7]) !== "aceptado" || !f[6] || [WA_EDICION_BIENVENIDA, WA_EDICION_PRUEBA].indexOf(String(f[1])) !== -1) return;
+    const d = fecha(f[0], "yyyy-MM-dd"), k = waClaveTel_(f[2]);
+    if (!quien[k]) quien[k] = { dias: {}, sin: {}, senal: false };
+    quien[k].dias[d] = true; deW[String(f[6])] = { k: k, d: d }; if (d > ultimo) ultimo = d;
+  });
+  eventos.forEach(function (f) {
+    const tipo = String(f[1]), m = deW[String(f[2])], k = m ? m.k : waClaveTel_(f[3]);
+    if (!quien[k]) return;
+    if ((tipo === "estado" && m && String(f[4]) === "read") || tipo === "puerta" || tipo === "hoja" || tipo === "boton") quien[k].senal = true;
+    if (tipo === "estado" && m && String(f[4]) === "failed" && /^131026/.test(String(f[5] || ""))) quien[k].sin[m.d] = true;
+  });
+  const r = { porLunes: {}, numeroSinWhatsApp: 0 };
+  Object.keys(quien).forEach(function (k) {
+    const q = quien[k], n = Object.keys(q.dias).length;
+    if (!q.dias[ultimo]) return;
+    const x = r.porLunes[n] = r.porLunes[n] || { personas: 0, sinSenal: 0 };
+    x.personas++; if (!q.senal) x.sinSenal++;
+    if (Object.keys(q.sin).length > 1) r.numeroSinWhatsApp++;
+  });
   return r;
 }
 

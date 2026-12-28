@@ -1850,6 +1850,8 @@ prueba("cómo va el lunes: cuenta sin nombres ni teléfonos, compara a los mismo
   assert.deepStrictEqual([hoy.animos, hoy.aLaMitad, hoy.paginas, hoy.botones, hoy.porque, hoy.leyeronPorHora, hoy.bajas, r[1].total], [{ 1: 1, 2: 1 }, 10, 2, { libro: 1 }, { 131049: 1 }, { 9: 1 }, 1, undefined], "cuenta su primer toque; la prueba de la mañana y la baja de quien no estaba, no");
   assert.deepStrictEqual([r[0].va.todos.leyeron, r[0].total.todos.leyeron, r[0].total.botones.tarjeta, r[0].va.todos.salieron], [1, 2, 1, 2], "el lunes pasado, a los mismos minutos y completo; la bienvenida no cuenta");
   assert.ok(!/Secreto|55000000|wamid/.test(JSON.stringify(r)), "ni nombres ni teléfonos"); assert.deepStrictEqual(JSON.parse(JSON.stringify(E.ctx.waLunes_([], [], new Date(), function () { return ""; }))), []);
+  e("2026-12-21", 3, "estado", "wamid.V2", "", "failed", "131026 · no"); const g = JSON.parse(JSON.stringify(E.ctx.waGente_(env, ev.concat([[a("2026-12-28", 2), "estado", "wamid.H2", "", "failed", "131026 · no"]]), function (f) { return f.toISOString().slice(0, 10); })));
+  assert.deepStrictEqual(g, { porLunes: { 1: { personas: 2, sinSenal: 1 }, 2: { personas: 2, sinSenal: 0 } }, numeroSinWhatsApp: 1 }, "quien leyó o tocó alguna vez da señal; el número sin WhatsApp, dos lunes"); assert.ok(!/55000000|wamid/.test(JSON.stringify(g)));
   E.ctx.waEnviarLunes(); const antes = E.correos.length, hoyR = JSON.parse(JSON.stringify(E.ctx.waComoVa())); assert.strictEqual(E.correos.length, antes, "no manda correo"); assert.strictEqual(hoyR[0].va.todos.salieron, 3);
 });
 
