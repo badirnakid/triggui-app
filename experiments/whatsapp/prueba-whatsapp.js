@@ -1832,4 +1832,25 @@ prueba("abre tu libro: el lugar que escogió se anota una vez, cuenta para el me
   const lleno = conPuertas({ props: Object.assign({}, PROPS_PU, PROPS_OK) }); lleno.ctx.puCuenta_(900); assert.strictEqual(lleno.ctx.waPuente_({ clave: C, tipo: "hoja", tel: "5215511112222", wamid: "wamid.A", toque: "wamid.T1", hoja: 1, slug: "grit" }).tope, true, "a las 900, se calla");
 });
 
+prueba("cómo va el lunes: cuenta sin nombres ni teléfonos, compara a los mismos minutos y no manda correo", function () {
+  const E = entorno({ props: PROPS_OK }), D = E.ctx.Date || Date, a = function (dia, min) { return new D(new Date(dia + "T15:42:00Z").getTime() + min * 60000); };
+  const env = [], ev = [], sale = function (dia, min, tel, w, cat, ed) { env.push([a(dia, min), ed || "puerta:llegas", "'" + tel, "Nombre Secreto", "es", cat || "adultos", w, "aceptado", "x"]); };
+  sale("2026-12-21", 0, "5215500000001", "wamid.V1"); sale("2026-12-21", 0, "5215500000002", "wamid.V2"); sale("2026-12-21", 1, "5215500000003", "wamid.VB", "", "bienvenida");
+  sale("2026-12-28", 0, "5215500000001", "wamid.H1"); sale("2026-12-28", 0, "5215500000002", "wamid.H2"); sale("2026-12-28", 0, "5215500000004", "wamid.H3", "kids"); sale("2026-12-28", 0, "5215500000005", "wamid.H4"); env.push([a("2026-12-28", 0), "x", "'5215500000006", "N", "es", "adultos", "", "error 131026", "x"]);
+  const e = function (dia, min, tipo, w, tel, valor, det) { ev.push([a(dia, min), tipo, w, tel ? "'" + tel : "", valor, det || ""]); };
+  e("2026-12-21", 5, "estado", "wamid.V1", "", "delivered"); e("2026-12-21", 6, "estado", "wamid.V1", "", "read"); e("2026-12-21", 300, "estado", "wamid.V2", "", "read"); e("2026-12-21", 400, "boton", "wamid.zz", "5215500000002", "tarjeta");
+  e("2026-12-28", -90, "boton", "wamid.pp", "5215500000001", "tarjeta");   // una prueba de antes del envío
+  e("2026-12-28", 1, "estado", "wamid.H1", "", "delivered"); e("2026-12-28", 9, "estado", "wamid.H1", "", "read"); e("2026-12-28", 10, "puerta", "wamid.H1", "5215500000001", "2 · llegas", "grit · wamid.t1"); e("2026-12-28", 12, "puerta", "wamid.H1", "5215500000001", "3 · llegas", "grit · wamid.t2");
+  e("2026-12-28", 11, "hoja", "wamid.q1", "5215500000001", "página 1", "grit · t"); e("2026-12-28", 13, "hoja", "wamid.q1", "5215500000001", "página 2", "grit · t"); e("2026-12-28", 14, "boton", "wamid.q2", "5215500000001", "libro", "grit");
+  e("2026-12-28", 2, "estado", "wamid.H2", "", "failed", "131049 · límite"); e("2026-12-28", 30, "puerta", "wamid.H3", "5215500000004", "1 · llegas", "luna · t"); e("2026-12-28", 3, "estado", "wamid.H4", "", "delivered"); e("2026-12-28", 40, "baja", "", "5215500000005", "BAJA"); e("2026-12-28", 41, "baja", "", "5215599999999", "BAJA");
+  const r = JSON.parse(JSON.stringify(E.ctx.waLunes_(env, ev, a("2026-12-28", 120), function (f, forma) { return forma === "H" ? String(f.getUTCHours() - 6) : forma === "H:mm" ? (f.getUTCHours() - 6) + ":" + String(f.getUTCMinutes()).padStart(2, "0") : f.toISOString().slice(0, 10); })));
+  assert.deepStrictEqual(r.map(function (x) { return [x.dia, x.hora, x.minutos]; }), [["2026-12-21", "9:42", 120], ["2026-12-28", "9:42", 120]]);
+  const hoy = r[1].va; assert.deepStrictEqual(hoy.todos, { salieron: 4, llegaron: 3, leyeron: 1, vieron: 2, fallaron: 1, contestaron: 2, abrieron: 1 }, "quien contesta sin aviso de leído, lo vio");
+  assert.deepStrictEqual(hoy.nuevos, { salieron: 2, llegaron: 2, leyeron: 0, vieron: 1, fallaron: 0, contestaron: 1, abrieron: 0 }); assert.strictEqual(hoy.kids.contestaron, 1);
+  assert.deepStrictEqual([hoy.animos, hoy.aLaMitad, hoy.paginas, hoy.botones, hoy.porque, hoy.leyeronPorHora, hoy.bajas, r[1].total], [{ 1: 1, 2: 1 }, 10, 2, { libro: 1 }, { 131049: 1 }, { 9: 1 }, 1, undefined], "cuenta su primer toque; la prueba de la mañana y la baja de quien no estaba, no");
+  assert.deepStrictEqual([r[0].va.todos.leyeron, r[0].total.todos.leyeron, r[0].total.botones.tarjeta, r[0].va.todos.salieron], [1, 2, 1, 2], "el lunes pasado, a los mismos minutos y completo; la bienvenida no cuenta");
+  assert.ok(!/Secreto|55000000|wamid/.test(JSON.stringify(r)), "ni nombres ni teléfonos"); assert.deepStrictEqual(JSON.parse(JSON.stringify(E.ctx.waLunes_([], [], new Date(), function () { return ""; }))), []);
+  E.ctx.waEnviarLunes(); const antes = E.correos.length, hoyR = JSON.parse(JSON.stringify(E.ctx.waComoVa())); assert.strictEqual(E.correos.length, antes, "no manda correo"); assert.strictEqual(hoyR[0].va.todos.salieron, 3);
+});
+
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

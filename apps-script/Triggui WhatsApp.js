@@ -744,6 +744,67 @@ function waResumenDelLunes() {
   return r;
 }
 
+/** Cómo va el lunes, a cualquier hora, y cómo iban los dos anteriores con los mismos minutos de haber salido (28 de diciembre de 2026, «cómo va el whatsapp que se mandó hoy?»).
+ *  Solo lee y solo cuenta: sin nombres, sin teléfonos y sin mandar correo. Queda en el registro, un renglón por lunes. */
+function waComoVa() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), tz = Session.getScriptTimeZone();
+  const filas = function (n) { const h = ss.getSheetByName(n); return h ? h.getDataRange().getValues().slice(1) : []; };
+  const r = waLunes_(filas(WA_HOJA_ENVIOS), filas(WA_HOJA_EVENTOS), new Date(), function (f, forma) { return Utilities.formatDate(f, tz, forma); });
+  if (!r.length) Logger.log("Todavía no ha salido ningún lunes.");
+  r.forEach(function (x) { Logger.log("Lunes " + JSON.stringify(x)); });
+  return r;
+}
+
+/** Los últimos tres envíos: «va», contado a los mismos minutos que lleva el último, y «total», a los dos días.
+ *  leyeron: lo que dice Meta, que solo sabe de quien tiene prendido el aviso de leído. vieron: esos y los que tocaron algo. */
+function waLunes_(envios, eventos, ahora, fecha) {
+  const dias = {}, primera = {}, esFecha = function (x) { return !!x && typeof x.getTime === "function"; };
+  envios.forEach(function (f) {
+    if (!esFecha(f[0]) || String(f[7]) !== "aceptado" || !f[6] || [WA_EDICION_BIENVENIDA, WA_EDICION_PRUEBA].indexOf(String(f[1])) !== -1) return;
+    const d = fecha(f[0], "yyyy-MM-dd"), k = waClaveTel_(f[2]), t = f[0].getTime();
+    if (!primera[k]) primera[k] = d;
+    if (!dias[d]) dias[d] = { dia: d, inicio: t, w: {}, quien: {} };
+    dias[d].inicio = Math.min(dias[d].inicio, t);
+    dias[d].w[String(f[6])] = { k: k, t: t };
+    dias[d].quien[k] = { nuevo: primera[k] === d, kids: String(f[5]) === "kids" };
+  });
+  const lista = Object.keys(dias).sort().slice(-3).map(function (d) { return dias[d]; });
+  if (!lista.length) return [];
+  const van = ahora.getTime() - lista[lista.length - 1].inicio;
+  const cuenta = function (D, hasta) {
+    const rango = { sent: 1, delivered: 2, read: 3, failed: 4 }, estado = {}, porque = {}, contesto = {}, abrio = {}, toco = {}, botones = {}, horas = {}, minutos = [];
+    let paginas = 0, bajas = 0, pausas = 0;
+    eventos.forEach(function (f) {
+      if (!esFecha(f[0]) || f[0].getTime() < D.inicio || f[0].getTime() > hasta) return;
+      const tipo = String(f[1]), m = D.w[String(f[2])], valor = String(f[4]), k = m ? m.k : waClaveTel_(f[3]);
+      if (!D.quien[k]) return;
+      if (tipo === "estado" && m) {
+        if (valor === "read" && estado[k] !== "read") { const h = fecha(f[0], "H"); horas[h] = (horas[h] || 0) + 1; }
+        if ((rango[valor] || 0) > (rango[estado[k]] || 0)) estado[k] = valor;
+        if (valor === "failed") porque[k] = (/^\d+/.exec(String(f[5] || "")) || ["sin código"])[0];
+      } else if (tipo === "puerta" && m && !contesto[k]) { contesto[k] = puPartes_(f[4])[0]; toco[k] = true; minutos.push(Math.round((f[0].getTime() - m.t) / 60000)); }
+      else if (tipo === "hoja") { abrio[k] = true; toco[k] = true; paginas++; }
+      else if (tipo === "boton") { botones[valor] = (botones[valor] || 0) + 1; toco[k] = true; }
+      else if (tipo === "baja") bajas++;
+      else if (tipo === "pausa") pausas++;
+    });
+    const de = function (si) {
+      const q = Object.keys(D.quien).filter(function (k) { return si(D.quien[k]); }), n = function (g) { return q.filter(g).length; };
+      return { salieron: q.length, llegaron: n(function (k) { return estado[k] === "delivered" || estado[k] === "read" || toco[k]; }), leyeron: n(function (k) { return estado[k] === "read"; }),
+        vieron: n(function (k) { return estado[k] === "read" || toco[k]; }), fallaron: n(function (k) { return estado[k] === "failed"; }), contestaron: n(function (k) { return contesto[k]; }), abrieron: n(function (k) { return abrio[k]; }) };
+    };
+    const junta = function (o) { return Object.keys(o).reduce(function (s, k) { s[o[k]] = (s[o[k]] || 0) + 1; return s; }, {}); };
+    minutos.sort(function (a, b) { return a - b; });
+    return { todos: de(function () { return true; }), nuevos: de(function (x) { return x.nuevo; }), kids: de(function (x) { return x.kids; }), animos: junta(contesto), aLaMitad: minutos.length ? minutos[Math.floor((minutos.length - 1) / 2)] : null,
+      paginas: paginas, botones: botones, porque: junta(porque), leyeronPorHora: horas, bajas: bajas, pausas: pausas };
+  };
+  return lista.map(function (D, i) {
+    const r = { dia: D.dia, hora: fecha(new Date(D.inicio), "H:mm"), minutos: Math.round(van / 60000), va: cuenta(D, D.inicio + van) };
+    if (i < lista.length - 1) r.total = cuenta(D, D.inicio + 2 * 86400000);
+    return r;
+  });
+}
+
 /* ─────────────────────────────── el puente con triggui.com/api/wa ─────────────────────────────── */
 
 /** doPost(action=wa_puente): baja, ajustes, pausa, volver, estado de un mensaje, botón tocado, preferencia de marketing, aviso de
