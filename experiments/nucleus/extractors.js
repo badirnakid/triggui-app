@@ -1185,7 +1185,7 @@ export async function extractContentES(openai, book, groundTruth, anchorsData, l
     temperature,
     messages: [
       { role: "system", content: contentESSystemPrompt(crono) },
-      { role: "user", content: contentESUserPrompt(book, groundTruth, anchorsData, lens, Boolean(options.kids)) }
+      { role: "user", content: contentESUserPrompt(book, groundTruth, anchorsData, lens, Boolean(options.kids)) + (options.aviso || "") }
     ],
     response_format: {
       type: "json_schema",
@@ -1688,7 +1688,7 @@ export async function extractContentEN(openai, book, groundTruth, anchorsData, c
     temperature,
     messages: [
       { role: "system", content: contentENSystemPrompt() },
-      { role: "user", content: contentENUserPrompt(book, groundTruth, anchorsData, cardES, lens, options.referenciaES || null, Boolean(options.kids)) }
+      { role: "user", content: contentENUserPrompt(book, groundTruth, anchorsData, cardES, lens, options.referenciaES || null, Boolean(options.kids)) + (options.aviso || "") }
     ],
     response_format: {
       type: "json_schema",

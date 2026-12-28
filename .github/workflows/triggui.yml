@@ -1533,9 +1533,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # 🕊️ Y que lo escrito deje mejor a quien lo lee: ya con todas las reescrituras hechas, sin modelo (experiments/nucleus/animo-cuidado.js).
           if [ "$CATALOG_MODE" = "kids" ]; then
+            node experiments/nucleus/animo-cuidado.js contenido_kids.json --kids
             python3 scripts/puerta-calidad.py --kids --catalogo=contenido_kids.json --base=public/kids/t
           else
+            node experiments/nucleus/animo-cuidado.js contenido.json
             python3 scripts/puerta-calidad.py --catalogo=contenido.json --base=public/t
           fi
 

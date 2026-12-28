@@ -58,6 +58,7 @@ import { sanitizeObject, formatStats } from "./sanitize-walker.js";
 // Solo DETECTA; nunca muta ni aborta. Usado por C5 (collectTruncations) y el riel de C4.5.
 import { detectTruncation } from "./detect-truncation.js";
 import { ajustaLargos } from "./largos.js";   // C278: que los párrafos quepan en la tarjeta que se comparte
+import { cuidaElAnimo } from "./animo-cuidado.js";   // 28 dic 2026: que un libro nuevo deje mejor a quien lo lee
 
 import { resolveGrounding } from "./grounding-resolver.js";
 import {
@@ -795,7 +796,14 @@ async function processBook(book, inputs, inputsSnapshot) {
     }
   }
 
-  const contentESFinal = contentESRes.data;
+  // 🕊️ Antes de seguir: si algo de lo escrito deja peor a quien lo lee, se escribe otra vez desde otra página del libro (animo-cuidado.js).
+  const animoES = await cuidaElAnimo(contentESRes.data, "es", IS_KIDS, (aviso) => retryOnce(
+    () => extractContentES(openai, book, groundTruthMeta.ground_truth, anchorsData, inputs.lens, { model: CFG.modelEscritor, temperature: 0.7, crono, kids: IS_KIDS, aviso }),
+    "extractContentES_animo"
+  ));
+  tokensByPhase.content_es_animo = animoES.vueltas.reduce((s, r) => s + (r.usage?.total_tokens || 0), 0);
+  llmCallsCount += animoES.vueltas.length;
+  const contentESFinal = animoES.contenido;
   assertShape(contentESFinal, [
     "card_es.titulo", "card_es.parrafoTop", "card_es.subtitulo", "card_es.parrafoBot",
     "emotional_words_es", "og_phrases_es", "edition_blocks_es"
@@ -819,7 +827,16 @@ async function processBook(book, inputs, inputsSnapshot) {
   tokensByPhase.content_en = contentENRes.usage?.total_tokens || 0;
   modelsUsed.add(IA.etiqueta(contentENRes.model || CFG.modelEscritor));
   llmCallsCount += 1;
-  const contentENFinalRaw = contentENRes.data;
+  const animoEN = await cuidaElAnimo(contentENRes.data, "en", IS_KIDS, (aviso) => retryOnce(
+    () => extractContentEN(openai, book, groundTruthMeta.ground_truth, anchorsData, contentESFinal.card_es, inputs.lens, {
+      model: CFG.modelEscritor, temperature: 0.7, kids: IS_KIDS, aviso,
+      referenciaES: { palabras: contentESFinal.emotional_words_es, frases: (contentESFinal.edition_blocks_es || []).map((b) => b && b.phrase) }
+    }),
+    "extractContentEN_animo"
+  ));
+  tokensByPhase.content_en_animo = animoEN.vueltas.reduce((s, r) => s + (r.usage?.total_tokens || 0), 0);
+  llmCallsCount += animoEN.vueltas.length;
+  const contentENFinalRaw = animoEN.contenido;
   assertShape(contentENFinalRaw, [
     "card_en.titulo", "card_en.parrafoTop", "card_en.subtitulo", "card_en.parrafoBot",
     "emotional_words_en", "og_phrases_en", "edition_blocks_en"

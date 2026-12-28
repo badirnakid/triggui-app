@@ -11,7 +11,7 @@
  },
  "kids": {
   "el-principe-feliz": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"},
-  "orejas-de-mariposa": {"animo":0,"en":false,"deja":"empieza por las burlas","por":"a mano"},
+  "orejas-de-mariposa": {"animo":2,"en":true,"deja":"donde otros ven un calcetín roto, ve un dedo curioso","por":"a mano"},
   "el-gigante-egoista": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"}
  }
 }
