@@ -38,7 +38,7 @@ function nuevoMundo(op) {
   const intentos = [];
   const bitacora = [];
   let cuota = op.cuota === undefined ? 1000 : op.cuota;
-  const datos = [ENC.slice()].concat((op.filas || []).map(f => f.slice()));
+  const datos = [(op.enc || ENC).slice()].concat((op.filas || []).map(f => f.slice()));
   const hoja = {
     getDataRange() { return { getValues: () => datos.map(f => f.slice()) }; },
     getLastRow() { return datos.length; },
@@ -264,6 +264,34 @@ prueba('los pagos que esperaban a su sesión entran antes de repartir, y el corr
   const real = m.ctx.prepararEmailParaEnvio; m.ctx.prepararEmailParaEnvio = function () { if (!visto) visto = vm.runInContext('[PERFIL_ENVIO_ACTUAL, IDIOMA_ENVIO_ACTUAL, EMAIL_ENVIO_ACTUAL].join("|")', m.ctx); return real(); };
   m.ctx.enviarTrigguiLunes();
   assert.strictEqual(visto, 'adultos|es|'); assert.strictEqual(m.enviados.length, 1);
+});
+
+// 💬 Quien está solo por WhatsApp (Badir, 27 de diciembre de 2026, 23:09: «les pongo su número de cel en la hoja sheets y pongo sí en la columna de whatsapp y su correo?»).
+const ENC_WA = ENC.concat(['WhatsApp']);
+const conWa = (nombre, correo, cel, wa, estado) => { const f = fila(nombre, correo, estado); f[3] = cel; f[18] = wa; return f; };
+/** A quién le llega el WhatsApp del lunes con esa misma hoja, después del correo: el código de verdad de «Triggui WhatsApp». */
+function losDelWhatsApp(m) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'apps-script', 'Triggui WhatsApp.js'), 'utf8'), m.ctx);
+  return JSON.parse(vm.runInContext('JSON.stringify(waPersonas_().personas)', m.ctx)).map(p => p.nombre + ' ' + p.tel + ' ' + p.cat);
+}
+prueba('quien está solo por WhatsApp no se borra: sigue en la hoja después del correo y le llega el WhatsApp', () => {
+  const m = nuevoMundo({ enc: ENC_WA, filas: [conWa('Sol', 'sol@ejemplo.com', '', ''), conWa('Mar', '', 5512345678, 'sí'), conWa('Luz', '', '5587654321', 'Sí kids'), conWa('Paz', '', '551234', 'sí'), conWa('Nadie', '', '', ''), conWa('Cel', '', '5511112222', '')] });
+  m.ctx.enviarTrigguiLunes();
+  assert.deepStrictEqual(m.datos.slice(1).map(f => f[0]), ['Sol', 'Mar', 'Luz', 'Paz'], 'se van los que no traen ni correo ni permiso; el celular mal escrito se queda para corregirlo');
+  assert.deepStrictEqual(m.enviados.map(e => e.para), ['sol@ejemplo.com'], 'el correo solo sale a quien tiene correo');
+  assert.deepStrictEqual(losDelWhatsApp(m), ['Mar 525512345678 adultos', 'Luz 525587654321 kids']);
+});
+prueba('quien ya estaba y se repite abajo con su celular y su «sí»: queda un renglón, el de antes, con los dos', () => {
+  const m = nuevoMundo({ enc: ENC_WA, filas: [conWa('Sol', 'sol@ejemplo.com', '', ''), conWa('Mar', 'mar@ejemplo.com', '5500000000', ''), conWa('Río', 'rio@ejemplo.com', '5533334444', 'baja 2026-12-01 · antes: sí'), conWa('Ana', 'ana@ejemplo.com', '5544445555', '', 'UNSUBSCRIBED 2026-11-01'),
+    conWa('Sol otra vez', 'SOL@ejemplo.com', 5512345678, 'sí'), conWa('Mar otra vez', 'mar@ejemplo.com', '5599998888', 'sí'), conWa('Río otra vez', 'rio@ejemplo.com', '5512121212', 'sí'), conWa('Ana otra vez', 'ana@ejemplo.com', '5544445555', 'sí')] });
+  m.ctx.enviarTrigguiLunes();
+  assert.deepStrictEqual(m.datos.slice(1).map(f => f[0]), ['Sol', 'Mar', 'Río', 'Ana']);
+  assert.strictEqual(m.datos[3][18], 'baja 2026-12-01 · antes: sí', 'una baja no se pisa'); assert.strictEqual(String(m.datos[3][3]), '5533334444');
+  assert.deepStrictEqual(losDelWhatsApp(m), ['Sol 525512345678 adultos', 'Mar 525599998888 adultos'], 'el celular que vale es el que vino con el «sí»; la baja y quien salió de los correos no reciben');
+});
+prueba('sin columna WhatsApp en la hoja, todo como siempre: el renglón sin correo se va', () => {
+  const m = nuevoMundo({ filas: [fila('Sol', 'sol@ejemplo.com'), fila('Nadie', '')] });
+  m.ctx.enviarTrigguiLunes(); assert.deepStrictEqual(m.datos.slice(1).map(f => f[0]), ['Sol']);
 });
 
 console.log(pruebas + ' pruebas en verde');

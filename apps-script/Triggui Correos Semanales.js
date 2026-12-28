@@ -2055,6 +2055,9 @@ function buildPlainTextBody(libro) {
  *    - Preserva la primera ocurrencia (con sus datos de envío histórico)
  *    - Borra de abajo hacia arriba (mantiene integridad de índices)
  *    - Log detallado de qué se eliminó
+ *    - 💬 27 de diciembre de 2026: quien está solo por WhatsApp (sin correo y con algo en la columna WhatsApp) se queda. Antes se
+ *      borraba a las 7:56 y a las 9 ya no estaba. Y si alguien que ya estaba se repite abajo con su celular y su «sí», queda un solo
+ *      renglón, el de arriba, con los dos; un «baja» o una pausa que ya tenía no se pisan.
  * ══════════════════════════════════════════════════════════════════════════ */
 
 function parseEmailsFromCell(cellValue) {
@@ -2084,19 +2087,23 @@ function dedupSheetByEmail(sheet) {
   const data = sheet.getDataRange().getValues();
   if (data.length < 2) {
     Logger.log("⚠️  Sheet vacía, no hay nada que deduplicar");
-    return { dedupped: 0, totalEmails: 0, uniqueEmails: 0 };
+    return { dedupped: 0, totalEmails: 0, uniqueEmails: 0, soloWhatsApp: 0 };
   }
 
   // Construir mapa: email normalizado → primer índice de fila donde apareció
   const seen = new Map();              // email → idx primera aparición
   const rowsToDelete = [];             // índices de fila (en data) a eliminar
-  let totalEmails = 0;
+  let totalEmails = 0, soloWhatsApp = 0;
+  const colWa = columnaPorEncabezado_(data[0] || [], "WHATSAPP");
+  const conCel = function (f) { return String(f[3] == null ? "" : f[3]).replace(/\D/g, "").length >= 10; };
+  const permiso = function (f) { return colWa ? String(f[colWa - 1] == null ? "" : f[colWa - 1]).trim() : ""; };
 
   for (let i = 1; i < data.length; i++) {
     const cellC = data[i][2];           // Col C = email
     const emailsInRow = parseEmailsFromCell(cellC);
 
     if (emailsInRow.length === 0) {
+      if (permiso(data[i])) { soloWhatsApp++; continue; }   // 💬 está solo por WhatsApp; con el celular mal escrito también se queda, para que se pueda corregir
       // No tiene email válido → marcar para eliminar
       rowsToDelete.push(i);
       continue;
@@ -2110,7 +2117,17 @@ function dedupSheetByEmail(sheet) {
       const normalized = normalizeEmail(email);
       if (seen.has(normalized)) {
         isDuplicate = true;
-        Logger.log(`   🗑️  Fila ${i + 1} duplicada: "${email}" ya está en fila ${seen.get(normalized) + 1}`);
+        const arriba = seen.get(normalized);
+        Logger.log(`   🗑️  Fila ${i + 1} duplicada: "${email}" ya está en fila ${arriba + 1}`);
+        // 💬 lo nuevo que traía el de abajo pasa al de arriba: su celular con su «sí», o solo su celular si no había
+        try {
+          const daPermiso = !!permiso(data[i]) && !permiso(data[arriba]) && conCel(data[i]);
+          if (conCel(data[i]) && (daPermiso || !conCel(data[arriba]))) {
+            data[arriba][3] = data[i][3];
+            sheet.getRange(arriba + 1, 4).setValue(typeof data[i][3] === "number" ? data[i][3] : "'" + String(data[i][3]).replace(/^'/, ""));
+          }
+          if (daPermiso) { data[arriba][colWa - 1] = data[i][colWa - 1]; sheet.getRange(arriba + 1, colWa).setValue(data[i][colWa - 1]); }
+        } catch (e) { Logger.log("⚠️ No pude pasar su WhatsApp a la fila " + (arriba + 1) + ": " + e.message); }
         break;
       }
     }
@@ -2135,7 +2152,8 @@ function dedupSheetByEmail(sheet) {
   return {
     dedupped: rowsToDelete.length,
     totalEmails,
-    uniqueEmails: seen.size
+    uniqueEmails: seen.size,
+    soloWhatsApp
   };
 }
 
@@ -4146,6 +4164,7 @@ function enviarTrigguiLunes() {
   Logger.log(`   ✓ Filas duplicadas/inválidas eliminadas: ${dedupResult.dedupped}`);
   Logger.log(`   ✓ Total emails únicos en base: ${dedupResult.uniqueEmails}`);
   Logger.log(`   ✓ Total emails parseados (incluye multi-celda): ${dedupResult.totalEmails}`);
+  Logger.log(`   ✓ Solo por WhatsApp, sin correo (se quedan): ${dedupResult.soloWhatsApp}`);
 
   // Refrescar data DESPUÉS del dedup (la sheet cambió)
   const data = sheet.getDataRange().getValues();
