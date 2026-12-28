@@ -177,6 +177,7 @@ TIENDA_DOMINIO = {
 TIENDA_LOGO = {
     "casadelibro": ("/tiendas/casadellibro-blanco.png", "Casa del Libro", "logo-casadelibro"),
     "gandhi": ("/tiendas/gandhi-blanco.png", "Gandhi", "logo-gandhi"),
+    "buscalibre": ("/tiendas/buscalibre-blanco.png", "Buscalibre", "logo-buscalibre"),
 }
 
 
@@ -213,13 +214,15 @@ def tienda_enc(texto):
     return urllib.parse.quote(s, safe="!*'()")
 
 
-def tienda_comprar(titulo, tienda_compra):
+def tienda_comprar(titulo, tienda_compra, autor=""):
     """(url, tienda) de «Comprar» en México: comprar() de /tiendas.js con mexico = true, antes de la marca."""
     tc = tienda_compra if isinstance(tienda_compra, dict) else {}
     tienda = tc.get("tienda")
     url = tc.get("url")
     if tienda in TIENDA_DOMINIO and isinstance(url, str) and TIENDA_DOMINIO[tienda].match(url):
         return url, tienda
+    if tienda in ("ninguna", "buscalibre"):   # no lo tienen ni Casa del Libro ni Gandhi (Badir, 27 de diciembre de 2026, 20:23)
+        return "https://www.buscalibre.com.mx/libros/search?q=" + tienda_enc((tienda_titulo_corto(titulo) + " " + str(autor or "")).strip()), "buscalibre"
     return "https://www.gandhi.com.mx/?query=" + tienda_enc(tienda_titulo_corto(titulo)), "gandhi"
 
 
@@ -267,11 +270,12 @@ def tienda_lugar_edicion():
     return "edicion-ninos" if tuple(Path(SINGLE_OUT_DIR).parts[-2:]) == ("kids", "t") else "edicion"
 
 
-def tiendas_botones_html(titulo, tienda_compra, palabra, slug=None, lugar=None):
+def tiendas_botones_html(titulo, tienda_compra, palabra, slug=None, lugar=None, autor=""):
     """El renglón de las tres tiendas de una edición, idéntico en las nuevas y en las ya publicadas.
     Con lugar, las tres ligas llevan su marca UTM (BC56); sin lugar, es el renglón de B417, sin marcas, que
     scripts/utm-ediciones.py busca en las ediciones ya publicadas antes de cambiarlo."""
-    url, tienda = tienda_comprar(titulo, tienda_compra)
+    url, tienda = tienda_comprar(titulo, tienda_compra, autor)
+    sin_libreria = tienda == "buscalibre"   # al lado va Amazon México, con ese mismo libro, en lugar de «Explorar» en Gandhi
     logo_src, logo_alt, logo_cls = TIENDA_LOGO[tienda]
     q = tienda_enc(palabra) or tienda_enc(tienda_titulo_corto(titulo))
     url_x = "https://casadelibro.com.mx/search/?q=" + q
@@ -279,22 +283,26 @@ def tiendas_botones_html(titulo, tienda_compra, palabra, slug=None, lugar=None):
     if lugar == "edicion-ninos":   # en Kids, el librero de los cuentos y no la palabra suelta: la misma regla de public/tiendas.js
         url_x = "https://casadelibro.com.mx/ninos-0-12/libros-ilustrados/"
         url_g = "https://www.gandhi.com.mx/?query=" + tienda_enc("cuentos infantiles")
+    if sin_libreria:
+        url_g = "https://www.amazon.com.mx/s?k=" + tienda_enc((tienda_titulo_corto(titulo) + " " + str(autor or "")).strip()) + "&i=stripbooks"
     if lugar is not None:
         url = tienda_marca(url, "comprar", slug, lugar)
         url_x = tienda_marca(url_x, "descubre", slug, lugar)
-        url_g = tienda_marca(url_g, "explorar", slug, lugar)
+        url_g = tienda_marca(url_g, "comprar" if sin_libreria else "explorar", slug, lugar)
+    al_lado = ('            <img class="" alt="" style="display:none"><span class="btn-tienda-txt">Amazon</span>\n' if sin_libreria
+               else '            <img class="logo-gandhi" src="/tiendas/gandhi-blanco.png" alt="Gandhi"><span class="btn-tienda-txt">Explorar</span>\n')
     return (
         '<div class="btn-row btn-row-3" id="tgTiendas">\n'
         f'          <a class="btn-dark btn-comprar" id="btnComprar" href="{esc(url)}" data-tienda="{tienda}" target="_blank" rel="noopener noreferrer">\n'
-        f'            <img class="{logo_cls}" src="{logo_src}" alt="{logo_alt}"><span class="btn-tienda-txt">Comprar</span>\n'
+        f'            <img class="{logo_cls}" src="{logo_src}" alt="{logo_alt}"><span class="btn-tienda-txt">{"" if sin_libreria else "Comprar"}</span>\n'
         '          </a>\n'
         '\n'
         f'          <a class="btn-dark btn-crystal" id="btnCrystal" href="{esc(url_x)}" data-tienda="casadelibro" target="_blank" rel="noopener noreferrer">\n'
         '            <span class="btn-emoji">🔮</span>\n'
         '          </a>\n'
         '\n'
-        f'          <a class="btn-dark btn-gandhi" id="btnGandhi" href="{esc(url_g)}" data-tienda="gandhi" target="_blank" rel="noopener noreferrer">\n'
-        '            <img class="logo-gandhi" src="/tiendas/gandhi-blanco.png" alt="Gandhi"><span class="btn-tienda-txt">Explorar</span>\n'
+        f'          <a class="btn-dark btn-gandhi" id="btnGandhi" href="{esc(url_g)}" data-tienda="{"amazon" if sin_libreria else "gandhi"}" target="_blank" rel="noopener noreferrer">\n'
+        + al_lado +
         '          </a>\n'
         '        </div>'
     )
@@ -321,11 +329,14 @@ TIENDAS_CSS = """/* 🛒 B417 · Tiendas: el logo de la tienda dentro del botón
 }
 .btn-dark img.logo-casadelibro { height: 27px; width: auto; display: block; flex: none; }
 .btn-dark img.logo-gandhi { height: 18px; width: auto; display: block; flex: none; }
+.btn-dark img.logo-buscalibre { height: 15px; width: auto; display: block; flex: none; }
+.btn-dark .btn-tienda-txt:empty { display: none; }
 .btn-row > .btn-dark { min-width: 0; overflow: hidden; }
 @media (max-width: 374px) {
   .btn-dark .btn-tienda-txt { font-size: 12px; }
   .btn-dark img.logo-casadelibro { height: 24px; }
   .btn-dark img.logo-gandhi { height: 15px; }
+  .btn-dark img.logo-buscalibre { height: 13px; }
 }
 """
 
@@ -337,8 +348,9 @@ const TG_COMPRA = btnComprar ? { tienda: btnComprar.getAttribute('data-tienda') 
 
 TIENDAS_FUNCION_JS = r"""/* 🛒 B417 · Tiendas, con la misma regla que la app y el correo (/tiendas.js). En México, «Comprar» lleva a
    Casa del Libro o Gandhi, y 🔮 y «Explorar» buscan la palabra del momento en Casa del Libro y en Gandhi.
-   Fuera de México, Amazon del país del lector, con el título en el idioma de la página. Mientras /tiendas.js
-   no llega (o si no llega), se quedan las ligas de México que trae la página. */
+   Si al libro no lo tienen las dos librerías, Buscalibre y, al lado, Amazon México. Fuera de México, Amazon del
+   país del lector, con el título en el idioma de la página. Mientras /tiendas.js no llega (o si no llega), se
+   quedan las ligas de México que trae la página. La cara de cada botón la dice /tiendas.js. */
 function tgEnc(s) { try { return encodeURIComponent(String(s == null ? '' : s).replace(/\s+/g, ' ').trim()); } catch (e) { return ''; } }
 
 /* 🏷️ BC56 · Cada liga a una tienda lleva su marca UTM, la misma de /tiendas.js: la tienda ve que la visita y la
@@ -352,23 +364,21 @@ function tgUtm(u, b) {
     + (s ? '&utm_content=' + tgEnc(s) : '') + '&utm_term=' + tgLugar();
 }
 
-function tgPintaTienda(a, tienda, texto) {
+function tgPintaTienda(a, tienda, lado) {
   if (!a) return;
-  const img = a.querySelector('img');
-  const span = a.querySelector('.btn-tienda-txt');
-  const logo = tienda === 'casadelibro' ? ['/tiendas/casadellibro-blanco.png', 'Casa del Libro', 'logo-casadelibro']
-    : (tienda === 'gandhi' ? ['/tiendas/gandhi-blanco.png', 'Gandhi', 'logo-gandhi'] : null);
-  if (img) {
-    if (logo) {
-      if (img.getAttribute('src') !== logo[0]) img.setAttribute('src', logo[0]);
-      img.alt = logo[1];
-      img.className = logo[2];
-      img.style.display = '';
-    } else {
-      img.style.display = 'none';
-    }
+  const T = window.TrigguiTiendas || null, EN = (typeof tgLang !== 'undefined' && tgLang === 'en');
+  const img = a.querySelector('img'), span = a.querySelector('.btn-tienda-txt');
+  a.setAttribute('data-tienda', tienda);
+  const c = T && T.cara ? T.cara(tienda, EN, lado) : null;   /* sin /tiendas.js, el logo que trae la página */
+  if (img && c) {
+    if (c.logo && img.getAttribute('src') !== c.logo) img.setAttribute('src', c.logo);
+    img.alt = c.logo ? c.nombre : '';
+    img.className = c.clase;
+    img.style.display = c.logo ? '' : 'none';
   }
-  if (span && span.textContent !== texto) span.textContent = texto;
+  const texto = c ? c.texto : (lado ? (EN ? 'Explore' : 'Explorar') : (EN ? 'Buy' : 'Comprar'));
+  if (span && (c || span.textContent) && span.textContent !== texto) span.textContent = texto;
+  if (c) a.setAttribute('aria-label', (lado && tienda === 'gandhi' ? (EN ? 'Explore ' : 'Explorar en ') : (EN ? 'Buy at ' : 'Comprar en ')) + c.nombre);
 }
 
 function applyDynamicActionLinks() {
@@ -376,20 +386,15 @@ function applyDynamicActionLinks() {
   const EN = (typeof tgLang !== 'undefined' && tgLang === 'en');
   const mx = T ? T.enMexico() : true;
 
+  const suyo = { titulo: state._tes || state.titulo, titulo_en: state.titulo_en || '', autor: state.autor || '', tienda_compra: TG_COMPRA || {} };
   if (btnComprar && TG_COMPRA) {
-    const c = T
-      ? T.comprar({ titulo: state._tes || state.titulo, titulo_en: state.titulo_en || '', autor: state.autor || '', tienda_compra: TG_COMPRA }, EN ? 'en' : 'es', mx, tgLugar(), tgSlug())
-      : TG_COMPRA;
+    const c = T ? T.comprar(suyo, EN ? 'en' : 'es', mx, tgLugar(), tgSlug()) : TG_COMPRA;
     btnComprar.href = c.url;
-    btnComprar.setAttribute('data-tienda', c.tienda);
-    tgPintaTienda(btnComprar, c.tienda, c.tienda === 'amazon' ? (EN ? 'Buy on Amazon' : 'Comprar en Amazon') : (EN ? 'Buy' : 'Comprar'));
+    tgPintaTienda(btnComprar, c.tienda, false);
   }
 
-  /* «Explorar en Gandhi» solo en México; fuera, el renglón queda en dos: «Comprar en Amazon» y 🔮. */
-  if (btnGandhi) {
-    btnGandhi.style.display = mx ? '' : 'none';
-    tgPintaTienda(btnGandhi, 'gandhi', EN ? 'Explore' : 'Explorar');
-  }
+  /* Al lado, solo en México: «Explorar» en Gandhi o, si al libro no lo tienen las dos librerías, Amazon. Fuera, el renglón queda en dos. */
+  if (btnGandhi) btnGandhi.style.display = mx ? '' : 'none';
   if (tgTiendas) tgTiendas.className = 'btn-row ' + (mx ? 'btn-row-3' : 'btn-row-2');
 
   /* Sin palabra del momento, se quedan las búsquedas que trae la página. */
@@ -403,8 +408,9 @@ function applyDynamicActionLinks() {
   }
 
   if (btnGandhi && mx) {
-    const g = T ? T.explorarGandhi(word, true, tgLugar(), tgSlug()) : null;
+    const g = T ? (T.alLado ? T.alLado(suyo, word, true, tgLugar(), tgSlug()) : T.explorarGandhi(word, true, tgLugar(), tgSlug())) : null;
     btnGandhi.href = g ? g.url : tgUtm('https://www.gandhi.com.mx/?query=' + tgEnc(word), 'explorar');
+    tgPintaTienda(btnGandhi, g ? g.tienda : 'gandhi', true);
   }
 }
 
@@ -415,7 +421,7 @@ window.addEventListener('trigguitiendas', function () { try { applyDynamicAction
 [['btnComprar', 'comprar'], ['btnCrystal', 'explorar'], ['btnGandhi', 'explorar_gandhi']].forEach(function (p) {
   const el = document.getElementById(p[0]);
   if (el) el.addEventListener('click', function () {
-    try { gtag('event', p[1] + '_clicked', { book: state._tes || state.titulo || '', tienda: el.getAttribute('data-tienda') || '', contexto: 'edicion', slug: state.id || '' }); } catch (e) {}
+    try { gtag('event', (p[0] === 'btnGandhi' && el.getAttribute('data-tienda') === 'amazon' ? 'comprar' : p[1]) + '_clicked', { book: state._tes || state.titulo || '', tienda: el.getAttribute('data-tienda') || '', contexto: 'edicion', slug: state.id || '' }); } catch (e) {}
   });
 });"""
 
@@ -478,6 +484,8 @@ def resolve_palabra_dominante(libro_data):
 
 # 🖍️ El acento de cada frase (qué palabra lleva el color): el mismo módulo de la app, scripts/acento/, y la `marca` del catálogo.
 ACENTO = {k: (Path(__file__).resolve().parent / "acento" / f"acento.{k}").read_text(encoding="utf-8").strip() for k in ("css", "js")}
+# 📖 «Abre tu libro» (C1069): los dos renglones con que nace cada página. Los escribe scripts/libro/ediciones.mjs en public/libro/; sin ellos, la página sale con sus cuatro bloques.
+LIBRO = {k: (Path(__file__).resolve().parent.parent / "public" / "libro" / f"{k}.html").read_text(encoding="utf-8") if (Path(__file__).resolve().parent.parent / "public" / "libro" / f"{k}.html").exists() else "" for k in ("cabeza", "pie")}
 # El papel de cada frase viene en el idioma de la frase: «open» en inglés es «abrir». Sin esto, las páginas en inglés no lo sabían y la frase salía al azar.
 ROL_COMUN = {"open": "abrir", "deepen": "profundizar", "land": "aterrizar", "resonate": "resonar"}
 
@@ -1167,7 +1175,7 @@ def render_edicion(edicion, mode="lab"):
     # 🛒 B417: «Comprar» va a la tienda que marcó el horno en «tienda_compra»; 🔮 y «Explorar» buscan la palabra.
     # 🏷️ BC56: las tres ligas con su marca UTM (el libro por su slug y el lugar: edicion o edicion-ninos).
     tiendas_html = tiendas_botones_html(titulo, edicion.get("tienda_compra"), primary_word_default,
-                                        edicion_id, tienda_lugar_edicion())
+                                        edicion_id, tienda_lugar_edicion(), autor=autor)
 
     # 🖼️ Cover verificado a nivel partícula: local premium si EXISTE; si no, remota del libro; jamás roto
     _out_base_dir = SINGLE_OUT_DIR if mode == "single" else LAB_OUT_DIR
@@ -2056,6 +2064,7 @@ __BTN_CSS__
 .tg-heart{position:fixed;pointer-events:none;z-index:700;font-size:24px;opacity:0;animation:tgFloatUp 1.2s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3))}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
+__LIBRO_CABEZA__
 </head>
 <body data-lab-v="live-edition-card-v3" style="__BODY_STYLE__">
 
@@ -3411,6 +3420,7 @@ a.addEventListener('click',function(){try{gtag('event','share_wa',{contexto:'edi
 /* 🎧 ?p=1 (viene del mensaje de la pieza): al montar el vinilo, se abre la barra y se intenta tocar; si el navegador exige un toque, la barra queda abierta esperándolo. */
 (function(){try{if(new URLSearchParams(location.search).get('p')!=='1')return;var hecho=false;function arranque(){if(hecho)return;var b=document.getElementById('vinNucleo'),v=document.getElementById('vinilo');if(!b||!v||!v.classList.contains('on'))return;hecho=true;document.removeEventListener('click',arranque,true);if(!v.classList.contains('abierta'))b.click();}document.addEventListener('click',arranque,true);}catch(e){}})();
 </script>
+__LIBRO_PIE__
 </body>
 </html>
 """
@@ -3475,6 +3485,8 @@ a.addEventListener('click',function(){try{gtag('event','share_wa',{contexto:'edi
         "__SECOND_BLOCK_HTML__": second_block_html,
         "__ACENTO_CSS__": ACENTO["css"],
         "__ACENTO_JS__": ACENTO["js"],
+        "__LIBRO_CABEZA__": LIBRO["cabeza"],
+        "__LIBRO_PIE__": LIBRO["pie"],
         "__TIENDAS_HEAD__": TIENDAS_HEAD,
         "__TIENDAS_CSS__": TIENDAS_CSS,
         "__TIENDAS_HTML__": tiendas_html,

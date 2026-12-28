@@ -3,7 +3,7 @@
 🎬 La lista de la semana (C477, paso 1 · 16 de noviembre de 2026)
 
 Decide qué libro se publica para cada lunes y cada jueves, para adultos o para Kids, y lo escribe como
-salidas de GitHub Actions (hay, libro, catalogo, origen, saltados, crono_para).
+salidas de GitHub Actions (hay, libro, catalogo, origen, saltados, crono_para, forzar).
 
 La víspera (C831, decisión de Badir del 13 de diciembre de 2026): la edición se publica la tarde anterior, el
 domingo y el miércoles, para que Badir la vea antes que nadie y pueda cambiarla con el modo 🎬 antes de que salga
@@ -23,6 +23,11 @@ Curaduría (decisión de Badir del 16 de noviembre, 14:17): solo se publica lo q
 es decir, lo que está en su lista. Nada se elige solo. Se toma el primer título de la lista que
 se consiga en Casa del Libro o en Gandhi (tiendas-horno.mjs revisar). Los que no se consiguen se
 saltan y se quedan en la lista. Si ninguno se consigue, o la lista está vacía, no se publica nada.
+Lo que Badir manda por WhatsApp con la foto de un libro es distinto: sale en su turno, lo tengan o no las
+dos tiendas (decisión suya del 27 de diciembre de 2026, 20:23: «si yo mando foto por whatsapp a triggui y
+digo que sea el próximo pues quiero que sea el próximo»). Son los renglones que van debajo de su firma,
+«# 📷 Badir, por WhatsApp, <fecha>», hasta el primer renglón vacío u otro comentario. Su botón de compra
+lleva a Buscalibre y a Amazon (public/tiendas.js).
 Si las tiendas no responden, se toma el título aprobado y la puerta de tiendas del horno lo vuelve
 a revisar: si entonces no se consigue, se detiene y no se publica; solo sigue si las tiendas
 tampoco le responden a ella.
@@ -52,6 +57,8 @@ LISTA_KIDS = "lista-kids.txt"
 CONTENIDO_KIDS = "contenido_kids.json"
 CONTENIDO_ADULTOS = "contenido.json"
 TIENDAS = os.path.join("data", "tiendas.json")
+
+FIRMA_DE_BADIR = re.compile(r"^#\s*📷\s*Badir\b")   # la escribe api/_foto.js de triggui.com
 
 LARGO_MAXIMO = 200
 SEGUNDOS_POR_REVISION = 180
@@ -110,6 +117,20 @@ def lineas_utiles(ruta):
     return [limpiar(c) for c in crudas if c and not c.startswith("#") and limpiar(c)]
 
 
+def pedidos_de_badir(ruta):
+    """Los que Badir mandó por WhatsApp: los renglones pegados a su firma."""
+    if not os.path.exists(ruta):
+        return set()
+    suyos, firmado = set(), False
+    with open(ruta, encoding="utf-8-sig") as f:
+        for l in (x.strip() for x in f):
+            if not l or l.startswith("#"):
+                firmado = bool(FIRMA_DE_BADIR.match(l))
+            elif firmado and limpiar(l):
+                suyos.add(limpiar(l))
+    return suyos
+
+
 def revisar_con_horno(nucleus, tiendas):
     """La revisión de tiendas del horno (Casa del Libro o Gandhi): devuelve ("si"|"no"|"?", detalle)."""
     def revisar(libro):
@@ -134,28 +155,31 @@ def revisar_con_horno(nucleus, tiendas):
 
 
 def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None, ahora=None):
-    """Devuelve un dict con hay, libro, catalogo, origen, saltados, crono_para y un mensaje para el registro."""
-    vacio = {"hay": "", "libro": "", "catalogo": "", "origen": "", "saltados": "", "crono_para": ""}
+    """Devuelve un dict con hay, libro, catalogo, origen, saltados, crono_para, forzar y un mensaje para el registro."""
+    vacio = {"hay": "", "libro": "", "catalogo": "", "origen": "", "saltados": "", "crono_para": "", "forzar": ""}
     if not es_corrida_de_lista(evento, modo):
         return dict(vacio, mensaje="ℹ️  Disparo manual: la lista no aplica")
     if evento != "schedule" and ref and ref != REF_MAIN:
         return dict(vacio, mensaje=f"🛑 «🎬 Publicar ya el siguiente libro» solo corre desde main (aquí: {ref}): no se publica nada")
     catalogo = catalogo_de(evento, cron, catalogo_manual)
     nombre = "Kids" if catalogo == "kids" else "de adultos"
-    lineas = lineas_utiles(os.path.join(raiz_app, LISTA_KIDS if catalogo == "kids" else LISTA_ADULTOS))
+    ruta = os.path.join(raiz_app, LISTA_KIDS if catalogo == "kids" else LISTA_ADULTOS)
+    lineas, suyos = lineas_utiles(ruta), pedidos_de_badir(ruta)
     if not lineas:
         return dict(vacio, catalogo=catalogo, mensaje=f"🟡 La lista {nombre} está vacía: no se publica nada")
     saltados = []
     for libro in lineas:
         estado, detalle = revisar(sin_forzar(libro)) if revisar else ("?", "sin revisar tiendas")
-        if estado == "no":
+        if libro in suyos and estado == "no":
+            detalle = "hoy no lo tienen ni Casa del Libro ni Gandhi, y sale porque lo pidió Badir"
+        elif estado == "no":
             saltados.append(f"{libro} ({detalle})")
             continue
         aviso = f" · saltados: {'; '.join(saltados)}" if saltados else ""
         para = crono_para(ahora)
         cuando = f" · escrito para {para}" if para else ""
         return {"hay": "true", "libro": libro, "catalogo": catalogo, "origen": "lista",
-                "saltados": limpiar("; ".join(saltados)), "crono_para": para,
+                "saltados": limpiar("; ".join(saltados)), "crono_para": para, "forzar": "true" if libro in suyos else "",
                 "mensaje": f"🎬 Libro de la semana ({catalogo}): {libro} · {detalle}{aviso}{cuando}"}
     return dict(vacio, catalogo=catalogo, saltados=limpiar("; ".join(saltados)),
                 mensaje=f"🟡 Ningún título de la lista {nombre} se consigue hoy: no se publica nada · {'; '.join(saltados)}")
@@ -243,7 +267,7 @@ def main(argv=None):
     if resumen:
         with open(resumen, "a", encoding="utf-8") as f:
             f.write(f"### 🎬 La lista de la semana\n\n{r['mensaje']}\n\n")
-    for clave in ("hay", "libro", "catalogo", "origen", "saltados", "crono_para"):
+    for clave in ("hay", "libro", "catalogo", "origen", "saltados", "crono_para", "forzar"):
         print(f"{clave}={r[clave]}")
     return 0
 

@@ -1,4 +1,5 @@
-/* 🛒 Triggui · tiendas.js · v4 (14 de noviembre de 2026: B417 las tiendas; BC56 las marcas UTM; 27 de diciembre de 2026: se mira en el momento)
+/* 🛒 Triggui · tiendas.js · v5 (14 de noviembre de 2026: B417 las tiendas; BC56 las marcas UTM; 27 de diciembre de 2026: se mira en el momento, y Buscalibre y Amazon cuando
+ * no lo tienen ni Casa del Libro ni Gandhi)
  *
  * A qué tienda manda cada botón. Es la única regla, y la usan la app, las ediciones y la liga del correo (/ir/).
  *
@@ -12,18 +13,19 @@
  *   app y de las ediciones cuando este archivo no llega.
  *
  *   En México (la zona horaria del teléfono es de México):
- *     · «Comprar» → Casa del Libro si tiene el libro físico con existencias; si no, Gandhi; si ninguna, la búsqueda
- *       de Gandhi por título. Lo dice el campo «tienda_compra» de cada libro, que el horno revisa, y al pedir la liga se mira
- *       otra vez, en el momento (pregunta(), abajo).
+ *     · «Comprar» → Casa del Libro si tiene el libro físico con existencias; si no, Gandhi. Lo dice el campo
+ *       «tienda_compra» de cada libro, que el horno revisa, y al pedir la liga se mira otra vez, en el momento
+ *       (pregunta(), abajo). Si ninguna de las dos lo tiene, Buscalibre, con Amazon México al lado (Badir, 27 de
+ *       diciembre de 2026, 20:23): se busca el título con su autor. Un libro sin marca, la búsqueda de Gandhi.
  *     · 🔮 → busca la palabra del momento en Casa del Libro.
- *     · «Explorar» → busca la palabra en Gandhi.
+ *     · «Explorar» → busca la palabra en Gandhi; en un libro que no tienen las dos, ese lugar es de Amazon (alLado()).
  *   Fuera de México:
  *     · «Comprar» → Amazon del país del lector (amazon.com donde no hay uno propio), en la sección de libros.
  *       La edición sale del idioma de la página: en inglés, el título en inglés; en español, el título en español.
  *     · 🔮 → busca la palabra en ese mismo Amazon.
  *     · «Explorar en Gandhi» no se muestra.
  *
- * Solo arma ligas a casadelibro.com.mx, www.gandhi.com.mx y Amazon: una liga de los datos que apunte a otro
+ * Solo arma ligas a casadelibro.com.mx, www.gandhi.com.mx, www.buscalibre.com.mx y Amazon: una liga de los datos que apunte a otro
  * lado no se usa (así /ir/ nunca redirige a un sitio ajeno).
  */
 (function (w) {
@@ -37,8 +39,11 @@
   };
 
   // Identificadores de Afiliados de Amazon por dominio (van visibles en la liga; no son secretos).
-  // Vacío mientras Badir no los dé: las ligas salen sin comisión.
+  // Vacío mientras Badir no los dé: las ligas salen sin comisión. Amazon no los acepta en lo dirigido a niños ni en una app
+  // que no haya aprobado (sus reglas, leídas el 27 de diciembre de 2026): en Kids y en la app instalada no van.
   var ETIQUETAS_AMAZON = {};
+  // Lo que Buscalibre agregue a la liga de sus afiliados, por ejemplo { nombre: 'valor' }. Vacío mientras Badir no lo dé.
+  var MARCA_BUSCALIBRE = {};
 
   function zonaHoraria() {
     try { return (Intl.DateTimeFormat().resolvedOptions().timeZone || '') + ''; } catch (e) { return ''; }
@@ -116,14 +121,19 @@
     return (corte > 0 ? s.slice(0, corte) : s).trim();
   }
 
-  function amazon(q) {
-    var dom = amazonDominio();
-    var tag = ETIQUETAS_AMAZON[dom];
+  function amazon(q, lugar, enMx) {
+    var dom = enMx ? 'amazon.com.mx' : amazonDominio();
+    var tag = esDeKids(lugar) || w.ReactNativeWebView ? '' : ETIQUETAS_AMAZON[dom];
     return 'https://www.' + dom + '/s?k=' + enc(q) + '&i=stripbooks' + (tag ? '&tag=' + encodeURIComponent(tag) : '');
   }
 
   function casaDelLibro(q) { return 'https://casadelibro.com.mx/search/?q=' + enc(q); }
   function gandhi(q) { return 'https://www.gandhi.com.mx/?query=' + enc(q); }
+  function buscalibre(q) {
+    var u = 'https://www.buscalibre.com.mx/libros/search?q=' + enc(q);
+    for (var k in MARCA_BUSCALIBRE) if (Object.prototype.hasOwnProperty.call(MARCA_BUSCALIBRE, k)) u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(MARCA_BUSCALIBRE[k]);
+    return u;
+  }
 
   var DOMINIO_DE = { casadelibro: /^https:\/\/casadelibro\.com\.mx\//, gandhi: /^https:\/\/www\.gandhi\.com\.mx\// };
 
@@ -184,6 +194,13 @@
     return base + '?' + quedan.join('&') + resto;
   }
 
+  // La tienda de un libro en México: lo que dijo la última mirada a las dos librerías o, si no se ha mirado, la marca del catálogo.
+  function suMarca(libro, clave) { return clave && Object.prototype.hasOwnProperty.call(visto, clave) ? visto[clave] : libro && libro.tienda_compra; }
+  // No lo tiene ninguna de las dos. «buscalibre»: así queda escrito en la página de un libro que se horneó sin tienda.
+  function sinLibreria(tc) { return !!tc && (tc.tienda === 'ninguna' || tc.tienda === 'buscalibre'); }
+  // Título y autor, para buscarlo en Buscalibre o en Amazon: el primer resultado es ese libro (visto en siete el 27 de diciembre de 2026).
+  function tituloYAutor(libro, titulo) { return tituloCorto(titulo || libro.titulo) + ' ' + (libro.autor || ''); }
+
   // { url, tienda } del botón «Comprar». idioma: 'es' o 'en' (el de la página). lugar: dónde está el botón.
   // contenido: el libro en la marca (si no se da, su slug).
   function comprar(libro, idioma, mexico, lugar, contenido) {
@@ -192,15 +209,16 @@
     if (contenido == null) contenido = libro._slug || '';
     var r;
     if (mexico) {
-      var clave = String(contenido || ''), tc = Object.prototype.hasOwnProperty.call(visto, clave) ? visto[clave] : libro.tienda_compra;
+      var clave = String(contenido || ''), tc = suMarca(libro, clave);
       if (tc && Object.prototype.hasOwnProperty.call(DOMINIO_DE, tc.tienda) && DOMINIO_DE[tc.tienda].test(String(tc.url || ''))) {
         r = { url: String(tc.url), tienda: tc.tienda };
+      } else if (sinLibreria(tc) && libro.titulo) {
+        r = { url: buscalibre(tituloYAutor(libro)), tienda: 'buscalibre' };
       } else {
         r = { url: gandhi(tituloCorto(libro.titulo)), tienda: 'gandhi' };
       }
     } else {
-      var titulo = (idioma === 'en' && libro.titulo_en) ? libro.titulo_en : libro.titulo;
-      r = { url: amazon(tituloCorto(titulo) + ' ' + (libro.autor || '')), tienda: 'amazon' };
+      r = { url: amazon(tituloYAutor(libro, (idioma === 'en' && libro.titulo_en) || ''), lugar), tienda: 'amazon' };
     }
     r.url = marcar(r.url, 'comprar', contenido, lugar);
     if (mexico) pregunta(clave);   // si el libro ya no está ahí, avisa y esta misma función contesta otra liga
@@ -212,7 +230,7 @@
   function seConsigue(libro, mexico) {
     if (mexico == null) mexico = enMexico();
     if (!mexico) return true;
-    var c = String((libro && libro._slug) || ''), tc = c && Object.prototype.hasOwnProperty.call(visto, c) ? visto[c] : libro && libro.tienda_compra;
+    var tc = suMarca(libro, String((libro && libro._slug) || ''));
     return !tc || Object.prototype.hasOwnProperty.call(DOMINIO_DE, tc.tienda);
   }
 
@@ -233,7 +251,7 @@
   function explorar(palabra, mexico, lugar, contenido) {
     if (mexico == null) mexico = enMexico();
     var kids = esDeKids(lugar);
-    var r = mexico ? { url: kids ? LIBRERO_KIDS : casaDelLibro(palabra), tienda: 'casadelibro' } : { url: amazon(kids ? cuentos() : palabra), tienda: 'amazon' };
+    var r = mexico ? { url: kids ? LIBRERO_KIDS : casaDelLibro(palabra), tienda: 'casadelibro' } : { url: amazon(kids ? cuentos() : palabra, lugar), tienda: 'amazon' };
     r.url = marcar(r.url, 'descubre', contenido, lugar);
     return r;
   }
@@ -244,8 +262,26 @@
     return mexico ? { url: marcar(gandhi(esDeKids(lugar) ? 'cuentos infantiles' : palabra), 'explorar', contenido, lugar), tienda: 'gandhi' } : null;
   }
 
+  // { url, tienda } del botón que va al lado: en México, «Explorar» en Gandhi; si al libro no lo tienen las dos librerías, ese mismo libro
+  // en Amazon México, junto al de Buscalibre. Fuera de México, null: no se muestra.
+  function alLado(libro, palabra, mexico, lugar, contenido) {
+    if (mexico == null) mexico = enMexico();
+    if (!mexico) return null;
+    if (contenido == null) contenido = (libro && libro._slug) || '';
+    if (libro && libro.titulo && sinLibreria(suMarca(libro, String(contenido || '')))) return { url: marcar(amazon(tituloYAutor(libro), lugar, true), 'comprar', contenido, lugar), tienda: 'amazon' };
+    return explorarGandhi(palabra, true, lugar, contenido);
+  }
+
+  // Cómo se ve el botón de cada tienda: su logo, con su palabra, o su nombre. La misma cara en la app y en la página de cada libro.
+  // al_lado: el botón que acompaña al de «Comprar».
+  function cara(tienda, en, al_lado) {
+    if (tienda === 'casadelibro' || tienda === 'gandhi') return { logo: this.logo[tienda], nombre: tienda === 'gandhi' ? 'Gandhi' : 'Casa del Libro', clase: 'logo-' + tienda, texto: al_lado ? (en ? 'Explore' : 'Explorar') : (en ? 'Buy' : 'Comprar') };
+    if (tienda === 'buscalibre') return { logo: this.logo.buscalibre, nombre: 'Buscalibre', clase: 'logo-buscalibre', texto: '' };
+    return { logo: '', nombre: 'Amazon', clase: '', texto: al_lado ? 'Amazon' : (en ? 'Buy on Amazon' : 'Comprar en Amazon') };
+  }
+
   w.TrigguiTiendas = {
-    version: 4,
+    version: 5,
     enMexico: enMexico,
     zonaHoraria: zonaHoraria,
     amazonDominio: amazonDominio,
@@ -257,7 +293,9 @@
     seConsigue: seConsigue,
     explorar: explorar,
     explorarGandhi: explorarGandhi,
-    logo: { casadelibro: '/tiendas/casadellibro-blanco.png', gandhi: '/tiendas/gandhi-blanco.png' }
+    alLado: alLado,
+    cara: cara,
+    logo: { casadelibro: '/tiendas/casadellibro-blanco.png', gandhi: '/tiendas/gandhi-blanco.png', buscalibre: '/tiendas/buscalibre-blanco.png' }
   };
 
   // La app y las ediciones cargan este archivo sin detener la página («async»). Al llegar, avisa: las ediciones

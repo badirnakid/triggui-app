@@ -424,7 +424,7 @@ const TRIGGUI_STYLE_CONFIG = {
  * Las tres ligas pasan por /ir/ (URL_IR), que elige la tienda cuando el lector abre el botón.
  * ═══════════════════════════════════════════════════════════════════════ */
 const URLS_BOTONES = {
-  es: { comprarLabel: "Comprar", descubreLabel: "Descubre", explorarLabel: "Explorar" },
+  es: { comprarLabel: "Comprar", descubreLabel: "Descubre", explorarLabel: "Explorar", sinLibreria: "Comprar el libro", amazon: "Buscarlo en Amazon" },
   en: { comprarLabel: "Buy the book", descubreLabel: "Discover", explorarLabel: "Explore" }
 };
 
@@ -1430,6 +1430,8 @@ function renderHighlights(text, palette) {
  * Las ligas pasan por /ir/: el correo no sabe en qué país se abre, y /ir/ manda fuera de México a Amazon del
  * país del lector. En inglés, «Buy the book» va sin logo: fuera de México no es ninguna de las dos tiendas.
  * La tienda sale de libro.tienda_compra, que el horno marca en el catálogo; sin marca, Gandhi (por título).
+ * Si no lo tienen ni Casa del Libro ni Gandhi («ninguna»), el primer botón dice «Comprar el libro», sin logo, porque /ir/ lo decide al abrirlo
+ * (Buscalibre, o la librería que ya lo tenga), y el tercero es «Buscarlo en Amazon» (Badir, 27 de diciembre de 2026, 20:23).
  *
  * SECRETO CUÁNTICO-QUARK NIVEL DIOS (se conserva):
  * El <a> con logo lleva font-size:0 para matar la altura residual de la línea en iOS Mail/Outlook iOS; la
@@ -1443,16 +1445,17 @@ function renderBotonesCompra(libro, palabraRandom, idioma) {
   const titulo = String(libro.titulo || "");
   const tc = (libro.tienda_compra && typeof libro.tienda_compra === "object") ? libro.tienda_compra : {};
   const marcada = (tc.tienda === "casadelibro" || tc.tienda === "gandhi");
-  const tienda = marcada ? tc.tienda : "gandhi";
+  const tienda = marcada ? tc.tienda : "gandhi", sinLibreria = tc.tienda === "ninguna";
   const palabra = String(palabraRandom || "").trim() || titulo;
   const comunes = { i: lang, s: libro._slug || "", o: "correo" };
 
   const comprarURL = ligaIr(Object.assign({
     a: "comprar", t: titulo, te: libro.titulo_en || "", au: libro.autor || "",
-    tn: marcada ? tc.tienda : "", u: marcada ? (tc.url || "") : ""
+    tn: marcada || sinLibreria ? tc.tienda : "", u: marcada ? (tc.url || "") : ""
   }, comunes));
   const descubreURL = ligaIr(Object.assign({ a: "explorar", p: palabra }, comunes));
   const gandhiURL   = ligaIr(Object.assign({ a: "gandhi", p: palabra }, comunes));
+  const amazonURL   = ligaIr(Object.assign({ a: "amazon", t: titulo, te: libro.titulo_en || "", au: libro.autor || "" }, comunes));
 
   const btnHeight = c.buttonHeight;
   const btnRadius = c.buttonRadius;
@@ -1507,7 +1510,7 @@ function renderBotonesCompra(libro, palabraRandom, idioma) {
   const logoComprar = tienda === "casadelibro"
     ? { src: URL_LOGO_CASADELIBRO, alt: "Casa del Libro", h: c.buttonLogoCasaDelLibro }
     : { src: URL_LOGO_GANDHI, alt: "Gandhi", h: c.buttonLogoGandhi };
-  const btnComprar = (lang === "es")
+  const btnComprar = (lang === "es" && !sinLibreria)
     ? `
     <a href="${_esc(comprarURL)}" target="_blank" rel="noopener noreferrer" style="
       ${btnLogoStyle};
@@ -1519,7 +1522,7 @@ function renderBotonesCompra(libro, palabraRandom, idioma) {
       ${btnTextStyle};
       background:${c.comprarBg};
       color:${c.comprarInk};
-    ">${_esc(labels.comprarLabel)}</a>`.trim();
+    ">${_esc((sinLibreria && labels.sinLibreria) || labels.comprarLabel)}</a>`.trim();
 
   // Botón 2: Descubre / Discover (texto, V18d más grande)
   const btnDescubre = `
@@ -1529,8 +1532,13 @@ function renderBotonesCompra(libro, palabraRandom, idioma) {
       color:${c.descubreInk};
     ">${labels.descubreLabel}</a>`.trim();
 
-  // Botón 3: Explorar en Gandhi (solo en español)
-  const btnGandhi = `
+  // Botón 3: Explorar en Gandhi (solo en español) o, si no lo tienen las dos librerías, ese mismo libro en Amazon
+  const btnGandhi = sinLibreria ? `
+    <a href="${_esc(amazonURL)}" target="_blank" rel="noopener noreferrer" style="
+      ${btnTextStyle};
+      background:${c.gandhiBg};
+      color:${c.gandhiInk};
+    ">${_esc(labels.amazon || "")}</a>`.trim() : `
     <a href="${_esc(gandhiURL)}" target="_blank" rel="noopener noreferrer" style="
       ${btnLogoStyle};
       background:${c.gandhiBg};

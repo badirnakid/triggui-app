@@ -223,6 +223,8 @@ jobs:
       origen: ${{ steps.leer.outputs.origen }}
       saltados: ${{ steps.leer.outputs.saltados }}
       crono_para: ${{ steps.leer.outputs.crono_para }}
+      # 📷 Lo mandó Badir por WhatsApp: sale en su turno, lo tengan o no las dos tiendas (su decisión del 27 de diciembre de 2026, 20:23)
+      forzar: ${{ steps.leer.outputs.forzar }}
     steps:
       - uses: actions/checkout@v4
       # 🎬 C477: solo se publica lo que Badir aprobó (su lista), y el primero que se consiga en Casa del Libro o Gandhi.
@@ -705,7 +707,7 @@ jobs:
         working-directory: experiments/nucleus
         timeout-minutes: 5
         env:
-          FORZAR: ${{ inputs.forzar_sin_tienda && 'forzar_sin_tienda' || '' }}
+          FORZAR: ${{ inputs.forzar_sin_tienda && 'forzar_sin_tienda' || needs.lista.outputs.forzar == 'true' && 'Badir, por WhatsApp' || '' }}
           # 🎬 C477 (decisión de Badir del 16 de noviembre, 14:17): en la lista de la semana solo se publica lo que se consigue.
           ES_LISTA: ${{ (github.event_name == 'schedule' || contains(inputs.modo, '🎬')) && 'true' || '' }}
         run: |

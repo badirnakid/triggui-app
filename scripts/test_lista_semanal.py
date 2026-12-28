@@ -133,7 +133,7 @@ class Lista(Fixture):
         self.assertEqual(ls.limpiar('Uno "dos"\n$(rm -rf) `x` \\ tres'), "Uno dos (rm -rf) x tres")
         self.assertEqual(len(ls.limpiar("a" * 500)), ls.LARGO_MAXIMO)
 
-    def test_main_escribe_seis_salidas_y_el_resumen(self):
+    def test_main_escribe_siete_salidas_y_el_resumen(self):
         resumen = os.path.join(self.tmp.name, "resumen.md")
         os.environ.update({"EVENTO": "schedule", "CRON": ls.CRON_KIDS, "MODO": "", "CATALOGO_MANUAL": "",
                            "REF": "refs/heads/main", "GITHUB_STEP_SUMMARY": resumen})
@@ -145,10 +145,44 @@ class Lista(Fixture):
             for k in ("EVENTO", "CRON", "MODO", "CATALOGO_MANUAL", "REF", "GITHUB_STEP_SUMMARY"):
                 os.environ.pop(k, None)
         lineas = salida.getvalue().splitlines()
-        self.assertEqual([l.split("=", 1)[0] for l in lineas], ["hay", "libro", "catalogo", "origen", "saltados", "crono_para"])
+        self.assertEqual([l.split("=", 1)[0] for l in lineas], ["hay", "libro", "catalogo", "origen", "saltados", "crono_para", "forzar"])
         self.assertEqual(lineas[1], "libro=Heidi | Johanna Spyri")
         with open(resumen, encoding="utf-8") as f:
             self.assertIn("Heidi", f.read())
+
+
+class PorWhatsApp(Fixture):
+    """Lo que Badir manda con la foto de un libro sale en su turno, lo tengan o no las dos tiendas (27 de diciembre de 2026, 20:23)."""
+    FIRMA = "# 📷 Badir, por WhatsApp, 27 de diciembre de 2026\n"
+
+    def lista(self, texto):
+        escribir(os.path.join(self.app, "lista-adultos.txt"), COMENTARIOS + texto)
+
+    def test_sale_aunque_no_lo_tenga_ninguna(self):
+        self.lista(self.FIRMA + "The End of Everything | M. John Harrison\n\n# 🗳️ Propuesta del robot\nOpen | Andre Agassi\n")
+        r = self.decidir(cron=ls.CRON_ADULTOS, revisar=tiendas(no=("The End of Everything",)))
+        self.assertEqual((r["hay"], r["libro"], r["forzar"], r["saltados"]), ("true", "The End of Everything | M. John Harrison", "true", ""))
+        self.assertIn("lo pidió Badir", r["mensaje"])
+
+    def test_los_demas_de_la_lista_siguen_su_regla(self):
+        self.lista("# 🗳️ Propuesta del robot\nLibro raro | Nadie\n\n" + self.FIRMA + "Otro raro | Nadie\nMás raro | Nadie\n\nOpen | Andre Agassi\n")
+        r = self.decidir(cron=ls.CRON_ADULTOS, revisar=tiendas(no=("Libro raro", "Otro raro", "Más raro")))
+        self.assertEqual((r["libro"], r["forzar"]), ("Otro raro | Nadie", "true"))
+        self.assertIn("Libro raro", r["saltados"])
+        self.assertEqual(ls.pedidos_de_badir(os.path.join(self.app, "lista-adultos.txt")), {"Otro raro | Nadie", "Más raro | Nadie"})
+        self.lista("Libro raro | Nadie\nOpen | Andre Agassi\n")
+        r = self.decidir(cron=ls.CRON_ADULTOS, revisar=tiendas(no=("Libro raro",)))
+        self.assertEqual((r["libro"], r["forzar"]), ("Open | Andre Agassi", ""))
+
+    def test_en_kids_igual_y_la_firma_es_la_que_escribe_el_robot(self):
+        escribir(os.path.join(self.app, "lista-kids.txt"), COMENTARIOS + self.FIRMA + "Cuento raro | Nadie\n")
+        r = self.decidir(revisar=tiendas(no=("Cuento raro",)))
+        self.assertEqual((r["libro"], r["catalogo"], r["forzar"]), ("Cuento raro | Nadie", "kids", "true"))
+        for nombre in ("lista-adultos.txt", "lista-kids.txt"):   # las listas de verdad: cada firma se reconoce
+            with open(os.path.join(RAIZ, nombre), encoding="utf-8") as f:
+                for l in f:
+                    if "Badir, por WhatsApp" in l and l.startswith("#"):
+                        self.assertRegex(l, ls.FIRMA_DE_BADIR)
 
 
 class Forzado(Fixture):
@@ -316,7 +350,7 @@ class Workflow(unittest.TestCase):
 
     def test_la_lista_entrega_sus_salidas_y_revisa_tiendas(self):
         job = self.yml["jobs"]["lista"]
-        self.assertEqual(set(job["outputs"]), {"hay", "libro", "catalogo", "origen", "saltados", "crono_para"})
+        self.assertEqual(set(job["outputs"]), {"hay", "libro", "catalogo", "origen", "saltados", "crono_para", "forzar"})
         nombres = [p.get("name", "") for p in job["steps"]]
         self.assertTrue(any("triggui-content" in n for n in nombres))
         self.assertTrue(any("Node" in n for n in nombres))
@@ -341,7 +375,7 @@ class Workflow(unittest.TestCase):
 
     def test_la_puerta_de_tiendas_detiene_la_lista_salvo_si_las_tiendas_no_responden(self):
         paso = next(p for p in self.yml["jobs"]["generar"]["steps"] if p.get("name") == "🛒 ¿Se consigue el libro? (Casa del Libro o Gandhi)")
-        self.assertEqual(paso["env"]["FORZAR"], "${{ inputs.forzar_sin_tienda && 'forzar_sin_tienda' || '' }}")
+        self.assertEqual(paso["env"]["FORZAR"], "${{ inputs.forzar_sin_tienda && 'forzar_sin_tienda' || needs.lista.outputs.forzar == 'true' && 'Badir, por WhatsApp' || '' }}")
         self.assertIn("contains(inputs.modo, '🎬')", paso["env"]["ES_LISTA"])
         self.assertIn('grep -q "no se pudo leer alguna de las tiendas"', paso["run"])
         self.assertIn('exit "$CODIGO"', paso["run"])

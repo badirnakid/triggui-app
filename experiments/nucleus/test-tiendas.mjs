@@ -360,7 +360,7 @@ await pruebasConRed();
     return ctx.window.TrigguiTiendas;
   };
   const T = cargar(null);
-  assert.equal(T.version, 4);
+  assert.equal(T.version, 5);
   const ficha = 'https://casadelibro.com.mx/productos/12-reglas-para-vivir1/';
   const libro = { titulo: '12 reglas para vivir', autor: 'Jordan B. Peterson', _slug: '12-reglas-para-vivir', tienda_compra: { tienda: 'casadelibro', url: ficha } };
 
@@ -431,6 +431,26 @@ await pruebasConRed();
   assert.equal(esAcompanante('Diario emprendedor', 'Este es un diario de ejercicios para emprender'), false);
   assert.equal(esAcompanante('El diario de Ana Frank', 'El diario que escribió Ana Frank es un libro que se lee de un tirón'), false);
   assert.equal(esAcompanante('Cómo dibujar', 'Es un cuaderno de actividades para toda la familia'), true);
+  pruebas++;
+}
+
+// Ni en Casa del Libro ni en Gandhi (Badir, 27 de diciembre de 2026, 20:23): «Comprar» lleva a Buscalibre, y Amazon México va al lado. Fuera de México, igual que siempre.
+{
+  const vm = await import('node:vm');
+  const ctx = { window: {}, navigator: { language: 'es-MX' }, Intl };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(join(aqui, '..', '..', 'public', 'tiendas.js'), 'utf8'), ctx);
+  const T = ctx.window.TrigguiTiendas, libro = { titulo: 'The End of Everything: How Wars Descend into Annihilation', autor: 'Victor Davis Hanson', _slug: 'the-end-of-everything', tienda_compra: { tienda: 'ninguna' } };
+  const c = T.comprar(libro, 'es', true, 'app'), l = T.alLado(libro, 'guerra', true, 'app');
+  assert.equal(c.tienda, 'buscalibre');
+  assert.match(c.url, /^https:\/\/www\.buscalibre\.com\.mx\/libros\/search\?q=The%20End%20of%20Everything%20Victor%20Davis%20Hanson&utm_source=triggui&/);
+  assert.equal(l.tienda, 'amazon');
+  assert.match(l.url, /^https:\/\/www\.amazon\.com\.mx\/s\?k=The%20End%20of%20Everything%20Victor%20Davis%20Hanson&i=stripbooks&utm_source=triggui&/);
+  assert.equal(T.comprar(libro, 'es', false, 'app').tienda, 'amazon');
+  // Con tienda, al lado sigue «Explorar» en Gandhi; fuera de México, nada; y un libro sin marca se busca en Gandhi.
+  assert.equal(T.alLado({ ...libro, tienda_compra: { tienda: 'gandhi', url: 'https://www.gandhi.com.mx/a' } }, 'guerra', true, 'app').tienda, 'gandhi');
+  assert.equal(T.alLado(libro, 'guerra', false, 'app'), null);
+  assert.equal(T.comprar({ titulo: 'Esencialismo' }, 'es', true, 'app').tienda, 'gandhi');
   pruebas++;
 }
 

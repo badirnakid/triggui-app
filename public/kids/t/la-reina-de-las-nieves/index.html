@@ -491,11 +491,14 @@ body::before {
 }
 .btn-dark img.logo-casadelibro { height: 27px; width: auto; display: block; flex: none; }
 .btn-dark img.logo-gandhi { height: 18px; width: auto; display: block; flex: none; }
+.btn-dark img.logo-buscalibre { height: 15px; width: auto; display: block; flex: none; }
+.btn-dark .btn-tienda-txt:empty { display: none; }
 .btn-row > .btn-dark { min-width: 0; overflow: hidden; }
 @media (max-width: 374px) {
   .btn-dark .btn-tienda-txt { font-size: 12px; }
   .btn-dark img.logo-casadelibro { height: 24px; }
   .btn-dark img.logo-gandhi { height: 15px; }
+  .btn-dark img.logo-buscalibre { height: 13px; }
 }
 
 .btn-crystal.btn-dark { background: #1A1A1A; }
@@ -826,6 +829,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 .tg-heart{position:fixed;pointer-events:none;z-index:700;font-size:24px;opacity:0;animation:tgFloatUp 1.2s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3))}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
+<!--LIBRO:CABEZA--><link rel="stylesheet" href="/libro/edicion.css"><script>(function(){var h=document.documentElement,q=(location.search.match(/[?&]libro=([^&]*)/)||[])[1],no=q==='no';try{if(no)sessionStorage.setItem('libro_ver','no');else if(q)sessionStorage.removeItem('libro_ver');else no=sessionStorage.getItem('libro_ver')==='no'}catch(e){}if(no)return;h.classList.add('libro-viene');setTimeout(function(){h.classList.remove('libro-viene')},6000)})()</script><!--/LIBRO:CABEZA-->
 </head>
 <body data-lab-v="live-edition-card-v3" style="--accent:#12B2E2;--accent-tinta:#0D7695;--marker:#12B2E230;--chip-bg:#12B2E214;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
@@ -1298,8 +1302,9 @@ function getPrimaryChronoWord() {
 
 /* 🛒 B417 · Tiendas, con la misma regla que la app y el correo (/tiendas.js). En México, «Comprar» lleva a
    Casa del Libro o Gandhi, y 🔮 y «Explorar» buscan la palabra del momento en Casa del Libro y en Gandhi.
-   Fuera de México, Amazon del país del lector, con el título en el idioma de la página. Mientras /tiendas.js
-   no llega (o si no llega), se quedan las ligas de México que trae la página. */
+   Si al libro no lo tienen las dos librerías, Buscalibre y, al lado, Amazon México. Fuera de México, Amazon del
+   país del lector, con el título en el idioma de la página. Mientras /tiendas.js no llega (o si no llega), se
+   quedan las ligas de México que trae la página. La cara de cada botón la dice /tiendas.js. */
 function tgEnc(s) { try { return encodeURIComponent(String(s == null ? '' : s).replace(/\s+/g, ' ').trim()); } catch (e) { return ''; } }
 
 /* 🏷️ BC56 · Cada liga a una tienda lleva su marca UTM, la misma de /tiendas.js: la tienda ve que la visita y la
@@ -1313,23 +1318,21 @@ function tgUtm(u, b) {
     + (s ? '&utm_content=' + tgEnc(s) : '') + '&utm_term=' + tgLugar();
 }
 
-function tgPintaTienda(a, tienda, texto) {
+function tgPintaTienda(a, tienda, lado) {
   if (!a) return;
-  const img = a.querySelector('img');
-  const span = a.querySelector('.btn-tienda-txt');
-  const logo = tienda === 'casadelibro' ? ['/tiendas/casadellibro-blanco.png', 'Casa del Libro', 'logo-casadelibro']
-    : (tienda === 'gandhi' ? ['/tiendas/gandhi-blanco.png', 'Gandhi', 'logo-gandhi'] : null);
-  if (img) {
-    if (logo) {
-      if (img.getAttribute('src') !== logo[0]) img.setAttribute('src', logo[0]);
-      img.alt = logo[1];
-      img.className = logo[2];
-      img.style.display = '';
-    } else {
-      img.style.display = 'none';
-    }
+  const T = window.TrigguiTiendas || null, EN = (typeof tgLang !== 'undefined' && tgLang === 'en');
+  const img = a.querySelector('img'), span = a.querySelector('.btn-tienda-txt');
+  a.setAttribute('data-tienda', tienda);
+  const c = T && T.cara ? T.cara(tienda, EN, lado) : null;   /* sin /tiendas.js, el logo que trae la página */
+  if (img && c) {
+    if (c.logo && img.getAttribute('src') !== c.logo) img.setAttribute('src', c.logo);
+    img.alt = c.logo ? c.nombre : '';
+    img.className = c.clase;
+    img.style.display = c.logo ? '' : 'none';
   }
-  if (span && span.textContent !== texto) span.textContent = texto;
+  const texto = c ? c.texto : (lado ? (EN ? 'Explore' : 'Explorar') : (EN ? 'Buy' : 'Comprar'));
+  if (span && (c || span.textContent) && span.textContent !== texto) span.textContent = texto;
+  if (c) a.setAttribute('aria-label', (lado && tienda === 'gandhi' ? (EN ? 'Explore ' : 'Explorar en ') : (EN ? 'Buy at ' : 'Comprar en ')) + c.nombre);
 }
 
 function applyDynamicActionLinks() {
@@ -1337,20 +1340,15 @@ function applyDynamicActionLinks() {
   const EN = (typeof tgLang !== 'undefined' && tgLang === 'en');
   const mx = T ? T.enMexico() : true;
 
+  const suyo = { titulo: state._tes || state.titulo, titulo_en: state.titulo_en || '', autor: state.autor || '', tienda_compra: TG_COMPRA || {} };
   if (btnComprar && TG_COMPRA) {
-    const c = T
-      ? T.comprar({ titulo: state._tes || state.titulo, titulo_en: state.titulo_en || '', autor: state.autor || '', tienda_compra: TG_COMPRA }, EN ? 'en' : 'es', mx, tgLugar(), tgSlug())
-      : TG_COMPRA;
+    const c = T ? T.comprar(suyo, EN ? 'en' : 'es', mx, tgLugar(), tgSlug()) : TG_COMPRA;
     btnComprar.href = c.url;
-    btnComprar.setAttribute('data-tienda', c.tienda);
-    tgPintaTienda(btnComprar, c.tienda, c.tienda === 'amazon' ? (EN ? 'Buy on Amazon' : 'Comprar en Amazon') : (EN ? 'Buy' : 'Comprar'));
+    tgPintaTienda(btnComprar, c.tienda, false);
   }
 
-  /* «Explorar en Gandhi» solo en México; fuera, el renglón queda en dos: «Comprar en Amazon» y 🔮. */
-  if (btnGandhi) {
-    btnGandhi.style.display = mx ? '' : 'none';
-    tgPintaTienda(btnGandhi, 'gandhi', EN ? 'Explore' : 'Explorar');
-  }
+  /* Al lado, solo en México: «Explorar» en Gandhi o, si al libro no lo tienen las dos librerías, Amazon. Fuera, el renglón queda en dos. */
+  if (btnGandhi) btnGandhi.style.display = mx ? '' : 'none';
   if (tgTiendas) tgTiendas.className = 'btn-row ' + (mx ? 'btn-row-3' : 'btn-row-2');
 
   /* Sin palabra del momento, se quedan las búsquedas que trae la página. */
@@ -1364,8 +1362,9 @@ function applyDynamicActionLinks() {
   }
 
   if (btnGandhi && mx) {
-    const g = T ? T.explorarGandhi(word, true, tgLugar(), tgSlug()) : null;
+    const g = T ? (T.alLado ? T.alLado(suyo, word, true, tgLugar(), tgSlug()) : T.explorarGandhi(word, true, tgLugar(), tgSlug())) : null;
     btnGandhi.href = g ? g.url : tgUtm('https://www.gandhi.com.mx/?query=' + tgEnc(word), 'explorar');
+    tgPintaTienda(btnGandhi, g ? g.tienda : 'gandhi', true);
   }
 }
 
@@ -1376,7 +1375,7 @@ window.addEventListener('trigguitiendas', function () { try { applyDynamicAction
 [['btnComprar', 'comprar'], ['btnCrystal', 'explorar'], ['btnGandhi', 'explorar_gandhi']].forEach(function (p) {
   const el = document.getElementById(p[0]);
   if (el) el.addEventListener('click', function () {
-    try { gtag('event', p[1] + '_clicked', { book: state._tes || state.titulo || '', tienda: el.getAttribute('data-tienda') || '', contexto: 'edicion', slug: state.id || '' }); } catch (e) {}
+    try { gtag('event', (p[0] === 'btnGandhi' && el.getAttribute('data-tienda') === 'amazon' ? 'comprar' : p[1]) + '_clicked', { book: state._tes || state.titulo || '', tienda: el.getAttribute('data-tienda') || '', contexto: 'edicion', slug: state.id || '' }); } catch (e) {}
   });
 });
 
@@ -2358,5 +2357,6 @@ a.addEventListener('click',function(){try{gtag('event','share_wa',{contexto:'edi
 /* 🎧 ?p=1 (viene del mensaje de la pieza): al montar el vinilo, se abre la barra y se intenta tocar; si el navegador exige un toque, la barra queda abierta esperándolo. */
 (function(){try{if(new URLSearchParams(location.search).get('p')!=='1')return;var hecho=false;function arranque(){if(hecho)return;var b=document.getElementById('vinNucleo'),v=document.getElementById('vinilo');if(!b||!v||!v.classList.contains('on'))return;hecho=true;document.removeEventListener('click',arranque,true);if(!v.classList.contains('abierta'))b.click();}document.addEventListener('click',arranque,true);}catch(e){}})();
 </script>
+<!--LIBRO:PIE--><script>(function(){try{if(!document.documentElement.classList.contains('libro-viene'))return;var de=pickFromPool;pickFromPool=function(r){var p=state.bocadoEcoPool,suyas=(state.frases||[]).concat(state._fes||[]);state.bocadoEcoPool=(p||[]).filter(function(x){return suyas.indexOf(x&&x.phrase||x)<0});try{return de(r)}finally{state.bocadoEcoPool=p}};if(grid.classList.contains('bocado-active')&&!bocadoEcoState.active&&!showBocado(function(){grid.classList.remove('bocado-active')})){var o=document.getElementById('bocadoEcoOverlay');o.classList.add('visible');Promise.resolve().then(function(){o.classList.remove('visible')})}}catch(e){}})()</script><script src="/libro/edicion.js" onerror="document.documentElement.classList.remove('libro-viene')"></script><!--/LIBRO:PIE-->
 </body>
 </html>

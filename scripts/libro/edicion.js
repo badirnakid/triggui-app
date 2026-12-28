@@ -1,0 +1,47 @@
+/* 📖 ABRE TU LIBRO, EN LA PÁGINA DE CADA LIBRO (/t/<libro>/ y /kids/t/<libro>/; C1069, go de Badir del 27 de diciembre de 2026, 20:07). A esa página llegan las ligas del correo, del WhatsApp, de
+   triggui.com, de la Espiral y de Google. Antes de esto enseñaba los cuatro bloques.
+   Aquí solo va lo que libro.js le pide a la app y, en la página, se lo da la página: su libro (`state`), su tarjeta, su dado, su 😍, su Espiral y su tienda. El dibujo, los textos y los pasos son
+   los mismos de la app. El librero también: vive en el mismo lugar del aparato, así que lo que abres aquí queda en tu librero de la app.
+   Sirve igual en las páginas de antes (52, de libros que ya no están en el catálogo), que no traen ni telón, ni dado, ni 😍, ni inglés: ahí lo que falta no sale.
+   Lo arma scripts/libro/ediciones.mjs en public/libro/edicion.js: se edita aquí, no allá. */
+'use strict';
+var html = document.documentElement, KIDS = /^\/kids\//.test(location.pathname), id = function (x) { return document.getElementById(x); }, telon = id('bocadoEcoOverlay');
+if (typeof state === 'undefined' || !state || !html.classList.contains('libro-viene') || !getComputedStyle(html).getPropertyValue('--libro-css').trim()) { html.classList.remove('libro-viene'); return; }
+var VIEJA = !id('tgCapa'); if (VIEJA) html.classList.add('libro-de-antes');
+
+/* ---------- lo que en la página es distinto ---------- */
+window.TrigguiLibroEn = {
+  nombra: true,   // quien llega a la página de un libro ya sabe cuál es: su nombre va arriba. En la app es sorpresa
+  busca: new URLSearchParams(location.search).get('utm_medium') === 'compartir' ? 'libro=' + state.id + '&de=amigo' : '',   // ?w=c: se la mandó alguien. La cabeza de la página ya lo cambió a utm_medium=compartir
+  tapado: function () { return !!telon && telon.classList.contains('visible'); },   // mientras se lee la frase de entrada, el libro espera
+  dice: { es: { volver: 'Ir a la pregunta de la semana' }, en: { volver: 'Go to the question of the week' } },
+  compra: function () { var a = id('btnComprar'); return a && a.href && !/#$/.test(a.href) ? { url: a.href, tienda: a.getAttribute('data-tienda') || '' } : null; },   // la misma liga que la de su tarjeta
+  reabre: function (c) { location.href = (KIDS ? '/kids/' : '/') + '?libro=' + encodeURIComponent(c); }
+};
+window.TRIGGUI_MODE = KIDS ? 'kids' : 'adult';
+window.TrigguiPregunta = window.TrigguiPregunta || { medida: function () { return { de: 'pagina' }; } };
+
+/* ---------- lo que libro.js toma de la app ---------- */
+var TriggguiI18n = { get lang() { return typeof tgLang !== 'undefined' && tgLang === 'en' && Array.isArray(state.frases_en) && state.frases_en.length === 4 ? 'en' : 'es'; } };
+var track = function (que, x) { try { gtag('event', que, Object.assign({ contexto: 'edicion' }, x)); } catch (e) {} };
+var getLocal = function (k, si) { try { var v = localStorage.getItem('triggui_' + k); return v ? JSON.parse(v) : si; } catch (e) { return si; } };
+var __imgPortada = function (b, medida, falla) { var i = new Image(), suya = document.querySelector('#coverCTA img'), s = (typeof TG_COVER_SRC !== 'undefined' && TG_COVER_SRC) || (suya && suya.getAttribute('src')) || state.portada; if (!s) return null; i.decoding = 'async'; i.addEventListener('error', falla); i.src = s; return i; };
+var revealed = true, grid = { children: [] }, portIdx = 0, render = function () {}, updateBadge = function () {}, saca = function (x, si) { return function () { var b = id(x); if (b && b.onclick) b.onclick(); else if (si) si(); }; };
+var btnShare = { click: saca('tgLibro', function () { openOverlayFromBlocks(); }) }, btnEspiral = { onclick: saca('tgEsp', function () { location.href = '/espiral/'; }) }, btnLike = { onclick: saca('tgLike') };
+var btnOtro = { click: saca('tgDado', function () { fetch('/t/ediciones.json').then(function (r) { return r.json(); }).then(function (d) { var l = (d[KIDS ? 'kids' : 'adulto'] || []).filter(function (x) { return x && x !== state.id; }); if (l.length) location.href = (KIDS ? '/kids/t/' : '/t/') + l[Math.floor(Math.random() * l.length)] + '/'; }).catch(function () { location.href = KIDS ? '/kids/' : '/'; }); }) };
+var BarraMagica = { openOverlay: function () { location.href = (KIDS ? '/kids/' : '/') + '?barra=1'; }, submit: function () {} };
+var createFloatingHeart = function (x, y) { var h = document.createElement('div'); h.className = 'tg-heart'; h.textContent = ['❤️', '😍', '🔥'][Math.floor(Math.random() * 3)]; h.style.left = x + 'px'; h.style.top = y + 'px'; h.style.setProperty('--tx', (Math.random() - .5) * 60 + 'px'); document.body.appendChild(h); setTimeout(function () { h.remove(); }, 1200); };
+var libro = (function () {
+  var de = getComputedStyle(document.body), color = function (n) { return de.getPropertyValue(n).trim(); }, marcas = function (p) { return (p || []).filter(function (x) { return x && /^edition_block/.test(x.origin); }); };
+  return { _slug: state.id, titulo: state._tes || state.titulo, titulo_en: state.titulo_en || '', autor: state.autor || '', palabras: state._pes || state.palabras, frases: state._fes || state.frases, palabras_en: state.palabras_en, frases_en: state.frases_en,
+    colores: state.colores, tarjeta: { style: { accent: color('--accent'), paper: color('--card-paper'), ink: color('--card-ink') } }, _nucleus: { edition_blocks_es: marcas(state._bes || state.bocadoEcoPool), edition_blocks_en: marcas(state.bocadoEcoPool_en) }, _musica: { candidatos: state.musica || [] } };
+})();
+/* Al cerrar el libro, su música se calla, como en la app. */
+window.__vinilo = window.__vinilo || { apaga: function () { var v = id('vinilo'); if (v && v.classList.contains('sonando')) id('vinNucleo').click(); } };
+
+/* ---------- la página ---------- */
+if (KIDS) html.setAttribute('data-mode', 'kids');
+html.lang = TriggguiI18n.lang; var pastilla = id('tgLangPill'); if (pastilla) pastilla.addEventListener('click', function () { setTimeout(function () { html.lang = TriggguiI18n.lang; }, 0); });
+/* La frase de entrada se salta con un toque, o con una tecla. */
+var corre = function () { if (telon && telon.classList.contains('visible')) telon.classList.remove('visible'); };
+if (telon) { telon.addEventListener('click', corre); addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') corre(); }); }

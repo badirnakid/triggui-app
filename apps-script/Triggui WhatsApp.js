@@ -40,10 +40,11 @@
  *
  * LO QUE SALE AL MOMENTO (waAlMomento_), una sola vez por número y motivo, con la edición de la semana de su perfil:
  *   · «pago»: pagó el Completo o el Anual y dejó su número con el texto del permiso. El alta escribe «sí AAAA-MM-DD» y sale
- *     la bienvenida de su perfil («triggui_bienvenida_v2» o «triggui_bienvenida_kids_v2»), con la liga de su libro y la de la app.
+ *     la bienvenida de su perfil: su primer libro, cerrado, y tres botones para decir dónde abrirlo («triggui_bienvenida_v3» y «triggui_bienvenida_kids_v3»; si Meta
+ *     todavía no las aprueba, las «_v2», con la liga de su libro y la de la app).
  *     Mientras Meta no la apruebe, la de antes (C484); en Kids, si tampoco, la de los lunes de Kids.
  *   · «prueba»: marcó la casilla del formulario («Es uno solo y llega ahora»). El alta escribe «sí prueba AAAA-MM-DD» y sale
- *     la suya («triggui_prueba_v2», «triggui_prueba_kids_v2»): dice que por aquí es una sola y que las demás llegan al correo.
+ *     la suya («triggui_prueba_v3», «triggui_prueba_kids_v3»; antes, las «_v2»): también cerrado, y dice que por aquí es uno solo y que los demás llegan al correo.
  * Salen solo si además WA_BIENVENIDA dice «si». Las plantillas las crea en Meta waCrearPlantillas() (con go).
  * Si Meta avisa que uno de estos no llegó (el número no tiene WhatsApp, por ejemplo), le llega un correo a Badir.
  *
@@ -177,6 +178,29 @@ const WA_PLANTILLAS = [
     cuerpo: "All set, {{1}}! You're in Triggui Kids.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
     pie: "A story that opens a book", ligas: ["Open it together", "The Kids app"], app: WA_APP_EXPLORAR_KIDS }
 ];
+/* 📖 El libro cerrado (C1068, go de Badir del 27 de diciembre de 2026, 20:07): el primer mensaje de quien paga o prueba ya es «Abre tu libro», como el de los lunes. La imagen es su libro, cerrado
+ * (triggui.com/api/hoja), y los tres botones dicen dónde abrirlo; al tocar uno, triggui.com/api/wa contesta con esa página. Salen solo si ese libro se puede abrir en tres lugares y Meta ya las
+ * aprobó; si no, las «_v2» de arriba. {{1}} es el saludo de la bienvenida; las de la prueba no llevan variables. */
+const WA_LUGARES = { es: ["Al principio", "A la mitad", "Casi al final"], en: ["At the start", "In the middle", "Near the end"] };
+const WA_SALIDA_CORTA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.", en: "Changes, a break or no more messages: write SETTINGS." };
+const WA_CERRADAS = [
+  { uso: "bienvenida", cat: "adultos", idioma: "es", nombre: "triggui_bienvenida_v3", pie: "Una señal para mejorar tu ánimo",
+    cuerpo: "¡{{1}}! Ya estás en Triggui. Tu primer libro llegó cerrado.\n\n*¿Dónde lo abro?* Toca un lugar y te digo qué te tocó.\n\nCada semana te llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA_CORTA.es },
+  { uso: "bienvenida", cat: "adultos", idioma: "en", nombre: "triggui_bienvenida_v3", pie: "A signal to lift your mood",
+    cuerpo: "All set, {{1}}! You're in Triggui. Your first book came closed.\n\n*Where should I open it?* Tap a spot and see which page you get.\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA_CORTA.en },
+  { uso: "bienvenida", cat: "kids", idioma: "es", nombre: "triggui_bienvenida_kids_v3", pie: "Un cuento que abre un libro",
+    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llegó cerrado.\n\n*¿Dónde lo abrimos?* Toquen un lugar y miren qué les toca.\n\nCada semana les llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA_CORTA.es },
+  { uso: "bienvenida", cat: "kids", idioma: "en", nombre: "triggui_bienvenida_kids_v3", pie: "A story that opens a book",
+    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first story came closed.\n\n*Where should we open it?* Tap a spot and see which page you get.\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA_CORTA.en },
+  { uso: "prueba", cat: "adultos", idioma: "es", nombre: "triggui_prueba_v3", pie: "Una señal para mejorar tu ánimo",
+    cuerpo: "Tu primer libro ya está aquí, todavía cerrado.\n\n*¿Dónde lo abro?* Toca un lugar y te digo qué te tocó.\n\nPor WhatsApp te mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis." },
+  { uso: "prueba", cat: "adultos", idioma: "en", nombre: "triggui_prueba_v3", pie: "A signal to lift your mood",
+    cuerpo: "Your first book is here, still closed.\n\n*Where should I open it?* Tap a spot and see which page you get.\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days." },
+  { uso: "prueba", cat: "kids", idioma: "es", nombre: "triggui_prueba_kids_v3", pie: "Un cuento que abre un libro",
+    cuerpo: "Su primer cuento ya está aquí, todavía cerrado.\n\n*¿Dónde lo abrimos?* Toquen un lugar y miren qué les toca.\n\nPor WhatsApp les mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis." },
+  { uso: "prueba", cat: "kids", idioma: "en", nombre: "triggui_prueba_kids_v3", pie: "A story that opens a book",
+    cuerpo: "Your first story is here, still closed.\n\n*Where should we open it?* Tap a spot and see which page you get.\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days." }
+].map(function (d) { return Object.assign(d, { cerrado: true, toques: WA_LUGARES[d.idioma] }); });
 /* Las de antes, ya aprobadas: el respaldo mientras Meta revisa las nuevas o si pausa alguna. */
 const WA_ANTES = {
   lunes: { adultos: WA_PLANTILLA_ADULTOS, kids: WA_PLANTILLA_NINOS },
@@ -584,8 +608,8 @@ function waDeLibro_(cat, idioma, clave, ficha) {
     cuerpo: base.cuerpo.replace("{{1}}", titulo).replace("{{2}}", "{{1}}").replace("{{3}}", "{{2}}") };
 }
 
-/** Las plantillas que sirven para un uso, de la mejor a la de respaldo: la del libro (solo los lunes), la de siempre y la de
- *  antes. Con lo que dice Meta, solo las aprobadas; si no se pudo leer, solo la de antes, que lleva semanas aprobada. */
+/** Las plantillas que sirven para un uso, de la mejor a la de respaldo: la del libro (solo los lunes) o la del libro cerrado (la bienvenida y la prueba), la de
+ *  siempre y la de antes. Con lo que dice Meta, solo las aprobadas; si no se pudo leer, solo la de antes, que lleva semanas aprobada. */
 function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
   const antes = { nombre: WA_ANTES[uso][cat], antes: true };
   if (!enMeta) return [antes];
@@ -596,7 +620,9 @@ function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
     const d = x ? waDeLibro_(cat, lang, x.clave, x.ficha) : null;
     if (d) lista.push({ nombre: d.nombre, conTitulo: true });
   }
-  const nueva = WA_PLANTILLAS.filter(function (d) { return d.uso === uso && d.cat === cat && d.idioma === lang; })[0];
+  const deEste = function (d) { return d.uso === uso && d.cat === cat && d.idioma === lang; };
+  const cerrada = WA_CERRADAS.filter(deEste)[0], nueva = WA_PLANTILLAS.filter(deEste)[0];
+  if (cerrada && waLugares_(libro, lang).length === 3) lista.push({ nombre: cerrada.nombre, cerrado: true });
   if (nueva) lista.push({ nombre: nueva.nombre });
   const listas = lista.filter(function (x) { return vale(x.nombre); });
   return listas.concat(vale(antes.nombre) || !listas.length ? [antes] : []);
@@ -871,7 +897,7 @@ function waCambiarPerfil_(clave, perfil) {
 function waConsecuenciaPlantilla_(evento, nombre) {
   const sigue = /^triggui_libro_/.test(nombre) ? "Ese libro sale con los botones de siempre: no hay nada que hacer. "
     : (/^triggui_puerta_/.test(nombre) ? "Ese lunes sale el libro de la semana, como siempre: no hay nada que hacer. "
-    : (/_v2$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
+    : (/_v[23]$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
   if (sigue && ["PAUSED", "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION"].indexOf(evento) !== -1) return sigue;
   if (evento === "PAUSED" || evento === "DISABLED") {
     if (nombre === WA_PLANTILLA_ADULTOS || nombre === WA_PLANTILLA_NINOS) return "Mientras esté así, el envío del lunes se detiene en el primer mensaje y te avisa. ";
@@ -1065,12 +1091,12 @@ function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
     const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
     const deLosLunes = function (uso) {
       return waCandidatas_(uso, cat, idioma, libro, cfg, enMeta, null).map(function (x) {
-        return function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); };
+        return function () { return x.cerrado ? waPayloadCerrado_(persona, libro, cfg, x, false) : waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); };
       });
     };
     const formas = esPrueba ? deLosLunes("prueba")
       : waCandidatas_("bienvenida", cat, idioma, libro, cfg, enMeta, null).map(function (x) {
-        return function () { return waPayloadBienvenida_(persona, libro, cfg, x); };
+        return function () { return x.cerrado ? waPayloadCerrado_(persona, libro, cfg, x, true) : waPayloadBienvenida_(persona, libro, cfg, x); };
       }).concat(kids && !tieneLaEdicion ? deLosLunes("lunes") : []);
     let nombreHoja = "";
     try { nombreHoja = sanitizarNombre(nombre) || ""; } catch (e) {}
@@ -1132,6 +1158,34 @@ function waQuienEs_(clave) {
     }
   }
   return { fila: 0, nombre: "", correo: "" };
+}
+
+/** Dónde se puede abrir ese libro: la misma regla de los lunes (puLugares_, de «Triggui Puertas»). [] si al libro le falta una página. */
+function waLugares_(libro, lang) { return typeof puLugares_ === "function" && libro ? puLugares_(libro, lang === "en") : []; }
+
+/** Su primer libro, cerrado. Cada botón lleva su lugar («tp2|página|frase|libro», como la arma y la lee triggui.com/api/wa). saluda: la bienvenida lleva el nombre. */
+function waPayloadCerrado_(persona, libro, cfg, plantilla, saluda) {
+  const lang = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es", en = lang === "en", kids = persona.cat === "kids";
+  let nombre = "";
+  try { nombre = sanitizarNombre(persona.nombre) || ""; } catch (e) {}
+  const imagen = "https://triggui.com/api/hoja?b=" + libro._slug + "&p=0" + (en ? "&i=en" : "") + (kids ? "&k=1" : "") + "&c=1";
+  return {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: persona.tel,
+    type: "template",
+    template: {
+      name: plantilla.nombre,
+      language: { code: cfg.idioma[lang] },
+      components: [{ type: "header", parameters: [{ type: "image", image: { link: imagen } }] }]
+        .concat(saluda ? [{ type: "body", parameters: [{ type: "text", text: en ? (nombre || "friend") : (nombre ? "Listo, " + nombre : "Listo") }] }] : [])
+        .concat(waLugares_(libro, lang).map(function (l, i) {
+          return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: "tp2|" + l[0] + "|frase|" + libro._slug + (en ? "|en" : "") + (kids ? "|k" : "") }] };
+        }))
+    },
+    _lang: lang,
+    _nombre: nombre
+  };
 }
 
 /** La bienvenida de una persona, de su perfil. plantilla: { nombre } de waCandidatas_; si falta, la de antes. _lang y _nombre: se
@@ -1286,9 +1340,9 @@ function waOlvidarContinuacion_() {
 
 /* ─────────────────────────────── las plantillas en Meta ─────────────────────────────── */
 
-/** Manda a revisión, en la cuenta WA_WABA_ID, las plantillas de WA_PLANTILLAS que Meta todavía no tiene. Es un envío a Meta:
+/** Manda a revisión, en la cuenta WA_WABA_ID, las plantillas de WA_PLANTILLAS y de WA_CERRADAS que Meta todavía no tiene. Es un envío a Meta:
  *  pide el go de Badir (22 de diciembre de 2026). Con muestras de la edición de esta semana. No repite las que ya están. */
-function waCrearPlantillas() { return waCrear_(WA_PLANTILLAS); }
+function waCrearPlantillas() { return waCrear_(WA_PLANTILLAS.concat(WA_CERRADAS)); }
 
 /** Los botones de los libros que vienen (WA_BOTONES_URL): manda a Meta la plantilla de cada uno, si no está. La llama el aviso
  *  de la víspera (domingos y miércoles hacia las 19) y se puede correr a mano. Nunca truena: sin ella salen los de siempre. */
@@ -1394,12 +1448,17 @@ function waCrearUna_(cfg, def, libro, handles) {
       error: "La edición de esta semana no trae inglés: no mandé la de inglés (su muestra saldría en español). Córrelo con una edición en inglés." });
   }
   const persona = { tel: "520000000000", clave: "520000000000", lang: def.idioma, cat: def.cat, nombre: "Ana" };
-  const muestra = def.uso === "bienvenida" ? waPayloadBienvenida_(persona, libro, cfg, def)
+  if (def.cerrado && waLugares_(libro, def.idioma).length !== 3) {
+    return Object.assign(base, { http: 0, id: "", estado: "", error: "El libro de esta semana no se puede abrir en tres lugares: no mandé la muestra. Córrelo con el siguiente." });
+  }
+  const muestra = def.cerrado ? waPayloadCerrado_(persona, libro, cfg, def, def.uso === "bienvenida")
+    : def.uso === "bienvenida" ? waPayloadBienvenida_(persona, libro, cfg, def)
     : waPayload_(persona, libro, cfg, def.uso === "prueba" ? WA_MARCA_PRUEBA : "", def);
   const og = muestra.template.components[0].parameters[0].image.link;
   if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
-  const cuerpoMuestra = muestra.template.components[1].parameters.map(function (x) { return x.text; });
-  const ligaMuestra = def.uso === "bienvenida" ? WA_APP_BASE + muestra.template.components[2].parameters[0].text : "";
+  const suCuerpo = muestra.template.components.filter(function (x) { return x.type === "body"; })[0];
+  const cuerpoMuestra = suCuerpo ? suCuerpo.parameters.map(function (x) { return x.text; }) : [];
+  const ligaMuestra = def.ligas ? WA_APP_BASE + muestra.template.components[2].parameters[0].text : "";
   const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
     method: "post", contentType: "application/json", muteHttpExceptions: true,
     headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra)) });
@@ -1419,9 +1478,9 @@ function waDefinicion_(def, cfg, handle, cuerpoMuestra, ligaMuestra) {
     category: "MARKETING",
     components: [
       { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
-      { type: "BODY", text: def.cuerpo, example: { body_text: [cuerpoMuestra] } },
+      Object.assign({ type: "BODY", text: def.cuerpo }, cuerpoMuestra.length ? { example: { body_text: [cuerpoMuestra] } } : {}),   // Meta pide la muestra solo si hay variables
       { type: "FOOTER", text: def.pie },
-      { type: "BUTTONS", buttons: def.uso === "bienvenida"
+      { type: "BUTTONS", buttons: def.ligas
         ? [{ type: "URL", text: def.ligas[0], url: WA_APP_BASE + "{{1}}", example: [ligaMuestra] }, { type: "URL", text: def.ligas[1], url: def.app }]
         : def.toques.map(function (x) { return { type: "QUICK_REPLY", text: x }; }) }
     ]

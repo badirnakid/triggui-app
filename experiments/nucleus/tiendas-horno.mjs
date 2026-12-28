@@ -202,7 +202,7 @@ async function revisar(a) {
   }[r.motivo] || r.motivo;
   if (a.forzar) {
     const por = a.por && a.por !== 'forzar_sin_tienda' ? a.por : '«forzar_sin_tienda»';
-    console.log(`::warning::🛒 «${libro.titulo}» no se consigue (${porQue}), pero sigue por ${por}: «Comprar» llevará a la búsqueda de Gandhi.`);
+    console.log(`::warning::🛒 «${libro.titulo}» no se consigue (${porQue}), pero sigue por ${por}: «Comprar» llevará a Buscalibre y a Amazon.`);
     return 0;
   }
   console.log(`::error::«${libro.titulo}» no se consigue (${porQue}). No se genera nada. Para generarlo de todos modos, activa «forzar_sin_tienda».`);

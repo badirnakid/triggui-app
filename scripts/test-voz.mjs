@@ -11,14 +11,14 @@ const ARCHIVOS = ["public/index.html", "public/mi/index.html", "public/espiral/i
   "apps-script/Triggui Correos Semanales.js", "apps-script/Triggui WhatsApp.js", "apps-script/Triggui Ensayos.js"];
 const NO = [
   [/\bchispas?\b|\bsparks?\b/i, "«chispa» se retiró: idea, señal o libro"], [/fricci[oó]n|\bfriction\b/i, "jerga: «fricción»"], [/micro-?h[aá]bito|micro-?habit/i, "jerga: «micro-hábito»"], [/\binsights?\b/i, "jerga: «insight»"],
-  [/\bsin tarjeta\b|\bno card\b/i, "es ambiguo: «sin datos de pago»"], [/\busted(es)?\b/i, "se habla de tú"], [/(^|[^\wáéíóúñ/])([Tt]u|[Mm]i|[Ll]a) espiral\b|\b([Yy]our|[Mm]y) spiral\b/, "«Tu Espiral» lleva mayúscula"],
+  [/\bsin tarjeta\b|\bno card\b/i, "es ambiguo: «sin datos de pago»"], [/\busted\b|\bustedes\b(?! cuál)/i, "se habla de tú (de ustedes, solo a la familia: «¿A ustedes cuál?»)"], [/(^|[^\wáéíóúñ/])([Tt]u|[Mm]i|[Ll]a) espiral\b|\b([Yy]our|[Mm]y) spiral\b/, "«Tu Espiral» lleva mayúscula"],
   [/\bracha acumulada\b/i, "es «Tu racha»"], [/suscr[ií]bete por \$|quiero suscribirme/i, "sin venta dentro de la app"], [/edici[oó]n viva|living edition/i, "para el cliente es «el libro»"], [/\bcombos?\b/i, "para el cliente son «los que te gustaron»"], [/ — /, "sin rayas largas"]
 ];
 // Lo que no lee el cliente: comentarios, avisos de la consola, registros y nombres internos.
 const sinComentarios = (s, py) => s.replace(/<!--[\s\S]*?-->/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(py ? /(^|\n)[ \t]*#[^\n]*/g : /(^|[^:"'`\\])\/\/[^\n]*/g, "$1 ").replace(/"""[\s\S]{0,4000}?"""/g, (d) => (/<(html|div|style|script|p|span|button)\b/i.test(d) ? d : " "))
   .replace(/(console\.\w+|Logger\.log|print|track|gtag|errores\.push|log)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, " ");
 const texto = (t) => t.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&([aeiou])acute;/gi, (_, v) => ({ a: "á", e: "é", i: "í", o: "ó", u: "ú" })[v.toLowerCase()]).replace(/&ntilde;/g, "ñ");
-const DE_ADENTRO = [/^\/_vercel\//, /^Triggui Email · Espejo de la Edición Viva$/];   // una dirección y el nombre interno del estilo del correo
+const DE_ADENTRO = [/^\/_vercel\//, /^Triggui Email · Espejo de la Edición Viva$/, /\$\.\w+\.style\b/];   // una dirección, el nombre interno del estilo del correo y un pedazo de código entre dos textos
 let malas = 0, vistos = 0;
 for (const f of ARCHIVOS) {
   const s = sinComentarios(fs.readFileSync(path.join(RAIZ, f), "utf8"), f.endsWith(".py")), trozos = [];
@@ -36,7 +36,9 @@ if (DE) { FUENTES.push(...["contenido.json", "contenido_kids.json"].map((f) => l
 // «En ocho minutos» dice los mismos que enseña la página del video.
 const NUM = ["", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiún", "veintidós", "veintitrés", "veinticuatro", "veinticinco"];
 const NUM_EN = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five"];
-const otrosMinutos = (c, k) => { const m = (k === "pie" ? /([a-záéíóúñ]+) minutos?\b/i : /([a-z]+(?:-[a-z]+)?)[ -]minutes?\b/i).exec(c[k] || ""), n = m ? (k === "pie" ? NUM : NUM_EN).indexOf(m[1].toLowerCase()) : -1; return c.dur && n > 0 && !/menos de|under a/i.test(c[k]) && n !== Math.max(1, Math.round(c.dur / 60)); };
+// Con horas también: «una hora y veinte minutos». De media hora para arriba se redondea al decirlo: vale una diferencia de tres.
+const otrosMinutos = (c, k) => { const t = c[k] || "", es = k === "pie", m = (es ? /([a-záéíóúñ]+) minutos?\b/i : /([a-z]+(?:-[a-z]+)?)[ -]minutes?\b/i).exec(t), n = m ? (es ? NUM : NUM_EN).indexOf(m[1].toLowerCase()) : -1, h = (es ? /\b(una|dos|tres) horas? (?:y|con) [a-záéíóúñ]+ minutos/i : /\b(an|one|two|three) hours? and [a-z-]+ minutes/i).exec(t);
+  const dice = n + (h ? 60 * ({ una: 1, an: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3 })[h[1].toLowerCase()] : 0), son = Math.max(1, Math.round(c.dur / 60)); return c.dur && n > 0 && !/menos de|under a/i.test(t) && (dice < 30 ? dice !== son : Math.abs(dice - son) > 3); };
 let pies = 0, videos = 0; for (const L of FUENTES) for (const b of L) for (const [campo, tope] of [["_musica", 90], ["_video", 110]]) { const C = (b[campo] && b[campo].candidatos) || [], ya = new Set();
   for (const c of C) for (const k of ["pie", "pie_en"]) { const t = c[k] || ""; pies++; if (campo === "_video") videos++; const m = CRITICO.exec(t) || (campo === "_video" && CRITICO_VIDEO.exec(t)), r = campo === "_video" && otrosMinutos(c, k); if (!t || m || r || t.length > tope || ya.has(t)) { malas++; console.log(`✘ ${b.titulo}, «${c.cancion || c.titulo}»: ${!t ? "sin " + k : m ? "habla de crítico" : r ? `dice otros minutos (son ${Math.max(1, Math.round(c.dur / 60))})` : t.length > tope ? "muy largo" : "repetido en el mismo libro"}\n    «${t}»`); } ya.add(t); } }
 if (DE && !videos) { malas++; console.log("✘ no se vio ni un pie de video: la prueba no está mirando donde debe"); }
