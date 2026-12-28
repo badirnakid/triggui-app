@@ -299,11 +299,6 @@ function waCorrer_(ensayo, continuacion) {
     resumen = { ensayo: ensayo, personas: personas.length, filtros: L.resumen, porIdioma: { es: 0, en: 0 },
       porCatalogo: { adultos: 0, kids: 0 }, aceptados: 0, yaTenian: 0, errores: 0, detenido: "", muestra: null,
       pendientes: 0, limite: null, continua: false, fueraDelTope: 0 };
-    // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice.
-    if (personas.length > cfg.tope) {
-      resumen.fueraDelTope = personas.length - cfg.tope;
-      personas.splice(cfg.tope);
-    }
     if (!personas.length) return waAviso_(L.resumen.prueba
       ? "Nadie con «sí» recibe este lunes: los que lo tienen están en la prueba (" + L.resumen.prueba + "), que solo recibe un mensaje, al registrarse."
       : "Nadie tiene «sí» en la columna WhatsApp: no hay a quién mandar.", !ensayo);
@@ -311,22 +306,28 @@ function waCorrer_(ensayo, continuacion) {
     const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
     const fichas = enMeta ? waFichas_() : null;
     const puerta = puPreparar_(cfg, enMeta, { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" });   // C1030: null si está apagada o si este lunes sale como siempre
-    const armados = personas.map(function (p) {
-      const libro = ed[p.cat];
+    const todos = personas.map(function (p) {
+      const libro = ed[p.cat], suya = puerta ? puerta(p) : null;
+      if (suya && suya.callado) return { p: p, callado: true };   // ya se le preguntó si seguimos y no contestó (puSilencio_)
       const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
       const formas = waCandidatas_("lunes", p.cat, lang, libro, cfg, enMeta, fichas);
       const cuerpo = waPayload_(p, libro, cfg, "", formas[0]);
-      resumen.porIdioma[cuerpo._lang]++;
-      resumen.porCatalogo[p.cat]++;
-      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: puerta ? puerta(p) : null };
+      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: suya };
     });
-    resumen.conPuerta = armados.filter(function (a) { return a.puerta; }).length;
+    const armados = todos.filter(function (a) { return !a.callado; }), callados = todos.filter(function (a) { return a.callado; });
+    // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice. Quien ya no recibe no ocupa lugar.
+    if (armados.length > cfg.tope) resumen.fueraDelTope = armados.splice(cfg.tope).length;
+    armados.forEach(function (a) { resumen.porIdioma[a.cuerpo._lang]++; resumen.porCatalogo[a.p.cat]++; });
+    resumen.personas = armados.length; resumen.callados = callados.length;
+    if (!armados.length) return waAviso_("Hoy no hay a quién mandar: los " + callados.length + " que tienen «sí» no contestaron si les seguimos escribiendo.", !ensayo);
+    resumen.conPuerta = armados.filter(function (a) { return a.puerta && a.puerta.imagen; }).length;
+    resumen.sigues = armados.filter(function (a) { return a.puerta && !a.puerta.imagen; }).length;
     resumen.plantillas = {};
     // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite.
     const imagenes = {};
     armados.forEach(function (a) {
       imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true;
-      if (a.puerta) imagenes[a.puerta.imagen] = true;
+      if (a.puerta && a.puerta.imagen) imagenes[a.puerta.imagen] = true;
     });
     const faltan = Object.keys(imagenes).filter(function (u) {
       try { return UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getResponseCode() !== 200; } catch (e) { return true; }
@@ -407,6 +408,8 @@ function waCorrer_(ensayo, continuacion) {
     waCorreo_("Triggui WhatsApp: " + resumen.aceptados + " de " + resumen.personas + (continuacion ? " (continuación)" : " este lunes"),
       "Salieron: " + resumen.aceptados + " de " + resumen.personas + "\n" +
       "Ya la tenían de antes: " + resumen.yaTenian + "\n" +
+      (resumen.sigues ? "Llevaban " + PU_SILENCIO + " lunes o más sin dar señal y hoy les pregunté si les sigo escribiendo: " + resumen.sigues + "\n" : "") +
+      (callados.length ? "Ya no les escribo, porque no contestaron: " + callados.length + "\n" + callados.map(function (a) { return "  · " + (waLimpia_(a.p.nombre, 40) || "Sin nombre") + " (termina en " + a.p.tel.slice(-4) + ")"; }).join("\n") + "\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
       "Errores: " + resumen.errores + (resumen.detenido ? "\nSe detuvo: " + resumen.detenido : "") + "\n" +
@@ -897,7 +900,7 @@ function waPuente_(p) {
   }
   if (tipo === "boton") {
     const accion = String(p.accion || "");
-    if (WA_ACCIONES.concat("libro").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
+    if (WA_ACCIONES.concat("libro", "sigue").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "boton", String(p.wamid || "").slice(0, 200), "'" + tel,
       accion, String(p.slug || "").replace(/[^a-z0-9-]/g, "").slice(0, 120)]);
     puCuenta_(2);   // la pieza y los botones que siguen
