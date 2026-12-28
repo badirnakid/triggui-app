@@ -341,7 +341,7 @@ const TRIGGUI_STYLE_CONFIG = {
 
   /* Tipografías */
   serif: "'Noto Serif Display', Georgia, 'Times New Roman', serif",
-  sans:  "'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
+  sans:  "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 
   /* Jerarquía — V18d: párrafos más legibles */
   fontEyebrowLabel:  "600 12px/1.0",
@@ -773,8 +773,8 @@ function piezasDeFila_(op) {
       VISTA: _esc(arriba ? preguntaVista_(pregunta) : op.vista || ""), SALUDO: saludoHTML_(saludo, nombre, linea), PRIMERO: arriba ? preguntaHTML_(pregunta) + lineaHTML_(yEsteEs_(kids, en)) : "", PUERTAS: abre.html + generarMediosTopHTML(libro, TRIGGUI_STYLE_CONFIG.cardWidth, IDIOMA_ENVIO_ACTUAL, semilla),
       AVISO: cajaHTML_(aviso, acento, true, kids), PREGUNTA: arriba ? "" : preguntaHTML_(pregunta), CAJA: cajaHTML_(caja, acento, false, kids), KIDS: lineaKidsHTML_(lk, acento), AJUSTES: ajustesHTML_(ajustes)
     },
-    plano: {
-      SALUDO: saludo + "\n" + linea + "\n", PRIMERO: arriba ? preguntaPlano_(pregunta).replace(/^\n/, "") + "\n" + yEsteEs_(kids, en) + "\n" : "", PUERTAS: abre.plano + generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
+    plano: {   // Gmail saca la vista previa de su lista del texto plano, no de la línea escondida del HTML (visto el 28 de diciembre de 2026): por eso va también aquí, primero
+      VISTA: (arriba ? preguntaVista_(pregunta) : op.vista || "").replace(/(\S)$/, "$1\n\n"), SALUDO: saludo + "\n" + linea + "\n", PRIMERO: arriba ? preguntaPlano_(pregunta).replace(/^\n/, "") + "\n" + yEsteEs_(kids, en) + "\n" : "", PUERTAS: abre.plano + generarMediosTopPlain(libro, IDIOMA_ENVIO_ACTUAL, semilla),
       AVISO: aviso ? cajaPlano_(aviso).replace(/^\n+/, "") + "\n" : "", PREGUNTA: arriba ? "" : preguntaPlano_(pregunta), CAJA: cajaPlano_(caja), KIDS: lk ? "\n\n" + lk.antes + lk.t + "\n" + lk.u : "",
       AJUSTES: ajustes.map(function (a) { return a.t + ": " + a.u; }).join("\n")
     }
@@ -1068,7 +1068,13 @@ function espiralReenviar_(p) {
 function _esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function limpiarFrase(texto){ return (texto||"").normalize("NFKD").replace(/\s+/g," ").trim(); }
 function getPortadaURL(libro){ const url=String(libro?.portada||"").trim(); return /^https?:\/\//i.test(url)?url:""; }
-function fetchPortadaBlob(url){ try{ const res=UrlFetchApp.fetch(url); if(res.getResponseCode()!==200) return null; const blob=res.getBlob(); blob.setName("portada"); return blob; }catch(e){return null;} }
+/** La misma portada en chico: el correo la enseña a 130 px y viajaba de 3,000 de alto (unos 300 K en cada correo; así, unos 50). Apple y Amazon la dan del tamaño que se pida; las demás, igual. */
+function portadaLigera_(url){ return String(url||"").replace(/^(https:\/\/[a-z0-9-]+\.mzstatic\.com\/.+\/)\d{3,4}x\d{3,4}bb\.(jpg|png)$/i,"$1600x600bb.$2").replace(/^(https:\/\/images-na\.ssl-images-amazon\.com\/images\/P\/.+\._SCRMZZZZZZ_)(?:SX\d+_)?\.jpg$/i,"$1SX400_.jpg"); }
+function fetchPortadaBlob(url){
+  const ligera=portadaLigera_(url), de=ligera===url?[url]:[ligera,url];   // si la chica no llega, la de siempre
+  for(let i=0;i<de.length;i++){ try{ const res=UrlFetchApp.fetch(de[i],{muteHttpExceptions:true}); if(res.getResponseCode()===200){ const blob=res.getBlob(); blob.setName("portada"); return blob; } }catch(e){} }
+  return null;
+}
 function escapeRegExp(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function parseFont(sh, fb){ const m=String(sh||"").match(/^\s*(\d{3})\s+(\d+(?:\.\d+)?px)\/(\d+(?:\.\d+)?)/); return m?{w:m[1],sz:m[2],lh:m[3]}:(fb||{w:"400",sz:"16px",lh:"1.5"}); }
 
@@ -1599,14 +1605,40 @@ function piePlano_(enIngles) {
   return "\n\n────────────────────────────\ntriggui.com · @triggui · WhatsApp " + (en ? "+52 " : "") + "55 3239 4017\n\n{{AJUSTES}}\n";
 }
 
-/** El logo que va dentro del correo (cid:logoTriggui), de la carpeta de Badir: { logoTriggui: blob }, o {} si no está. */
+/** El logo que va dentro del correo (cid:logoTriggui): { logoTriggui: blob }. Sobre blanco, para que en modo oscuro también se lea, y al cuádruple de lo que mide (276 x 88). Pesa 4 K; el
+ *  de antes venía de la carpeta de Badir, medía 6,537 de ancho y pesaba 294 K en cada correo. Es trigguiletras2.png de triggui-app. */
 function logoEnLinea_() {
-  try {
-    const it = DriveApp.getFilesByName(TRIGGUI_STYLE_CONFIG.logoVariant === "negro" ? "trigguiletrasnegro.jpg" : "trigguiletrascolor3.png");
-    if (it.hasNext()) return { logoTriggui: it.next().getBlob().setName("logoTriggui") };
-  } catch (e) { Logger.log("⚠️ Error cargando logo: " + e.message); }
-  return {};
+  try { return { logoTriggui: Utilities.newBlob(Utilities.base64Decode(LOGO_CORREO), "image/png", "logoTriggui") }; }
+  catch (e) { Logger.log("⚠️ El logo no salió en el correo: " + e.message); return {}; }
 }
+const LOGO_CORREO =
+  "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" +
+  "Jx4UMAWhBX8AAAAASUVORK5CYII=";
 
 /* ═════════════════ ✉️ LA CARTA: LOS CORREOS QUE NO TRAEN LIBRO (28 de diciembre de 2026) ═════════════════
  * «Ya eres miembro», la clave de la Espiral, el último día de la prueba y el enlace para dejarlo. Cada uno tenía su letra, su botón, su color y ningún logo; ahora van en el
@@ -3176,7 +3208,7 @@ function prepararEmailParaEnvio(opciones) {
     subject,
     vista,
     finalHTML: renderTarjetaEditorial(libro, portadaRef, frases),
-    finalPlain: "{{SALUDO}}{{PRIMERO}}{{PUERTAS}}{{AVISO}}" + buildPlainTextBody(libro) + "{{PREGUNTA}}{{CAJA}}{{KIDS}}" + piePlano_(),
+    finalPlain: "{{VISTA}}{{SALUDO}}{{PRIMERO}}{{PUERTAS}}{{AVISO}}" + buildPlainTextBody(libro) + "{{PREGUNTA}}{{CAJA}}{{KIDS}}" + piePlano_(),
     inlineImages
   };
 }
@@ -4061,7 +4093,7 @@ function librosRecibidos_(fila, enc, indice, en) {
     if (vistos[clave]) return;
     vistos[clave] = true;
     const slug = String(e.libro._slug || "").trim();
-    r.push({ titulo: (en && e.libro.titulo_en) || e.libro.titulo, autor: e.libro.autor || "", portada: getPortadaURL(e.libro), acento: (e.libro.tarjeta && e.libro.tarjeta.style && e.libro.tarjeta.style.accent) || "",
+    r.push({ titulo: (en && e.libro.titulo_en) || e.libro.titulo, autor: e.libro.autor || "", portada: portadaLigera_(getPortadaURL(e.libro)), acento: (e.libro.tarjeta && e.libro.tarjeta.style && e.libro.tarjeta.style.accent) || "",
       u: slug ? "https://app.triggui.com/" + (e.kids ? "kids/t/" : "t/") + slug + (en ? "/en/" : "/") + "?w=e" : "" });
   });
   return r.slice(-FIN_PRUEBA_LIBROS);
@@ -5455,7 +5487,7 @@ function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
   var en = (idioma === "en");
   var esc = function (x) { return String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
   var corta = function (t, max) { t = String(t || ""); if (t.length <= max) return t; var c = t.slice(0, max); var i = c.lastIndexOf(" "); return (i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:\-–—]+$/, "") + "…"; };
-  var SANS = "Inter,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
+  var SANS = TRIGGUI_STYLE_CONFIG.sans;
   var ALTO = 84;   /* alto de cada puerta sin su relleno: etiqueta + dos líneas + píldora; con la letra agrandada, crece sola */
   var celda = function (q, entera, derecha) {   // sin relleno en las orillas de afuera: las puertas miden lo mismo que la tarjeta
     return '<td ' + (entera ? 'colspan="2"' : 'width="50%"') + ' valign="top" style="padding:' + (entera ? '3px 0' : derecha ? '3px 0 3px 3px' : '3px 3px 3px 0') + ';">' +

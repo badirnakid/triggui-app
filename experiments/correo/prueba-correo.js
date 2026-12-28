@@ -223,12 +223,12 @@ prueba('las puertas: cuatro, con su verbo; tres, con la del libro a lo ancho; y 
   for (const x of ['Tu libro Libro 130, Ana Ruiz Abrir', 'Su melodía Le onde Escuchar', 'Su video Ana Ruiz: A short talk: TV Ver', 'Kids Un cuento para leer juntos Abrir', 'Y más abajo, su tarjeta: «La tarjeta de Libro 130»']) assert.ok(v.indexOf(x) !== -1, x + ' · ' + v.slice(0, 700));
   assert.ok(!/colspan="2" valign="top"/.test(a.html) && /colspan="2" valign="top"/.test(k.html), 'sin video quedan tres: la del cuento ocupa el renglón');
   const { ctx } = mundo([]);
-  for (const [t, r] of [['El hombre en busca de sentido', 'El hombre en busca de sentido'], ['Adagietto from Symphony No. 5 in C-Sharp Minor', 'Adagietto from Symphony No. 5…'], ['Principios', 'Principios'], ['', '']]) assert.strictEqual(ctx.enDosRenglones_(t, 21), r);
+  for (const [t, r] of [['El hombre en busca de sentido', 'El hombre en busca de sentido'], ['Adagietto from Symphony No. 5 in C-Sharp Minor', 'Adagietto from Symphony No. 5…'], ['Principios', 'Principios'], ['The Cure for Loneliness with U.S. Surgeon General Vivek Murthy', 'The Cure for Loneliness…'], ['', '']]) assert.strictEqual(ctx.enDosRenglones_(t, 21), r);
   const largo = ctx.enDosRenglones_('Cómo ganar amigos e influir sobre las personas de hoy', 21); assert.strictEqual(largo, 'Cómo ganar amigos e influir…');
 });
 
 prueba('cada momento tiene su saludo: alta, pago, regreso, cambio de perfil y de idioma, y el segundo de la semana', () => {
-  const T = DIAS28(28), dice = (motivo, estado, op, idioma) => { const m = mundo([fila('sol', 'sol@ejemplo.com', estado, op)]); const r = m.ctx.enviarTrigguiAUno('sol@ejemplo.com', 2, 'sol', { motivo }); assert.ok(r.ok, r.reason); return m.enviados[0].texto.split('\n').slice(0, 2).join(' '); };
+  const T = DIAS28(28), dice = (motivo, estado, op, idioma) => { const m = mundo([fila('sol', 'sol@ejemplo.com', estado, op)]); const r = m.ctx.enviarTrigguiAUno('sol@ejemplo.com', 2, 'sol', { motivo }); assert.ok(r.ok, r.reason); const t = m.enviados[0].texto.split('\n'); assert.ok(/^Frase del bloque 2|^Block phrase 2|^\S.+$/.test(t[0]) && t[1] === '', 'primero la vista previa y un renglón en blanco: ' + t.slice(0, 3)); return t.slice(2, 4).join(' '); };
   assert.strictEqual(dice('alta', T), 'Hola, Sol: Qué gusto tenerte aquí. Este es tu primer libro. Durante 28 días te llegan dos a la semana, lunes y jueves, gratis.');
   assert.strictEqual(dice('alta', T, { perfil: 'kids' }), 'Hola, Sol: Qué gusto tenerte aquí. Este es el primer cuento para leer juntos. Durante 28 días te llegan dos a la semana, lunes y jueves, gratis.');
   assert.strictEqual(dice('alta', T, { idioma: 'en' }), 'Hi Sol, Good to have you here. This is your first book. For 28 days you get two a week, Monday and Thursday, free.');
