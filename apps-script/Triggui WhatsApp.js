@@ -294,40 +294,42 @@ function waCorrer_(ensayo, continuacion) {
   }
   let resumen = { aceptados: 0, personas: 0 };   // afuera del try: si algo truena a medio ciclo, el aviso dice cuántos sí salieron
   try {
-    const L = waPersonas_();
-    const personas = L.personas;
+    // El ritmo de cada quien (puHoyNo_, «Triggui Puertas»): a quien no da señal le llega uno al mes, sin preguntarle ni avisarle. Quien hoy descansa no ocupa lugar en el tope.
+    const L = waPersonas_(), historia = puHistoria_(), hoy = new Date();
+    const descansan = L.personas.filter(function (p) { return puHoyNo_(p, historia[p.clave], hoy); });
+    const personas = L.personas.filter(function (p) { return !puHoyNo_(p, historia[p.clave], hoy); });
     resumen = { ensayo: ensayo, personas: personas.length, filtros: L.resumen, porIdioma: { es: 0, en: 0 },
       porCatalogo: { adultos: 0, kids: 0 }, aceptados: 0, yaTenian: 0, errores: 0, detenido: "", muestra: null,
-      pendientes: 0, limite: null, continua: false, fueraDelTope: 0 };
+      pendientes: 0, limite: null, continua: false, fueraDelTope: 0, descansan: descansan.length };
+    // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice.
+    if (personas.length > cfg.tope) {
+      resumen.fueraDelTope = personas.length - cfg.tope;
+      personas.splice(cfg.tope);
+    }
+    if (!personas.length && descansan.length) return waAviso_("Hoy no le toca a nadie: los " + descansan.length + " que tienen «sí» llevan " + PU_SIN_SENAL + " lunes o más sin dar señal y van en uno al mes.", !ensayo);
     if (!personas.length) return waAviso_(L.resumen.prueba
       ? "Nadie con «sí» recibe este lunes: los que lo tienen están en la prueba (" + L.resumen.prueba + "), que solo recibe un mensaje, al registrarse."
       : "Nadie tiene «sí» en la columna WhatsApp: no hay a quién mandar.", !ensayo);
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
     const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
     const fichas = enMeta ? waFichas_() : null;
-    const puerta = puPreparar_(cfg, enMeta, { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" });   // C1030: null si está apagada o si este lunes sale como siempre
-    const todos = personas.map(function (p) {
-      const libro = ed[p.cat], suya = puerta ? puerta(p) : null;
-      if (suya && suya.callado) return { p: p, callado: true };   // ya se le preguntó si seguimos y no contestó (puSilencio_)
+    const puerta = puPreparar_(cfg, enMeta, { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" }, historia);   // C1030: null si está apagada o si este lunes sale como siempre
+    const armados = personas.map(function (p) {
+      const libro = ed[p.cat];
       const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
       const formas = waCandidatas_("lunes", p.cat, lang, libro, cfg, enMeta, fichas);
       const cuerpo = waPayload_(p, libro, cfg, "", formas[0]);
-      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: suya };
+      resumen.porIdioma[cuerpo._lang]++;
+      resumen.porCatalogo[p.cat]++;
+      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: puerta ? puerta(p) : null };
     });
-    const armados = todos.filter(function (a) { return !a.callado; }), callados = todos.filter(function (a) { return a.callado; });
-    // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice. Quien ya no recibe no ocupa lugar.
-    if (armados.length > cfg.tope) resumen.fueraDelTope = armados.splice(cfg.tope).length;
-    armados.forEach(function (a) { resumen.porIdioma[a.cuerpo._lang]++; resumen.porCatalogo[a.p.cat]++; });
-    resumen.personas = armados.length; resumen.callados = callados.length;
-    if (!armados.length) return waAviso_("Hoy no hay a quién mandar: los " + callados.length + " que tienen «sí» no contestaron si les seguimos escribiendo.", !ensayo);
-    resumen.conPuerta = armados.filter(function (a) { return a.puerta && a.puerta.imagen; }).length;
-    resumen.sigues = armados.filter(function (a) { return a.puerta && !a.puerta.imagen; }).length;
+    resumen.conPuerta = armados.filter(function (a) { return a.puerta; }).length;
     resumen.plantillas = {};
     // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite.
     const imagenes = {};
     armados.forEach(function (a) {
       imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true;
-      if (a.puerta && a.puerta.imagen) imagenes[a.puerta.imagen] = true;
+      if (a.puerta) imagenes[a.puerta.imagen] = true;
     });
     const faltan = Object.keys(imagenes).filter(function (u) {
       try { return UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getResponseCode() !== 200; } catch (e) { return true; }
@@ -408,8 +410,8 @@ function waCorrer_(ensayo, continuacion) {
     waCorreo_("Triggui WhatsApp: " + resumen.aceptados + " de " + resumen.personas + (continuacion ? " (continuación)" : " este lunes"),
       "Salieron: " + resumen.aceptados + " de " + resumen.personas + "\n" +
       "Ya la tenían de antes: " + resumen.yaTenian + "\n" +
-      (resumen.sigues ? "Llevaban " + PU_SILENCIO + " lunes o más sin dar señal y hoy les pregunté si seguimos: " + resumen.sigues + "\n" : "") +
-      (callados.length ? "Ya no les escribo, porque no contestaron: " + callados.length + "\n" + callados.map(function (a) { return "  · " + (waLimpia_(a.p.nombre, 40) || "Sin nombre") + " (termina en " + a.p.tel.slice(-4) + ")"; }).join("\n") + "\n" : "") +
+      (descansan.length ? "Hoy no les tocaba: " + descansan.length + ". Llevan " + PU_SIN_SENAL + " lunes o más sin dar señal y les llega uno al mes; en cuanto tocan algo, vuelven a cada lunes.\n" +
+        descansan.map(function (p) { return "  · " + (waLimpia_(p.nombre, 40) || "Sin nombre") + " (termina en " + p.tel.slice(-4) + ")" + (puHoyNo_(p, historia[p.clave], hoy) === "descansa" ? ": ya son " + PU_DESCANSA + " o más; descansa hasta que toque algo" : ""); }).join("\n") + "\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
       "Errores: " + resumen.errores + (resumen.detenido ? "\nSe detuvo: " + resumen.detenido : "") + "\n" +
@@ -900,7 +902,7 @@ function waPuente_(p) {
   }
   if (tipo === "boton") {
     const accion = String(p.accion || "");
-    if (WA_ACCIONES.concat("libro", "sigue").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
+    if (WA_ACCIONES.concat("libro").indexOf(accion) === -1 || !tel) return { ok: false, error: "boton" };
     waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "boton", String(p.wamid || "").slice(0, 200), "'" + tel,
       accion, String(p.slug || "").replace(/[^a-z0-9-]/g, "").slice(0, 120)]);
     puCuenta_(2);   // la pieza y los botones que siguen

@@ -40,24 +40,12 @@ const PU_SALIDA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.
 const PU_SE_PRESENTA = { es: "Soy Triggui: ¡cada lunes, un libro para ti", en: "I'm Triggui: a book for you, every Monday",
   kids_es: "Soy Triggui Kids: ¡cada lunes, un cuento para leer juntos", kids_en: "I'm Triggui Kids: a story to read together, every Monday" };
 const PU_LUNES_CON_PRESENTACION = 2;
-/** «¿Seguimos?»: a quien lleva cuatro lunes entregados sin una sola señal (ni leído ni un toque) se le pregunta, una vez y en lugar de la pregunta de la semana. Si dice que sí, no se
- *  le vuelve a preguntar en doce; si pide una pausa o ya no quiere, entra al camino de AJUSTES, que ya existía; si no contesta, no se le escribe más hasta que dé una señal (el botón
- *  sigue sirviendo). A quien paga no: es parte de su plan. Sin la plantilla aprobada por Meta, nada cambia: a nadie se le calla sin haberle preguntado.
- *  El respeto está en la regla, no en el tono: el texto dice qué trae Triggui y para qué sirve, sin dudar de sí mismo, sin pedir perdón y sin exagerar (Badir, 28 de diciembre de 2026). */
-const PU_SIGUES = "sigues:";
-const PU_SIGUES_PLANTILLA = "triggui_sigues";
-const PU_SILENCIO = 4;
-const PU_SILENCIO_CON_SI = 12;
-const PU_SIGUES_DICE = {
-  es: { cuerpo: "¡{{1}}! Cada lunes te traigo treinta segundos que le suman a tu día: una pregunta, un toque y un libro.\n\n¿Seguimos?\n\nSi no contestas, hacemos una pausa. Para volver, toca «Sí, sigamos» cuando quieras.",
-    toques: ["Sí, sigamos", "Un mes de pausa", "Ya no"] },
-  en: { cuerpo: "Hi, {{1}}! Every Monday I bring you thirty seconds that add something good to your day: one question, one tap and a book.\n\nShall we keep going?\n\nIf you don't answer, we'll take a break. To come back, tap «Yes, keep going» whenever you like.",
-    toques: ["Yes, keep going", "Pause one month", "No, thanks"] },
-  kids_es: { cuerpo: "¡{{1}}! Cada lunes les traigo un momento para leer juntos: una pregunta en voz alta, un toque y un cuento.\n\n¿Seguimos?\n\nSi no contestan, hacemos una pausa. Para volver, toquen «Sí, sigamos» cuando quieran.",
-    toques: ["Sí, sigamos", "Un mes de pausa", "Ya no"] },
-  kids_en: { cuerpo: "Hi, {{1}}! Every Monday I bring you a moment to read together: one question out loud, one tap and a story.\n\nShall we keep going?\n\nIf you don't answer, we'll take a break. To come back, tap «Yes, keep going» whenever you like.",
-    toques: ["Yes, keep going", "Pause one month", "No, thanks"] }
-};
+/** El ritmo de cada quien. Con señal, cada lunes. Quien lleva cuatro lunes entregados sin una sola señal (ni leído ni un toque) recibe uno de cada cuatro, la misma pregunta que todos; y si pasan
+ *  tres de esos igual, descansa hasta que toque algo. No se le pregunta si sigue, no se le avisa y no se le reclama: a quien le ponen una condición se le despierta el orgullo, y dice que no
+ *  aunque le guste (Badir, 28 de diciembre de 2026, 12:49). Triggui ofrece y suelta. A quien paga no le cambia nada: su lunes es parte de su plan. */
+const PU_SIN_SENAL = 4;
+const PU_UNO_DE_CADA = 4;
+const PU_DESCANSA = 7;
 const PU_SALUDO_DE_MUESTRA = { es: "Buenos días, Ana", en: "Ana" };
 const PU_LUNES_POR_ESPIRAL = 4;
 const PU_AVISO_DEL_MES = 700;
@@ -238,79 +226,40 @@ function puLibroPara_(datos, animo, clave, lunes, tuvo, catalogo, fuera) {
 }
 
 /** Lo que ya le llegó a cada quien por WhatsApp: { clave: { tuvo: { slug: true }, puertas: cuántas, lunes: cuántos, saludado: si tuvo bienvenida o prueba, toco: si ha tocado algo,
- *  ignorados: lunes que sí le llegaron desde su última señal, dijoSi: si pidió que se le siguiera escribiendo, preguntado: si lo último que le llegó fue esa pregunta } }.
- *  Una sola lectura de las dos hojas. */
+ *  ignorados: lunes que sí le llegaron desde su última señal, ultimo: cuándo salió el último que le llegó } }. Una sola lectura de las dos hojas. */
 function puHistoria_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), h = {};
-  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0, lunes: 0, saludado: false, toco: false, ignorados: 0, dijoSi: false, preguntado: false, _w: [], _senal: 0 }); }, llego = {}, deW = {};
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), h = {}, llego = {}, deW = {};
+  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0, lunes: 0, saludado: false, toco: false, ignorados: 0, ultimo: 0, _w: [], _senal: 0 }); };
+  const cuando = function (f) { return f[0] && typeof f[0].getTime === "function" ? f[0].getTime() : 0; };
   const envios = ss.getSheetByName(WA_HOJA_ENVIOS), eventos = ss.getSheetByName(WA_HOJA_EVENTOS);
   if (envios) envios.getDataRange().getValues().slice(1).forEach(function (f) {
     if (String(f[7]) !== "aceptado") return;
-    const ed = String(f[1]);
-    const alMomento = ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA;
-    if (alMomento) de(f[2]).saludado = true; else { const x = de(f[2]), w = String(f[6] || ""); x.lunes++; x._w.push([f[0] && typeof f[0].getTime === "function" ? f[0].getTime() : 0, w, ed]); deW[w] = x; }
-    if (ed.indexOf(PU_EDICION) === 0) de(f[2]).puertas++;
-    else de(f[2]).tuvo[alMomento ? String(f[8]) : ed] = true;
+    const ed = String(f[1]), x = de(f[2]), w = String(f[6] || ""), alMomento = ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA;
+    if (alMomento) x.saludado = true; else { x.lunes++; x._w.push([cuando(f), w]); deW[w] = x; }
+    if (ed.indexOf(PU_EDICION) === 0) x.puertas++;
+    else x.tuvo[alMomento ? String(f[8]) : ed] = true;
   });
   if (eventos) eventos.getDataRange().getValues().slice(1).forEach(function (f) {
-    const tipo = String(f[1]), cuando = f[0] && typeof f[0].getTime === "function" ? f[0].getTime() : 0, senal = function (x) { if (x && cuando > x._senal) x._senal = cuando; };
+    const tipo = String(f[1]), t = cuando(f), senal = function (x) { if (x && t > x._senal) x._senal = t; };
     if (tipo === "puerta") de(f[3]).tuvo[puPartes_(f[5])[0]] = true;
     if (tipo === "puerta" || tipo === "hoja" || tipo === "boton") de(f[3]).toco = true;
-    if (tipo === "boton" && String(f[4]) === "sigue") de(f[3]).dijoSi = true;
     if (["puerta", "hoja", "boton", "ajustes", "pausa", "volver", "perfil"].indexOf(tipo) !== -1) senal(de(f[3]));
     if (tipo === "estado") { const w = String(f[2]), v = String(f[4]); if (v === "delivered" || v === "read") llego[w] = true; if (v === "read") senal(deW[w]); }
   });
   Object.keys(h).forEach(function (c) {
-    const x = h[c], ultimo = x._w[x._w.length - 1];
-    x.ignorados = x._w.filter(function (y) { return y[0] > x._senal && llego[y[1]]; }).length;
-    x.preguntado = !!ultimo && ultimo[2].indexOf(PU_SIGUES) === 0 && ultimo[0] > x._senal && !!llego[ultimo[1]];
+    const x = h[c], suyos = x._w.filter(function (y) { return llego[y[1]]; });
+    x.ignorados = suyos.filter(function (y) { return y[0] > x._senal; }).length;
+    x.ultimo = suyos.reduce(function (m, y) { return Math.max(m, y[0]); }, 0);
     delete x._w; delete x._senal;
   });
   return h;
 }
 
-/** Qué toca con quien no da señal: "callado", ya se le preguntó si seguimos y no contestó; "pregunta", toca preguntarle; "", lo de siempre. */
-function puSilencio_(p, h) {
-  if (p.miembro) return "";
-  if (h.preguntado) return "callado";
-  return (h.ignorados || 0) >= (h.dijoSi ? PU_SILENCIO_CON_SI : PU_SILENCIO) ? "pregunta" : "";
-}
-
-function puNombreSigues_(kids) { return PU_SIGUES_PLANTILLA + (kids ? "_kids" : ""); }
-
-/** «¿Seguimos?», con sus tres botones. Los dos últimos son los de AJUSTES, que el robot ya sabe contestar. */
-function puMensajeSigues_(p, lunes, cfg) {
-  const kids = p.cat === "kids", l = p.lang === "en" ? "en" : "es", fin = "|" + l + (kids ? "|k" : ""), nombre = puNombreSigues_(kids);
-  return { edicion: PU_SIGUES + lunes, nombre: nombre, imagen: "", cuerpo: {
-    messaging_product: "whatsapp", recipient_type: "individual", to: p.tel, type: "template",
-    template: { name: nombre, language: { code: cfg.idioma[l] }, components: [
-      { type: "body", parameters: [{ type: "text", text: puSaludo_(p.nombre, new Date(), p.lang) }] }
-    ].concat(["sigue", "pausa", "baja"].map(function (a, i) { return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: "tga|" + a + fin }] }; })) } } };
-}
-
-/** Manda a revisión de Meta «¿Seguimos?»: la de adultos y la de Kids, en los dos idiomas. No repite ninguna. Es un envío a Meta: pide el go de Badir. */
-function puCrearSigues() {
-  const cfg = waConfig_();
-  if (!cfg.token || !cfg.wabaId) return waAviso_("Faltan WA_TOKEN o WA_WABA_ID.", false);
-  const enMeta = waPlantillasEnMeta_(cfg);
-  if (!enMeta) return waAviso_("No pude leer qué plantillas hay en Meta: no mandé ninguna, para no repetir.", false);
-  const r = PU_CUALES.map(function (c) {
-    const l = c[0], v = (c[1] ? "kids_" : "") + l, nombre = puNombreSigues_(c[1]), ya = enMeta[nombre + "|" + cfg.idioma[l]], d = PU_SIGUES_DICE[v];
-    if (ya) return { plantilla: nombre, idioma: l, estado: ya, yaEstaba: true };
-    try {
-      const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
-        method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token },
-        payload: JSON.stringify({ name: nombre, language: cfg.idioma[l], category: "MARKETING", components: [
-          { type: "BODY", text: d.cuerpo, example: { body_text: [[PU_SALUDO_DE_MUESTRA[l]]] } }, { type: "FOOTER", text: PU_PIE[v] },
-          { type: "BUTTONS", buttons: d.toques.map(function (x) { return { type: "QUICK_REPLY", text: x }; }) }] }) });
-      let j = {};
-      try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
-      const err = j.error || {};
-      return { plantilla: nombre, idioma: l, http: resp.getResponseCode(), estado: j.status || "", error: j.id ? "" : waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || "sin detalle"].filter(Boolean).join(" · "), 260) };
-    } catch (e) { return { idioma: l, estado: "", error: waLimpia_(e.message, 200) }; }
-  });
-  Logger.log("Sigues: " + JSON.stringify(r));
-  return r;
+/** Por qué hoy no le toca: "al mes", va en uno de cada cuatro lunes; "descansa", ya van siete sin una señal; "", hoy le toca. Los tres días de holgura son de la continuación, que sale martes. */
+function puHoyNo_(p, h, hoy) {
+  if (p.miembro || !h || h.ignorados < PU_SIN_SENAL) return "";
+  if (h.ignorados >= PU_DESCANSA) return "descansa";
+  return (hoy.getTime() - h.ultimo) / 864e5 < PU_UNO_DE_CADA * 7 - 3 ? "al mes" : "";
 }
 
 /* ─────────────────────────────── el mensaje ─────────────────────────────── */
@@ -373,20 +322,17 @@ function puCatalogo_(kids) {
 
 /** Prepara el lunes con puerta. semanal: { adultos, kids }, el libro de la semana de cada catálogo, para no repetirlo. Devuelve una función que arma el mensaje de
  *  cada persona, o null si este lunes sale como siempre. El catálogo de Kids se lee solo si alguien lo recibe. */
-function puPreparar_(cfg, enMeta, semanal) {
+function puPreparar_(cfg, enMeta, semanal, historia) {
   if (!puPrendida_() || !enMeta) return null;
   const datos = puDatos_();
   const lunes = puLunes_(new Date()), vista = {}, toca = {}, catalogo = {};
   if (datos) PU_CUALES.forEach(function (c) { const v = (c[1] ? "kids_" : "") + c[0]; vista[v] = puVista_(datos, c[0], c[1]); toca[v] = vista[v] ? puDelLunes_(datos, lunes, enMeta, cfg, c[0], c[1]) : null; });
   if (!Object.keys(toca).some(function (v) { return toca[v]; })) return null;
-  const historia = puHistoria_();
   return function (p) {
     const kids = p.cat === "kids", v = (kids ? "kids_" : "") + (p.lang === "en" ? "en" : "es"), suyo = (semanal || {})[p.cat];
     if (!toca[v]) return null;
     if (!catalogo[p.cat]) catalogo[p.cat] = puCatalogo_(kids);
-    const h = historia[p.clave] || { tuvo: {}, puertas: 0, lunes: 0 }, silencio = puSilencio_(p, h);
-    if (silencio === "callado") return { callado: true };
-    if (silencio === "pregunta" && enMeta[puNombreSigues_(kids) + "|" + cfg.idioma[p.lang === "en" ? "en" : "es"]] === "APPROVED") return puMensajeSigues_(p, lunes, cfg);
+    const h = historia[p.clave] || { tuvo: {}, puertas: 0, lunes: 0 };
     return puMensaje_(p, toca[v], lunes, (h.puertas % PU_LUNES_POR_ESPIRAL) + 1, vista[v], h.tuvo, catalogo[p.cat], suyo ? [suyo] : [], cfg, !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION);
   };
 }
