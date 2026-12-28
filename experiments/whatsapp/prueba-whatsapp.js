@@ -262,7 +262,14 @@ prueba("quiénes reciben: solo «sí», con la elegibilidad del lunes y sin repe
   const L = JSON.parse(JSON.stringify(E.ctx.waPersonas_()));
   assert.deepStrictEqual(L.personas.map(function (p) { return [p.nombre, p.tel, p.lang, p.cat]; }), [
     ["Ana", "525511111111", "es", "adultos"], ["Bob", "15125550101", "en", "adultos"], ["Carla", "525522222222", "es", "kids"]]);
-  assert.deepStrictEqual(L.resumen, { conSi: 9, sinTel: 1, telRaro: 1, baja: 1, pausa: 0, unsub: 1, expirados: 2, prueba: 0, repetidos: 1, lada52: 2, siSinEntender: 1 });
+  assert.deepStrictEqual(L.resumen, { conSi: 9, sinTel: 1, telRaro: 1, baja: 1, pausa: 0, unsub: 1, expirados: 2, prueba: 0, repetidos: 1, lada52: 2, siSinEntender: 1, sinSi: 1, sinSiNuevas: 1 });
+});
+
+prueba("la cuenta de quien tiene celular y le falta su «sí»: aparte, los renglones recién puestos (nunca les ha llegado un correo); quien dijo que no, quien se dio de baja y quien no tiene celular, no", function () {
+  const filas = filasBase().slice(0, 2), pon = function (tel, estado, wa, fecha) { const f = fila("X", tel, estado, "es", wa); f[12] = fecha || ""; filas.push(f); };
+  pon("5510101010", "", ""); pon("5520202020", "", ""); pon("5530303030", "SUBSCRIBED", "", "2026-12-21"); pon("5540404040", "", "no"); pon("5550505050", "UNSUBSCRIBED 2026-10-01", ""); pon("", "", ""); pon("12", "", ""); pon("5560606060", "", "sí");
+  const r = JSON.parse(JSON.stringify(entorno({ filas: filas }).ctx.waPersonas_()));
+  assert.deepStrictEqual([r.personas.length, r.resumen.conSi, r.resumen.sinSi, r.resumen.sinSiNuevas], [2, 2, 3, 2]);
 });
 
 prueba("si la hoja falla a medio envío, el aviso dice cuántos sí salieron", function () {

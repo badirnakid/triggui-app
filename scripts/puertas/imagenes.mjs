@@ -1,8 +1,8 @@
 // Las imágenes de la pregunta de la semana fuera de la app, con los mismos dibujos, colores, textos y proporciones (la REGLA de bloques.mjs). Con NODE_PATH=<carpeta con playwright>:
 //   node scripts/puertas/imagenes.mjs whatsapp           12 en public/lunes/<pregunta>.jpg (1200 x 628): el mensaje del lunes y el teléfono de triggui.com
-//   node scripts/puertas/imagenes.mjs correo             36 en public/lunes/b/<pregunta>-<1|2|3>.jpg (360 x 582): los tres colores del correo del lunes
-//   Las de Kids, con AUDIENCIA=kids (public/lunes/kids/ y public/lunes/b/kids/); el correo en inglés, con IDIOMA=en (public/lunes/b/en/ y public/lunes/b/kids/en/): su palabra va
-//   dibujada en la imagen. La de WhatsApp no lleva palabras y sirve en los dos idiomas.
+//   node scripts/puertas/imagenes.mjs correo             36 en public/lunes/b/negro/<pregunta>-<1|2|3>.jpg (360 x 582): los tres colores del correo del lunes, que van sobre negro
+//   Las de Kids, con AUDIENCIA=kids (public/lunes/kids/ y public/lunes/b/kids/, sobre blanco); el correo en inglés, con IDIOMA=en (public/lunes/b/negro/en/ y public/lunes/b/kids/en/):
+//   su palabra va dibujada en la imagen. Las de adultos sobre blanco (public/lunes/b/ y public/lunes/b/en/) son las de antes del 28 de diciembre de 2026: se quedan para los correos que ya las traen. La de WhatsApp no lleva palabras y sirve en los dos idiomas.
 //   node scripts/puertas/imagenes.mjs vista              2 en public/lunes/vista/<es|kids-es>.jpg (1200 x 630): lo que enseña la liga de la app al compartirla (scripts/gemelas.mjs)
 //   node scripts/puertas/imagenes.mjs redes <carpeta> [preguntas]   publicación (1080 x 1350) e historia (1080 x 1920); el logo sale de triggui.com, al lado, o de LOGO=<trigguiletrasblanco.webp>; con DOBLE=1, al doble de tamaño, como van en Trello
 // La letra es Archivo (archivo.woff2, licencia SIL OFL 1.1).
@@ -20,9 +20,9 @@ const pagina = (css, html) => `<!doctype html><meta charset="utf-8"><style>${LET
 const SW = 1200 / (3 + 4 * REGLA.aire), AW = SW * REGLA.aire;
 export const whatsapp = (k, v = {}) => pagina(estilo(SW, (628 - 2 * AW) / SW, true, v.kids) + `.f{display:flex;gap:${n(AW)}px;width:1200px;height:628px;box-sizing:border-box;padding:${n(AW)}px;background:${v.kids ? '#fff' : '#07080C'}}`, `<div class="f">${[0, 1, 2].map((i) => bloque(k, i, true, v)).join('')}</div>`);
 
-// Correo: cada color por separado, F veces más alto que ancho, con las esquinas pintadas del blanco de la página: se ve igual donde el correo no redondea. Donde sí redondea,
-// la esquina la corta el correo; la pintada es 6 px más chica para que ese corte caiga siempre sobre el color y, en modo oscuro, no asome un hilo blanco.
-export const correo = (k, i, v = {}) => pagina(estilo(360, 582 / 360, false, v.kids) + `body{width:360px;height:582px;background:#fff}.b{border-radius:${n(360 * REGLA.esquina - (v.kids ? 3 : 6))}px}.b span{left:${n(360 * REGLA.aire)}px;right:${n(360 * REGLA.aire)}px}.b span.dos{left:${n(360 * REGLA.orilla)}px;right:${n(360 * REGLA.orilla)}px}`, bloque(k, i, false, v)
+// Correo: cada color por separado, F veces más alto que ancho, con las esquinas pintadas del color de su caja (negro en adultos, como en la app y en el WhatsApp; blanco en Kids): se
+// ve igual donde el correo no redondea. Donde sí redondea, la esquina la corta el correo; la pintada es 6 px más chica para que ese corte caiga siempre sobre el color.
+export const correo = (k, i, v = {}) => pagina(estilo(360, 582 / 360, false, v.kids) + `body{width:360px;height:582px;background:${v.kids ? '#fff' : '#08080C'}}.b{border-radius:${n(360 * REGLA.esquina - (v.kids ? 3 : 6))}px}.b span{left:${n(360 * REGLA.aire)}px;right:${n(360 * REGLA.aire)}px}.b span.dos{left:${n(360 * REGLA.orilla)}px;right:${n(360 * REGLA.orilla)}px}`, bloque(k, i, false, v)
   // la palabra, con el mismo aire a los lados que hay entre los bloques: la que no cabe se dice en dos renglones, y si pidiera tres, con el aire de la app
   + `<script>document.fonts.ready.then(()=>{const s=document.querySelector('span');s.classList.toggle('dos',s.offsetHeight>${n(360 * REGLA.letra * REGLA.renglon * 2.5)})})</script>`);
 
@@ -55,7 +55,7 @@ const que = process.argv[1] && process.argv[1].endsWith('puertas/imagenes.mjs') 
   const b = await pw.chromium.launch(), p = await b.newPage({ deviceScaleFactor: process.env.DOBLE ? 2 : 1 }), pesos = [], K = Object.keys(PUERTAS); const foto = async (html, w, h, f, q) => { await p.setViewportSize({ width: w, height: h }); await p.setContent(html); await p.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode())))); await p.screenshot({ path: f, type: 'jpeg', quality: q }); pesos.push(fs.statSync(f).size); };
   const v = { kids: process.env.AUDIENCIA === 'kids', en: process.env.IDIOMA === 'en' };
   if (que === 'whatsapp') { const D = process.argv[3] ? process.argv[3].replace(/\/?$/, '/') : AQUI + '../../public/lunes/' + (v.kids ? 'kids/' : ''); fs.mkdirSync(D, { recursive: true }); for (const k of K) await foto(whatsapp(k, v), 1200, 628, `${D}${k}.jpg`, 90); }
-  if (que === 'correo') { const D = AQUI + '../../public/lunes/b/' + (v.kids ? 'kids/' : '') + (v.en ? 'en/' : ''); fs.mkdirSync(D, { recursive: true }); for (const k of K) for (const i of [0, 1, 2]) await foto(correo(k, i, v), 360, 582, `${D}${k}-${i + 1}.jpg`, 88); }
+  if (que === 'correo') { const D = AQUI + '../../public/lunes/b/' + (v.kids ? 'kids/' : 'negro/') + (v.en ? 'en/' : ''); fs.mkdirSync(D, { recursive: true }); for (const k of K) for (const i of [0, 1, 2]) await foto(correo(k, i, v), 360, 582, `${D}${k}-${i + 1}.jpg`, 88); }
   if (que === 'vista') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = AQUI + '../../public/lunes/vista/'; fs.mkdirSync(D, { recursive: true }); for (const kids of [false, true]) await foto(vista({ kids }), 1200, 630, `${D}${kids ? 'kids-' : ''}es.jpg`, 90); }
   if (que === 'redes') { if (!LOGO) throw new Error('Falta LOGO=<trigguiletrasblanco.webp>'); const D = process.argv[3].replace(/\/?$/, '/'); fs.mkdirSync(D, { recursive: true }); for (const k of (process.argv[4] ? process.argv[4].split(',') : K)) { await foto(pieza(k, 1350), 1080, 1350, `${D}${k}-publicacion.jpg`, 92); await foto(pieza(k, 1920), 1080, 1920, `${D}${k}-historia.jpg`, 92); } }
   await b.close(); console.log(que + ':', pesos.length, 'imágenes,', Math.round(pesos.reduce((a, x) => a + x, 0) / 1024), 'K');

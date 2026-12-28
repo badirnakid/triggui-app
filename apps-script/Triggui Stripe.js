@@ -359,7 +359,7 @@ function stripeCorreoMiembro_(email, nombre, lang, espiral) {
   if (MailApp.getRemainingDailyQuota() < 3) return false;
   const e = espiral || {};
   const m = espiralCorreo_({ nombre: nombre, lang: lang === "en" ? "en" : "es", kids: !!e.kids, clave: e.clave || "", pausada: !!e.pausada, motivo: "alta" });
-  MailApp.sendEmail(email, m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
+  MailApp.sendEmail(email, m.asunto, m.texto, { htmlBody: m.html, inlineImages: logoEnLinea_(), name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO });
   return true;
 }
 

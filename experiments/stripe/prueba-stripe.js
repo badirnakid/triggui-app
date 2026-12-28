@@ -696,7 +696,7 @@ prueba("C843, Kids e inglés: la Espiral de la familia, en su idioma", function 
   puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
   const es = alClient(E, "a@x.com")[0];
   assert.ok(es.texto.indexOf("los cuentos de Triggui Kids les llegan cada semana.") !== -1 && es.texto.indexOf("Y la Espiral de tu familia ya es tuya:") !== -1 &&
-    es.texto.indexOf("guárdalo con 😍 en la app de Kids") !== -1 && es.texto.indexOf("Entra a la Espiral de tu familia: https://app.triggui.com/mi/#k=") !== -1, es.texto);
+    es.texto.indexOf("toca «Me\u00a0encantó» en la app de Kids y se guarda") !== -1 && es.texto.indexOf("Entra a la Espiral de tu familia: https://app.triggui.com/mi/#k=") !== -1, es.texto);
   assert.ok(es.o.htmlBody.indexOf("Entrar a nuestra Espiral") !== -1 && es.o.htmlBody.indexOf('href="https://app.triggui.com/mi/#k=') !== -1,
     "Kids entra a los guardados de la familia, no a la hélice de las ediciones de adultos");
   puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "149" });   // Bob: miembro, Kids y en inglés, sin clave
@@ -855,7 +855,7 @@ prueba("«Ya eres miembro» lleva «Mi plan» (el portal de Stripe) y ningún em
     const alta = E.ctx.espiralCorreo_({ nombre: "Ana", lang: lang, kids: kids, clave: "ABCDEFGHJK", motivo: "alta" }), clave = E.ctx.espiralCorreo_({ nombre: "Ana", lang: lang, kids: kids, clave: "ABCDEFGHJK", motivo: "clave" });
     assert.ok(alta.html.indexOf(E.run("URL_MI_PLAN")) !== -1 && alta.texto.indexOf(E.run("URL_MI_PLAN")) !== -1 && alta.html.indexOf(lang === "en" ? ">My plan<" : ">Mi plan<") !== -1, lang);
     assert.ok(clave.html.indexOf("billing.stripe.com") === -1);
-    [alta, clave].forEach(function (m) { assert.ok(!/[\u{1F000}-\u{1FAFF}\u2014\u2013]/u.test(m.asunto + m.texto.replace(/😍/gu, "")), m.texto); assert.ok(!/🌀/u.test(m.html)); });
+    [alta, clave].forEach(function (m) { assert.ok(!/[\u{1F000}-\u{1FAFF}\u2014\u2013]/u.test(m.asunto + m.texto + m.html), m.texto); });
   }); });
 });
 

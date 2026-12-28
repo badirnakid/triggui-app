@@ -123,7 +123,7 @@ prueba('una sola caja por persona, y es la suya', () => {
   const todas = new Set(Object.values(titulos).flat().map(t => t.replace(/\d+/, 'N')));
   for (const [nombre, estado, op] of TODOS) {
     const e = correoDe(estado, op), tipo = nombre.split(' ')[0], suya = titulos[tipo][(op.idioma === 'en' ? 2 : 0) + (op.perfil ? 1 : 0)];
-    const cajas = [...e.html.matchAll(/font-size:19px[^>]*>([^<]*)</g)].map(x => x[1].replace(/&#39;/g, "'"));
+    const cajas = [...e.html.matchAll(/font-size:18px;line-height:1\.35;font-weight:600[^>]*>([^<]*)</g)].map(x => x[1].replace(/&#39;/g, "'"));
     assert.deepStrictEqual(cajas, [suya], nombre);
     const enTexto = e.texto.split('\n').filter(l => todas.has(l.replace(/\d+/, 'N')));
     assert.deepStrictEqual(enTexto, [suya], nombre + ' (texto)');
@@ -165,8 +165,8 @@ prueba('la prueba, día por día: de 28 a 8, cuántos quedan y los planes; de 7 
 
 prueba('al gratis se le dice qué cambia; si ya recibe el WhatsApp de los lunes, no se le ofrece', () => {
   const sin = correoDe('SUBSCRIBED_FREE'), con = correoDe('SUBSCRIBED_FREE', { whatsapp: 'sí 2026-11-15' });
-  assert.ok(/otro libro cada jueves, uno más cada lunes por WhatsApp, y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
-  assert.ok(/otro libro cada jueves, y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(con.html)));
+  assert.ok(/otro libro cada jueves y, cada lunes por WhatsApp, uno para cómo llegas\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
+  assert.ok(/otro libro cada jueves\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(con.html)));
   for (const e of [sin, con]) assert.ok(/buy\.stripe\.com\/8x2dRb4Zw6YkcuIbzf24003/.test(e.html) && !/7sYeVfgIebeAbqEdHn24007/.test(e.html));
 });
 
@@ -281,7 +281,7 @@ prueba('el último día en Kids, en inglés, sin historia, con varios correos y 
   assert.ok(k.asunto === 'Los cuentos que llegaron a tu casa en estos 28 días' && /app\.triggui\.com\/kids\/t\/cuento-129\//.test(k.html) && /client_reference_id=kids-es/.test(k.html) && /Espiral de tu familia/.test(k.html));
   const i = de(fila('Sol', 'sol@ejemplo.com', DIAS28(1), { idioma: 'en', libros: 'libro-129' }));
   assert.ok(i.asunto === 'The books that found you in these 28 days' && /app\.triggui\.com\/t\/libro-129\/en\//.test(i.html) && /this book found you:/.test(i.texto) && /Book 129, by Ana Ruiz/.test(i.texto) && !/[áéíóúñ¿¡]/.test(sinLigas(i.texto).replace('Leer en español', '')));
-  const s = de(fila('Sol', 'sol@ejemplo.com', DIAS28(1), { ultimo: null })); assert.ok(s.asunto === 'Hoy es tu último día gratis en Triggui' && /Si quieres que los libros te sigan encontrando:/.test(s.texto) && !/<img/.test(s.html));
+  const s = de(fila('Sol', 'sol@ejemplo.com', DIAS28(1), { ultimo: null })); assert.ok(s.asunto === 'Hoy es tu último día gratis en Triggui' && /Si quieres que los libros te sigan encontrando:/.test(s.texto) && !/<img(?! src="cid:logoTriggui")/.test(s.html));
   const j = de(fila('Sol', 'sol@ejemplo.com', DIAS28(1), { ultimo: 'Libro 127' })); assert.ok(/libro-127/.test(j.html), 'sin historia, al menos el último');
   const v = de(fila('Sol', 'a@x.com, b@x.com', DIAS28(1))); assert.ok(v.para === 'a@x.com,b@x.com' && /^Hola:/.test(v.texto) && !/Sol/.test(v.texto));
   assert.ok(/Hoy es tu último día gratis/.test(de(fila('Sol', 'sol@ejemplo.com', DIAS28(1), { libros: 'libro-129' }), { sinCatalogos: true }).asunto), 'sin catálogos sale igual, sin portadas');
@@ -306,10 +306,18 @@ prueba('las muestras para Badir: ocho correos, solo a él, sin lugares vacíos y
   const m = mundo([fila('Sol', 'sol@ejemplo.com', DIAS28(1))], { props: { PERFIL_ACTIVO: '' } }), antes = JSON.stringify(m.datos);
   const r = [...m.ctx.ensayoCorreos(), ...m.ctx.ensayoUltimoDia()]; assert.ok(r.length === 8 && r.every(x => /: mandada$/.test(x)), r.join('\n'));
   assert.ok(m.enviados.length === 8 && m.enviados.every(e => e.para === 'badir@triggui.com' && /^\[Muestra: /.test(e.asunto) && !/\{\{|undefined/.test(e.html + e.texto)));
-  assert.deepStrictEqual(m.enviados.slice(0, 4).map(e => (/font-size:19px[^>]*>([^<]*)</.exec(e.html) || [])[1]), ['Te quedan 20 días gratis', 'Te quedan 5 días gratis', 'Tu Espiral', 'La Espiral de tu familia']);
+  assert.deepStrictEqual(m.enviados.slice(0, 4).map(e => (/font-size:18px;line-height:1\.35;font-weight:600[^>]*>([^<]*)</.exec(e.html) || [])[1]), ['Te quedan 20 días gratis', 'Te quedan 5 días gratis', 'Tu Espiral', 'La Espiral de tu familia']);
   assert.strictEqual(JSON.stringify(m.datos), antes);
   assert.ok(!/triggui\.com\/perfil/.test(m.enviados[0].html)); assert.deepStrictEqual(JSON.parse(JSON.stringify(m.ctx.perfilPrender())), { perfilActivo: true }); assert.strictEqual(m.props.PERFIL_ACTIVO, 'si');
   m.ctx.ensayoCorreos(); assert.ok(/triggui\.com\/perfil/.test(m.enviados[8].html)); assert.strictEqual(m.ctx.perfilApagar().perfilActivo, false);
+});
+
+prueba('los correos que no traen libro van en el mismo papel: la letra de Triggui, un solo botón, el logo y la misma casa al final; en Kids, amarillo con orilla negra; sin emojis', () => {
+  const m = mundo([fila('Sol', 'sol@ejemplo.com', DIAS28(1), { libros: 'libro-129' })]), en = (l, k) => vm.runInContext(`IDIOMA_ENVIO_ACTUAL = '${l}'; PERFIL_ENVIO_ACTUAL = '${k ? 'kids' : 'adultos'}';`, m.ctx);
+  for (const l of ['es', 'en']) for (const k of [false, true]) { en(l === 'es' ? 'en' : 'es', k); const alta = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', motivo: 'alta' }), clave = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', motivo: 'clave' }), pausada = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', pausada: true, motivo: 'alta' }); en(l, k); const fin = m.ctx.ultimoDiaCorreo_({ nombre: 'Sol', correo: 'sol@ejemplo.com', hoy: true, libros: [{ titulo: 'Uno', autor: 'Ana', portada: 'https://img.example/1.jpg', acento: '#E8C24A', u: 'https://app.triggui.com/t/uno/?w=e' }] });
+    for (const x of [alta, clave, pausada, fin]) { const v = visible(x.html); assert.ok(x.html.includes('cid:logoTriggui') && /triggui\.com · @triggui · WhatsApp (\+52 )?55 3239 4017/.test(v) && x.texto.includes('triggui.com · @triggui · WhatsApp ' + (l === 'en' ? '+52 ' : '') + '55 3239 4017'), l + k); assert.ok(!/Noto Serif|#7B61FF|#5B45D6|undefined|\{\{/.test(x.html + x.texto) && !/\p{Extended_Pictographic}|[—–]/u.test(v + x.texto.replace(/─/g, '')), l + k + v.slice(0, 200)); assert.ok(l === 'es' || !/[áéíóúñ¿¡]/.test(v.replace('Leer en español', '')), v); }
+    for (const x of [alta, clave]) assert.ok(x.html.includes('ABCD234567') && x.html.includes(k ? 'background:#FFD60A;color:#111111;border:2px solid #000000;' : 'background:#FFFFFF;color:#111111;') && x.html.includes(k ? 'border:3px solid #000000;' : 'background:#08080C;') && /Me encantó|Loved it/.test(visible(x.html)), 'su Espiral, en la caja de Triggui');
+    assert.ok(!pausada.html.includes('ABCD234567') && !/background:#08080C/.test(pausada.html), 'pausada: sin caja y sin clave'); assert.ok(fin.html.includes(k ? 'background:#FFD60A;color:#000000;border:2px solid #000000;' : 'background:' + m.ctx.tintaLegible_('#E8C24A', '#FFFFFF') + ';color:#FFFFFF;'), 'el botón del último día'); }
 });
 
 prueba('el día 29 de una prueba es «vencida», no «sin fecha»', () => {

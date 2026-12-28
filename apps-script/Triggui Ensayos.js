@@ -67,8 +67,8 @@ function ensayoCorreos() {
         if (!base.ok) throw new Error(base.reason);
         for (let i = 0; i < SENDS_WEEK_COL; i++) fila.push("");
         fila[0] = "Badir"; fila[2] = DIAG_EMAIL; fila[UNSUBSCRIBE_COL - 1] = q[1];
-        const p = piezasDeFila_({ fila: fila, enc: [], correo: DIAG_EMAIL, nombre: "Badir", libro: base.libro });
-        return { asunto: base.subject, texto: ponerPiezas_(base.finalPlain, p.plano), html: ponerPiezas_(base.finalHTML, p.html), imagenes: base.inlineImages };
+        const p = piezasDeFila_({ fila: fila, enc: [], correo: DIAG_EMAIL, nombre: "Badir", libro: base.libro, vista: base.vista });
+        return { asunto: p.asunto || base.subject, texto: ponerPiezas_(base.finalPlain, p.plano), html: ponerPiezas_(base.finalHTML, p.html), imagenes: base.inlineImages };
       } };
     }));
 }
@@ -91,7 +91,7 @@ function ensayoMuestras_(muestras) {
       if (MailApp.getRemainingDailyQuota() < 12) throw new Error("poca cuota de correo hoy");   // deja lugar a las altas y a los pagos de hoy
       IDIOMA_ENVIO_ACTUAL = m.idioma; PERFIL_ENVIO_ACTUAL = m.perfil; EMAIL_ENVIO_ACTUAL = DIAG_EMAIL;
       const c = m.arma(), op = { htmlBody: c.html.replace(/\{\{[A-Z_]+\}\}/g, ""), name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO };
-      if (c.imagenes) op.inlineImages = c.imagenes;
+      op.inlineImages = c.imagenes || logoEnLinea_();
       GmailApp.sendEmail(DIAG_EMAIL, "[Muestra: " + m.que + "] " + c.asunto, c.texto.replace(/\{\{[A-Z_]+\}\}/g, ""), op);
       r.push(m.que + ": mandada");
     } catch (e) { r.push(m.que + ": no salió (" + e.message + ")"); }

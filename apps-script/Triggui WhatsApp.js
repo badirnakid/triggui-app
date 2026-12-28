@@ -457,14 +457,18 @@ function waPersonas_() {
   const colPerfil = waColumna_(data[0] || [], PERFIL_HEADER);   // C477: el perfil decide de qué es su WhatsApp
   const vistos = {};
   const personas = [];
-  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, repetidos: 0, lada52: 0, siSinEntender: 0 };
+  // sinSi: tienen celular y nada en la columna WhatsApp, así que no les llega; sinSiNuevas: de esas, las que nunca han recibido un correo, o sea, los renglones recién puestos a mano.
+  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, repetidos: 0, lada52: 0, siSinEntender: 0, sinSi: 0, sinSiNuevas: 0 };
   for (let i = 1; i < data.length; i++) {
     const permiso = waLeerPermiso_(data[i][col - 1]);
     if (permiso.baja) { r.baja++; continue; }
     if (permiso.pausa) { r.pausa++; continue; }
     if (permiso.prueba) { r.prueba++; continue; }   // pidió uno solo y ya salió, al registrarse
     if (permiso.raro) { r.siSinEntender++; continue; }
-    if (!permiso.si) continue;
+    if (!permiso.si) {
+      if (!String(data[i][col - 1] || "").trim() && waTel_(data[i][3]) && !isRowUnsubscribed(data[i])) { r.sinSi++; if (!String(data[i][12] || "").trim()) r.sinSiNuevas++; }
+      continue;
+    }
     r.conSi++;
     const crudo = String(data[i][3] || "");
     if (!crudo.replace(/\D/g, "")) { r.sinTel++; continue; }
