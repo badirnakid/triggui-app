@@ -425,7 +425,6 @@ const TriggguiI18n = {
       'badge.book': 'libro',
       'badge.title': 'Tu racha',
       'badge.first': 'tu primer libro',
-      'badge.global': 'juntos',
       'intro.default': 'Toca. Descubre. El libro te espera.',
       'app.title': "Triggui · Una señal para mejorar tu ánimo",
       'app.titleKids': 'Triggui Kids · Un cuento que abre un libro',
@@ -469,7 +468,6 @@ const TriggguiI18n = {
       'badge.book': 'book',
       'badge.title': 'Your streak',
       'badge.first': 'your first book',
-      'badge.global': 'together',
       'intro.default': 'Tap. Discover. Your book awaits.',
       'app.title': 'Triggui · A signal to lift your mood',
       'app.titleKids': 'Triggui Kids · A story that opens a book',
@@ -2907,7 +2905,6 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d}
-.lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
 
 /* Si el teléfono no trae su propia hoja para compartir: así le llega, y por dónde mandarla */
 .lt-sobre{z-index:8;display:grid;align-items:end;background:rgba(5,5,7,.85)}
@@ -2951,7 +2948,7 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 
 /* Pantallas bajas: menos aire arriba */
 @media (max-height:700px){#libroT{--arriba:max(21px,calc(env(safe-area-inset-top,0px) + 8px))}html.con-libro #barraLangToggle{top:max(21px,calc(env(safe-area-inset-top,0px) + 8px))!important}.lt-como{font-size:14px}.lt-tocado{margin-bottom:13px}#libroT .lt-portada{width:72px}.lt-tocado{grid-template-columns:72px minmax(0,1fr)}.lt-portada img{max-height:110px}.lt-tocado strong{font-size:18px}.lt-tocado strong.lt-largo{font-size:15px}.lt-pagina{padding-left:26px;padding-right:26px}}
-@media (max-height:600px) and (orientation:portrait){#libroT .lt-portada{width:60px}.lt-tocado{grid-template-columns:60px minmax(0,1fr);gap:0 16px;margin-bottom:8px}.lt-portada img{max-height:92px}.lt-cornisa{min-height:40px}.lt-frase{padding:5px 0 8px}#libroT .lt-acciones{gap:7px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-pagina{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.lt-nota{font-size:11.5px}.lt-tocado strong{font-size:17px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
+@media (max-height:600px) and (orientation:portrait){#libroT .lt-portada{width:60px}.lt-tocado{grid-template-columns:60px minmax(0,1fr);gap:0 16px;margin-bottom:8px}.lt-portada img{max-height:92px}.lt-cornisa{min-height:40px}.lt-frase{padding:5px 0 8px}#libroT .lt-acciones{gap:7px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-pagina{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.lt-nota{font-size:11.5px}.lt-tocado strong{font-size:17px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}}
 /* Con espacio de sobra: la página es una hoja en el centro del cuarto */
 @media (min-width:700px) and (min-height:560px){
   .lt-pagina{inset:0 auto auto 50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);top:50%;transform:translate(-50%,-50%);border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6);padding:34px 55px 21px}
@@ -2992,7 +2989,6 @@ html[data-mode="kids"] #libroT .lt-lomo:focus-visible{outline-color:#000}
 html[data-mode="kids"] .lt-hueco{border-color:rgba(0,0,0,.42)}
 html[data-mode="kids"] #libroT .lt-chips button{background:#fff;color:#000;box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-chips .lt-si{background:#FFD60A}
-html[data-mode="kids"] .lt-juntos{color:rgba(0,0,0,.66)}
 html[data-mode="kids"] .lt-sobre{background:rgba(0,0,0,.5)}
 html[data-mode="kids"] .lt-sobre>div{background:#fff}
 html[data-mode="kids"] .lt-globo{box-shadow:0 0 0 2.5px #000}
@@ -3399,12 +3395,12 @@ window.TrigguiLibro = (function () {
   var T = {
     es: { abre: 'Ábrelo donde quieras', como: 'Pasa el dedo por las hojas y suelta donde una palabra te llame.', raton: 'Pasa por las hojas y haz clic donde una palabra te llame.', otra: 'Ábrelo en otra parte', queda: 'Te queda una página: la que todavía tiene color.', quedan: 'Te quedan {n} páginas: las que todavía tienen color.',
       amigo: '¿Y a ti qué te toca?', delAmigo: 'El mismo libro que le tocó a quien te lo mandó. Ábrelo donde quieras.', toco: 'Te tocó', de: 'de {a}', trata: '¿De qué trata?', mandar: 'Mandársela a alguien', quiero: 'Quiero el libro', abriendo: 'Abriendo…', mas: 'Otra página', todas: 'Ya son todas', cerrar: 'Cerrar el libro',
-      nota: 'Las líneas las escribe Triggui a partir de cada libro.', librero: 'Tu librero', uno: 'Ya tienes uno.', varios: 'Ya tienes {n}.', manana: 'Mañana te toca otro.', papel: 'Ahora hazlo con uno de papel: el que tengas más cerca, ábrelo donde caiga y lee una línea.', otro: 'Otro libro', encanto: 'Me encantó', espiral: 'Mi Espiral', juntos: 'Entre todos ya van {n} libros abiertos.',
+      nota: 'Las líneas las escribe Triggui a partir de cada libro.', librero: 'Tu librero', uno: 'Ya tienes uno.', varios: 'Ya tienes {n}.', manana: 'Mañana te toca otro.', papel: 'Ahora hazlo con uno de papel: el que tengas más cerca, ábrelo donde caiga y lee una línea.', otro: 'Otro libro', encanto: 'Me encantó', espiral: 'Mi Espiral',
       volver: 'Volver a la pregunta', mensaje: 'A mí me tocó esta página. ¿A ti cuál?', asi: 'Así le llega', alTocar: 'Al tocarla, le sale el mismo libro cerrado, para que escoja dónde abrirlo.', whatsapp: 'Mandar por WhatsApp', copiar: 'Copiar la liga', copiado: 'Liga copiada. Pégala donde quieras.', noCopio: 'Mantén el dedo sobre la liga para copiarla.', luego: 'Ahora no',
       lienzo: 'El canto de un libro cerrado. Con las flechas pasas las hojas y con Entrar se abre ahí.', puerta: 'Tu librero, {n}', libro1: '1 libro', libros: '{n} libros', abrirlo: 'Volver a abrir «{t}»', portada: 'Portada de «{t}». Abre su tarjeta' },
     en: { abre: 'Open it anywhere', como: 'Run your finger along the pages and let go where a word calls you.', raton: 'Move across the pages and click where a word calls you.', otra: 'Open it somewhere else', queda: 'One page left: the one that still has color.', quedan: '{n} pages left: the ones that still have color.',
       amigo: 'Which one do you get?', delAmigo: 'The same book your friend got. Open it anywhere.', toco: 'You got', de: 'by {a}', trata: 'What\'s it about?', mandar: 'Send it to someone', quiero: 'I want the book', abriendo: 'Opening…', mas: 'Another page', todas: 'That\'s all four', cerrar: 'Close the book',
-      nota: 'Triggui writes these lines from each book.', librero: 'Your bookshelf', uno: 'You have one.', varios: 'You have {n}.', manana: 'Another one is waiting tomorrow.', papel: 'Now do it with a paper one: grab the closest book, open it anywhere and read one line.', otro: 'Another book', encanto: 'Loved it', espiral: 'My Spiral', juntos: '{n} books opened by all of us so far.',
+      nota: 'Triggui writes these lines from each book.', librero: 'Your bookshelf', uno: 'You have one.', varios: 'You have {n}.', manana: 'Another one is waiting tomorrow.', papel: 'Now do it with a paper one: grab the closest book, open it anywhere and read one line.', otro: 'Another book', encanto: 'Loved it', espiral: 'My Spiral',
       volver: 'Back to the question', mensaje: 'I got this page. Which one do you get?', asi: 'This is what they get', alTocar: 'When they tap it, the same closed book comes up, so they choose where to open it.', whatsapp: 'Send on WhatsApp', copiar: 'Copy the link', copiado: 'Link copied. Paste it anywhere.', noCopio: 'Press and hold the link to copy it.', luego: 'Not now',
       lienzo: 'The edge of a closed book. Use the arrow keys to move through the pages and Enter to open it there.', puerta: 'Your bookshelf, {n}', libro1: '1 book', libros: '{n} books', abrirlo: 'Open «{t}» again', portada: 'Cover of «{t}». Opens its card' }
   };
@@ -3478,7 +3474,7 @@ window.TrigguiLibro = (function () {
       + '<article class="lt-capa lt-fuera lt-pagina" data-q="pagina"><div class="lt-cornisa"><span class="lt-voz" data-q="voz"></span><i class="lt-disco" data-q="disco"></i></div><p class="lt-frase" data-q="frase" tabindex="-1"></p>'
       + '<div class="lt-tocado"><button type="button" class="lt-portada" data-q="portada"></button><div><small data-q="toco"></small><strong data-q="titulo"></strong><small data-q="autor"></small><button type="button" class="lt-trata" data-q="trata"></button></div></div>'
       + '<div class="lt-acciones" data-q="acciones"><button type="button" class="lt-boton lt-mandar" data-q="mandar"></button><a class="lt-boton lt-quiero" data-q="quiero" target="_blank" rel="noopener noreferrer"></a><button type="button" class="lt-boton lt-otra" data-q="mas"></button><button type="button" class="lt-cerrar" data-q="cerrar"></button><div class="lt-renglon" data-q="renglon2"></div><p class="lt-nota" data-q="nota"></p></div></article>'
-      + '<div class="lt-capa lt-fuera lt-librero" data-q="librero"><h2 data-q="titLibrero" tabindex="-1"></h2><p class="lt-cuantos" data-q="cuantos"></p><div class="lt-repisas" data-q="repisas"></div><p class="lt-papel" data-q="papel"></p><div class="lt-chips"><button type="button" class="lt-si" data-q="otro"></button><button type="button" data-q="encanto"></button><button type="button" data-q="espiral"></button></div><p class="lt-juntos" data-q="juntos"></p></div>'
+      + '<div class="lt-capa lt-fuera lt-librero" data-q="librero"><h2 data-q="titLibrero" tabindex="-1"></h2><p class="lt-cuantos" data-q="cuantos"></p><div class="lt-repisas" data-q="repisas"></div><p class="lt-papel" data-q="papel"></p><div class="lt-chips"><button type="button" class="lt-si" data-q="otro"></button><button type="button" data-q="encanto"></button><button type="button" data-q="espiral"></button></div></div>'
       + '<div class="lt-capa lt-fuera lt-sobre" data-q="sobre" role="dialog" aria-modal="true" hidden><div><h3 data-q="asi"></h3><div class="lt-globo"><div class="lt-estampa" data-q="estampa"></div><p><b data-q="mensaje"></b><small data-q="alTocar"></small></p></div><div class="lt-vias"><a class="lt-si" data-q="whatsapp" target="_blank" rel="noopener noreferrer"></a><button type="button" data-q="copiar"></button><button type="button" class="lt-ya-no" data-q="luego"></button></div></div></div>'
       + '<p class="lt-aviso lt-fuera" data-q="aviso" role="status"></p>';
     [].forEach.call(raiz.querySelectorAll('[data-q]'), function (e) { $[e.getAttribute('data-q')] = e; }); document.body.appendChild(raiz);
@@ -3638,8 +3634,8 @@ window.TrigguiLibro = (function () {
     $.repisas.innerHTML = h;
   }
   function librero(cae) {
-    var n = mios().length, g = null; try { g = getLocal('global_total_cached', null); } catch (e) {} $.titLibrero.textContent = di('librero'); $.cuantos.textContent = (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di('manana'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.encanto.textContent = '😍 ' + di('encanto'); $.espiral.textContent = '🌀 ' + di('espiral');
-    $.juntos.textContent = typeof g === 'number' && g > 0 ? di('juntos', { n: g.toLocaleString(ingles() ? 'en-US' : 'es-MX') }) : ''; $.atras.setAttribute('aria-label', di('volver')); $.encanto.hidden = $.otro.hidden = !E.libro || raiz.classList.contains('lt-encima'); repisas(cae);
+    var n = mios().length; $.titLibrero.textContent = di('librero'); $.cuantos.textContent = (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di('manana'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.encanto.textContent = '😍 ' + di('encanto'); $.espiral.textContent = '🌀 ' + di('espiral');
+    $.atras.setAttribute('aria-label', di('volver')); $.encanto.hidden = $.otro.hidden = !E.libro || raiz.classList.contains('lt-encima'); repisas(cae);
   }
   function cierra() { var c = clave(E.libro), cae = E.nuevo === c ? c : ''; E.nuevo = ''; try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {} librero(cae); $.librero.scrollTop = 0; va('librero', $.titLibrero); if (cae) setTimeout(function () { papel(.16, .12, 260, 180); vibra(12); }, QUIETO ? 0 : 490); mide('libro_cerrado', { total: mios().length }); }
   /** Desde la primera pantalla: el librero encima, y de regreso a la pregunta. */
@@ -4056,35 +4052,18 @@ function showToast(msg, duration=3000) {
   grid.addEventListener('touchend', bridgeTapIfNeeded, { passive: false });
 })();
 
-// ✨ UPDATE BADGE (Chispas activadas + Contador Global)
+// ✨ UPDATE BADGE
+// Aquí vivía el número de todos («Entre todos ya van N libros abiertos»). Contaba cada vez que la app se abría y las pruebas de Badir, no libros: se quitó el 28 de diciembre de 2026.
 function updateBadge() {
   const streak = updateStreak(); 
   const books = getLocal('books_opened', 0);
-  const globalTotal = getLocal('global_total_cached', null);
   
   const diasTexto = streak === 1 ? TriggguiI18n.get('badge.day') : TriggguiI18n.get('badge.days');
   const librosTexto = books === 1 ? TriggguiI18n.get('badge.book') : TriggguiI18n.get('badge.books');
-  const globalPart = globalTotal != null
-    ? `<span class="dot"></span> 🌍 <span class="highlight-txt">${globalTotal.toLocaleString(TriggguiI18n.lang === 'en' ? 'en-US' : 'es-MX')} ${TriggguiI18n.get('badge.global')}</span>`
-    : '';
   
   document.getElementById('badgeContent').innerHTML = 
-    `🔥 ${streak} ${diasTexto} <span class="dot"></span> 📚 ${books ? books + ' ' + librosTexto : TriggguiI18n.get('badge.first')}${globalPart}`;
+    `🔥 ${streak} ${diasTexto} <span class="dot"></span> 📚 ${books ? books + ' ' + librosTexto : TriggguiI18n.get('badge.first')}`;
   const titulo = document.querySelector('#progressBadge .line1'); if (titulo) titulo.textContent = TriggguiI18n.get('badge.title');
-}
-
-// Fetch global counter sin bloquear UI (lazy update del badge)
-// C298: aquí solo se LEE. Quien suma es handleBookReveal, al revelar un libro; antes cada arranque y cada cambio de modo sumaban uno.
-function refreshGlobalCounter() {
-  fetch("https://triggui-api.vercel.app/api/get?cb=" + Date.now(), { method: 'GET', cache: 'no-store' })
-    .then(r => r.ok ? r.json() : null)
-    .then(d => {
-      if (d && typeof d.total === 'number') {
-        saveLocal('global_total_cached', d.total);
-        updateBadge();
-      }
-    })
-    .catch(() => {});
 }
 
 // BUILDERS
@@ -4234,15 +4213,6 @@ function handleBookReveal() {
   const booksCount = incrementBooks();
   addConcepts(4); 
   updateBadge();
-  fetch("https://triggui-api.vercel.app/api/increment", {cache:"no-store"})
-    .then(r => r.ok ? r.json() : null)
-    .then(d => {
-      if (d && typeof d.total === 'number') {
-        saveLocal('global_total_cached', d.total);
-        updateBadge();
-      }
-    })
-    .catch(() => {});
 }
 
 // === LIKE & SHARE ===
@@ -7769,7 +7739,6 @@ async function switchTrigguiMode(targetMode, fromHistory) {
     try { render(); } catch(e) { console.error('[Triggui] render error tras switch:', e); }   // con la barra abierta, los bloques quedan ocultos debajo (mood-active)
     try { if (window.__trigguiDado) window.__trigguiDado.reconstruir(libro, ''); } catch(_) {}   // 🎲 v4.4: lista del dado rehecha con el catalogo nuevo (nunca mezcla adultos en Kids)
     try { updateBadge(); } catch(_) {}
-    try { refreshGlobalCounter(); } catch(_) {}
     __cambioListo(true);   // 🌒 v4.17: el catálogo nuevo ya manda: un envío en espera corre ahora
     if (__barraAbierta) { try { activateInputVisual(); } catch(_) {} }   // 🌒 v4.17: lista para escribir (en escritorio, el clic al pill le quitó el foco al input)
 
@@ -8365,7 +8334,6 @@ async function bootTriggui() {
       showLoadingOrError('empty_catalog');
       track('empty_catalog_seen', { lang: TriggguiI18n.lang });
       try { updateBadge(); } catch(_) {}
-      try { refreshGlobalCounter(); } catch(_) {}
       finishBootOnce();
       return;
     }
@@ -8380,7 +8348,6 @@ async function bootTriggui() {
       try { if (window.__trigguiDado) window.__trigguiDado.restore(libro, __rg.dado); } catch(e) { console.error('[Triggui] regreso dado error:', e); }
       if (window.__trigguiDadoPendiente) { window.__trigguiDadoPendiente = false; setTimeout(() => { try { document.getElementById('otro').click(); } catch (e) {} }, 60); }   // 🌀 v4.3: dado pedido antes del catalogo
       updateBadge();
-      refreshGlobalCounter();
       BarraMagica.applyStrings();
       // v4.15: llegada directa a la barra magica con ?barra=1 (puentes externos), por encima de la foto repuesta; el parametro se limpia.
       if (window.location.search.indexOf('barra=1') >= 0) {
@@ -8395,7 +8362,6 @@ async function bootTriggui() {
     // Elegir libro y aplicar strings al overlay
     libro = data.libros[pickLibroNoRepetido(data.libros)];
     updateBadge();
-    refreshGlobalCounter();
     BarraMagica.applyStrings();
 
     // 🌒 v19: render() ahora puede correr libre. Los .block están display:none

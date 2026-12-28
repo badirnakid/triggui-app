@@ -104,7 +104,6 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d}
-.lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
 
 /* Si el teléfono no trae su propia hoja para compartir: así le llega, y por dónde mandarla */
 .lt-sobre{z-index:8;display:grid;align-items:end;background:rgba(5,5,7,.85)}
@@ -148,7 +147,7 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 
 /* Pantallas bajas: menos aire arriba */
 @media (max-height:700px){#libroT{--arriba:max(21px,calc(env(safe-area-inset-top,0px) + 8px))}html.con-libro #barraLangToggle{top:max(21px,calc(env(safe-area-inset-top,0px) + 8px))!important}.lt-como{font-size:14px}.lt-tocado{margin-bottom:13px}#libroT .lt-portada{width:72px}.lt-tocado{grid-template-columns:72px minmax(0,1fr)}.lt-portada img{max-height:110px}.lt-tocado strong{font-size:18px}.lt-tocado strong.lt-largo{font-size:15px}.lt-pagina{padding-left:26px;padding-right:26px}}
-@media (max-height:600px) and (orientation:portrait){#libroT .lt-portada{width:60px}.lt-tocado{grid-template-columns:60px minmax(0,1fr);gap:0 16px;margin-bottom:8px}.lt-portada img{max-height:92px}.lt-cornisa{min-height:40px}.lt-frase{padding:5px 0 8px}#libroT .lt-acciones{gap:7px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-pagina{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.lt-nota{font-size:11.5px}.lt-tocado strong{font-size:17px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
+@media (max-height:600px) and (orientation:portrait){#libroT .lt-portada{width:60px}.lt-tocado{grid-template-columns:60px minmax(0,1fr);gap:0 16px;margin-bottom:8px}.lt-portada img{max-height:92px}.lt-cornisa{min-height:40px}.lt-frase{padding:5px 0 8px}#libroT .lt-acciones{gap:7px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-pagina{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.lt-nota{font-size:11.5px}.lt-tocado strong{font-size:17px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}}
 /* Con espacio de sobra: la página es una hoja en el centro del cuarto */
 @media (min-width:700px) and (min-height:560px){
   .lt-pagina{inset:0 auto auto 50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);top:50%;transform:translate(-50%,-50%);border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6);padding:34px 55px 21px}
@@ -189,7 +188,6 @@ html[data-mode="kids"] #libroT .lt-lomo:focus-visible{outline-color:#000}
 html[data-mode="kids"] .lt-hueco{border-color:rgba(0,0,0,.42)}
 html[data-mode="kids"] #libroT .lt-chips button{background:#fff;color:#000;box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-chips .lt-si{background:#FFD60A}
-html[data-mode="kids"] .lt-juntos{color:rgba(0,0,0,.66)}
 html[data-mode="kids"] .lt-sobre{background:rgba(0,0,0,.5)}
 html[data-mode="kids"] .lt-sobre>div{background:#fff}
 html[data-mode="kids"] .lt-globo{box-shadow:0 0 0 2.5px #000}
