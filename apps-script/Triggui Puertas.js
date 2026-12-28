@@ -33,6 +33,12 @@ const PU_TOCA = { es: "Toca uno y mira qué libro te encuentra.", en: "Tap one a
   kids_es: "Toquen uno y miren qué cuento los encuentra.", kids_en: "Tap one and see which story finds you." };
 const PU_ABRE = { es: "¡{{1}}! ", en: "Hi, {{1}}! ", kids_es: "¡{{1}}! Pregúntalo en voz alta:\n\n", kids_en: "Hi, {{1}}! Ask it out loud:\n\n" };
 const PU_SALIDA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.", en: "Changes, a break or no more messages: write SETTINGS." };
+/** Quien apenas empieza sabe quién le escribe: en sus dos primeros lunes, mientras no haya tocado nada (28 de diciembre de 2026: de los 18 que entraron ese lunes, a las tres horas
+ *  14 no habían dado señal, y el mensaje no decía qué es Triggui). Va en el saludo, que es lo que cambia de persona a persona; la plantilla de Meta le pone lo demás:
+ *  «¡Buenos días, Ana! Soy Triggui: cada lunes, una pregunta y un libro para ti. ¡Va! ¿Cómo llegas hoy?». */
+const PU_SE_PRESENTA = { es: "Soy Triggui: cada lunes, una pregunta y un libro para ti. ¡Va", en: "I'm Triggui: every Monday, one question and a book for you. Here goes",
+  kids_es: "Soy Triggui Kids: cada lunes, una pregunta y un cuento para leer juntos. ¡Va", kids_en: "I'm Triggui Kids: every Monday, one question and a story to read together. Here goes" };
+const PU_LUNES_CON_PRESENTACION = 2;
 const PU_SALUDO_DE_MUESTRA = { es: "Buenos días, Ana", en: "Ana" };
 const PU_LUNES_POR_ESPIRAL = 4;
 const PU_AVISO_DEL_MES = 700;
@@ -73,6 +79,8 @@ function puCrearPlantillas() {
 function puProbarConmigo() { return puProbar_(1); }
 /** La misma, como si fuera el cuarto lunes: al tocar un botón llega también la Espiral. */
 function puProbarMiEspiral() { return puProbar_(PU_LUNES_POR_ESPIRAL); }
+/** La de quien apenas empieza: la misma, y antes dice quién le escribe. */
+function puProbarPrimerLunes() { return puProbar_(1, null, "es", false, true); }
 /** Las dos, en inglés. */
 function puProbarEnIngles() { return puProbar_(1, null, "en"); }
 function puProbarMiEspiralEnIngles() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "en"); }
@@ -210,18 +218,25 @@ function puLibroPara_(datos, animo, clave, lunes, tuvo, catalogo, fuera) {
   return lista.length ? lista[puSemilla_(clave + "|" + lunes + "|" + animo) % lista.length] : "";
 }
 
-/** Lo que ya le llegó a cada quien por WhatsApp: { clave: { tuvo: { slug: true }, puertas: cuántas } }. Una sola lectura de las dos hojas. */
+/** Lo que ya le llegó a cada quien por WhatsApp: { clave: { tuvo: { slug: true }, puertas: cuántas, lunes: cuántos, saludado: si tuvo bienvenida o prueba, toco: si ha tocado algo } }.
+ *  Una sola lectura de las dos hojas. */
 function puHistoria_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), h = {};
-  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0 }); };
+  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0, lunes: 0, saludado: false, toco: false }); };
   const envios = ss.getSheetByName(WA_HOJA_ENVIOS), eventos = ss.getSheetByName(WA_HOJA_EVENTOS);
   if (envios) envios.getDataRange().getValues().slice(1).forEach(function (f) {
     if (String(f[7]) !== "aceptado") return;
     const ed = String(f[1]);
+    const alMomento = ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA;
+    if (alMomento) de(f[2]).saludado = true; else de(f[2]).lunes++;
     if (ed.indexOf(PU_EDICION) === 0) de(f[2]).puertas++;
-    else de(f[2]).tuvo[ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA ? String(f[8]) : ed] = true;
+    else de(f[2]).tuvo[alMomento ? String(f[8]) : ed] = true;
   });
-  if (eventos) eventos.getDataRange().getValues().slice(1).forEach(function (f) { if (String(f[1]) === "puerta") de(f[3]).tuvo[puPartes_(f[5])[0]] = true; });
+  if (eventos) eventos.getDataRange().getValues().slice(1).forEach(function (f) {
+    const tipo = String(f[1]);
+    if (tipo === "puerta") de(f[3]).tuvo[puPartes_(f[5])[0]] = true;
+    if (tipo === "puerta" || tipo === "hoja" || tipo === "boton") de(f[3]).toco = true;
+  });
   return h;
 }
 
@@ -296,34 +311,34 @@ function puPreparar_(cfg, enMeta, semanal) {
     const kids = p.cat === "kids", v = (kids ? "kids_" : "") + (p.lang === "en" ? "en" : "es"), suyo = (semanal || {})[p.cat];
     if (!toca[v]) return null;
     if (!catalogo[p.cat]) catalogo[p.cat] = puCatalogo_(kids);
-    const h = historia[p.clave] || { tuvo: {}, puertas: 0 };
-    return puMensaje_(p, toca[v], lunes, (h.puertas % PU_LUNES_POR_ESPIRAL) + 1, vista[v], h.tuvo, catalogo[p.cat], suyo ? [suyo] : [], cfg);
+    const h = historia[p.clave] || { tuvo: {}, puertas: 0, lunes: 0 };
+    return puMensaje_(p, toca[v], lunes, (h.puertas % PU_LUNES_POR_ESPIRAL) + 1, vista[v], h.tuvo, catalogo[p.cat], suyo ? [suyo] : [], cfg, !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION);
   };
 }
 
 /** La carga de cada botón: «tp1|ánimo|puerta|regalo|libro|cuál de sus cuatro lunes», con «|en» si es en inglés y «|k» si es de Kids. La lee triggui.com/api/wa. */
-function puMensaje_(p, toca, lunes, cual, datos, tuvo, catalogo, fuera, cfg) {
+function puMensaje_(p, toca, lunes, cual, datos, tuvo, catalogo, fuera, cfg, sePresenta) {
   const libros = [1, 2, 3].map(function (a) { return puLibroPara_(datos, a, p.clave, lunes, tuvo, catalogo, fuera); }), en = p.lang === "en", kids = p.cat === "kids";
   if (libros.some(function (s) { return !s; })) return null;
   const cargas = libros.map(function (s, i) { return ["tp1", i + 1, toca.puerta, toca.regalo, s, cual].concat(en ? ["en"] : [], kids ? ["k"] : []).join("|"); });
   if (cargas.some(function (c) { return c.length > 128; })) return null;
-  const nombre = puNombre_(toca.puerta, kids), imagen = puImagen_(toca.puerta, kids);
+  const nombre = puNombre_(toca.puerta, kids), imagen = puImagen_(toca.puerta, kids), saludo = puSaludo_(p.nombre, new Date(), p.lang) + (sePresenta ? "! " + PU_SE_PRESENTA[(kids ? "kids_" : "") + (en ? "en" : "es")] : "");
   return { edicion: PU_EDICION + toca.puerta + ":" + lunes, nombre: nombre, imagen: imagen, cuerpo: {
     messaging_product: "whatsapp", recipient_type: "individual", to: p.tel, type: "template",
     template: { name: nombre, language: { code: cfg.idioma[en ? "en" : "es"] }, components: [
       { type: "header", parameters: [{ type: "image", image: { link: imagen } }] },
-      { type: "body", parameters: [{ type: "text", text: puSaludo_(p.nombre, new Date(), p.lang) }] }
+      { type: "body", parameters: [{ type: "text", text: saludo }] }
     ].concat(cargas.map(function (c, i) { return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: c }] }; })) } } };
 }
 
-function puProbar_(cual, dia, lang, kids) {
+function puProbar_(cual, dia, lang, kids, sePresenta) {
   const l = lang === "en" ? "en" : "es", cfg = waConfig_(), todos = puDatos_(), datos = todos && puVista_(todos, l, kids), tel = waTel_(cfg.pruebaTel);
   if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
   if (!datos) return waAviso_("No pude leer " + PU_URL + ".", false);
   const hoy = puLunes_(dia || new Date()), inicio = ((datos.calendario || [])[0] || {}).lunes || hoy, lunes = hoy < inicio ? inicio : hoy;   // antes de empezar, la primera
   const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, toca = puDelLunes_(datos, lunes, enMeta, cfg, l, kids);
   if (!toca) return waAviso_("Meta todavía no aprueba «" + puDeLaSemana_(datos, new Date(lunes + "T12:00:00Z")) + "»" + (kids ? " de Kids" : "") + (l === "en" ? " en inglés" : "") + ".", false);
-  const clave = waClaveTel_(tel), m = puMensaje_({ tel: tel, clave: clave, nombre: "", cat: kids ? "kids" : "adultos", lang: l }, toca, lunes, cual, datos, {}, puCatalogo_(kids), [], cfg);
+  const clave = waClaveTel_(tel), m = puMensaje_({ tel: tel, clave: clave, nombre: "", cat: kids ? "kids" : "adultos", lang: l }, toca, lunes, cual, datos, {}, puCatalogo_(kids), [], cfg, sePresenta);
   if (!m) return waAviso_("No hay libros para esta puerta.", false);
   const r = waMandar_(cfg, m.cuerpo);
   Logger.log(r.ok ? "Listo: revisa tu WhatsApp y toca un botón." : "No salió: " + (r.codigo || r.http) + " · " + r.detalle);

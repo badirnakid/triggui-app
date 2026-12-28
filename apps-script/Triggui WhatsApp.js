@@ -721,11 +721,13 @@ function waResumenDelLunes() {
   });
   const cuenta = { aceptado: 0, sent: 0, delivered: 0, read: 0, failed: 0 };
   Object.keys(wamids).forEach(function (k) { cuenta[wamids[k]]++; });
+  // El número que no tiene WhatsApp se repite cada lunes hasta que alguien lo corrige: a la segunda, el resumen dice cuántos van.
+  const sinWa = waSinWhatsApp_(envios.getDataRange().getValues().slice(1), ev ? ev.getDataRange().getValues().slice(1) : [], function (f) { return Utilities.formatDate(f, tz, "yyyy-MM-dd"); });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
     sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, pausas: pausas, volvieron: volvieron, bienvenidas: bienvenidas, pruebas: pruebas };
   if (conPuerta) r.puerta = { salieron: conPuerta, contestaron: puertas.n, animos: puertas.cuenta };
   const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
-    .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué"); });
+    .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué") + (sinWa[w] > 1 ? " (van " + sinWa[w] + " lunes: corrige su celular en la hoja o bórralo de la columna D)" : ""); });
   if (!enviados) { Logger.log("Hoy no salió nada: no mando resumen."); return r; }
   const cfg = waConfig_();
   const calidad = (cfg.token && cfg.numeroId) ? waCalidad_(cfg) : null;   // C485: cómo quedó el número después del envío
@@ -741,6 +743,16 @@ function waResumenDelLunes() {
     (calidad && !calidad.puede ? "\nAtención: " + calidad.motivo + ". Si sigue así a la hora del próximo envío, no sale nada y te aviso." : "") +
     "\n\nLas visitas a la edición se ven en Analytics: fuente whatsapp, contenido lunes.");
   Logger.log("Resumen: " + JSON.stringify(r));
+  return r;
+}
+
+/** { wamid: en cuántos lunes distintos ha fallado esa persona porque su número no tiene WhatsApp o no acepta empresas (131026) }. */
+function waSinWhatsApp_(envios, eventos, dia) {
+  const de = {}, dias = {}, r = {};
+  envios.forEach(function (f) { if (f[0] && typeof f[0].getTime === "function" && f[6]) de[String(f[6])] = { k: waClaveTel_(f[2]), d: dia(f[0]) }; });
+  const mios = eventos.filter(function (f) { return String(f[1]) === "estado" && String(f[4]) === "failed" && /^131026/.test(String(f[5] || "")) && de[String(f[2])]; });
+  mios.forEach(function (f) { const m = de[String(f[2])]; (dias[m.k] = dias[m.k] || {})[m.d] = true; });
+  mios.forEach(function (f) { r[String(f[2])] = Object.keys(dias[de[String(f[2])].k]).length; });
   return r;
 }
 
