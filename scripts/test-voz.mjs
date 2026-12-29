@@ -31,6 +31,8 @@ for (const f of ARCHIVOS) {
   vistos += trozos.length;
   for (const t of trozos) for (const [re, por] of NO) { const m = re.exec(t); if (m) { malas++; console.log(`✘ ${f}: ${por}\n    «${t.slice(Math.max(0, m.index - 40), m.index + 70).replace(/\s+/g, " ")}»`); } }
 }
+// Las páginas con que se cuenta cada libro, y la frase que va debajo de su portada (C1090, 29 de diciembre de 2026).
+for (const f of ["public/paginas.json", "public/paginas-kids.json"]) for (const [k, x] of Object.entries(JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8")).libros)) for (const t of [...x.p, ...x.P, x.e, x.E]) { vistos++; const l = t.replace(/\*/g, ""); for (const [re, por] of NO) { const m = re.exec(l); if (m) { malas++; console.log(`✘ ${f}, ${k}: ${por}\n    «${l}»`); } } }
 // Los pies de las melodías y de los videos (27 de diciembre de 2026: 843 hablaban de crítico, «una pieza que evoca conexión»; uno decía «conversa con el tagline»). Dicen algo que se ve, se oye o se hace.
 // Los videos no van en el catálogo ligero: se leen del catálogo completo, junto con las dos reservas («cajón de emergencia»). Si el catálogo está a la mano y no se vio ni un video, la prueba falla: no estaría mirando.
 const CRITICO = /\bevoca|\binvita[a-z]* a\b|\bresuena|\bresonando|\bideal para\b|\bperfecta? para (?:la|acompa)|\baporta\b|\btransmite|\batm[oó]sfera|\btagline\b|elegida a mano|sin robar|\bevokes?\b|\binvites? (?:to|reflection)|\bresonat|\bideal for\b|\bbrings a sense| [—–] /i;

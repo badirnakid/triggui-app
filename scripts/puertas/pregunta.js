@@ -127,6 +127,8 @@ window.TrigguiPregunta = (function () {
     var orden = a1.filter(venta).concat(r1.filter(venta), n1.filter(venta), z1.filter(venta), a1.filter(falta), r1.filter(falta), n1.filter(falta), z1.filter(falta), revuelve(todos.filter(function (s) { return !ligero(s); }).filter(nuevo)));
     return orden.concat(todos.filter(function (s) { return !nuevo(s); }).sort(function (x, y) { return vistos.indexOf(x) - vistos.indexOf(y); })).map(function (s) { return en[s]; });
   }
+  /** De qué ánimo es un libro: el de su lista o el que trae. Si no está en ninguna, el de en medio. */
+  function animoDe(b) { var s = clave_(b), m = kids() ? P.kids : P, g = ingles() ? m.en : m, k; for (k = 1; k <= 3; k++) if ([g.libros, g.reserva, g.resto].some(function (y) { return ((y || {})[k] || []).indexOf(s) >= 0; })) return k; return Number(b[ingles() ? '_animo_en' : '_animo']) || 2; }
   /** Lo que el filtro pregunta primero. Contesta lo mismo las veces que le pregunten por el mismo toque; null si no es un toque o no hay libros de la lista. */
   function elegir(libros, q) {
     if (!es(q)) return null;
@@ -152,7 +154,7 @@ window.TrigguiPregunta = (function () {
     if (ver && !toque) { try { sessionStorage.setItem('pregunta_ver', ver); } catch (e) {} }
   } catch (e) { clave = ''; }
   return {
-    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar,
+    texto: function () { try { return vale() && !escribe ? dice(clave).q : ''; } catch (e) { return ''; } }, acento: function () { return dice(clave).a; }, vestir: function () { try { vestir(); } catch (e) {} }, es: es, elegir: elegir, otros: otros, quitar: quitar, animoDe: animoDe,
     /* ✍️ para lo escrito (public/entiende.js): los libros de un ánimo, y el que ya salió */ lista: function (libros, k) { try { return lista(libros, k); } catch (e) { return []; } }, visto: function (b) { try { var v = (lee('pregunta_vistos') || []).filter(function (s) { return s !== clave_(b); }); v.push(clave_(b)); guarda('pregunta_vistos', v.slice(-300)); } catch (e) {} },
     listo: function () { if (pendiente && hayLibros()) entrega(); }, medida: function () { return { puerta: cual, de: /mail/i.test(medio) ? 'correo' : /social/i.test(medio) ? 'redes' : 'app' }; }
   };

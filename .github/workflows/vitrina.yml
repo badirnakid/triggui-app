@@ -52,6 +52,15 @@ jobs:
         run: node scripts/animo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json
       - name: 🗂️ El catálogo ligero de la app y dónde se compra cada libro
         run: node scripts/catalogo.mjs --contenido triggui-content/contenido.json --kids triggui-content/contenido_kids.json
+      # Las páginas con que se cuenta cada libro (C1090): a los recién horneados se las escribe la IA, con las reglas y el revisor de las demás. Si no salen, el libro se cuenta con sus propias frases.
+      - name: 📖 Las páginas de los libros nuevos
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/hojas/nuevas.mjs
+      - name: 📖 Las páginas de todos, en los archivos que leen la app, el robot, el correo y el sitio
+        continue-on-error: true
+        run: node scripts/hojas/arma.mjs
       - name: 🚪 Los libros de la pregunta de la semana, primero los que se consiguen
         env:
           CATALOGO: triggui-content/contenido.json
@@ -60,7 +69,7 @@ jobs:
       - name: 💾 Guardar
         run: |
           set -euo pipefail
-          LO_SUYO="scripts/puertas/animos.json public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
+          LO_SUYO="scripts/puertas/animos.json scripts/hojas/textos-nuevos.txt scripts/hojas/textos-kids-nuevos.txt public/paginas.json public/paginas-kids.json public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
           if git diff --quiet -- $LO_SUYO; then echo "🟡 sin cambios"; exit 0; fi
           git config user.name "Triggui Bot"
           git config user.email "bot@triggui.com"

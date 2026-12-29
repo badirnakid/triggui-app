@@ -43,7 +43,7 @@ export const pieza = (k, alto) => { const c = C[k], y = alto * F ** -2, sube = y
 
 // La vista de la liga (WhatsApp, Google, LinkedIn…), 1200 x 630: la primera pantalla de la app en una imagen. La orilla, F⁻⁶ del ancho; los bloques, F² de alto, de orilla a orilla,
 // y la pregunta en lo que queda. Siempre «¿Cómo llegas hoy?», la que se entiende sola: quien comparte la liga guarda una sola imagen para todas las semanas.
-const LEMA = { es: 'Un toque y te encuentra un libro.', kids_es: 'Un toque y los encuentra un cuento.' };
+const LEMA = { es: 'Un toque y se abre un libro.', kids_es: 'Un toque y se abre un cuento.' };
 export const vista = (v = {}) => { const k = 'como-llegas', c = C[k], W = 1200, H = 630, M = W * F ** -6, s = (H - 2 * M) / (F * F), ancho = s * (3 + 2 * REGLA.aire), x = W - M - ancho, col = x - 2 * M, Q = W * F ** -6 * 1.09;
   return pagina(estilo(s, F * F, false, v.kids) + `.v{position:relative;width:${W}px;height:${H}px;overflow:hidden;font-family:Archivo;color:${v.kids ? '#000' : '#fff'};background:${v.kids ? '#fff' : `radial-gradient(70% 90% at 4% 0,${c[0][0]}57,transparent),radial-gradient(60% 90% at 100% 20%,${c[1][0]}42,transparent),radial-gradient(90% 70% at 26% 108%,${c[2][0]}3d,transparent),#050507`}}
     .v>*{position:absolute}.v>img{left:${n(M)}px;top:${n(M)}px;width:${n(W * F ** -4)}px;height:auto${v.kids ? ';filter:brightness(0)' : ''}}.b span{left:${n(s * REGLA.aire)}px;right:${n(s * REGLA.aire)}px}.c{left:${n(x)}px;top:${n(M)}px;display:flex;gap:${n(s * REGLA.aire)}px}

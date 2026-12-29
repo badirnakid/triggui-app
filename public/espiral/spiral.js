@@ -32,7 +32,7 @@ function listaEspiral(insights) {
 // Racha: lunes consecutivos resueltos hacia atras.
 // La semana activa mas reciente (pendiente o en_curso) no rompe.
 // Un pospuesto congela (se salta). Un pendiente viejo rompe.
-function calcRacha(lista) {
+function calcRacha(lista) { if (window.__MIA) return 0;
     /* Racha = LUNES seguidos resueltos (semanas, no items). Lunes doble cuenta 1.
        Semana con algo pendiente rompe; la mas reciente pendiente no rompe (activa).
        Semanas solo-pospuestas son neutras. */
@@ -288,6 +288,9 @@ function iniciarPortal() {
     return t * t * (3 - 2 * t);
   }
 
+  /* 🌀 Sin clave (C1090): la misma hélice, con los libros que tú has abierto. Los guardados con 😍 van encendidos. */
+  function mia() { return !!(datos && datos.cliente && datos.cliente.mia); }
+
   /* ---------- Construccion de nodos ---------- */
   function elNodo(k) {
     var it = lista[k];
@@ -323,7 +326,7 @@ function iniciarPortal() {
     if (it.estado === 'resuelto') {
       var badge = mk('g', { 'class': 'n-badge', transform: 'translate(12 -12)' });
       badge.appendChild(mk('circle', { r: 7.5 }));
-      badge.appendChild(mk('path', { d: 'M -3.2 0.2 L -0.9 2.4 L 3.4 -2.2' }));
+      badge.appendChild(mk('path', { d: mia() ? 'M 0 3.3 C -3.6 0.9 -3.7 -2.4 -1.7 -2.6 C -0.7 -2.7 -0.2 -2 0 -1.5 C 0.2 -2 0.7 -2.7 1.7 -2.6 C 3.7 -2.4 3.6 0.9 0 3.3 Z' : 'M -3.2 0.2 L -0.9 2.4 L 3.4 -2.2' }));
       inner.appendChild(badge);
     }
     return { el: g, inner: inner, depth: 0 };
@@ -850,7 +853,7 @@ function iniciarPortal() {
       var pvF=function(o,c){ return (window.PV_LANG==='en'&&o&&o[c+'_en'])?o[c+'_en']:((o&&o[c])||''); };
     var html = '<div class="asa"></div>' +
         '<button class="h-cierra" aria-label="'+pvT('Cerrar','Close')+'">\u2715</button>' +
-        '<div class="h-sem">#' + String(it.id).replace('ED-','') + ' \u00b7 ' + esc(fechaLarga(it.semana).toUpperCase()) + '</div>' +
+        '<div class="h-sem">' + (mia() ? '' : '#' + String(it.id).replace('ED-','') + ' \u00b7 ') + esc(fechaLarga(it.semana).toUpperCase()) + '</div>' +
         '<div class="h-cab">' +
           (it.portada ? '<img class="h-portada" src="' + esc(it.portada) + '" alt="" loading="lazy">' : '') +
           '<div class="h-txt">' +
@@ -861,7 +864,7 @@ function iniciarPortal() {
         (pvF(it,'hallazgo') ? '<p class="h-frase">' + esc(pvF(it,'hallazgo')) + '</p>' : '') +
         (sel ? htmlVideo(sel.v, sel.start) : '') +
         '<div class="h-fila">' +
-          (it.slug ? '<a class="h-ver" href="/t/' + esc(it.slug) + '/">'+((window.PV_LANG==='en')?'SEE THE EDITION \u2192':'VER LA EDICI\u00d3N \u2192')+'</a>' : '') +
+          (it.slug ? '<a class="h-ver" href="' + esc(it.ver || '/t/' + it.slug + '/') + '">' + (mia() ? pvT('ABRIRLO OTRA VEZ \u2192', 'OPEN IT AGAIN \u2192') : pvT('VER LA EDICI\u00d3N \u2192', 'SEE THE EDITION \u2192')) + '</a>' : '') +
         '</div>';
       hoja.innerHTML = html;
       hoja.classList.toggle('con-video', !!sel);
@@ -903,6 +906,7 @@ function iniciarPortal() {
   }
   function guardarHechas(m) { store.set('triggui_espiral_hechas', JSON.stringify(m)); }
   window.__syncRefresh = function () {
+    if (mia()) return;
     try {
       var m = leerHechas();
       for (var k = 0; k < lista.length; k++) {
@@ -964,7 +968,8 @@ function iniciarPortal() {
       }
       vibrar([18, 40, 18]);
     }
-    guardarHechas(m); try{ if(window.__syncHecha) window.__syncHecha(it.id, it.estado==='resuelto'); }catch(e){}
+    if (mia()) { try { window.__miaGuarda(it.id, it.estado === 'resuelto'); } catch (e) {} avisar(it.estado === 'resuelto' ? pvT('Guardado en tu librero.', 'Saved on your bookshelf.') : pvT('Ya no est\u00e1 guardado.', 'No longer saved.'), '', 2200); }
+    else { guardarHechas(m); try{ if(window.__syncHecha) window.__syncHecha(it.id, it.estado==='resuelto'); }catch(e){} }
     racha = calcRacha(lista); cont = calcContadores(lista);
     repintarTodo(); pintarHud(); pintarCarita(); guardarMemoria();
   }
@@ -981,6 +986,7 @@ function iniciarPortal() {
     var prog = document.getElementById('hud-prog'); if (!prog) return;
     var total = lista.length;
     var hechas = lista.filter(function (x) { return x.estado === 'resuelto'; }).length;
+    if (mia()) { prog.innerHTML = ''; var cuantos = document.getElementById('hud-pcap'); if (cuantos) { cuantos.style.color = ''; cuantos.textContent = (window.__soloSuyos ? (hechas === 1 ? pvT('1 GUARDADO', '1 SAVED') : hechas + pvT(' GUARDADOS', ' SAVED')) : (total === 1 ? pvT('1 LIBRO ABIERTO', '1 BOOK OPENED') : total + pvT(' LIBROS ABIERTOS', ' BOOKS OPENED'))); } return; }
     var pct = total ? (hechas / total) : 0;
     var ult = lista.slice(Math.max(0, lista.length - 6), Math.max(0, lista.length - 1));
     var h5 = ult.filter(function (x) { return x.estado === 'resuelto'; }).length;
@@ -1034,6 +1040,8 @@ function iniciarPortal() {
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('ver'); }, dur || 2600);
   }
+
+  window.__avisa = avisar;
 
   /* ---------- Celebraciones ---------- */
   var ignitando = false;
@@ -1191,7 +1199,7 @@ function iniciarPortal() {
                 particulas(reg.px, reg.py);
                 vibrar([18, 70, 26, 40, 14]);
               }
-              avisar(pvT('Le\u00eddo','Read'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : lista[k].id, 3200);
+              avisar(mia() ? pvT('Guardado','Saved') : pvT('Le\u00eddo','Read'), mia() ? '' : racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : lista[k].id, 3200);
               setTimeout(function () {
                 encenderHilo(function () { setTimeout(listo, 420); });
               }, 650);
@@ -1307,7 +1315,7 @@ function iniciarPortal() {
       if (MOV_OK) setTimeout(function () { tweenCam(destino, 1500, easeOutCubic, null); }, 250);
       else {
         camK = destino; render();
-        if (prev && resueltosNuevos.length) avisar(pvT('Le\u00eddo','Read'), racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : '', 2600);
+        if (prev && resueltosNuevos.length) avisar(mia() ? pvT('Guardado','Saved') : pvT('Le\u00eddo','Read'), mia() ? '' : racha >= 2 ? ((window.PV_LANG==='en') ? ('STREAK: ' + racha + ' MONDAYS IN A ROW') : ('RACHA: ' + racha + ' LUNES SEGUIDOS')) : '', 2600);
         else if (prev && llegadas.length) avisar(pvT('Ya lleg\u00f3 un libro nuevo','A new book is here'), '', 2600);
       }
     }

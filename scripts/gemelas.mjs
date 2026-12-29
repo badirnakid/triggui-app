@@ -5,10 +5,10 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 export const VISTAS = {
-  es: { archivo: 'index.html', titulo: 'Triggui · Una señal para mejorar tu ánimo', corta: 'Una pregunta, un toque y un libro. Treinta segundos, gratis.',
-    descripcion: 'Una pregunta, un toque y un libro para mejorar tu ánimo. Ábrelo donde quieras y mira qué página te toca. Treinta segundos, gratis. También para niños.' },
-  'kids-es': { archivo: 'kids/index.html', titulo: 'Triggui Kids · Un cuento que abre un libro', corta: 'Una pregunta en voz alta, un toque y un cuento para leer con niños de 3 a 8 años.',
-    descripcion: 'Una pregunta para hacerla en voz alta, un toque y un cuento para leer con niños de 3 a 8 años. Treinta segundos, gratis y sin anuncios.' }
+  es: { archivo: 'index.html', titulo: 'Triggui · Una señal para mejorar tu ánimo', corta: 'Un toque y se abre un libro. Treinta segundos, gratis.',
+    descripcion: 'Un toque y se abre un libro para mejorar tu ánimo. Pasas sus páginas y al final sale la portada. Treinta segundos, gratis. También para niños.' },
+  'kids-es': { archivo: 'kids/index.html', titulo: 'Triggui Kids · Un cuento que abre un libro', corta: 'Un toque y se abre un cuento para leer con niños de 3 a 8 años.',
+    descripcion: 'Un toque y se abre un cuento para leer en voz alta con niños de 3 a 8 años. Al final sale la portada. Treinta segundos, gratis y sin anuncios.' }
 };
 export const imagen = (cual) => 'https://app.triggui.com/lunes/vista/' + cual + '.jpg';
 const pone = (html, re, nuevo) => { const n = (html.match(new RegExp(re.source, 'g')) || []).length; if (n !== 1) throw new Error('En la portada, ' + re.source + ' sale ' + n + ' veces'); return html.replace(re, () => nuevo); };

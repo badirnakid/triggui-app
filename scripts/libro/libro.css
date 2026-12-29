@@ -1,7 +1,8 @@
-/* 📖 ABRE TU LIBRO (C1059, go de Badir del 27 de diciembre de 2026). Después de la pregunta sale un libro cerrado, con el canto pintado de sus cuatro colores. Pasas el dedo por las hojas, una
-   palabra te llama, sueltas, y ahí se abre: esa es tu página. Los cuatro bloques siguen debajo: si algo de aquí falla, se ven ellos.
+/* 📖 TE ABRÍ UN LIBRO (C1090, go de Badir del 28 de diciembre de 2026; antes, «Abre tu libro», C1059). Después de la pregunta sale un libro cerrado, con el canto pintado de sus cuatro colores. Pasas el
+   dedo por las hojas, una palabra te llama, sueltas, y ahí se abre. El scroll pasa sus páginas, cada una con uno de sus colores, y al final, en su página de papel, sale la portada. Los cuatro bloques
+   siguen debajo: si algo de aquí falla, se ven ellos.
    Este bloque y el de abajo los escribe scripts/libro/pon.mjs: se editan en scripts/libro/, no aquí. Las distancias son de Fibonacci (8, 13, 21, 34, 55, 89), que se acercan al número áureo.
-   --lt-…, los colores del libro y dónde va cada cosa: los pone el guion en <html>, porque también los usan el vinilo y el cambio de idioma, que viven afuera. */
+   --lt-…, los colores del libro y dónde va cada cosa: los pone el guion en <html>, porque también los usan el vinilo y el cambio de idioma, que viven afuera; y en cada página de papel, los de su libro. */
 #libroT{--arriba:max(54px,calc(env(safe-area-inset-top,0px) + 14px));--orilla:21px;--d:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Archivo',sans-serif;--s:'Playfair Display',Georgia,serif;
   position:fixed;inset:0;z-index:500;overflow:hidden;color:#fff;background:radial-gradient(90% 46% at 8% 0,var(--lt-1,#3A6BFF57),transparent),radial-gradient(80% 50% at 104% 34%,var(--lt-2,#FF5C7A42),transparent),radial-gradient(110% 40% at 30% 104%,var(--lt-3,#FFE14D3d),transparent),#050507;
   font-family:var(--d);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -27,65 +28,86 @@ html.con-libro #barraLangToggle{top:max(54px,calc(env(safe-area-inset-top,0px) +
 .lt-cabeza{position:absolute;z-index:2;left:21px;right:21px;top:calc(var(--arriba) + 50px);text-align:center;pointer-events:none}
 .lt-cabeza h2,.lt-librero h2{font-weight:300;font-size:clamp(24px,7.5vw,30px);line-height:1.18;letter-spacing:-.7px;text-wrap:balance}
 .lt-nombre:empty{display:none}
-.lt-como{max-width:20em;margin:8px auto 0!important;font-size:15px;line-height:1.4;color:rgba(255,255,255,.77);text-wrap:balance}
 .lt-hojas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #libroT .lt-hojas:focus-visible{outline-offset:-6px}
 .lt-hojas:active{cursor:grabbing}
-.lt-palabra,.lt-chispa,.lt-dedo{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity}
+.lt-palabra,.lt-dibujito,.lt-dedo{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity}
 .lt-palabra{font-size:clamp(28px,9vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
-.lt-chispa{font-size:34px;line-height:1}
+.lt-dibujito{font-size:34px;line-height:1}
 .lt-dedo{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.24);box-shadow:0 0 0 1.5px rgba(255,255,255,.56)}
 /* Hasta aquí llega el libro: abajo va el vinilo, en su lugar de siempre */
 .lt-pie{position:absolute;left:0;right:0;bottom:max(3vh,env(safe-area-inset-bottom,3vh));height:clamp(3.5rem,min(8vw,8vh),4.5rem);visibility:hidden;pointer-events:none}
 
-/* 2 · La página que te tocó */
-.lt-pagina{z-index:4;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 34px max(13px,env(safe-area-inset-bottom,0px));color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);-webkit-user-select:text;user-select:text}
-.lt-pagina::-webkit-scrollbar,.lt-librero::-webkit-scrollbar{display:none}
-.lt-pagina.lt-abre{transition:none;animation:lt-abre .618s cubic-bezier(.3,.7,.2,1) both}
+/* 2 · Sus páginas. El rollo se desliza y la hoja no: el scroll la hace girar sobre su lomo. A la derecha se asoman las que faltan. */
+.lt-rollo{z-index:4;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline:0}
+.lt-rollo::-webkit-scrollbar,.lt-librero::-webkit-scrollbar{display:none}
+.lt-escena{position:sticky;top:0;height:var(--lt-alto,100vh);margin-bottom:calc(var(--lt-alto,100vh)*-1);overflow:hidden;perspective:1500px;perspective-origin:60% 46%}
+.lt-paso{height:var(--lt-alto,100vh);scroll-snap-align:start;scroll-snap-stop:always}
+.lt-tomo{position:absolute;inset:0;cursor:pointer}
+.lt-p{position:absolute;inset:0 calc(var(--q,0)*4px) 0 0;overflow:hidden;display:none;border-radius:0 8px 8px 0;background:var(--f,#fff);color:var(--t,#111);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:1px 0 0 #00000024,var(--o,0 0 #0000)}
+.lt-p.lt-arriba{box-shadow:1px 0 0 #00000024}
+.lt-cuento::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#00000052,#0000001f 3.2%,#00000008 7%,#ffffff1f 10%,transparent 17%);pointer-events:none}
+.lt-cuarto{background:none;box-shadow:none}
+/* la sombra de una hoja sobre la otra, mientras pasa */
+.lt-p>i{position:absolute;inset:0;opacity:0;pointer-events:none}
+.lt-p>i:nth-last-of-type(2){background:linear-gradient(90deg,#0000,#000 130%)}
+.lt-p>i:last-of-type{background:linear-gradient(90deg,#000,#0000 85%)}
+.lt-rollo.lt-abre{transition:none;animation:lt-abre .618s cubic-bezier(.3,.7,.2,1) both}
 @keyframes lt-abre{from{clip-path:ellipse(var(--rx) var(--ry) at var(--x) var(--y))}to{clip-path:ellipse(170% 150% at var(--x) var(--y))}}
-.lt-cornisa{flex:none;display:flex;align-items:center;justify-content:space-between;gap:13px;min-height:44px;font:500 18px/1.2 var(--s);color:var(--lt-acento)}
-.lt-disco{flex:none;width:44px;height:44px}
-.lt-frase{margin:auto 0!important;padding:13px 0 21px;font:500 clamp(26px,8vw,34px)/1.3 var(--s);letter-spacing:-.005em}
-.lt-frase.tr-f{text-wrap:pretty}
-.lt-frase .tr-w{--tr-dura:.45s;--tr-paso:50ms;--tr-t0:320ms;--tr-y:0px;--tr-b:0px;will-change:auto}
-.lt-frase .tr-i{color:inherit;font-weight:inherit}
-.lt-frase .tr-a{font-weight:inherit;color:inherit;padding:0 .06em;margin:0 -.06em;background:linear-gradient(var(--lt-marca),var(--lt-marca)) 0 72%/0 76% no-repeat;-webkit-box-decoration-break:slice;box-decoration-break:slice;animation:lt-marca .7s cubic-bezier(.4,0,.2,1) calc(320ms + var(--tr-n,8)*50ms + 150ms) forwards}
-.lt-ya .lt-frase .tr-w{animation:none;opacity:1}.lt-ya .lt-frase .tr-a{animation:none;background-size:100% 76%}
-@keyframes lt-marca{to{background-size:100% 76%}}
-.lt-tocado{flex:none;display:grid;grid-template-columns:89px minmax(0,1fr);gap:0 21px;align-items:center;margin-bottom:21px}
-.lt-tocado,.lt-acciones{opacity:0;transform:translateY(21px);animation:lt-sube .6s cubic-bezier(.19,1,.22,1) var(--ficha,1.6s) forwards}
-.lt-acciones{animation-delay:calc(var(--ficha,1.6s) + .2s)}
-.lt-ya .lt-tocado,.lt-ya .lt-acciones{animation:none;opacity:1;transform:none}
-@keyframes lt-sube{to{opacity:1;transform:none}}
-#libroT .lt-portada{display:block;width:89px;min-height:55px;transform:rotate(-3deg)}
-.lt-portada img{display:block;width:100%;max-height:148px;object-fit:contain;object-position:left center;border-radius:3px;filter:drop-shadow(0 8px 13px rgba(0,0,0,.3)) drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-.lt-sin .lt-tocado{grid-template-columns:minmax(0,1fr)}.lt-sin .lt-portada{display:none!important}
-.lt-tocado small{display:block;font-size:14px;line-height:1.35;color:var(--lt-suave)}
-#libroT .lt-tocado [data-q="autor"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* hay libros con cuatro autores: los que quepan en dos renglones */
-.lt-tocado strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:2px 0 3px;font:700 21px/1.2 var(--s);text-wrap:balance}
-.lt-tocado strong.lt-largo{font-size:17px}
-#libroT .lt-trata{display:inline-block;min-height:34px;margin:0 0 -8px;padding:5px 0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lt-hilo)}
-.lt-acciones{flex:none;display:grid;grid-template-columns:1.618fr 1fr;gap:8px}
-#libroT .lt-acciones .lt-boton{display:grid;place-items:center;min-height:50px;padding:5px 8px;border-radius:16px;font-size:15px;font-weight:600;line-height:1.15;text-align:center;text-decoration:none;transition:transform .16s ease,opacity .3s}
+.lt-p-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:34px 34px 76px 44px}
+.lt-p-e{margin-bottom:21px!important;font-size:clamp(62px,21vw,89px);line-height:1}
+.lt-p-l{font:500 clamp(31px,9.3vw,40px)/1.2 var(--s);letter-spacing:-.012em;text-wrap:balance}
+.lt-p-l.corta{font-size:clamp(43px,13vw,58px);line-height:1.1}.lt-p-l.media{font-size:clamp(36px,10.9vw,48px);line-height:1.15}.lt-p-l.larga{font-size:clamp(27px,8vw,35px);line-height:1.25}
+.lt-p-l mark{color:inherit;padding-bottom:.05em;background:linear-gradient(currentColor,currentColor) 0 100%/0 .055em no-repeat;transition:background-size .8s cubic-bezier(.5,0,.2,1) .2s}.lt-llego .lt-p-l mark{background-size:100% .055em}
+.lt-p-voz{position:absolute;left:44px;right:34px;top:calc(max(21px,env(safe-area-inset-top,0px)) + 13px);font:500 17px/1.2 var(--s)}
+.lt-p-n{position:absolute;right:26px;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px));font:500 17px/1 var(--s)}
+/* Mientras se cuenta no hay nada más que la página: el regreso y el idioma vuelven con la portada */
+html[data-libro="hojas"] #libroT .lt-atras,html.lt-pasando #libroT .lt-atras{opacity:0;pointer-events:none}
+html.con-libro[data-libro="hojas"] #barraLangToggle,html.con-libro.lt-pasando #barraLangToggle{opacity:0!important;pointer-events:none!important}
+
+/* 3 · Y al final, la portada, en su página de papel */
+.lt-pagina{color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);cursor:default}
+.lt-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 34px) 28px max(13px,env(safe-area-inset-bottom,0px));text-align:center}
+.lt-fin::before{content:'';flex:.618 1 0}.lt-fin::after{content:'';flex:.382 1 0}
+.lt-tapa{position:relative;flex:none}
+#libroT .lt-portada{display:block;width:180px;height:270px;border-radius:3px 5px 5px 3px;box-shadow:0 0 0 .5px #00000026,0 1px 2px #0003,0 21px 44px -10px #00000070}
+.lt-portada img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#libroT .lt-portada.lt-sin{display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:13% 11%;background:linear-gradient(90deg,#0000003d,#0000 6%),var(--lt-lleno);color:var(--lt-sobre);text-align:left;overflow:hidden}
+.lt-sin span{font:500 21px/1.2 var(--s);text-wrap:balance}.lt-sin small{font-size:13px;line-height:1.3}
+#libroT .lt-me,.lt-disco{position:absolute;bottom:-13px;width:48px;height:48px;border-radius:50%}
+#libroT .lt-me{left:-21px;display:grid;place-items:center;background:#fff;color:#111;font-size:25px;line-height:1;box-shadow:0 0 0 .5px #0000001f,0 5px 13px #0000003d;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+#libroT .lt-me:active{transform:scale(.9)}
+#libroT .lt-me[aria-pressed="true"]{box-shadow:0 0 0 3px var(--lt-lleno),0 5px 13px #0000003d}
+.lt-disco{right:-21px}
+.lt-resto{flex:none;width:100%;max-width:340px;margin-top:34px;display:flex;flex-direction:column;align-items:center}
+.lt-voz{margin-bottom:5px!important;font:500 17px/1.2 var(--s);color:var(--lt-acento)}
+.lt-rotulo{margin-bottom:8px!important;font-size:14px;line-height:1.35;color:var(--lt-suave);text-wrap:balance}
+.lt-frase{max-width:21ch;font:500 clamp(21px,5.9vw,25px)/1.3 var(--s);text-wrap:balance;-webkit-user-select:text;user-select:text}
+.lt-frase mark{color:inherit;background:linear-gradient(var(--lt-marca),var(--lt-marca)) 0 72%/0 76% no-repeat;padding:0 .06em;margin:0 -.06em;transition:background-size .7s cubic-bezier(.4,0,.2,1) .35s}.lt-llego .lt-frase mark{background-size:100% 76%}
+.lt-acciones{align-self:stretch;display:grid;grid-template-columns:1.618fr 1fr;gap:8px;margin-top:21px}
+#libroT .lt-acciones .lt-boton{display:grid;place-items:center;min-height:52px;padding:5px 8px;border-radius:16px;font-size:15.5px;font-weight:600;line-height:1.15;text-align:center;text-decoration:none;transition:transform .16s ease}
 #libroT .lt-boton:active{transform:scale(.97)}
-#libroT .lt-acciones .lt-mandar{grid-column:1/-1;background:var(--lt-lleno);color:var(--lt-sobre)}
-#libroT .lt-quiero,#libroT .lt-otra{box-shadow:inset 0 0 0 1.5px var(--lt-orla)}
-#libroT .lt-otra:disabled{opacity:.5;cursor:default}
+#libroT .lt-acciones .lt-mandar{background:var(--lt-lleno);color:var(--lt-sobre)}
+#libroT .lt-quiero{box-shadow:inset 0 0 0 1.5px var(--lt-orla)}
 #libroT .lt-cerrar{grid-column:1/-1;justify-self:center;min-height:44px;padding:0 21px;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lt-hilo)}
-.lt-nota{grid-column:1/-1;margin-top:-5px!important;font-size:12.5px;line-height:1.35;text-align:center;color:var(--lt-suave)}
-/* En el papel, el vinilo va arriba, junto a la palabra, y el cambio de idioma y el regreso toman la tinta de la página */
+.lt-nota{margin-top:-3px!important;font-size:12.5px;line-height:1.35;color:var(--lt-suave)}
+/* El vinilo es el de siempre: en la página de papel va en la otra esquina de la portada; si está sonando, se queda arriba mientras pasan las páginas */
 html.con-libro #vinilo{z-index:620}
-html.con-libro:not([data-libro="librero"]):not(.lt-sobrepuesto) #vinilo.on.fuera:not(.tapado){display:flex!important}
-html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:44px;height:44px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease 1.2s both}
+html.con-libro:not([data-libro="librero"]):not([data-libro="hojas"]):not(.lt-sobrepuesto) #vinilo.on.fuera:not(.tapado),html.con-libro[data-libro="hojas"]:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado){display:flex!important}
+html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease .5s both}
 html[data-libro="pagina"] #vinilo.abierta{left:var(--lt-vl,21px);right:var(--lt-vl,21px);width:auto;height:auto;min-height:55px}
 @keyframes lt-entra{from{opacity:0}}
+html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,env(safe-area-inset-top,0px));left:auto;right:34px;width:44px;height:44px;transform:none}
+html.con-libro[data-libro="hojas"] #vinilo.on:not(.sonando){display:none!important}   /* callado, no estorba */
+html.lt-pasando[data-libro="pagina"] #vinilo{visibility:hidden}
 html[data-libro="librero"] #vinilo,html.con-libro.lt-sobrepuesto #vinilo,html.con-libro.lt-sobrepuesto #barraLangToggle{display:none!important}
 html[data-libro="pagina"]:not(.lt-ancho) #barraLangToggle{background:var(--lt-velo)!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-libro="pagina"]:not(.lt-ancho) #barraLangToggle span{color:var(--lt-suave)!important}
 html[data-libro="pagina"]:not(.lt-ancho) #barraLangToggle span.lang-active{color:var(--lt-papel)!important;background:var(--lt-tinta)!important;box-shadow:none!important}
 html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)}
+.lt-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* 3 · Tu librero */
+/* 4 · Tu librero */
 .lt-librero{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 21px max(21px,env(safe-area-inset-bottom,0px));text-align:center}
 .lt-librero::before{content:'';flex:.382 1 0}.lt-librero::after{content:'';flex:.618 1 0}
 .lt-librero>*{flex:none}
@@ -96,9 +118,10 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 #libroT .lt-lomo{position:relative;flex:none;width:42px;height:var(--alto);display:grid;place-items:center;overflow:hidden;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(0,0,0,.27),transparent 22%,rgba(255,255,255,.2) 38%,transparent 60%,rgba(0,0,0,.33)),linear-gradient(var(--u) 0 7%,var(--v) 7% 9%,var(--c) 9% 90%,var(--v) 90% 92%,var(--u) 92%);color:var(--k);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #libroT button.lt-lomo:hover{transform:translateY(-8px)}
 #libroT .lt-lomo:focus-visible{outline-color:#fff;outline-offset:2px}
-.lt-lomo.lt-cae{animation:lt-cae .7s cubic-bezier(.3,1.45,.5,1) .16s both}
+.lt-lomo.lt-cae{animation:lt-cae .7s cubic-bezier(.3,1.45,.5,1) calc(.16s + var(--tras,0ms)) both}
 @keyframes lt-cae{from{transform:translateY(-150px) rotate(-5deg);opacity:0}}
 .lt-lomo span{writing-mode:vertical-rl;max-height:80%;overflow:hidden;font-size:var(--z);font-weight:600;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
+.lt-lomo.lt-suyo::before{content:'😍';position:absolute;left:0;right:0;top:calc(9% + 5px);font-size:15px;line-height:1;text-align:center}.lt-lomo.lt-suyo span{max-height:62%;margin-top:21px}   /* los guardados llevan su marca */
 .lt-hueco{flex:none;width:34px;height:var(--alto);border:1.5px dashed rgba(255,255,255,.4);border-bottom:0;border-radius:3px 3px 0 0}
 .lt-papel{max-width:17em;font:500 19px/1.4 var(--s);text-wrap:balance}
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
@@ -112,28 +135,27 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-sobre.lt-fuera>div{transform:translateY(60px)}
 .lt-sobre h3{margin:0 0 13px;font-weight:600;font-size:17px;line-height:1.3}
 .lt-globo{border-radius:16px;overflow:hidden;background:#fff;color:#111;font-size:15px;line-height:1.38}
-.lt-globo p{padding:9px 13px 11px}
+.lt-globo>p{padding:9px 13px 11px}
 .lt-globo small{display:block;font-size:13px;color:#5a5a5a}
-.lt-estampa{position:relative;aspect-ratio:1.91;display:grid;grid-template-columns:.618fr 1fr;align-items:center;background:linear-gradient(90deg,transparent 37.8%,rgba(0,0,0,.2) 38.2%,transparent 38.6%),var(--lt-papel);color:var(--lt-tinta);font:500 clamp(15px,4.3vw,18px)/1.32 var(--s);text-align:left}
-.lt-estampa b{font-size:clamp(40px,13vw,55px);line-height:1;text-align:center}
-.lt-estampa span{padding:0 21px 0 18px;text-wrap:pretty}
-.lt-estampa mark{color:inherit;background:var(--lt-marca)}
-.lt-estampa::before,.lt-estampa::after{content:'';position:absolute;top:0;bottom:0;width:7px;background:linear-gradient(var(--lt-c1) 0 25%,var(--lt-c2) 25% 50%,var(--lt-c3) 50% 75%,var(--lt-c4) 75%)}
-.lt-estampa::before{left:0}.lt-estampa::after{right:0}
+.lt-estampa{position:relative;aspect-ratio:1200/630;overflow:hidden;background:#0d0d10;container-type:inline-size;text-align:left}
+.lt-estampa .lt-p{display:block;right:calc((var(--q,1) - 1)*3px)}
+.lt-estampa .lt-p-in{flex-direction:row;align-items:center;justify-content:flex-start;gap:5cqw;padding:0 7cqw 0 9cqw}.lt-estampa .lt-p-e{flex:none;margin:0!important;font-size:16cqw}
+.lt-estampa .lt-p-l,.lt-estampa .lt-p-l.media{font-size:6.9cqw;line-height:1.22}.lt-estampa .lt-p-l.corta{font-size:8.4cqw}.lt-estampa .lt-p-l.larga{font-size:6cqw}
+.lt-estampa .lt-p-n{right:4cqw;bottom:3.4cqw;font-size:4cqw}
 .lt-vias{display:grid;grid-template-columns:1.618fr 1fr;gap:8px;margin-top:13px}
 #libroT .lt-vias button,#libroT .lt-vias a{display:grid;place-items:center;min-height:50px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px;text-decoration:none}
 #libroT .lt-vias .lt-si{background:#fff;color:#0b0b0d}
 #libroT .lt-solo .lt-si{grid-column:1/-1}
 #libroT .lt-vias .lt-ya-no{grid-column:1/-1;background:none;min-height:44px;font-weight:500}
-.lt-aviso{position:absolute;z-index:9;left:21px;right:21px;bottom:max(34px,env(safe-area-inset-bottom,0px));margin:0 auto!important;width:fit-content;max-width:22em;padding:13px 18px;border-radius:16px;background:#fff;color:#111;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s}
-.lt-aviso.lt-fuera{opacity:0;transform:translateY(13px);pointer-events:none}
+.lt-aviso{position:absolute;z-index:9;left:21px;right:21px;top:calc(var(--arriba) + 42px);margin:0 auto!important;width:fit-content;max-width:22em;padding:13px 18px;border-radius:16px;background:#16161a;color:#fff;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:none}
+.lt-aviso.lt-fuera{opacity:0;transform:translateY(-13px)}
 
 /* 🤍 El renglón de quien necesita que lo escuchen: aquí va dentro, debajo de lo primero que se lee y al pie de la página */
 .lt-renglon:empty{display:none}
-#libroT .lt-renglon{grid-column:1/-1;pointer-events:auto}
+#libroT .lt-renglon{pointer-events:auto}
 #libroT #renglonTriggui{position:static;display:none;color:#fff;width:fit-content;max-width:min(92vw,336px);margin:13px auto 0;cursor:pointer}
 #libroT #renglonTriggui.visible{display:block}
-#libroT .lt-acciones #renglonTriggui{margin-top:0}
+#libroT .lt-resto #renglonTriggui{margin:0 auto 8px}
 
 /* La puerta a tu librero, en la primera pantalla: tus últimos lomos, en el lugar donde estaba la racha */
 #barraLibrero{-webkit-appearance:none;appearance:none;position:fixed;z-index:9999;left:16px;top:max(54px,calc(env(safe-area-inset-top,0px) + 14px));display:none;align-items:center;gap:7px;height:30px;margin:0;padding:0 12px 0 11px;border:.5px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.05);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -146,43 +168,48 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 #barraLibrero b{font:700 11px/1 -apple-system,'SF Pro Text','Archivo',sans-serif}
 #barraLibrero:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-/* Pantallas bajas: menos aire arriba */
-@media (max-height:700px){#libroT{--arriba:max(21px,calc(env(safe-area-inset-top,0px) + 8px))}html.con-libro #barraLangToggle{top:max(21px,calc(env(safe-area-inset-top,0px) + 8px))!important}.lt-como{font-size:14px}.lt-tocado{margin-bottom:13px}#libroT .lt-portada{width:72px}.lt-tocado{grid-template-columns:72px minmax(0,1fr)}.lt-portada img{max-height:110px}.lt-tocado strong{font-size:18px}.lt-tocado strong.lt-largo{font-size:15px}.lt-pagina{padding-left:26px;padding-right:26px}}
-@media (max-height:600px) and (orientation:portrait){#libroT .lt-portada{width:60px}.lt-tocado{grid-template-columns:60px minmax(0,1fr);gap:0 16px;margin-bottom:8px}.lt-portada img{max-height:92px}.lt-cornisa{min-height:40px}.lt-frase{padding:5px 0 8px}#libroT .lt-acciones{gap:7px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-pagina{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.lt-nota{font-size:11.5px}.lt-tocado strong{font-size:17px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
-/* Con espacio de sobra: la página es una hoja en el centro del cuarto */
+/* Pantallas bajas: menos aire arriba y letra un poco menor */
+@media (max-height:700px){#libroT{--arriba:max(21px,calc(env(safe-area-inset-top,0px) + 8px))}html.con-libro #barraLangToggle{top:max(21px,calc(env(safe-area-inset-top,0px) + 8px))!important}.lt-resto{margin-top:26px}.lt-acciones{margin-top:16px}.lt-fin{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}}
+@media (max-height:620px) and (orientation:portrait){.lt-p-in{padding-bottom:56px}.lt-p-e{margin-bottom:13px!important;font-size:54px}.lt-p-l.corta{font-size:clamp(36px,12vw,48px)}.lt-p-l.media{font-size:clamp(31px,9.8vw,38px)}.lt-p-l{font-size:clamp(27px,8.4vw,32px)}.lt-p-l.larga{font-size:clamp(24px,7.4vw,28px)}
+  .lt-frase{font-size:19px}#libroT .lt-acciones .lt-boton{min-height:46px;font-size:15px}#libroT .lt-cerrar{min-height:38px}.lt-nota{font-size:11.5px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
+/* Con espacio de sobra: el libro está abierto en el centro del cuarto, y su hoja gira hacia afuera */
 @media (min-width:700px) and (min-height:560px){
-  .lt-pagina{inset:0 auto auto 50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);top:50%;transform:translate(-50%,-50%);border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6);padding:34px 55px 21px}
-  .lt-frase{font-size:clamp(34px,4.4vh,42px)}
-  #libroT .lt-acciones{gap:10px}
+  .lt-tomo{inset:auto;left:50%;top:50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);transform:translate(-50%,-50%);transform-style:preserve-3d}
+  .lt-escena{perspective:2100px;perspective-origin:50% 46%}
+  .lt-tomo::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6)}
+  .lt-p{border-radius:5px 13px 13px 5px}.lt-fin{padding:34px 55px 21px}
+  .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:34px}.lt-p-n{right:34px;bottom:28px}
+  .lt-p-l{font-size:42px}.lt-p-l.media{font-size:50px}.lt-p-l.corta{font-size:60px}.lt-p-l.larga{font-size:37px}.lt-frase{font-size:26px}
 }
-@media (min-width:700px) and (max-width:899px) and (min-height:560px){.lt-pagina{top:auto;bottom:34px;height:min(calc(100% - var(--arriba) - 76px),906px);transform:translateX(-50%)}}
-@media (min-width:700px) and (min-height:900px){.lt-cabeza h2,.lt-librero h2{font-size:42px}.lt-como,.lt-cuantos{font-size:17px}.lt-palabra{font-size:55px}.lt-chispa{font-size:44px}.lt-papel{font-size:24px}}
-/* Teléfono acostado: lo que se lee, a la izquierda; lo que se toca, a la derecha */
+@media (min-width:700px) and (max-width:899px) and (min-height:560px){.lt-tomo{top:auto;bottom:34px;height:min(calc(100% - var(--arriba) - 76px),906px);transform:translateX(-50%)}}
+@media (min-width:700px) and (min-height:900px){.lt-cabeza h2,.lt-librero h2{font-size:42px}.lt-cuantos{font-size:17px}.lt-palabra{font-size:55px}.lt-dibujito{font-size:44px}.lt-papel{font-size:24px}}
+/* Teléfono acostado: la portada, a la izquierda; lo que se lee y se toca, a la derecha */
 @media (max-height:500px) and (orientation:landscape){
-  .lt-cabeza{left:max(21px,env(safe-area-inset-left,0px));right:61.8%;top:calc(var(--arriba) + 34px);text-align:left}.lt-cabeza h2{font-size:24px}.lt-como{margin-left:0!important}
+  .lt-cabeza{left:max(21px,env(safe-area-inset-left,0px));right:61.8%;top:calc(var(--arriba) + 34px);text-align:left}.lt-cabeza h2{font-size:24px}
   .lt-pie{height:0}
   html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,env(safe-area-inset-left,0px));transform:none;animation:vinVivo 9s ease-in-out infinite}
-  .lt-pagina{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr auto;gap:0 34px;padding:calc(var(--arriba) + 34px) max(34px,env(safe-area-inset-right,0px)) 13px max(34px,env(safe-area-inset-left,0px))}
-  .lt-cornisa{grid-column:1}.lt-frase{grid-column:1;grid-row:2/4;align-self:center;padding:0;margin:0!important;font-size:26px}.lt-tocado{grid-column:2;grid-row:1/3;align-self:center;margin-bottom:8px}#libroT .lt-tocado [data-q="autor"]{-webkit-line-clamp:1}.lt-acciones{grid-column:2;grid-row:3}
-  #libroT .lt-acciones .lt-boton{min-height:44px}#libroT .lt-cerrar{min-height:34px}.lt-nota{display:none}
+  .lt-p-in{padding:21px max(44px,env(safe-area-inset-right,0px)) 40px max(55px,env(safe-area-inset-left,0px))}.lt-p-voz{left:max(55px,env(safe-area-inset-left,0px));top:13px}.lt-p-n{bottom:16px}
+  .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
+  .lt-fin{flex-direction:row;justify-content:center;gap:55px;padding:13px max(55px,env(safe-area-inset-right,0px)) 13px max(55px,env(safe-area-inset-left,0px))}.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding-top:calc(var(--arriba) + 24px);flex:0 1 340px}
+  .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
   .lt-repisas{margin:13px 0 21px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}
   .lt-sobre>div{display:grid;grid-template-columns:1fr 1fr;gap:0 21px;align-items:center;max-width:760px}.lt-sobre h3{grid-column:1/-1}.lt-vias{margin:0}
 }
 
-@media (max-height:360px) and (orientation:landscape){.lt-pagina{padding-bottom:8px;gap:0 26px}#libroT .lt-portada{width:55px}.lt-tocado{grid-template-columns:55px minmax(0,1fr);gap:0 13px;margin-bottom:5px}.lt-portada img{max-height:84px}.lt-tocado small{font-size:12.5px}.lt-tocado strong,.lt-tocado strong.lt-largo{font-size:15px;-webkit-line-clamp:2}#libroT .lt-trata{min-height:26px;padding:3px 0;font-size:13px;margin-bottom:0}#libroT .lt-acciones{gap:6px}#libroT .lt-acciones .lt-boton{min-height:40px}#libroT .lt-cerrar{min-height:30px}.lt-frase{font-size:23px}}
-
 /* 🧸 KIDS. El mismo gesto, vestido como lo demás de Kids: hoja blanca, colores planos, orilla negra y marcador amarillo. */
 html[data-mode="kids"] #libroT{color:#000;background:#fff}
 html[data-mode="kids"] #libroT .lt-atras{color:#000}
-html[data-mode="kids"] .lt-como,html[data-mode="kids"] .lt-cuantos{color:rgba(0,0,0,.72)}
+html[data-mode="kids"] .lt-cuantos{color:rgba(0,0,0,.72)}
 html[data-mode="kids"] .lt-palabra{font-weight:700;padding:0 .14em;background:linear-gradient(transparent 52%,#FFD60A 52%,#FFD60A 94%,transparent 94%)}
 html[data-mode="kids"] .lt-dedo{background:rgba(0,0,0,.14);box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] .lt-pagina{background:var(--lt-papel)}
-html[data-mode="kids"] .lt-cornisa{font:700 17px/1 var(--d);color:#000}
-html[data-mode="kids"] .lt-voz{padding:7px 14px 8px;border-radius:99px;background:var(--lt-parte);color:var(--lt-parte-tinta);box-shadow:inset 0 0 0 2.5px #000}
-html[data-mode="kids"] .lt-portada img{border-radius:5px;border:2.5px solid #000;filter:none;object-fit:cover;object-position:center}
-html[data-mode="kids"] #libroT .lt-mandar{background:#FFD60A;color:#000;box-shadow:inset 0 0 0 2.5px #000}
-html[data-mode="kids"] #libroT .lt-quiero,html[data-mode="kids"] #libroT .lt-otra{background:#fff;box-shadow:inset 0 0 0 2.5px #000}
+html[data-mode="kids"] .lt-cuento::before{display:none}
+html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(--o,0 0 #0000)}html[data-mode="kids"] .lt-p.lt-arriba{box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] .lt-p.lt-cuarto{box-shadow:none}
+html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}
+html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
+html[data-mode="kids"] #libroT .lt-me{box-shadow:0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-me[aria-pressed="true"]{background:#FFD60A}
+html[data-mode="kids"] #libroT .lt-mandar{box-shadow:inset 0 0 0 2.5px #000}
+html[data-mode="kids"] #libroT .lt-quiero{background:#fff;box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] .lt-repisa{border-bottom-color:#000;box-shadow:none}
 html[data-mode="kids"] #libroT .lt-lomo{background:linear-gradient(var(--u) 0 7%,#000 7% calc(7% + 2.5px),var(--c) 0 90%,#000 90% calc(90% + 2.5px),var(--u) 0);box-shadow:inset 0 0 0 2.5px #000;border-radius:4px 4px 0 0}
 html[data-mode="kids"] #libroT .lt-lomo:focus-visible{outline-color:#000}
@@ -201,6 +228,6 @@ html[data-mode="kids"] #barraLibrero{background:#fff;color:#000;border:0;box-sha
 html[data-mode="kids"] #barraLibrero span{border-bottom-color:#000}
 html[data-mode="kids"] #barraLibrero i{box-shadow:inset 0 0 0 1px #000}
 html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
-@media (min-width:700px) and (min-height:560px){html[data-mode="kids"] .lt-pagina{box-shadow:0 0 0 3px #000;border-radius:26px}}
+@media (min-width:700px) and (min-height:560px){html[data-mode="kids"] .lt-p{border-radius:21px}html[data-mode="kids"] .lt-tomo::after{box-shadow:none}}
 
-@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso{transition:none}.lt-pagina.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo{animation:none}.lt-tocado,.lt-acciones{animation:none;opacity:1;transform:none}.lt-frase .tr-a{animation:none;background-size:100% 76%}}
+@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo{animation:none}}

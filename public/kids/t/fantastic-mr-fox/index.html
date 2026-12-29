@@ -1456,6 +1456,6 @@ setOverlayView('blocks');
   }
 })();
 </script>
-<!--LIBRO:PIE--><script>(function(){try{if(!document.documentElement.classList.contains('libro-viene'))return;var de=pickFromPool;pickFromPool=function(r){var p=state.bocadoEcoPool,suyas=(state.frases||[]).concat(state._fes||[]);state.bocadoEcoPool=(p||[]).filter(function(x){return suyas.indexOf(x&&x.phrase||x)<0});try{return de(r)}finally{state.bocadoEcoPool=p}};if(grid.classList.contains('bocado-active')&&!bocadoEcoState.active&&!showBocado(function(){grid.classList.remove('bocado-active')})){var o=document.getElementById('bocadoEcoOverlay');o.classList.add('visible');Promise.resolve().then(function(){o.classList.remove('visible')})}}catch(e){}})()</script><script src="/libro/edicion.js" onerror="document.documentElement.classList.remove('libro-viene')"></script><!--/LIBRO:PIE-->
+<!--LIBRO:PIE--><script>(function(){try{if(!document.documentElement.classList.contains('libro-viene'))return;pickFromPool=function(){return null};if(grid.classList.contains('bocado-active')&&!bocadoEcoState.active){grid.classList.remove('bocado-active');var o=document.getElementById('bocadoEcoOverlay');o.classList.add('visible');Promise.resolve().then(function(){o.classList.remove('visible')})}}catch(e){}})()</script><script src="/libro/edicion.js" onerror="document.documentElement.classList.remove('libro-viene')"></script><!--/LIBRO:PIE-->
 </body>
 </html>

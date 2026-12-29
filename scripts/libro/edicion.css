@@ -1,5 +1,5 @@
 /* 📖 EN LA PÁGINA DE CADA LIBRO. Lo de arriba es libro.css, el de la app; aquí, lo que en la página es distinto. Los bloques siguen debajo: si algo falla, se ven ellos.
-   Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900; la frase de entrada, 1000. */
+   Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
 html{--libro-css:1}   /* si este estilo no llegó, edicion.js lo sabe y deja los bloques */
 #libroT{z-index:645}
 html.con-libro #vinilo{z-index:700}
@@ -9,20 +9,14 @@ html[data-mode="kids"] #libroT .lt-nombre{color:#000;font:700 17px/1.25 var(--d)
 @media (min-width:700px) and (min-height:900px){#libroT .lt-nombre{font-size:22px}}
 html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
-html.libro-de-antes #libroT [data-q="encanto"]{display:none!important}
-html.libro-viene .bocado-eco-overlay.visible,html.con-libro .bocado-eco-overlay.visible{pointer-events:auto;cursor:pointer}
+html.con-libro .bocado-eco-overlay{display:none!important}
 html.con-libro #tgLangPill{font-family:'Archivo',sans-serif}
 /* La estampa y los botones de la app no heredan lo de la página */
 #libroT h2,#libroT h3{color:inherit;font-family:var(--d)}
 #libroT img{max-width:100%}
 
-/* 🧸 Kids: hoja blanca, como su app. La frase de entrada, con su marcador amarillo; el cambio de idioma, sobre blanco. */
+/* 🧸 Kids: hoja blanca, como su app, y el cambio de idioma sobre blanco. */
 html[data-mode="kids"],html[data-mode="kids"] body{background:#fff!important}
-html[data-mode="kids"] .bocado-eco-overlay{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-mode="kids"] .bocado-eco-phrase{color:#000}
-html[data-mode="kids"] .bocado-eco-phrase .tr-a{color:#000;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:slice;box-decoration-break:slice;border-radius:.1em;background:linear-gradient(transparent 56%,#FFD60A 56%,#FFD60A 92%,transparent 92%) 0 0/0 100% no-repeat;animation:lt-marca-kids .7s cubic-bezier(.4,0,.2,1) calc(900ms + var(--tr-n,8)*60ms) forwards}
-@keyframes lt-marca-kids{to{background-size:100% 100%}}
 html[data-mode="kids"] #tgLangPill{background:#fff;border-color:transparent;box-shadow:0 1px 8px rgba(0,0,0,.16)}
 html[data-mode="kids"] #tgLangPill span{color:rgba(0,0,0,.6)}
 html[data-mode="kids"] #tgLangPill span.lang-active{color:#fff;background:#000}
-@media (prefers-reduced-motion:reduce){html[data-mode="kids"] .bocado-eco-phrase .tr-a{animation:none;background-size:100% 100%}}

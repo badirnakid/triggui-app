@@ -1,0 +1,1 @@
+# Las páginas de los cuentos nuevos de Kids: las escribe scripts/hojas/nuevas.mjs y se corrigen aquí a mano.
