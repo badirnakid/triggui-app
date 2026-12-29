@@ -62,6 +62,8 @@ body.mia #foco .f-check::after{content:'\1F60D';font-size:17px;opacity:.6;filter
 body.mia #foco .f-check.ya{background:#fff;border-color:#fff}
 body.mia #foco .f-check.ya::after{opacity:1;filter:none}
 body.mia #hud-pcap{letter-spacing:.14em}
+body.mia .nodo .n-base{fill:var(--c2);stroke:var(--c1);stroke-width:2.6}body.mia .nodo .n-fill{display:none}body.mia .nodo .n-num{fill:var(--ct)}body.mia .nodo .n-halo{stroke:var(--c1);opacity:.42}body.mia .nodo .n-focus{stroke:#fff}
+body.mia #tgLangPill{top:calc(54px + env(safe-area-inset-top,0px))}
 body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #fff}
 #puerta:not(.con-clave) .de-clave,#puerta.con-clave .sin-clave{display:none}
 .puerta-card a.puerta-abre{display:block;padding:16px 0;border-radius:16px;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 'Manrope',sans-serif;text-decoration:none}
@@ -83,6 +85,9 @@ body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 
 .puente-pie:hover{border-color:rgba(255,255,255,.3)}
 #puenteGuardados{left:12px}
 #puenteBarra{right:12px}
+/* sus nombres, a plomo con ← REGRESAR y con lo de la derecha: centrados bajo el círculo, «GUARDADOS» quedaba a 2 px de la orilla */
+#puenteGuardados::after{left:3px;transform:none}
+#puenteBarra::after{left:auto;right:2px;transform:none}
 body.hoja-abierta .puente-pie{display:none}
 </style>
 <a id="puenteGuardados" class="puente-pie" href="/mi/" aria-label="Ir a guardados" onclick="try{gtag('event','puente_guardados',{})}catch(e){}">&#128525;</a>

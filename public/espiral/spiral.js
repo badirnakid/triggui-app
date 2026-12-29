@@ -295,6 +295,7 @@ function iniciarPortal() {
   function elNodo(k) {
     var it = lista[k];
     var g = mk('g', { 'class': 'nodo est-' + it.estado });
+    if (mia()) { g.style.setProperty('--c1', it.c1); g.style.setProperty('--c2', it.c2); g.style.setProperty('--ct', lum(it.c2) > .179 ? '#000' : '#fff'); }   // cada libro con sus colores, como su lomo en tu librero
     var inner = mk('g', { 'class': 'inner' });
     g.appendChild(inner);
 
@@ -325,8 +326,11 @@ function iniciarPortal() {
 
     if (it.estado === 'resuelto') {
       var badge = mk('g', { 'class': 'n-badge', transform: 'translate(12 -12)' });
-      badge.appendChild(mk('circle', { r: 7.5 }));
-      badge.appendChild(mk('path', { d: mia() ? 'M 0 3.3 C -3.6 0.9 -3.7 -2.4 -1.7 -2.6 C -0.7 -2.7 -0.2 -2 0 -1.5 C 0.2 -2 0.7 -2.7 1.7 -2.6 C 3.7 -2.4 3.6 0.9 0 3.3 Z' : 'M -3.2 0.2 L -0.9 2.4 L 3.4 -2.2' }));
+      if (mia()) { var cara = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 15 }); cara.textContent = '\ud83d\ude0d'; badge.appendChild(cara); }   // la misma marca que en su lomo
+      else {
+        badge.appendChild(mk('circle', { r: 7.5 }));
+        badge.appendChild(mk('path', { d: 'M -3.2 0.2 L -0.9 2.4 L 3.4 -2.2' }));
+      }
       inner.appendChild(badge);
     }
     return { el: g, inner: inner, depth: 0 };
@@ -376,7 +380,7 @@ function iniciarPortal() {
       var p = proyectar(k);
       reg.depth = p.depth;
       reg.el.setAttribute('transform', 'translate(' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ') scale(' + p.s.toFixed(3) + ')');
-      reg.el.setAttribute('opacity', (p.o * fadeFoco(k - camK)).toFixed(3));
+      var ve = p.o * fadeFoco(k - camK); reg.el.setAttribute('opacity', (mia() ? Math.pow(ve, .55) : ve).toFixed(3));   // los tuyos se ven también atrás: son sus colores
       var dfoco = Math.min(1, Math.abs(k - camK) / 2.2);
       var pfoco = 1 - dfoco; pfoco = pfoco * pfoco * (3 - 2 * pfoco);
       reg.el.style.setProperty('--p', pfoco.toFixed(3));
@@ -460,6 +464,7 @@ function iniciarPortal() {
     var img = foco.querySelector('.f-portada');
     if (it.portada) { img.src = it.portada; img.style.opacity = 1; } else { img.style.opacity = 0; }
     foco.querySelector('#f-check').className = 'f-check' + (it.estado === 'resuelto' ? ' ya' : '');
+    if (mia()) foco.querySelector('#f-check').setAttribute('aria-label', it.estado === 'resuelto' ? pvT('Quitarlo de guardados', 'Remove it from saved') : pvT('Guardarlo', 'Save it'));
     respirarColor(it);
     if (MOV_OK) foco.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
   }
