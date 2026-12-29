@@ -38,6 +38,15 @@ html.con-libro #barraLangToggle{top:max(54px,calc(env(safe-area-inset-top,0px) +
 /* Hasta aquí llega el libro: abajo va el vinilo, en su lugar de siempre */
 .lt-pie{position:absolute;left:0;right:0;bottom:max(3vh,env(safe-area-inset-bottom,3vh));height:clamp(3.5rem,min(8vw,8vh),4.5rem);visibility:hidden;pointer-events:none}
 
+/* Lo que le preguntaste, como se escribe en la primera hoja de un libro */
+.lt-cabeza.lt-duda h2{font:italic 500 clamp(27px,8.2vw,34px)/1.2 var(--s);letter-spacing:-.01em;overflow-wrap:anywhere}
+.lt-cabeza.lt-duda.lt-larga h2{font-size:clamp(21px,6.2vw,26px)}
+/* En la página, la pregunta va pegada a lo que le contestó: se leen juntas */
+.lt-conduda .lt-cornisa{min-height:0;margin-top:auto}
+.lt-conduda .lt-voz{font:italic 500 23px/1.25 var(--s);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.lt-conduda .lt-frase{margin:0 0 auto!important;padding-top:10px}
+.lt-conduda .lt-disco:empty{height:0}
+
 /* 2 · La página que te tocó */
 .lt-pagina{z-index:4;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 34px max(13px,env(safe-area-inset-bottom,0px));color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);-webkit-user-select:text;user-select:text}
 .lt-pagina::-webkit-scrollbar,.lt-librero::-webkit-scrollbar{display:none}
