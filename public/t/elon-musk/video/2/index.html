@@ -69,7 +69,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 </main>
 <script>
 (function(){
-  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
+  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);})();
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent='🎬 Its video'+" · 8 min";$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent="Can you build something great without being cruel? Eight minutes with Isaacson.";$('abrir').textContent='Open the book →';$('abrir').href="https://app.triggui.com/t/elon-musk/en/?w=s";if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent="Elon Musk";}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */

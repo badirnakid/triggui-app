@@ -1,5 +1,5 @@
 // Las gemelas de la portada de la app. La app es una sola: public/index.html. Lo único que cambia en la de Kids, public/kids/index.html, es lo que enseña la liga al compartirla (título,
-// descripción e imagen): WhatsApp, Google y las redes lo leen antes de que la app abra, así que tiene que venir escrito en la página. Vercel sirve cada una por su carpeta.
+// descripción, imagen y su dirección para Google): WhatsApp, Google y las redes lo leen antes de que la app abra, así que tiene que venir escrito en la página. Vercel sirve cada una por su carpeta.
 // En inglés, app.triggui.com/?lang=en enseña la misma vista: lo que va después del «?» no cambia el archivo que Vercel entrega. Las páginas de cada libro sí tienen la suya en inglés (/t/<libro>/en/).
 // Correr después de cambiar public/index.html:  node scripts/gemelas.mjs      Solo comprobar (sale con 1 si no va al día):  node scripts/gemelas.mjs --revisa
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ export function gemela(html, cual) {
   h = pone(h, /<title>[^<]*<\/title>/, `<title>${v.titulo}</title>`);
   for (const [re, tag, texto] of [['meta name="description"', 'name="description"', v.descripcion], ['meta property="og:title"', 'property="og:title"', v.titulo], ['meta property="og:description"', 'property="og:description"', v.corta], ['meta property="og:image"', 'property="og:image"', imagen(cual)]])
     h = pone(h, new RegExp(`<${re} content="[^"]*">`), `<meta ${tag} content="${texto}">`);
-  return h;
+  return pone(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="https://app.triggui.com/${v.archivo.replace('index.html', '')}">`);   // la app también contesta en triggui-app.vercel.app: para Google, la buena es esta
 }
 /** Las que no van al día con public/index.html: []. */
 export function atrasadas() { const h = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'); return Object.entries(VISTAS).filter(([k, v]) => { const f = path.join(RAIZ, v.archivo); return !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== gemela(h, k); }).map(([, v]) => 'public/' + v.archivo); }

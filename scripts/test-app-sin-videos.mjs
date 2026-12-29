@@ -23,7 +23,7 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
         if (/youtu/.test(u)) { tubo.push(u); return si('text/html', '<!doctype html><title>video</title>'); }
         if (/contenido_manual\.json/.test(u)) return si('application/json', datos); if (/script\.google\.com/.test(u)) return si('application/json', '{"ok":true,"senales":[],"estrellas":[]}'); return r.abort(); });
       return { c, p, errores, tubo }; };
-    for (const ruta of ['/espiral/', '/mi/']) { const { c, p, errores } = await abre(false); await p.goto(base + ruta, { waitUntil: 'load' }); await p.waitForTimeout(300);
+    for (const ruta of ['/espiral/', '/mi/?utm_campaign=lunes_espiral_miembro']) { const { c, p, errores } = await abre(false); await p.goto(base + ruta, { waitUntil: 'load' }); await p.waitForTimeout(300);
       const espiral = ruta === '/espiral/'; if (espiral) await p.click('#puertaSoy'); const s = await p.$eval(espiral ? '#puerta .de-clave .sub' : '#puerta .sub', (e) => e.textContent); assert.equal(/video/i.test(s), !dentro, `${que} · ${ruta}: la puerta dice «${s}»`); assert.match(s, espiral ? (lang === 'en' ? /every week.*its melody/ : /cada semana.*su melod\u00eda/) : lang === 'en' ? /its card.*its melody/ : /su tarjeta.*su melod\u00eda/, que);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), que + ': se sale de lado'); assert.deepEqual(errores, [], que); n++; await c.close(); }
     const { c, p, errores, tubo } = await abre(true); await p.goto(base + '/espiral/', { waitUntil: 'load' }); await p.waitForSelector('#foco', { state: 'visible', timeout: 12000 }); await p.waitForTimeout(2600);

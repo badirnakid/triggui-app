@@ -745,7 +745,10 @@ body::before {
 <!-- GA4 base (AL) -->
 <script>
 /* PV — idioma del portal: misma llave que la app (triggui_lang), fallback navigator */
-window.PV_LANG=(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
+/* La liga puede traer su idioma, como en la app (?lang=en: la del correo y la de triggui.com en inglés). No se guarda; las ligas de aquí lo llevan. */
+window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location.search)||[])[1]||'';}catch(e){return '';}})();
+window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
+window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
 window.pvTitulo=function(b){return (PV_LANG==='en'&&b&&b.titulo_en)?b.titulo_en:((b&&b.titulo)||'');};
 window.pvBloques=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.edition_blocks_en&&n.edition_blocks_en.length)?n.edition_blocks_en:(n.edition_blocks_es||[]);};
 window.pvOg=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.og_phrases_en&&n.og_phrases_en.length)?n.og_phrases_en:(n.og_phrases_es||[]);};
@@ -1769,7 +1772,14 @@ function casarYVaciarEspiral(clave, fin){
   tenirCon(paletaDelMomento());
   vaciarOutboxEspiral();
   var c = claveGuardada();
-  if (!c) { ver('puerta'); return; }
+  if (!c) {
+    /* Sin clave en este teléfono, tu Espiral es /espiral/: ahí están los libros que has abierto, y ahí entra el miembro con la suya. Aquí se queda quien llega de su correo de miembro, que ya la tiene a la mano. */
+    if (!/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search)) {
+      var q = location.search, kids = /[?&]de=kids(&|$)/.test(q) || /\/kids\//.test(document.referrer || '');
+      window.location.replace('/espiral/' + (kids && !/[?&]de=kids(&|$)/.test(q) ? (q ? q + '&' : '?') + 'de=kids' : q)); return;
+    }
+    ver('puerta'); return;
+  }
   var cache = null;
   try { cache = JSON.parse(lsGet(LS_CACHE) || 'null'); } catch(e){}
   if (cache && cache.filas && cache.filas.length) {
@@ -2078,7 +2088,7 @@ body.hoja-abierta #vinBarra{display:none !important}
   var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
   var t0=Date.now();
   var T=window.pvT||function(es){return es;};
-  var deKids=/[?&]de=kids(&|$)/.test(location.search)||/\/kids\//.test(document.referrer||'');
+  var deKids=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');   /* también quien llega del correo de una familia miembro */
   var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
       btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
   if(!a||!caja||!inp||!btn) return;

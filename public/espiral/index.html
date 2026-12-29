@@ -276,7 +276,10 @@ function __bootSync(clave, listo){
       }
     }).catch(function(){});
   }catch(e){} }
-window.PV_LANG=(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
+/* La liga puede traer su idioma, como en la app (?lang=en: la del correo y la de triggui.com en inglés). No se guarda; las ligas de aquí lo llevan. */
+window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location.search)||[])[1]||'';}catch(e){return '';}})();
+window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
+window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
 window.pvT=window.pvT||function(es,en){return (window.PV_LANG==='en')?en:es;};
 try{
   /* Nombre visible bajo cada puente: nadie tiene que adivinar a dónde lleva la carita. */
@@ -395,7 +398,7 @@ async function arrancarMia(){
   window.__MIA=true; document.body.classList.add('mia');
   window.__construyeInsights=function(){ var en=window.PV_LANG==='en'; return misLibros().filter(function(y){return !window.__soloSuyos||y.x.g;}).map(function(y){
     var x=y.x, f=(F[y.m]||{})[x.c]||{}, p=(en&&f.en)||f, eco=String((en?f.E:f.e)||'').replace(/\*/g,'');
-    return { id:'MI-'+y.m+x.c, semana:x.d||'2026-12-28', titulo:((en&&(f.T||x.e))||f.t||x.t)+(f.a?' \u00b7 '+f.a:''), slug:x.c, ver:(y.m?'/kids/':'/')+'?libro='+encodeURIComponent(x.c), c1:x.k[0], c2:x.k[1], voz:'', video:'', pie:'', videos:[],
+    return { id:'MI-'+y.m+x.c, semana:x.d||'2026-12-28', titulo:((en&&(f.T||x.e))||f.t||x.t)+(f.a?' \u00b7 '+f.a:''), slug:x.c, ver:conIdioma((y.m?'/kids/':'/')+'?libro='+encodeURIComponent(x.c)), c1:x.k[0], c2:x.k[1], voz:'', video:'', pie:'', videos:[],
       portada:p.i?(/^https?:/.test(p.i)?p.i:'/portadas/'+p.i):'', hallazgo:eco, movimiento:eco, impacto:'', estado:x.g?'resuelto':'pendiente', resuelto_el:x.g?(x.d||'1'):undefined }; }); };
   window.__miaGuarda=function(id,si){ LIBREROS.forEach(function(p){ var a=delLibrero(p[1]), y=a.filter(function(x){return 'MI-'+p[0]+x.c===id;})[0]; if(!y) return; if(si) y.g=1; else delete y.g; lsSet(p[1],JSON.stringify(a)); }); };
   var g=document.getElementById('puenteGuardados'); g.setAttribute('role','button'); g.setAttribute('aria-pressed','false');
@@ -405,7 +408,10 @@ async function arrancarMia(){
 }
 /* Quien llega del correo de los miembros («Entrar a mi Espiral») y no ha puesto su clave en este teléfono cae en el campo para ponerla, con sus libros detrás si ya tiene. */
 var DE_MIEMBRO=/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search);
-if(claveMiembro()){__bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia().then(function(){ if(DE_MIEMBRO) document.getElementById('hud-salir').click(); });}else{puertaAbrir(arrancarEspiral,DE_MIEMBRO);cargarLibros().then(puertaColorear);}
+/* La app de Kids y la página de un cuento llegan aquí, con clave o sin ella. Con la suya, la familia sigue a sus guardados (/mi/): la hélice de cada semana es la de adultos. */
+var DE_KIDS=/[?&]de=kids(&|$)/.test(location.search)||/\/kids\//.test(document.referrer||'');
+function adentro(){ if(DE_KIDS){ window.location.replace('/mi/'+(/[?&]de=kids(&|$)/.test(location.search)?location.search:conIdioma('?de=kids'))); return; } return arrancarEspiral(); }
+if(claveMiembro()){if(DE_KIDS) adentro(); else __bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia().then(function(){ if(DE_MIEMBRO) document.getElementById('hud-salir').click(); });}else{puertaAbrir(adentro,DE_MIEMBRO);cargarLibros().then(puertaColorear);}
 </script>
 <script>
 /* manija: #form universal; en navegadores reales asciende a WhatsApp de 1 toque (los WebView del wrapper no abren esquemas) */
@@ -628,7 +634,7 @@ body.hoja-abierta #vinBarra{display:none !important}
   var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
   var t0=Date.now();
   var T=window.pvT||function(es){return es;};
-  var deKids=/[?&]de=kids(&|$)/.test(location.search)||/\/kids\//.test(document.referrer||'');
+  var deKids=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');   /* también quien llega del correo de una familia miembro */
   var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
       btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
   if(!a||!caja||!inp||!btn) return;
@@ -644,9 +650,10 @@ body.hoja-abierta #vinBarra{display:none !important}
   if(deKids){
     if(h1) h1.textContent=T('La Espiral de tu familia','Your family\u2019s Spiral');
     if(sb) sb.innerHTML=T('Cada cuento que abran se queda aqu\u00ed. Con &#128525; lo guardan.','Every story you open stays here. Tap &#128525; to save it.');
-    if(dc) dc.innerHTML=T('Con su clave est\u00e1n tambi\u00e9n <b>los cuentos de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the story of every week, with its melody</b>, on any phone.');
+    if(dc) dc.innerHTML=T('Con su clave, <b>los cuentos que guarden</b> est\u00e1n en cualquier tel\u00e9fono.','With your key, <b>the stories you save</b> are on any phone.');
     if(ab){ ab.textContent=T('Abrir un cuento','Open a story'); ab.href='/kids/'; } }
   else if(window.ReactNativeWebView&&dc) dc.innerHTML=T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody</b>, on any phone.');   /* en la app no hay video: no se promete */
+  if(ab&&window.conIdioma) ab.setAttribute('href',conIdioma(ab.getAttribute('href')));
   a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
     try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
   var enviando=false;

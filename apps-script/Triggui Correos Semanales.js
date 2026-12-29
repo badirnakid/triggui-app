@@ -574,10 +574,10 @@ function cajaDeFila_(fila, enc, kids, en) {
     const dias = trialDiasRestantes(fila);
     if (dias <= 7) return null;   // de 7 a 2 va el aviso de arriba; el último día, su propio correo
     return { titulo: en ? dias + " free days left" : "Te quedan " + dias + " días gratis",
-      texto: kids ? (en ? "Two stories a week, Monday and Thursday. If you stay, the ones your kids love most are kept in your family's Spiral."
-          : "Dos cuentos a la semana, lunes y jueves. Si te quedas, los que más les gusten se guardan en la Espiral de tu familia.")
-        : (en ? "Two books a week, Monday and Thursday. If you stay, the ones that lift your mood are kept in your Spiral."
-          : "Dos libros a la semana, lunes y jueves. Si te quedas, los que mejoren tu ánimo se guardan en tu Espiral."),
+      texto: kids ? (en ? "Two stories a week, Monday and Thursday. And with a plan, your family's Spiral, on any phone."
+          : "Dos cuentos a la semana, lunes y jueves. Y con un plan, la Espiral de tu familia, en cualquier teléfono.")
+        : (en ? "Two books a week, Monday and Thursday. And with a plan, your Spiral, on any phone."
+          : "Dos libros a la semana, lunes y jueves. Y con un plan, tu Espiral, en cualquier teléfono."),
       botones: [{ t: en ? "See the plans" : "Ver los planes", u: ligaSitio_(kids, en, "prueba", "planes") }] };
   }
 
@@ -586,9 +586,9 @@ function cajaDeFila_(fila, enc, kids, en) {
   return { titulo: en ? "How about two a week?" : "¿Y si te llegan dos a la semana?",
     texto: en
       ? "With Complete you get another " + (kids ? "story" : "book") + " every Thursday" + (conWa ? "" : " and one more every Monday on WhatsApp") + ". " +
-        (kids ? "And your family's Spiral keeps the ones your kids love most." : "And your Spiral keeps the ones that lift your mood.")
+        (kids ? "And your family's Spiral, on any phone." : "And your Spiral, on any phone.")
       : "Con Completo te llega otro " + (kids ? "cuento" : "libro") + " cada jueves" + (conWa ? "" : " y uno más cada lunes por WhatsApp") + ". " +
-        (kids ? "Y la Espiral de tu familia guarda los que más les gusten." : "Y tu Espiral guarda los que mejoren tu ánimo."),
+        (kids ? "Y la Espiral de tu familia, en cualquier teléfono." : "Y tu Espiral, en cualquier teléfono."),
     botones: [{ t: en ? "I want Complete · $149 MXN a month" : "Quiero Completo · $149 al mes", u: ligaPago_(STRIPE_LINK_PREMIUM_149, true) }] };
 }
 
@@ -791,8 +791,8 @@ function espiralCorreo_(op) {
     hola: n ? "Hi " + n + "," : "Hi,",
     activa: kids ? "Your Triggui subscription is active: Triggui Kids stories arrive every week." : "Your Triggui subscription is active: your books arrive every week.",
     espiral: kids
-      ? (alta ? "And your family's Spiral is now yours: " : "As a Triggui member, your family's Spiral is yours: ") + "the stories your kids love most stay there. When one is a hit, tap «Loved\u00a0it» in the Kids app and it's saved."
-      : (alta ? "And your Spiral is now yours: " : "As a Triggui member, your Spiral is yours: ") + "the books that lift your mood stay there. When one moves you, tap «Loved\u00a0it» in the app and it's saved.",
+      ? (alta ? "And your family's Spiral is now yours: " : "As a Triggui member, your family's Spiral is yours: ") + "the stories your kids love most stay there. When you like one, tap the heart-eyes face in the Kids app and it's saved."
+      : (alta ? "And your Spiral is now yours: " : "As a Triggui member, your Spiral is yours: ") + "the books that lift your mood stay there. When you like one, tap the heart-eyes face in the app and it's saved.",
     entra: kids ? "Open your family's Spiral" : "Open your Spiral",
     boton: kids ? "Open our Spiral" : "Open my Spiral",
     clave: "Your member key",
@@ -805,8 +805,8 @@ function espiralCorreo_(op) {
     hola: n ? "Hola, " + n + ":" : "Hola:",
     activa: kids ? "Tu suscripción de Triggui ya está activa: los cuentos de Triggui Kids les llegan cada semana." : "Tu suscripción de Triggui ya está activa: tus libros te llegan cada semana.",
     espiral: kids
-      ? (alta ? "Y la Espiral de tu familia ya es tuya: " : "Como miembro de Triggui, la Espiral de tu familia es tuya: ") + "ahí se quedan los cuentos que más les gustan a tus niños. Cuando uno les encante, toca «Me\u00a0encantó» en la app de Kids y se guarda."
-      : (alta ? "Y tu Espiral ya es tuya: " : "Como miembro de Triggui, tu Espiral es tuya: ") + "ahí se quedan los libros que mejoran tu ánimo. Cuando uno te mueva, toca «Me\u00a0encantó» en la app y se guarda.",
+      ? (alta ? "Y la Espiral de tu familia ya es tuya: " : "Como miembro de Triggui, la Espiral de tu familia es tuya: ") + "ahí se quedan los cuentos que más les gustan a tus niños. Cuando uno les guste, toquen la carita de corazones en la app de Kids y se guarda."
+      : (alta ? "Y tu Espiral ya es tuya: " : "Como miembro de Triggui, tu Espiral es tuya: ") + "ahí se quedan los libros que mejoran tu ánimo. Cuando uno te guste, toca la carita de corazones en la app y se guarda.",
     entra: kids ? "Entra a la Espiral de tu familia" : "Entra a tu Espiral",
     boton: kids ? "Entrar a nuestra Espiral" : "Entrar a mi Espiral",
     clave: "Tu clave de miembro",
@@ -4022,7 +4022,7 @@ function ultimoDiaCorreo_(op) {
     sigue: kids ? (n ? "If you'd like them to keep coming:" : "If you'd like the stories to keep coming:") : (n ? "If you'd like them to keep finding you:" : "If you'd like the books to keep finding you:"),
     boton: "Stay with Complete · $149 MXN a month",
     completo: (kids ? "Two stories" : "Two books") + " a week, Monday and Thursday, and one more every Monday on WhatsApp. " +
-      (kids ? "And your family's Spiral, where the ones your kids loved most stay." : "And your Spiral, where the ones that lifted your mood stay."),
+      (kids ? "And your family's Spiral, on any phone." : "And your Spiral, on any phone."),
     otros: [["There's also ", ""], ["Basic", L129], [kids ? ", one story every Monday for $129 MXN a month, and " : ", one book every Monday for $129 MXN a month, and ", ""], ["Annual", L1490], [", everything in Complete for $1,490 MXN a year, with two months free.", ""]],
     siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "Triggui Kids is still free in the app: one tap and a story opens." : "The app is still free: one tap and a book opens."),
     gracias: "Thank you for these 28 days."
@@ -4033,8 +4033,8 @@ function ultimoDiaCorreo_(op) {
     tuyos: uno ? "Sigue siendo tuyo: tócalo y ábrelo cuando quieras." : "Siguen siendo tuyos: tócalos y ábrelos cuando quieras.",
     sigue: kids ? (n ? "Si quieres que sigan llegando:" : "Si quieres que los cuentos sigan llegando:") : (n ? "Si quieres que te sigan encontrando:" : "Si quieres que los libros te sigan encontrando:"),
     boton: "Seguir con Completo · $149 al mes",
-    completo: kids ? "Dos cuentos a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y la Espiral de tu familia, donde se quedan los que más les gustaron."
-      : "Dos libros a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y tu Espiral, donde se quedan los que mejoraron tu ánimo.",
+    completo: kids ? "Dos cuentos a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y la Espiral de tu familia, en cualquier teléfono."
+      : "Dos libros a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y tu Espiral, en cualquier teléfono.",
     otros: [["También está ", ""], ["Básico", L129], [kids ? ", un cuento cada lunes por $129 al mes, y " : ", un libro cada lunes por $129 al mes, y ", ""], ["Anual", L1490], [", todo lo de Completo por $1,490 al año, con dos meses gratis.", ""]],
     siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app: un toque y se abre un cuento." : "La app sigue siendo gratis: un toque y se abre un libro."),
     gracias: "Gracias por estos 28 días."

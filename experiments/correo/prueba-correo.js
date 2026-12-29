@@ -165,8 +165,8 @@ prueba('la prueba, día por día: de 28 a 8, cuántos quedan y los planes; de 7 
 
 prueba('al gratis se le dice qué cambia; si ya recibe el WhatsApp de los lunes, no se le ofrece', () => {
   const sin = correoDe('SUBSCRIBED_FREE'), con = correoDe('SUBSCRIBED_FREE', { whatsapp: 'sí 2026-11-15' });
-  assert.ok(/otro libro cada jueves y uno más cada lunes por WhatsApp\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
-  assert.ok(/otro libro cada jueves\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(con.html)));
+  assert.ok(/otro libro cada jueves y uno más cada lunes por WhatsApp\. Y tu Espiral, en cualquier teléfono\./.test(visible(sin.html)));
+  assert.ok(/otro libro cada jueves\. Y tu Espiral, en cualquier teléfono\./.test(visible(con.html)));
   for (const e of [sin, con]) assert.ok(/buy\.stripe\.com\/8x2dRb4Zw6YkcuIbzf24003/.test(e.html) && !/7sYeVfgIebeAbqEdHn24007/.test(e.html));
 });
 
@@ -316,7 +316,7 @@ prueba('los correos que no traen libro van en el mismo papel: la letra de Triggu
   const m = mundo([fila('Sol', 'sol@ejemplo.com', DIAS28(1), { libros: 'libro-129' })]), en = (l, k) => vm.runInContext(`IDIOMA_ENVIO_ACTUAL = '${l}'; PERFIL_ENVIO_ACTUAL = '${k ? 'kids' : 'adultos'}';`, m.ctx);
   for (const l of ['es', 'en']) for (const k of [false, true]) { en(l === 'es' ? 'en' : 'es', k); const alta = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', motivo: 'alta' }), clave = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', motivo: 'clave' }), pausada = m.ctx.espiralCorreo_({ nombre: 'Sol', lang: l, kids: k, clave: 'ABCD234567', pausada: true, motivo: 'alta' }); en(l, k); const fin = m.ctx.ultimoDiaCorreo_({ nombre: 'Sol', correo: 'sol@ejemplo.com', hoy: true, libros: [{ titulo: 'Uno', autor: 'Ana', portada: 'https://img.example/1.jpg', acento: '#E8C24A', u: 'https://app.triggui.com/t/uno/?w=e' }] });
     for (const x of [alta, clave, pausada, fin]) { const v = visible(x.html); assert.ok(x.html.includes('cid:logoTriggui') && /triggui\.com · @triggui · WhatsApp (\+52 )?55 3239 4017/.test(v) && x.texto.includes('triggui.com · @triggui · WhatsApp ' + (l === 'en' ? '+52 ' : '') + '55 3239 4017'), l + k); assert.ok(!/Noto Serif|#7B61FF|#5B45D6|undefined|\{\{/.test(x.html + x.texto) && !/\p{Extended_Pictographic}|[—–]/u.test(v + x.texto.replace(/─/g, '')), l + k + v.slice(0, 200)); assert.ok(l === 'es' || !/[áéíóúñ¿¡]/.test(v.replace('Leer en español', '')), v); }
-    for (const x of [alta, clave]) assert.ok(x.html.includes('ABCD234567') && x.html.includes(k ? 'background:#FFD60A;color:#111111;border:2px solid #000000;' : 'background:#FFFFFF;color:#111111;') && x.html.includes(k ? 'border:3px solid #000000;' : 'background:#08080C;') && /Me encantó|Loved it/.test(visible(x.html)), 'su Espiral, en la caja de Triggui');
+    for (const x of [alta, clave]) assert.ok(x.html.includes('ABCD234567') && x.html.includes(k ? 'background:#FFD60A;color:#111111;border:2px solid #000000;' : 'background:#FFFFFF;color:#111111;') && x.html.includes(k ? 'border:3px solid #000000;' : 'background:#08080C;') && /carita de corazones|heart-eyes face/.test(visible(x.html)), 'su Espiral, en la caja de Triggui');
     assert.ok(!pausada.html.includes('ABCD234567') && !/background:#08080C/.test(pausada.html), 'pausada: sin caja y sin clave'); assert.ok(fin.html.includes(k ? 'background:#FFD60A;color:#000000;border:2px solid #000000;' : 'background:' + m.ctx.tintaLegible_('#E8C24A', '#FFFFFF') + ';color:#FFFFFF;'), 'el botón del último día'); }
 });
 

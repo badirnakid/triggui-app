@@ -1088,16 +1088,22 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     if edicion.get("edicion_en"):   # el libro con dos ediciones: en inglés, la portada de la suya
         h = h.replace(f"/{edicion_id}/portada.jpg", f"/{edicion_id}/portada-en.jpg")
     # hermanas declaradas para los buscadores
-    h = h.replace("</head>",
-                  f'<link rel="alternate" hreflang="es" href="{esc(url_es)}" />'
-                  f'<link rel="alternate" hreflang="en" href="{esc(url_en)}" />'
-                  f'<link rel="alternate" hreflang="x-default" href="{esc(url_es)}" />\n</head>', 1)
+    hermanas = (f'<link rel="alternate" hreflang="es" href="{esc(url_es)}" />'
+                f'<link rel="alternate" hreflang="en" href="{esc(url_en)}" />'
+                f'<link rel="alternate" hreflang="x-default" href="{esc(url_es)}" />\n</head>')
+    h = h.replace("</head>", hermanas, 1)
 
     en_dir = out_dir / "en"
     en_dir.mkdir(parents=True, exist_ok=True)
     destino = en_dir / "index.html"
     destino.write_text(h, encoding="utf-8")
     print(f"🌐 Gemela en inglés: {destino}")
+    # La española también nombra a la inglesa: Google pide que las dos se nombren, o no hace caso a ninguna (scripts/buscadores.mjs)
+    madre = out_dir / "index.html"
+    if madre.exists():
+        t = madre.read_text(encoding="utf-8")
+        if "hreflang=" not in t:
+            madre.write_text(t.replace("</head>", hermanas, 1), encoding="utf-8")
     return destino
 
 
@@ -2247,7 +2253,7 @@ let TG_COVER_SRC = __TG_COVER_SRC__;
 })();
 /* 🌐 D2-A — idioma de la edición: misma llave del imperio (triggui_lang) */
 const TG_ES_SNAP = { t: null, p: null, su: null, b: null };
-let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return ((navigator.language||'es').slice(0,2)==='en') ? 'en' : 'es'; })();
+let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return (/^en/i.test(navigator.language||'es') && !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) ? 'en' : 'es'; })();
 function tgIds(){ return { t: document.getElementById('editorialTitle'), p: document.getElementById('editorialTopPara'), su: document.getElementById('editorialSub'), b: document.getElementById('editorialBottomPara') }; }
 function tgSnap(){ const n=tgIds(); if(n.t&&TG_ES_SNAP.t===null)TG_ES_SNAP.t=n.t.innerHTML; if(n.p&&TG_ES_SNAP.p===null)TG_ES_SNAP.p=n.p.innerHTML; if(n.su&&TG_ES_SNAP.su===null)TG_ES_SNAP.su=n.su.innerHTML; if(n.b&&TG_ES_SNAP.b===null)TG_ES_SNAP.b=n.b.innerHTML; }
 function tgApplyCard(){ const en=state.i18nEn||{}; tgSnap(); const n=tgIds();
@@ -3744,9 +3750,12 @@ def build_single():
         # 🗺️ sitemap.xml auto: raíz + todas las ediciones de la lista (adulto y kids), lastmod hoy
         try:
             import datetime as _dt
-            _urls = ["https://app.triggui.com/"]
-            _urls += [f"https://app.triggui.com/t/{x}/" for x in _lista.get("adulto", [])]
-            _urls += [f"https://app.triggui.com/kids/t/{x}/" for x in _lista.get("kids", [])]
+            _urls = ["https://app.triggui.com/", "https://app.triggui.com/kids/"]
+            for _cat_sm, _base_sm in (("adulto", "t"), ("kids", "kids/t")):
+                for x in _lista.get(_cat_sm, []):
+                    _urls.append(f"https://app.triggui.com/{_base_sm}/{x}/")
+                    if (Path("public") / _base_sm / x / "en" / "index.html").exists():
+                        _urls.append(f"https://app.triggui.com/{_base_sm}/{x}/en/")
             _hoy = _dt.date.today().isoformat()
             _sm = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
             _sm += "".join(f"  <url><loc>{u}</loc><lastmod>{_hoy}</lastmod></url>\n" for u in _urls)

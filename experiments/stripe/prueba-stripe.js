@@ -696,7 +696,7 @@ prueba("C843, Kids e inglés: la Espiral de la familia, en su idioma", function 
   puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149", moneda: "mxn" });
   const es = alClient(E, "a@x.com")[0];
   assert.ok(es.texto.indexOf("los cuentos de Triggui Kids les llegan cada semana.") !== -1 && es.texto.indexOf("Y la Espiral de tu familia ya es tuya:") !== -1 &&
-    es.texto.indexOf("toca «Me\u00a0encantó» en la app de Kids y se guarda") !== -1 && es.texto.indexOf("Entra a la Espiral de tu familia: https://app.triggui.com/mi/#k=") !== -1, es.texto);
+    es.texto.indexOf("toquen la carita de corazones en la app de Kids y se guarda") !== -1 && es.texto.indexOf("Entra a la Espiral de tu familia: https://app.triggui.com/mi/#k=") !== -1, es.texto);
   assert.ok(es.o.htmlBody.indexOf("Entrar a nuestra Espiral") !== -1 && es.o.htmlBody.indexOf('href="https://app.triggui.com/mi/#k=') !== -1,
     "Kids entra a los guardados de la familia, no a la hélice de las ediciones de adultos");
   puente(E, { tipo: "renovacion", email: "b@x.com", cliente: "cus_BOB123", plan: "149" });   // Bob: miembro, Kids y en inglés, sin clave

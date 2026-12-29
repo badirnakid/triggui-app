@@ -34,7 +34,7 @@ let n = 0; const ok = (q, f) => { f(); n++; console.log('✔', q); };
 const LARGA = d => 'SUBSCRIBED_TRIAL ' + antes(LUNES, d).toISOString().slice(0, 10) + ' 09:00', MIE = '2027-01-06T18:00:00Z', JUE = '2027-01-07T15:00:00Z';
 const llano = (t) => t.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&'), vista = (e) => llano(/display:none[^>]*>([^<\u200C]*)/.exec(e.html)[1]);
 const V = [['', 'es', 'Te abrí un libro.', 'Pasa la página'], ['', 'en', 'I opened a book for you.', 'Turn the page'], ['kids', 'es', 'Te abrí un cuento.', 'Pasa la página'], ['kids', 'en', 'I opened a story for you.', 'Turn the page']];
-const LIGA = (kids, en) => `https://app.triggui.com/${kids ? 'kids/' : ''}?libro=libro-130&hoja=2&de=correo&lang=${en ? 'en' : 'es'}&utm_source=triggui&utm_medium=email&utm_campaign=te_abri_un_libro${kids ? '_kids' : ''}`, HOJA = (kids, en) => `https://triggui.com/api/hoja?b=libro-130&p=2${en ? '&i=en' : ''}${kids ? '&k=1' : ''}&v=2`;
+const LIGA = (kids, en) => `https://app.triggui.com/${kids ? 'kids/' : ''}?libro=libro-130&hoja=2&de=correo&lang=${en ? 'en' : 'es'}&utm_source=triggui&utm_medium=email&utm_campaign=te_abri_un_libro${kids ? '_kids' : ''}`, HOJA = (kids, en) => `https://triggui.com/api/hoja?b=libro-130&p=2${en ? '&i=en' : ''}${kids ? '&k=1' : ''}&v=3`;
 const cuantas = (x, q) => x.split(q).length - 1, abierto = (e) => /te_abri_un_libro|api\/hoja/.test(e.html + e.texto), sinPregunta = (e) => !/pregunta=|lunes\/b\/|¿Dónde lo|Where should|pregunta de la semana|question of the week|cómo llega|show up/.test(e.html + e.texto);
 
 ok('el de cada semana abre igual para todos: el saludo, «Te abrí un libro.», su primera página, un botón y lo demás de su libro; en adultos y Kids, en los dos idiomas', () => {

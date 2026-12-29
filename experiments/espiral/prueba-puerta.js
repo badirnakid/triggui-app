@@ -59,10 +59,12 @@ async function prueba(nombre, fn) {
     return { p: p, ctx: ctx, pedidos: pedidos, boveda: boveda, errores: errores };
   }
 
+  // Desde el 29 de diciembre de 2026, /mi/ sin clave manda a /espiral/, que abre sin ella; su propia puerta la ve quien llega de su correo de miembro.
+  const DE_SU_CORREO = { "/espiral/": "", "/mi/": "utm_source=triggui&utm_medium=email&utm_campaign=lunes_espiral_miembro" }, con = function (ruta, q) { const x = [DE_SU_CORREO[ruta], q].filter(Boolean).join("&"); return ruta + (x ? "?" + x : ""); };
   let invita = ""; const SUB = "#puerta .sub:visible";
   for (const ruta of ["/espiral/", "/mi/"]) {
     await prueba(ruta + ": el miembro sin clave la pide con su correo; la respuesta no revela nada y abre la ayuda", async function () {
-      const s = await pagina(ruta);
+      const s = await pagina(con(ruta));
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "¿Eres miembro y no tienes tu clave?");
       assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Tu Espiral", "la puerta de adultos sigue igual");
@@ -98,7 +100,7 @@ async function prueba(nombre, fn) {
       await s.ctx.close();
     });
     await prueba(ruta + ": en inglés, y desde Kids «¿Aún no eres miembro?» lleva a Triggui Kids", async function () {
-      const s = await pagina(ruta + "?de=kids", { lang: "en" });
+      const s = await pagina(con(ruta, "de=kids"), { lang: "en" });
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "Member without your key?");
       assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Your family\u2019s Spiral");
@@ -115,12 +117,12 @@ async function prueba(nombre, fn) {
 
   for (const ruta of ["/espiral/", "/mi/"]) {
     await prueba(ruta + "?de=kids en español: la puerta habla de la familia y de sus cuentos; el inglés de siempre ya no lleva raya larga", async function () {
-      const s = await pagina(ruta + "?de=kids");
+      const s = await pagina(con(ruta, "de=kids"));
       assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), "La Espiral de tu familia");
       assert.strictEqual(ruta === "/mi/" ? (await s.p.textContent(SUB)).trim() : invita, ruta === "/mi/" ? "Cuando un cuento les guste, toquen \ud83d\ude0d y se queda aquí con su tarjeta y su melodía, para volver a leerlo juntos." : "Cada cuento que abran se queda aquí. Con \ud83d\ude0d lo guardan.");
       assert.strictEqual((await s.p.textContent("#hazteMiembro")).trim(), "¿Aún no eres miembro? Conoce Triggui Kids →");
       await s.ctx.close();
-      const e = await pagina(ruta, { lang: "en" });
+      const e = await pagina(con(ruta), { lang: "en" });
       assert.strictEqual(ruta === "/mi/" ? (await e.p.textContent(SUB)).trim() : invita, ruta === "/mi/" ? "When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it." : "Every book you open stays here. Tap \ud83d\ude0d to save it.");
       assert.deepStrictEqual(e.errores, []);
       await e.ctx.close();
@@ -192,15 +194,31 @@ async function prueba(nombre, fn) {
     await s.ctx.close();
   });
 
-  await prueba("la app de Kids enseña su botón de la Espiral y lleva a los guardados de la familia; la de adultos, igual que antes", async function () {
+  // ─── Una sola Espiral para quien no tiene clave (29 de diciembre de 2026, B566: «¿sitio web no te faltó nada?») ───
+  const lugar = function (p) { return p.evaluate(function () { return location.pathname + location.search; }); };
+  await prueba("/mi/ sin clave lleva a /espiral/, que abre sin ella: con lo que traía la liga, en los dos idiomas, y desde Kids, a la de la familia", async function () {
+    for (const [de, a, titulo] of [["/mi/", "/espiral/", "Tu Espiral"], ["/mi/?de=kids", "/espiral/?de=kids", "La Espiral de tu familia"], ["/mi/?utm_source=x", "/espiral/?utm_source=x", "Tu Espiral"], ["/mi/#salir", "/espiral/", "Tu Espiral"], ["/mi/?lang=en", "/espiral/?lang=en", "Your Spiral"], ["/mi/?de=kids&lang=en", "/espiral/?de=kids&lang=en", "Your family\u2019s Spiral"]]) {
+      const s = await pagina(de); assert.strictEqual(await lugar(s.p), a, de); assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), titulo); assert.ok((await s.p.getAttribute("#puertaAbre", "href")) === (/kids/.test(de) ? "/kids/" : "/") + (/lang=en/.test(de) ? "?lang=en" : ""), "el botón de abrir uno, en el mismo idioma"); assert.deepStrictEqual(s.errores, []); await s.ctx.close(); }
+    for (const q of ["lunes", "kids"]) { const s = await pagina("/mi/?utm_source=triggui&utm_medium=email&utm_campaign=" + q + "_espiral_miembro"); assert.ok(/^\/mi\//.test(await lugar(s.p)), "de su correo, se queda en su puerta"); assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), q === "kids" ? "La Espiral de tu familia" : "Tu Espiral"); await s.ctx.close(); }
+  });
+  await prueba("con su clave, la familia va a sus guardados desde la app de Kids y desde la página de un cuento; quien es de adultos, a su hélice", async function () {
+    const YA = { triggui_espiral_v1: JSON.stringify({ c: BUENA }) };
+    for (const [de, a] of [["/espiral/?de=kids", "/mi/?de=kids"], ["/espiral/?de=kids&lang=en", "/mi/?de=kids&lang=en"], ["/mi/?de=kids", "/mi/?de=kids"], ["/espiral/", "/espiral/"], ["/mi/", "/mi/"]]) { const s = await pagina(de, { boveda: bovedaDePrueba, ls: YA }); assert.strictEqual(await lugar(s.p), a, de); assert.deepStrictEqual(s.errores, []); await s.ctx.close(); }
+    const s = await pagina("/kids/", { boveda: bovedaDePrueba, ls: YA }); await s.p.evaluate(function () { document.getElementById("espiral").onclick(); }); await s.p.waitForURL("**/mi/?de=kids", { timeout: 8000 }); await s.p.waitForTimeout(700); await s.p.goBack(); await s.p.waitForTimeout(500); assert.strictEqual(await lugar(s.p), "/kids/", "y regresa a su cuento, sin pasar otra vez por la Espiral"); await s.ctx.close();
+    const c = await pagina("/kids/t/matilda/", { boveda: bovedaDePrueba, ls: YA }); await c.p.evaluate(function () { document.getElementById("tgEsp").onclick(); }); await c.p.waitForURL("**/mi/?de=kids", { timeout: 8000 }); await c.ctx.close();
+    const n = await pagina("/espiral/?de=kids", { boveda: bovedaDePrueba }); await n.p.fill("#clave", BUENA); await n.p.click("#entrar"); await n.p.waitForURL("**/mi/?de=kids", { timeout: 8000 }); await n.ctx.close();   // la acaba de poner
+  });
+  await prueba("la app sin clave: Kids y adultos llegan a su Espiral, no a la puerta de la clave; y si la liga venía en inglés, sigue en inglés", async function () {
+    for (const [de, a] of [["/", "/espiral/"], ["/kids/", "/espiral/?de=kids"], ["/?lang=en", "/espiral/?lang=en"], ["/kids/?lang=en", "/espiral/?de=kids&lang=en"]]) { const s = await pagina(de); await s.p.evaluate(function () { document.getElementById("espiral").onclick(); }); await s.p.waitForURL("**" + a, { timeout: 8000 }); await s.p.waitForTimeout(500); assert.strictEqual(await s.p.isVisible("#clave"), false, "sin pedir la clave"); assert.strictEqual((await s.p.textContent("#puertaAbre")).trim(), /lang=en/.test(de) ? (/kids/.test(de) ? "Open a story" : "Open a book") : /kids/.test(de) ? "Abrir un cuento" : "Abrir un libro"); await s.ctx.close(); }
+  });
+
+  await prueba("la app de Kids enseña su botón de la Espiral; las dos portadas son la misma app", async function () {
     const k = await pagina("/kids/");
     const vis = await k.p.evaluate(function () { const b = document.getElementById("espiral"); return b ? getComputedStyle(b).display : "sin botón"; });
     assert.notStrictEqual(vis, "none");
     assert.notStrictEqual(vis, "sin botón");
     const css = await k.p.evaluate(function () { return Array.from(document.styleSheets).some(function (s) { try { return Array.from(s.cssRules).some(function (r) { return /kids-mode #espiral/.test(r.cssText) && /display:\s*none/.test(r.cssText); }); } catch (e) { return false; } }); });
     assert.strictEqual(css, false, "ya no hay regla que lo esconda en Kids");
-    const fuente = fs.readFileSync(path.join(RAIZ, "kids", "index.html"), "utf8");
-    assert.ok(fuente.indexOf("(window.TRIGGUI_MODE === 'kids') ? '/mi/?de=kids' : '/espiral/'") !== -1);
     assert.deepStrictEqual((await import("../../scripts/gemelas.mjs")).atrasadas(), [], "la app de adultos y la de Kids siguen siendo la misma: solo cambia lo que enseña su liga (scripts/gemelas.mjs, 26 de diciembre de 2026)");
     await k.ctx.close();
   });

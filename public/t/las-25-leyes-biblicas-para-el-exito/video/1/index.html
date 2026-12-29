@@ -69,7 +69,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 </main>
 <script>
 (function(){
-  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return ((navigator.language||'es').slice(0,2)==='en');})();
+  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);})();
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('kicker').textContent='🎬 Its video'+"";$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent="They followed 724 men for 75 years to see what made them happy.";$('abrir').textContent='Open the book →';$('abrir').href="https://app.triggui.com/t/las-25-leyes-biblicas-para-el-exito/en/?w=s";if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent="The 25 Biblical Laws of Success";$('hudSem').textContent='EDITION · #'+"67";}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */

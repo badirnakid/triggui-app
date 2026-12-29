@@ -2,6 +2,7 @@
 // permiten que la app lleve a otro pago, y las dos piden la política de privacidad dentro de la app.
 //   · Dentro de la app (window.ReactNativeWebView): ninguna liga a triggui.com fuera de «Privacidad»; «¿No te llega?» dice el WhatsApp, sin liga.
 //   · En un navegador: las ligas de siempre, y «Privacidad».
+//   · /mi/ sin clave manda a /espiral/ desde el 29 de diciembre de 2026: su puerta la ve quien llega de su correo de miembro, y así se prueba.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-app-sin-planes.mjs [chromium,webkit,firefox]
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url), pw = require('playwright');
@@ -12,7 +13,7 @@ const mira = (p) => p.evaluate(() => { const v = (e) => { if (!e) return false; 
   const m = document.getElementById('puerta'), a = document.getElementById('ayudaClave'), x = document.getElementById('privacidadPuerta'); return { ligas: [...m.querySelectorAll('a[href]')].filter(v).map((e) => e.getAttribute('href')), ayuda: a && [a.tagName, v(a), a.textContent.trim(), a.getAttribute('href')], aviso: [v(x), x && x.textContent, x && x.getAttribute('href')], fuera: Math.max(...[...m.querySelectorAll('.puerta-card *')].filter(v).map((e) => e.getBoundingClientRect().right)) - innerWidth, bajo: x ? x.getBoundingClientRect().bottom : 0, alto: innerHeight, texto: m.innerText }; });
 for (const motor of (process.argv[2] || 'chromium').split(',')) {
   const b = sinLibro(await pw[motor].launch());
-  for (const dentro of [true, false]) for (const lang of ['es', 'en']) for (const ruta of ['/espiral/', '/mi/', '/mi/?de=kids']) for (const [w, h] of [[390, 844], [320, 568]]) {
+  for (const dentro of [true, false]) for (const lang of ['es', 'en']) for (const ruta of ['/espiral/', '/mi/?utm_campaign=lunes_espiral_miembro', '/mi/?utm_campaign=kids_espiral_miembro']) for (const [w, h] of [[390, 844], [320, 568]]) {
     const c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     if (dentro) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });
     await c.route((u) => u.origin !== base, (r) => (/script\.google\.com/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) : r.abort()));

@@ -28,6 +28,9 @@ html.regresando-fuentes #tarjetaCard{visibility:hidden !important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>Triggui Kids · Un cuento que abre un libro</title>
 <meta name="description" content="Un toque y se abre un cuento para leer en voz alta con niños de 3 a 8 años. Al final sale la portada. Treinta segundos, gratis y sin anuncios.">
+<link rel="canonical" href="https://app.triggui.com/kids/">
+<link rel="icon" type="image/png" href="/favicon-180.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <link rel="preconnect" href="https://casadelibro.com.mx" crossorigin>
 <link rel="preconnect" href="https://www.gandhi.com.mx" crossorigin>
@@ -358,9 +361,10 @@ const TriggguiI18n = {
     // Triggui está en App Store + Google Play globalmente.
     // navigator.language puede ser 'en', 'en-US', 'es-MX', 'fr', etc.
     // Solo soportamos ES/EN — cualquier otro idioma cae a ES por default.
+    // Los buscadores abren con el navegador en inglés: a ellos, el idioma de la dirección. Sin esto, Google guardó en inglés la app y las páginas de los libros (visto el 29 de diciembre de 2026).
     try {
       const nav = (navigator.language || navigator.userLanguage || 'es').toLowerCase();
-      if (nav.startsWith('en')) return 'en';
+      if (nav.startsWith('en') && !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) return 'en';
     } catch(_) {}
     return 'es';
   },
@@ -4652,7 +4656,8 @@ if (btnEspiral) {
         sessionStorage.setItem('triggui_regreso', JSON.stringify({ ruta: location.pathname, idx: __idx, titulo: libro.titulo, libro: libro, portIdx: (typeof portIdx === 'number') ? portIdx : null, dado: __dado, hoja: window.TrigguiLibro ? TrigguiLibro.foto() : null, t: Date.now() }));
       }
     } catch (err) {}
-    window.location.href = (window.TRIGGUI_MODE === 'kids') ? '/mi/?de=kids' : '/espiral/';   // C843: Kids entra a los guardados de la familia (la hélice es de las ediciones de adultos)
+    const __con = [window.TRIGGUI_MODE === 'kids' && 'de=kids', /[?&]lang=(es|en)(&|$)/.test(location.search) && 'lang=' + TriggguiI18n.lang].filter(Boolean).join('&');
+    window.location.href = '/espiral/' + (__con ? '?' + __con : '');   // sin clave en los dos: los libros de este teléfono. A la familia que ya entró con la suya, /espiral/ la lleva a sus guardados; y si la liga vino en un idioma, la Espiral sigue en ese
   };
 }
 // 🌀 v4.2: si el navegador restauro la pagina por si mismo (cache de paginas), la foto ya no hace falta.
