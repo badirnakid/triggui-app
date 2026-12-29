@@ -224,7 +224,7 @@ window.TrigguiLibro = (function () {
   var EN = window.TrigguiLibroEn || {}, ir = new URLSearchParams('busca' in EN ? EN.busca : location.search), pide = ir.get('libro') || '', pideHoja = Math.max(0, Math.min(4, Number(ir.get('hoja')) || 0)), viene = /^(amigo|whatsapp|correo|sitio|redes)$/.test(ir.get('de')) ? ir.get('de') : '';
   try { if (!pide) pide = sessionStorage.getItem('libro_ver') === 'no' ? 'no' : ''; else if (pide === 'no') sessionStorage.setItem('libro_ver', 'no'); } catch (e) {}
   var vivo = pide !== 'no'; if (!vivo) pide = ''; var directo = !!pide && !!(viene || pideHoja);
-  var HOJA = 'https://script.google.com/macros/s/AKfycbwWcUceg333PMcmSsLbEUAsx3os8AJ3Wdmjruv7zshHTqNmoxTastOsDU1h7V8qPk0nIQ/exec';   // el Apps Script, el mismo de la Espiral
+  var HOJA = 'https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';   // el Apps Script de los correos y el WhatsApp (el CARTERO de la Espiral), no el que cuida las claves
   var html = document.documentElement, raiz = null, $ = {}, E = { libro: null, abiertas: [], k: 0, vista: '', de: viene || 'app', nuevos: [], otra: false, reabre: '' };
   var M = { o: 0, meta: 0, u: .5, v: .5, uu: .5, vv: .5, ab: 0, abre: 0, tinta: 1, pinta: 0, k: -1, hoja: 0, antes: 0, corre: false, tocado: false, puesta: false, guia: 0, dedo: null, cuadros: 0, m: null };
   /* R, el rollo de páginas: P, las hojas en orden; L, los libros que trae; alto, lo que mide una pantalla; antes, la última a la que se llegó; movio, si ya la pasó la persona; espera, si todavía no llega el catálogo. */
