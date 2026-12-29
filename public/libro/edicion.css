@@ -77,6 +77,18 @@ html.con-libro #tgLangPill{top:max(54px,calc(env(safe-area-inset-top,0px) + 14px
 html[data-libro="hojas"] #libroT .lt-atras,html.lt-pasando #libroT .lt-atras{opacity:0;pointer-events:none}
 html.con-libro[data-libro="hojas"] #tgLangPill,html.con-libro.lt-pasando #tgLangPill{opacity:0!important;pointer-events:none!important}
 
+/* 📐 La puntita doblada: hay otra página. Se asoma el color de la que sigue. En el cuento solo se dobla; en la portada, además, respira, hasta que ya sabes que sigue otro libro. */
+.lt-punta{display:none;position:absolute;z-index:3;top:0;right:0;width:var(--pu,42px);height:var(--pu,42px);--pu:max(42px,calc(env(safe-area-inset-top,0px) + 11px));pointer-events:none}
+.lt-hay>.lt-punta{display:block}
+#libroT button.lt-punta{pointer-events:auto}
+#libroT button.lt-punta::after{content:'';position:absolute;inset:0 0 -7px -7px}
+.lt-punta::before{content:'';position:absolute;inset:0;border-bottom-left-radius:8px;transform-origin:100% 0;background:linear-gradient(45deg,#ffffff00 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--rev,#ddd) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--sig,#111);box-shadow:-3px 4px 10px -2px #0006}
+.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
+.lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both,lt-respira 4.4s ease-in-out 1.7s infinite}
+html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
+@keyframes lt-dobla{from{transform:scale(0)}}
+@keyframes lt-respira{0%,58%,100%{transform:none}70%{transform:scale(1.26)}80%{transform:scale(1.05)}89%{transform:scale(1.14)}}
+
 /* 3 · Y al final, la portada, en su página de papel */
 .lt-pagina{color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);cursor:default}
 .lt-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 34px) 28px max(13px,env(safe-area-inset-bottom,0px));text-align:center}
@@ -90,7 +102,14 @@ html.con-libro[data-libro="hojas"] #tgLangPill,html.con-libro.lt-pasando #tgLang
 #libroT .lt-me{left:-21px;display:grid;place-items:center;background:#fff;color:#111;font-size:25px;line-height:1;box-shadow:0 0 0 .5px #0000001f,0 5px 13px #0000003d;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
 #libroT .lt-me:active{transform:scale(.9)}
 #libroT .lt-me[aria-pressed="true"]{box-shadow:0 0 0 3px var(--lt-lleno),0 5px 13px #0000003d}
-.lt-disco{right:-21px}
+.lt-disco,#libroT .lt-cine{right:-21px}
+/* 📖 en medio de la orilla de abajo: la portada se toca. En una portada muy angosta no caben los tres */
+#libroT .lt-lee{position:absolute;left:50%;bottom:-13px;margin-left:-24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111;font-size:24px;line-height:1;box-shadow:0 0 0 .5px #0000001f,0 5px 13px #0000003d;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#libroT .lt-lee:active{transform:scale(.9)}
+.lt-angosta .lt-lee{display:none!important}
+#libroT .lt-me.lt-cine{left:auto}
+/* En la semana del video, 🎬 está donde va el vinilo; si la melodía ya sonaba, el vinilo se queda encima para poder callarla */
+html.con-libro.lt-con-video #vinilo.on:not(.sonando){display:none!important}
 .lt-resto{flex:none;width:100%;max-width:340px;margin-top:34px;display:flex;flex-direction:column;align-items:center}
 .lt-voz{margin-bottom:5px!important;font:500 17px/1.2 var(--s);color:var(--lt-acento)}
 .lt-rotulo{margin-bottom:8px!important;font-size:14px;line-height:1.35;color:var(--lt-suave);text-wrap:balance}
@@ -105,11 +124,11 @@ html.con-libro[data-libro="hojas"] #tgLangPill,html.con-libro.lt-pasando #tgLang
 .lt-nota{margin-top:-3px!important;font-size:12.5px;line-height:1.35;color:var(--lt-suave)}
 /* El vinilo es el de siempre: en la página de papel va en la otra esquina de la portada; si está sonando, se queda arriba mientras pasan las páginas */
 html.con-libro #vinilo{z-index:620}
-html.con-libro:not([data-libro="librero"]):not([data-libro="hojas"]):not(.lt-sobrepuesto) #vinilo.on.fuera:not(.tapado),html.con-libro[data-libro="hojas"]:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado){display:flex!important}
+html.con-libro:not([data-libro="librero"]):not([data-libro="hojas"]):not(.lt-sobrepuesto):not(.lt-con-video) #vinilo.on.fuera:not(.tapado),html.con-libro[data-libro="hojas"]:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado),html.con-libro.lt-con-video:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado){display:flex!important}
 html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease .5s both}
 html[data-libro="pagina"] #vinilo.abierta{left:var(--lt-vl,21px);right:var(--lt-vl,21px);width:auto;height:auto;min-height:55px}
 @keyframes lt-entra{from{opacity:0}}
-html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,env(safe-area-inset-top,0px));left:auto;right:34px;width:44px;height:44px;transform:none}
+html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,env(safe-area-inset-top,0px));left:auto;right:55px;width:44px;height:44px;transform:none}
 html.con-libro[data-libro="hojas"] #vinilo.on:not(.sonando){display:none!important}   /* callado, no estorba */
 html.lt-pasando[data-libro="pagina"] #vinilo{visibility:hidden}
 html[data-libro="librero"] #vinilo,html.con-libro.lt-sobrepuesto #vinilo,html.con-libro.lt-sobrepuesto #tgLangPill{display:none!important}
@@ -118,6 +137,30 @@ html[data-libro="pagina"]:not(.lt-ancho) #tgLangPill span{color:var(--lt-suave)!
 html[data-libro="pagina"]:not(.lt-ancho) #tgLangPill span.lang-active{color:var(--lt-papel)!important;background:var(--lt-tinta)!important;box-shadow:none!important}
 html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)}
 .lt-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 🎧 🎬 Al pie de la tarjeta de cada libro, siempre: su melodía y su video, con dos de sus colores, como en el correo. La tarjeta vive fuera de esta capa; por eso no empiezan con #libroT */
+.lt-piezas{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin:0 0 16px;text-align:left}
+.lt-pieza{-webkit-appearance:none;appearance:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:148px;margin:0;padding:13px 14px 12px;border:0;border-radius:16px;background:var(--f);color:var(--t);font:500 15px/1.3 'SF Pro Display',-apple-system,BlinkMacSystemFont,'Archivo',sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.lt-pieza:active{transform:scale(.97)}
+.lt-pieza:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.lt-z-i{font-size:26px;line-height:1.1}
+.lt-z-n{margin-top:3px;font-size:13px;font-weight:600}
+.lt-z-t{margin-bottom:10px;font:500 15.5px/1.3 'Playfair Display',Georgia,serif;overflow-wrap:anywhere}
+.lt-z-v{margin-top:auto;padding:6px 13px 7px;border-radius:99px;background:var(--t);color:var(--f);font-size:13px;font-weight:700;line-height:1.2}
+.lt-pieza[aria-pressed="true"] .lt-z-i{animation:lt-late 1.6s ease-in-out infinite}
+@keyframes lt-late{50%{transform:scale(1.16)}}
+/* Su video, aquí mismo: la sala se apaga y se regresa a la misma página */
+#libroCine{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(21px,env(safe-area-inset-top,0px)) 13px max(21px,env(safe-area-inset-bottom,0px));background:#070709;color:#fff;text-align:center;font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Archivo',sans-serif;animation:lt-entra .3s ease both}
+#libroCine[hidden]{display:none}
+#libroCine .lt-cuadro{--w:min(calc(100vw - 26px),960px,calc((100vh - 220px)*16/9));position:relative;flex:none;width:var(--w);height:calc(var(--w)*.5625);margin-bottom:13px;border-radius:13px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--f),0 26px 70px rgba(0,0,0,.6)}
+#libroCine iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#libroCine p{margin:0;max-width:24em}
+.lt-cine-t{font:500 21px/1.3 'Playfair Display',Georgia,serif;text-wrap:balance}
+.lt-cine-d{font-size:13px;color:rgba(255,255,255,.66)}
+#libroCine .lt-cine-x{-webkit-appearance:none;appearance:none;margin:16px 0 0;min-height:48px;padding:0 24px;border:0;border-radius:16px;background:var(--f);color:var(--t);box-shadow:0 0 0 1px rgba(255,255,255,.28);font-family:inherit;font-size:15.5px;font-weight:600;line-height:1;cursor:pointer}
+#libroCine .lt-cine-x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html.lt-en-cine #vinilo{display:none!important}
+@media (max-height:500px) and (orientation:landscape){#libroCine{flex-flow:row wrap;gap:5px 21px}#libroCine .lt-cuadro{--w:min(62vw,calc((100vh - 42px)*16/9));margin:0}#libroCine p{max-width:30vw}#libroCine .lt-cine-d{display:none}#libroCine .lt-cine-x{margin:0}}
 
 /* 4 · Tu librero */
 .lt-librero{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 21px max(21px,env(safe-area-inset-bottom,0px));text-align:center}
@@ -138,7 +181,7 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-papel{max-width:17em;font:500 19px/1.4 var(--s);text-wrap:balance}
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
-#libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d}
+#libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d;order:-1}
 .lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
 
 /* Si el teléfono no trae su propia hoja para compartir: así le llega, y por dónde mandarla */
@@ -177,7 +220,9 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 #barraLibrero span{display:flex;align-items:flex-end;height:18px;padding:0 1px;border-bottom:1.5px solid rgba(255,255,255,.5)}
 #barraLibrero i{width:5px;border-radius:1px 1px 0 0;background:linear-gradient(var(--u) 0 2px,transparent 2px calc(100% - 3px),var(--u) 0),var(--c);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}
 #barraLibrero i:last-child:not(:first-child){margin-left:2px;transform:rotate(-11deg);transform-origin:100% 100%}
+#barraLibrero em{font:600 11px/1 -apple-system,'SF Pro Text','Archivo',sans-serif;white-space:nowrap}
 #barraLibrero b{font:700 11px/1 -apple-system,'SF Pro Text','Archivo',sans-serif}
+@media (max-width:339px){#barraLibrero em{display:none}}
 #barraLibrero:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* Pantallas bajas: menos aire arriba y letra un poco menor */
@@ -208,6 +253,9 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
   .lt-sobre>div{display:grid;grid-template-columns:1fr 1fr;gap:0 21px;align-items:center;max-width:760px}.lt-sobre h3{grid-column:1/-1}.lt-vias{margin:0}
 }
 
+/* Pantallas bajas y acostadas: el cambio de idioma le deja su esquina a la puntita */
+@media (max-width:699px) and (max-height:700px),(max-height:559px){html.con-libro.lt-hay-mas #tgLangPill{right:55px!important}}
+
 /* 🧸 KIDS. El mismo gesto, vestido como lo demás de Kids: hoja blanca, colores planos, orilla negra y marcador amarillo. */
 html[data-mode="kids"] #libroT{color:#000;background:#fff}
 html[data-mode="kids"] #libroT .lt-atras{color:#000}
@@ -219,6 +267,9 @@ html[data-mode="kids"] .lt-cuento::before{display:none}
 html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(--o,0 0 #0000)}html[data-mode="kids"] .lt-p.lt-arriba{box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] .lt-p.lt-cuarto{box-shadow:none}
 html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}
 html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
+html[data-mode="kids"] #libroT .lt-lee{box-shadow:0 0 0 2.5px #000}
+html[data-mode="kids"] .lt-punta::before{box-shadow:-2.5px 2.5px 0 #000}
+html[data-mode="kids"] .lt-pieza{box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-me{box-shadow:0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-me[aria-pressed="true"]{background:#FFD60A}
 html[data-mode="kids"] #libroT .lt-mandar{box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-quiero{background:#fff;box-shadow:inset 0 0 0 2.5px #000}
@@ -242,7 +293,7 @@ html[data-mode="kids"] #barraLibrero i{box-shadow:inset 0 0 0 1px #000}
 html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 @media (min-width:700px) and (min-height:560px){html[data-mode="kids"] .lt-p{border-radius:21px}html[data-mode="kids"] .lt-tomo::after{box-shadow:none}}
 
-@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo{animation:none}}
+@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-punta::before,.lt-pagina.lt-llego>.lt-punta::before,.lt-z-i,#libroCine{animation:none!important}}
 
 /* 📖 EN LA PÁGINA DE CADA LIBRO. Lo de arriba es libro.css, el de la app; aquí, lo que en la página es distinto. Los bloques siguen debajo: si algo falla, se ven ellos.
    Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
@@ -256,6 +307,7 @@ html[data-mode="kids"] #libroT .lt-nombre{color:#000;font:700 17px/1.25 var(--d)
 html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
 html.con-libro .bocado-eco-overlay{display:none!important}
+.card-inner>.lt-piezas{margin:13px 16px 5px}   /* su melodía y su video, al pie de la tarjeta de la página, con el mismo aire que sus botones */
 html.con-libro #tgLangPill{font-family:'Archivo',sans-serif}
 /* La estampa y los botones de la app no heredan lo de la página */
 #libroT h2,#libroT h3{color:inherit;font-family:var(--d)}

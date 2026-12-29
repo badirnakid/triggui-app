@@ -68,11 +68,14 @@ export function arma() {
     for (const k of Object.keys(r)) if (!libros[k]) sobran.push(k); archivos[a] = JSON.stringify({ v: 1, libros }) + '\n';
     const q = kids ? 'kids' : 'adultos', repe = lunes[q].filter((k, i) => lunes[q].indexOf(k) !== i), nadie = lunes[q].filter((k) => libros[k] && libros[k].x); if (repe.length) mal.push('lunes.txt: dos veces ' + repe.join(', ')); if (nadie.length) mal.push('lunes.txt: sin sus páginas escritas, ' + nadie.join(', '));
     sobran.push(...lunes[q].filter((k) => !libros[k]).map((k) => k + ' (lunes.txt)')); salen[q] = lunes[q].filter((k) => libros[k]); if (salen[q].length < 24) mal.push(`lunes.txt: quedan ${salen[q].length} de ${q}, y hacen falta veinticuatro`); }
+  // Los que tienen su propia página de melodía o de video: el robot del WhatsApp solo puede mandar las de esos (C1094). De aquí salen el libro de la semana del video, el de la melodía y «Otro libro».
+  const vigentes = (kids) => new Set(JSON.parse(fs.readFileSync(path.join(PUB, SALIDAS[+kids][1]), 'utf8')).libros.map((b) => b._slug).filter(Boolean)), con = (kids, que) => { const s = vigentes(kids); return salen[kids ? 'kids' : 'adultos'].filter((k) => s.has(k) && fs.existsSync(path.join(PUB, kids ? 'kids/t' : 't', k, que, 'index.html'))); };
+  salen.video = con(false, 'video'); salen.melodia = con(false, 'pieza'); salen.melodia_kids = con(true, 'pieza');
   archivos['lunes/paginas.json'] = JSON.stringify(salen) + '\n';
   return { archivos, mal, sin, sobran };
 }
 if (process.argv[1] && process.argv[1].endsWith('hojas/arma.mjs')) {
   const { archivos, mal, sin, sobran } = arma(), revisar = process.argv.includes('--revisa'); if (revisar) for (const [f, t] of Object.entries(archivos)) { const d = path.join(PUB, f); if (!fs.existsSync(d) || fs.readFileSync(d, 'utf8') !== t) mal.push('public/' + f + ' no está al día: node scripts/hojas/arma.mjs'); }
   if (mal.length) { console.error(mal.join('\n') + '\n' + mal.length + ' por arreglar'); process.exit(1); } if (!revisar) for (const [f, t] of Object.entries(archivos)) fs.writeFileSync(path.join(PUB, f), t);
-  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => { const j = JSON.parse(t); return `${f}, ${j.libros ? Object.keys(j.libros).length : j.adultos.length + ' y ' + j.kids.length} libros, ${Math.round(t.length / 1024)} K`; }).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + '.');
+  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => { const j = JSON.parse(t); return `${f}, ${j.libros ? Object.keys(j.libros).length : j.adultos.length + ' y ' + j.kids.length} libros${j.video ? ` (con video, ${j.video.length}; con melodía, ${j.melodia.length} y ${j.melodia_kids.length})` : ''}, ${Math.round(t.length / 1024)} K`; }).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + '.');
 }

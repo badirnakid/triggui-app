@@ -1,5 +1,6 @@
 // El catálogo que baja la app, solo con lo que usa (C293, 27 de diciembre de 2026): public/catalogo.json y public/catalogo-kids.json, y public/compras.json, lo que hace falta para saber dónde se
 // compra cada libro (lo lee triggui.com/api/tienda). El completo, contenido.json, sigue en triggui-content para el horno, las páginas, el correo y el WhatsApp; aquí no se escribe nada a mano.
+// Y public/videos.json: los videos de cada libro que tiene, para verlos en la app y en su página (C1094, 29 de diciembre de 2026). La app lo pide solo cuando ya salió una portada.
 // Va un libro por renglón y sin sangría: comprimido pesa menos de la tercera parte, sale del mismo dominio de la app y el teléfono solo lo vuelve a bajar cuando cambió.
 //   node scripts/catalogo.mjs --contenido <contenido.json> --kids <contenido_kids.json> [--revisa]     --revisa no escribe: sale con 1 si no van al día
 // Si la app empieza a leer otro campo, se agrega aquí: scripts/test-catalogo.mjs avisa cuando lee uno que no viene.
@@ -29,8 +30,14 @@ export function compras(listas) {
     const s = JSON.parse(m[1]), u = a[1].replace(/&amp;/g, '&').split('?')[0], ficha = /\/productos\/|\/p$/.test(u); if (s.id === k && s.titulo && s.autor) r[k] = [s.titulo, s.autor, '', ficha ? a[2] : '', ficha ? u : '']; } }
   return '{\n' + Object.keys(r).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(r[k])).join(',\n') + '\n}\n';
 }
+/** De cada libro con video, los que trae, en su orden: [id de YouTube, su renglón, su renglón en inglés, título, canal, minutos]. Los de la página de un libro que ya no está en el catálogo salen de ella. */
+export function videos(libros) {
+  const uno = (x) => [String(x.id), x.pie || '', x.pie_en || x.pie || '', x.titulo || '', x.canal || '', x.dur ? Math.max(1, Math.round(x.dur / 60)) : 0], r = {}; for (const b of libros) { const v = ((b._video || {}).candidatos || []).filter((x) => x && /^[\w-]{11}$/.test(x.id || '')).slice(0, 3); if (v.length) r[b._slug || llave(b.titulo)] = v.map(uno); }
+  const D = path.join(RAIZ, 't'); if (fs.existsSync(D)) for (const k of fs.readdirSync(D)) { const f = path.join(D, k, 'video', 'index.html'); if (r[k] || libros.some((b) => b._slug === k) || !fs.existsSync(f)) continue; const m = /,V=(\[[\s\S]*?\]),vi=/.exec(fs.readFileSync(f, 'utf8')); if (m) r[k] = JSON.parse(m[1]).filter((x) => /^[\w-]{11}$/.test(x.id || '')).map(uno); }
+  return '{\n' + Object.keys(r).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(r[k])).join(',\n') + '\n}\n';
+}
 if (process.argv[1] && process.argv[1].endsWith('scripts/catalogo.mjs')) {
-  const L = ['contenido', 'kids'].map((n) => JSON.parse(fs.readFileSync(arg(n), 'utf8')).libros), salen = { 'catalogo.json': escrito(L[0]), 'catalogo-kids.json': escrito(L[1]), 'compras.json': compras(L) }, mal = [];
+  const L = ['contenido', 'kids'].map((n) => JSON.parse(fs.readFileSync(arg(n), 'utf8')).libros), salen = { 'catalogo.json': escrito(L[0]), 'catalogo-kids.json': escrito(L[1]), 'compras.json': compras(L), 'videos.json': videos(L[0]) }, mal = [];
   for (const l of L) if (!l.length) throw new Error('un catálogo vacío no se publica');
   const K = (s) => Math.round(Buffer.byteLength(s) / 1024), B = (s) => Math.round(zlib.brotliCompressSync(s, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }).length / 1024);
   for (const [f, s] of Object.entries(salen)) { const ruta = path.join(RAIZ, f); if (process.argv.includes('--revisa')) { if (!fs.existsSync(ruta) || fs.readFileSync(ruta, 'utf8') !== s) mal.push(f); } else { fs.writeFileSync(ruta, s); console.log(f, K(s) + ' K; comprimido', B(s) + ' K'); } }

@@ -10,6 +10,7 @@ html[data-mode="kids"] #libroT .lt-nombre{color:#000;font:700 17px/1.25 var(--d)
 html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
 html.con-libro .bocado-eco-overlay{display:none!important}
+.card-inner>.lt-piezas{margin:13px 16px 5px}   /* su melodía y su video, al pie de la tarjeta de la página, con el mismo aire que sus botones */
 html.con-libro #tgLangPill{font-family:'Archivo',sans-serif}
 /* La estampa y los botones de la app no heredan lo de la página */
 #libroT h2,#libroT h3{color:inherit;font-family:var(--d)}

@@ -340,10 +340,12 @@ function puProbar_(cual, dia, lang, kids, sePresenta) {
  *   · Quien apenas empieza sabe quién le escribe: en sus dos primeros lunes, mientras no haya tocado nada, dice «Soy Triggui. Cada lunes te abro un libro.»
  *   · La bienvenida de quien paga y el mensaje de la prueba también llegan abiertos, con el libro de esta semana.
  *   · WhatsApp no avisa cuándo alguien toca un botón que es una liga: la liga lleva una marca y la app avisa que ese mensaje se abrió (paAbrio_). La marca es de ese mensaje y no dice de quién es.
+ *   · Cada semana trae una sorpresa, la misma que la app y las redes (paPieza_): la historia, el video, la melodía o tu Espiral. Aquí es un botón más, debajo de «Pasa la página» (C1094, encargo de Badir del
+ *     29 de diciembre de 2026, 08:23). Quien apenas empieza recibe primero sus dos lunes de presentación.
  *   · Apagada mientras la propiedad WA_PAGINA no diga «si». Si Meta no ha aprobado la plantilla, si no se puede leer la lista o si ya no le queda libro, le sale lo de antes: la pregunta y, si tampoco, el
  *     libro de la semana.
- * Lo que se corre a mano: paCrearPlantillas() las manda a revisión de Meta; paProbarConmigo(), paProbarPrimerLunes(), paProbarBienvenida(), paProbarPrueba(), paProbarEnIngles(), paProbarKids() y
- * paProbarKidsEnIngles(), solo a WA_PRUEBA_TEL; y, con el go de Badir, paPrender() y paApagar(). puEstado() dice cómo están. */
+ * Lo que se corre a mano: paCrearPlantillas() las manda a revisión de Meta; paProbarConmigo(), paProbarVideo(), paProbarMelodia(), paProbarEspiral(), paProbarPrimerLunes(), paProbarBienvenida(),
+ * paProbarPrueba(), paProbarEnIngles(), paProbarKids() y paProbarKidsEnIngles(), solo a WA_PRUEBA_TEL; y, con el go de Badir, paPrender() y paApagar(). puEstado() dice cómo están. */
 const PA_LISTA = "https://app.triggui.com/lunes/paginas.json";
 const PA_FICHAS = { adultos: "https://app.triggui.com/paginas.json", kids: "https://app.triggui.com/paginas-kids.json" };
 const PA_EDICION = "pagina:";
@@ -364,14 +366,26 @@ const PA_PRUEBA = {
   kids_es: "Les abrí su primer cuento.\n\nPor WhatsApp les mando solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
   kids_en: "I opened your first story.\n\nThis is the only one on WhatsApp. The next ones go to your email: two every week, free for 28 days." };
 
-/** Las dieciséis plantillas: cuatro usos («pagina», cada lunes; «hola», los dos primeros; «bienvenida» y «prueba», al momento), en adultos y Kids, en español y en inglés. */
+/* La sorpresa de cada semana, por el lunes: el primero del mes, la historia (la plantilla de siempre); el segundo, el video; el tercero, la melodía; el cuarto, tu Espiral; si hay quinto, la historia. Es la misma cuenta
+ * de la app (pieza, en triggui-app, scripts/libro/libro.js). Meta no deja poner emojis en los botones de una plantilla. */
+const PA_PIEZAS = ["pagina", "video", "melodia", "espiral", "pagina"];
+const PA_BOTON = { video: { es: "Su video", en: "Its video" }, melodia: { es: "Su melodía", en: "Its melody" }, espiral: { es: "Mi Espiral", en: "My Spiral" } };
+const PA_ESPIRAL = { es: "Te abrí un libro.\n\nCada libro que abres se queda en tu Espiral.", en: "I opened a book for you.\n\nEvery book you open stays in your Spiral.",
+  kids_es: "Te abrí un cuento.\n\nCada cuento que abren se queda en su Espiral.", kids_en: "I opened a story for you.\n\nEvery story you open stays in your Spiral." };
+/** lunes: «2027-01-11». En Kids no hay video: esa semana va la historia. */
+function paPieza_(lunes, kids) { const p = PA_PIEZAS[Math.ceil(Number(String(lunes).slice(8, 10)) / 7) - 1] || "pagina"; return kids && p === "video" ? "pagina" : p; }
+
+/** Las plantillas: la de cada lunes («pagina») y las de su sorpresa («video», solo adultos; «melodia» y «espiral»), la de los dos primeros («hola») y las que salen al momento («bienvenida» y «prueba»), en adultos y
+ *  Kids, en español y en inglés. */
 function paDefiniciones_() {
   const r = [];
   PU_CUALES.forEach(function (c) {
     const l = c[0], kids = c[1], v = (kids ? "kids_" : "") + l, cola = kids ? "_kids" : "";
     [["pagina", "triggui_pagina" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["hola", "triggui_pagina_hola" + cola, PA_SE_PRESENTA[v], PU_SALIDA[l]],
-      ["bienvenida", "triggui_bienvenida_pagina" + cola, PA_BIENVENIDA[v], PU_SALIDA[l]], ["prueba", "triggui_prueba_pagina" + cola, PA_PRUEBA[v], PU_PIE[v]]].forEach(function (x) {
-      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1] });
+      ["bienvenida", "triggui_bienvenida_pagina" + cola, PA_BIENVENIDA[v], PU_SALIDA[l]], ["prueba", "triggui_prueba_pagina" + cola, PA_PRUEBA[v], PU_PIE[v]],
+      ["melodia", "triggui_pagina_melodia" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["espiral", "triggui_pagina_espiral" + cola, PA_ESPIRAL[v], PU_SALIDA[l]]]
+      .concat(kids ? [] : [["video", "triggui_pagina_video", PA_DICE[v][0], PU_SALIDA[l]]]).forEach(function (x) {
+      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1], boton: (PA_BOTON[x[0]] || {})[l] || "" });
     });
   });
   return r;
@@ -380,13 +394,16 @@ function paDef_(uso, cat, lang) { return paDefiniciones_().filter(function (d) {
 function paAprobada_(d, enMeta, cfg) { return !!d && !!enMeta && enMeta[d.nombre + "|" + cfg.idioma[d.idioma]] === "APPROVED"; }
 function paPrendida_() { return waSinAcentos_(waProp_("WA_PAGINA", "")).toLowerCase() === "si"; }
 
-/** v=2: cuando cambie el dibujo, cambia el número, porque WhatsApp y Gmail recuerdan cada imagen por su dirección. */
-function paImagen_(slug, en, kids) { return "https://triggui.com/api/hoja?b=" + slug + "&p=" + PA_HOJA + (en ? "&i=en" : "") + (kids ? "&k=1" : "") + "&v=2"; }
+/** v=3: cuando cambie el dibujo, cambia el número, porque WhatsApp y Gmail recuerdan cada imagen por su dirección. */
+function paImagen_(slug, en, kids) { return "https://triggui.com/api/hoja?b=" + slug + "&p=" + PA_HOJA + (en ? "&i=en" : "") + (kids ? "&k=1" : "") + "&v=3"; }
 /** Lo que va después de https://app.triggui.com/. de: por dónde viene («whatsapp» o «correo»); uso: lo que lee Analytics; marca: solo en WhatsApp. */
 function paLiga_(slug, en, kids, de, uso, marca) {
   return (kids ? "kids/" : "") + "?libro=" + slug + "&hoja=" + PA_HOJA + "&de=" + de + "&lang=" + (en ? "en" : "es") + "&utm_source=" + (de === "correo" ? "triggui" : "whatsapp") + "&utm_medium=" + (de === "correo" ? "email" : "sala") +
     (de === "correo" ? "&utm_campaign=" : "&utm_content=") + uso + (marca ? "&m=" + marca : "");
 }
+/** El segundo botón. Su video y su melodía los manda el robot al tocarlo (triggui.com/api/wa, «tg1»); la Espiral es una liga que no cambia. */
+function paCarga_(d, slug) { return ["tg1", d.uso, d.cat === "kids" ? "k" : "a", slug, d.idioma, 0, 0].join("|"); }
+function paLigaEspiral_(kids) { return "https://app.triggui.com/espiral/?" + (kids ? "de=kids&" : "") + "utm_source=whatsapp&utm_medium=sala&utm_content=espiral"; }
 function paMarca_() { return Utilities.getUuid().replace(/-/g, "").slice(0, 16); }
 
 /** El mensaje de una persona con una de las plantillas. saludo: solo en la bienvenida. */
@@ -395,16 +412,20 @@ function paCuerpo_(d, tel, slug, cfg, saludo, marca) {
   return { messaging_product: "whatsapp", recipient_type: "individual", to: tel, type: "template",
     template: { name: d.nombre, language: { code: cfg.idioma[d.idioma] }, components: [{ type: "header", parameters: [{ type: "image", image: { link: paImagen_(slug, en, kids) } }] }]
       .concat(d.uso === "bienvenida" ? [{ type: "body", parameters: [{ type: "text", text: saludo }] }] : [])
-      .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, marca) }] }]) } };
+      .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, marca) }] }])
+      .concat(d.uso === "video" || d.uso === "melodia" ? [{ type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: paCarga_(d, slug) }] }] : []) } };
 }
 
-/** La lista de los lunes: { adultos: [slug…], kids: [slug…] }, los que mejor empiezan primero. null si no se pudo leer. */
+/** La lista de los lunes: { adultos: [slug…], kids: [slug…] }, los que mejor empiezan primero; y video, melodia y melodia_kids, los que además tienen esa página: el robot solo puede mandar las de esos. null si no
+ *  se pudo leer. */
 function paLista_() {
   try {
     const r = UrlFetchApp.fetch(PA_LISTA, { muteHttpExceptions: true }), j = r.getResponseCode() === 200 ? JSON.parse(r.getContentText("UTF-8") || "{}") : null;
-    return j && ["adultos", "kids"].every(function (q) { return Array.isArray(j[q]) && j[q].length >= PA_TRAMO && j[q].every(function (s) { return /^[a-z0-9-]{1,90}$/.test(String(s)); }); }) ? j : null;
+    return j && ["adultos", "kids"].every(function (q) { return Array.isArray(j[q]) && j[q].length >= PA_TRAMO && j[q].every(function (s) { return /^[a-z0-9-]{1,90}$/.test(String(s)); }); }) ? [["video", "adultos"], ["melodia", "adultos"], ["melodia_kids", "kids"]].reduce(function (r, x) { r[x[0]] = (Array.isArray(j[x[0]]) ? j[x[0]] : []).filter(function (s) { return j[x[1]].indexOf(s) !== -1; }); return r; }, j) : null;
   } catch (e) { return null; }
 }
+/** De cuáles se escoge según el uso: los del video, los de la melodía o todos. */
+function paDeCuales_(lista, uso, cat) { return uso === "video" ? lista.video : uso === "melodia" ? lista[cat === "kids" ? "melodia_kids" : "melodia"] : lista[cat]; }
 /** El de esta persona este lunes: uno que no le haya llegado por aquí ni sea el de esta semana, que ya va en su correo. "" si ya los tuvo todos. */
 function paLibroPara_(lista, clave, lunes, tuvo, fuera) {
   const faltan = lista.filter(function (s) { return !tuvo[s] && fuera.indexOf(s) === -1; }).slice(0, PA_TRAMO);
@@ -418,8 +439,9 @@ function paPreparar_(cfg, enMeta, semanal, historia) {
   if (!lista) return null;
   return function (p) {
     const cat = p.cat === "kids" ? "kids" : "adultos", h = historia[p.clave] || { tuvo: {}, lunes: 0 }, nuevo = !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION;
-    const d = [nuevo ? "hola" : "", "pagina"].filter(Boolean).map(function (uso) { return paDef_(uso, cat, p.lang); }).filter(function (x) { return paAprobada_(x, enMeta, cfg); })[0];
-    const slug = d ? paLibroPara_(lista[cat], p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : []) : "";
+    // La de su presentación, si apenas empieza; si no, la sorpresa de esta semana; y si Meta no la ha aprobado o ya no le queda libro que la traiga, la de siempre.
+    let d = null, slug = "";
+    [nuevo ? "hola" : paPieza_(lunes, cat === "kids"), "pagina"].some(function (uso) { d = paDef_(uso, cat, p.lang); slug = paAprobada_(d, enMeta, cfg) ? paLibroPara_(paDeCuales_(lista, uso, cat), p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : []) : ""; return !!slug; });
     if (!slug) return null;
     const marca = paMarca_();
     return { edicion: PA_EDICION + lunes, nombre: d.nombre, imagen: paImagen_(slug, d.idioma === "en", cat === "kids"), detalle: slug + " · " + marca, cuerpo: paCuerpo_(d, p.tel, slug, cfg, "", marca) };
@@ -460,7 +482,7 @@ function paCrearPlantillas() {
     const ya = enMeta[d.nombre + "|" + cfg.idioma[d.idioma]], base = { plantilla: d.nombre, idioma: d.idioma };
     if (ya) return Object.assign(base, { estado: ya, yaEstaba: true });
     try {
-      const slug = lista[d.cat][0], en = d.idioma === "en", kids = d.cat === "kids", imagen = paImagen_(slug, en, kids);
+      const slug = paDeCuales_(lista, d.uso, d.cat)[0] || lista[d.cat][0], en = d.idioma === "en", kids = d.cat === "kids", imagen = paImagen_(slug, en, kids);
       if (!subidas[imagen]) subidas[imagen] = waSubirMuestra_(cfg, imagen);
       const x = waPideCrear_(cfg, paDefinicion_(d, cfg, subidas[imagen], paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, "0123456789abcdef")));
       return Object.assign(base, x);
@@ -469,13 +491,14 @@ function paCrearPlantillas() {
   Logger.log("Te abrí un libro: " + JSON.stringify(r));
   return r;
 }
-/** La plantilla como la pide Meta: su imagen, su texto, su pie y un botón que es una liga. */
+/** La plantilla como la pide Meta: su imagen, su texto, su pie, el botón que pasa la página y, en las de la sorpresa, uno más. */
 function paDefinicion_(d, cfg, handle, liga) {
   return { name: d.nombre, language: cfg.idioma[d.idioma], category: "MARKETING", components: [
     { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
     Object.assign({ type: "BODY", text: d.cuerpo }, /\{\{1\}\}/.test(d.cuerpo) ? { example: { body_text: [[d.idioma === "en" ? "Ana" : "Listo, Ana"]] } } : {}),
     { type: "FOOTER", text: d.pie },
-    { type: "BUTTONS", buttons: [{ type: "URL", text: d.toque, url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/" + liga] }] }
+    { type: "BUTTONS", buttons: [{ type: "URL", text: d.toque, url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/" + liga] }]
+      .concat(d.uso === "espiral" ? [{ type: "URL", text: d.boton, url: paLigaEspiral_(d.cat === "kids") }] : d.boton ? [{ type: "QUICK_REPLY", text: d.boton }] : []) }
   ] };
 }
 
@@ -486,12 +509,16 @@ function paPrender() {
 function paApagar() { PropertiesService.getScriptProperties().setProperty("WA_PAGINA", "no"); return puEstado(); }
 function paEstado_(cfg, enMeta) {
   const r = { prendida: paPrendida_(), lista: null, plantillas: {} }, l = paLista_();
-  if (l) r.lista = { adultos: l.adultos.length, kids: l.kids.length };
+  r.estaSemana = paPieza_(puLunes_(new Date()), false);
+  if (l) r.lista = { adultos: l.adultos.length, kids: l.kids.length, conVideo: l.video.length, conMelodia: l.melodia.length, conMelodiaKids: l.melodia_kids.length };
   paDefiniciones_().forEach(function (d) { r.plantillas[d.nombre + " " + d.idioma] = enMeta ? enMeta[d.nombre + "|" + cfg.idioma[d.idioma]] || "no está en Meta" : "no pude leer Meta"; });
   return r;
 }
 
 function paProbarConmigo() { return paProbar_("pagina", "adultos", "es"); }
+function paProbarVideo() { return paProbar_("video", "adultos", "es"); }
+function paProbarMelodia() { return paProbar_("melodia", "adultos", "es"); }
+function paProbarEspiral() { return paProbar_("espiral", "adultos", "es"); }
 function paProbarPrimerLunes() { return paProbar_("hola", "adultos", "es"); }
 function paProbarBienvenida() { return paProbar_("bienvenida", "adultos", "es"); }
 function paProbarPrueba() { return paProbar_("prueba", "adultos", "es"); }
@@ -499,13 +526,16 @@ function paProbarEnIngles() { return paProbar_("pagina", "adultos", "en"); }
 function paProbarKids() { return paProbar_("pagina", "kids", "es"); }
 function paProbarKidsEnIngles() { return paProbar_("pagina", "kids", "en"); }
 /** La del domingo a las 19:00, para que Badir la toque antes que nadie: null si está apagada o sin aprobar. */
-function paMuestra_(kids) { const cfg = waConfig_(), enMeta = paPrendida_() && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, cat = kids ? "kids" : "adultos"; return paAprobada_(paDef_("pagina", cat, "es"), enMeta, cfg) ? paProbar_("pagina", cat, "es", enMeta) : null; }
+function paMuestra_(kids) {
+  const cfg = waConfig_(), enMeta = paPrendida_() && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, cat = kids ? "kids" : "adultos", manana = new Date(Date.now() + 864e5);   // la muestra sale el domingo; la semana que enseña empieza el lunes
+  const uso = [paPieza_(puLunes_(manana), kids), "pagina"].filter(function (u) { return paAprobada_(paDef_(u, cat, "es"), enMeta, cfg); })[0]; return uso ? paProbar_(uso, cat, "es", enMeta) : null;
+}
 function paProbar_(uso, cat, lang, leidas) {
   const cfg = waConfig_(), tel = waTel_(cfg.pruebaTel), d = paDef_(uso, cat, lang), lista = paLista_();
   if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
   if (!lista) return waAviso_("No pude leer " + PA_LISTA + ".", false);
   if (!paAprobada_(d, leidas || (cfg.wabaId ? waPlantillasEnMeta_(cfg) : null), cfg)) return waAviso_("Meta todavía no aprueba «" + d.nombre + "»" + (lang === "en" ? " en inglés" : "") + ".", false);
-  const r = waMandar_(cfg, paCuerpo_(d, tel, lista[cat][Math.floor(Date.now() / 864e5) % PA_TRAMO], cfg, lang === "en" ? "Badir" : "Listo, Badir", ""));
+  const r = waMandar_(cfg, paCuerpo_(d, tel, (function (l) { return l[Math.floor(Date.now() / 864e5) % Math.min(PA_TRAMO, l.length)]; })(paDeCuales_(lista, uso, cat).length ? paDeCuales_(lista, uso, cat) : lista[cat]), cfg, lang === "en" ? "Badir" : "Listo, Badir", ""));
   Logger.log(r.ok ? "Listo: revisa tu WhatsApp y pasa la página." : "No salió: " + (r.codigo || r.http) + " · " + r.detalle);
   return r;
 }
