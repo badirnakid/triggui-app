@@ -58,16 +58,21 @@ export function ficha(b, x) {
 /** Los archivos de texto de una casa. */
 export const textos = (kids, aqui = AQUI) => fs.readdirSync(aqui).filter((f) => (kids ? /^textos-kids.*\.txt$/ : /^textos-(adultos|nuevos).*\.txt$/).test(f)).sort().map((f) => path.join(aqui, f));
 export const SALIDAS = [[false, 'catalogo.json', 'paginas.json'], [true, 'catalogo-kids.json', 'paginas-kids.json']];
-/** Arma los dos. { archivos: {nombre: texto}, mal: […], sin: […] } */
+/** Los del lunes por WhatsApp (lunes.txt): { adultos: […], kids: […] }, en su orden. */
+export function delLunes(de = path.join(AQUI, 'lunes.txt')) { const r = { adultos: [], kids: [] }; let q = ''; for (const l of fs.readFileSync(de, 'utf8').split('\n').map((x) => x.trim())) { if (!l || l[0] === '#') continue; if (l[0] === '@') { q = l.slice(1); if (!r[q]) throw new Error('lunes.txt: no conozco @' + q); } else r[q].push(l); } return r; }
+/** Arma los tres. { archivos: {nombre: texto}, mal: […], sin: […] } */
 export function arma() {
-  const archivos = {}, mal = [], sin = [], sobran = [];
+  const archivos = {}, mal = [], sin = [], sobran = [], lunes = delLunes(), salen = { v: 1 };
   for (const [kids, de, a] of SALIDAS) { const L = JSON.parse(fs.readFileSync(path.join(PUB, de), 'utf8')).libros, { r, mal: m } = lee(textos(kids)), libros = {}, primeras = {}; mal.push(...m);
     for (const b of L) { const k = clave(b), x = r[k]; if (x) { mal.push(...revisa(k, x, b, kids)); for (const l of ['es', 'en']) { const p = l + llano(x[l] ? x[l][0] : ''); if (primeras[p]) mal.push(`${x.donde} ${k}: empieza igual que ${primeras[p]}`); primeras[p] = k; } } else sin.push(k); libros[k] = ficha(b, x); if (x && TAREA.test(libros[k].e)) mal.push(`${k}: la frase del final pregunta o deja tarea: ${libros[k].e}`); }
-    for (const k of Object.keys(r)) if (!libros[k]) sobran.push(k); archivos[a] = JSON.stringify({ v: 1, libros }) + '\n'; }
+    for (const k of Object.keys(r)) if (!libros[k]) sobran.push(k); archivos[a] = JSON.stringify({ v: 1, libros }) + '\n';
+    const q = kids ? 'kids' : 'adultos', repe = lunes[q].filter((k, i) => lunes[q].indexOf(k) !== i), nadie = lunes[q].filter((k) => libros[k] && libros[k].x); if (repe.length) mal.push('lunes.txt: dos veces ' + repe.join(', ')); if (nadie.length) mal.push('lunes.txt: sin sus páginas escritas, ' + nadie.join(', '));
+    sobran.push(...lunes[q].filter((k) => !libros[k]).map((k) => k + ' (lunes.txt)')); salen[q] = lunes[q].filter((k) => libros[k]); if (salen[q].length < 24) mal.push(`lunes.txt: quedan ${salen[q].length} de ${q}, y hacen falta veinticuatro`); }
+  archivos['lunes/paginas.json'] = JSON.stringify(salen) + '\n';
   return { archivos, mal, sin, sobran };
 }
 if (process.argv[1] && process.argv[1].endsWith('hojas/arma.mjs')) {
   const { archivos, mal, sin, sobran } = arma(), revisar = process.argv.includes('--revisa'); if (revisar) for (const [f, t] of Object.entries(archivos)) { const d = path.join(PUB, f); if (!fs.existsSync(d) || fs.readFileSync(d, 'utf8') !== t) mal.push('public/' + f + ' no está al día: node scripts/hojas/arma.mjs'); }
   if (mal.length) { console.error(mal.join('\n') + '\n' + mal.length + ' por arreglar'); process.exit(1); } if (!revisar) for (const [f, t] of Object.entries(archivos)) fs.writeFileSync(path.join(PUB, f), t);
-  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => `${f}, ${Object.keys(JSON.parse(t).libros).length} libros, ${Math.round(t.length / 1024)} K`).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + '.');
+  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => { const j = JSON.parse(t); return `${f}, ${j.libros ? Object.keys(j.libros).length : j.adultos.length + ' y ' + j.kids.length} libros, ${Math.round(t.length / 1024)} K`; }).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + '.');
 }

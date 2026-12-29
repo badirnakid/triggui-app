@@ -345,7 +345,7 @@ prueba('O2: quien ya tenía la edición de esta semana (el lunes lo saltó) reci
     fila('Ana', 'ana@ejemplo.com', { estado: MIEMBRO, alta: '2026-10-01', envios: ['2026-11-09T13:00:00Z', '2026-11-12T15:00:00Z'], libros: 'edicion-actual,t:edicion-actual' })] });
   const r = m.ctx.enviarTrigguiSegundo();
   assert.deepStrictEqual([r.candidatos, r.filas, r.esperanLunes], [1, 1, 0]);
-  assert.ok(!/segundo libro de la semana/.test(m.enviados[0].html) && /Este es tu libro de esta semana\./.test(m.enviados[0].html), 'es su único correo de la semana');
+  assert.ok(!/segundo libro de la semana/.test(m.enviados[0].html) && !/Este es tu/.test(m.enviados[0].html), 'es su único correo de la semana: el saludo, y ya');
   assert.strictEqual(m.avisos.length, 0);
   // Y el lunes siguiente no se le bloquea: el jueves queda a 4 días del lunes, y el envío anterior a más de 7.
   const tope = m.datos[1][15].split(',');

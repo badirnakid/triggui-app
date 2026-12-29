@@ -165,7 +165,7 @@ prueba('la prueba, día por día: de 28 a 8, cuántos quedan y los planes; de 7 
 
 prueba('al gratis se le dice qué cambia; si ya recibe el WhatsApp de los lunes, no se le ofrece', () => {
   const sin = correoDe('SUBSCRIBED_FREE'), con = correoDe('SUBSCRIBED_FREE', { whatsapp: 'sí 2026-11-15' });
-  assert.ok(/otro libro cada jueves y, cada lunes por WhatsApp, uno para cómo llegas\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
+  assert.ok(/otro libro cada jueves y uno más cada lunes por WhatsApp\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(sin.html)));
   assert.ok(/otro libro cada jueves\. Y tu Espiral guarda los que mejoren tu ánimo\./.test(visible(con.html)));
   for (const e of [sin, con]) assert.ok(/buy\.stripe\.com\/8x2dRb4Zw6YkcuIbzf24003/.test(e.html) && !/7sYeVfgIebeAbqEdHn24007/.test(e.html));
 });
@@ -249,7 +249,7 @@ prueba('de verdad, por el formulario: la bienvenida saluda como primera vez, y q
 
 prueba('la víspera (sin fila) lleva saludo, puertas y ajustes, y ninguna caja', () => {
   const m = mundo([]); const r = m.ctx.enviarTrigguiAUno('badir@triggui.com', 0, 'Badir', { libro: KIDS[0], perfil: 'kids' }); assert.ok(r.ok, r.reason);
-  const v = visible(m.enviados[0].html); assert.ok(/Badir/.test(v) && /Este es el cuento de esta semana\./.test(v) && /El cuento Cuento 130/.test(v) && /Dejar de recibir estos correos/.test(v)); assert.ok(!/font-size:19px/.test(m.enviados[0].html));
+  const v = visible(m.enviados[0].html); assert.ok(/Badir/.test(v) && !/Este es el cuento de esta semana/.test(v) && /El cuento Cuento 130/.test(v) && /Dejar de recibir estos correos/.test(v)); assert.ok(!/font-size:19px/.test(m.enviados[0].html));
 });
 
 // ── El último día de la prueba ─────────────────────────────────────────────────────────────────────────────────

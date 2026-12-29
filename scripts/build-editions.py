@@ -2420,7 +2420,7 @@ async function getCollectivePulse() {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const total = Number(data && data.total ? data.total : 0);
+    const total = Number(data && data.total > 16809 ? data.total - 16149 : 0);
     if (!isFinite(total) || total <= 0) return null;
     return total;
   } catch (e) {
@@ -2431,7 +2431,7 @@ async function getCollectivePulse() {
 
 async function registerCollectivePhysicalOpen() {
   try {
-    if (localStorage.getItem(pulseEditionKey) === '1') {
+    if (localStorage.getItem(pulseEditionKey) === '1' || (window.TrigguiLibro && !TrigguiLibro.deHoy({ _slug: state.id }))) {
       const count = await getCollectivePulse();
       return { count: count, repeated: true, ok: count !== null };
     }
@@ -2446,7 +2446,7 @@ async function registerCollectivePhysicalOpen() {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const total = Number(data && data.total ? data.total : 0);
+    const total = Number(data && data.total > 16809 ? data.total - 16149 : 0);
 
     if (data && data.success !== false && total > 0) {
       try { localStorage.setItem(pulseEditionKey, '1'); } catch (e) { /* ignore */ }
@@ -2472,7 +2472,7 @@ function animatePulseNumber(element, targetNumber, durationMs) {
   var raf = (typeof requestAnimationFrame !== 'undefined') ? requestAnimationFrame : function (cb) { return setTimeout(cb, 16); };
   var step = function (now) {
     // Si el elemento fue removido del DOM, abortar limpio
-    if (!document.body.contains(element)) return;
+    if (!document.body.contains(element) && !(element = element.id ? document.getElementById(element.id) : null)) return;
     var elapsed = now - start;
     var progress = Math.min(elapsed / duration, 1);
     var eased = 1 - Math.pow(1 - progress, 4);

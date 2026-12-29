@@ -1,4 +1,7 @@
-/* ══════════════════ 🚪 LAS PUERTAS DEL LUNES (C1030) ══════════════════
+/* ══════════════════ 📖 «TE ABRÍ UN LIBRO» (C1090) Y 🚪 LAS PUERTAS DEL LUNES (C1030) ══════════════════
+ * Desde el lunes 4 de enero de 2027 (go de Badir del 28 de diciembre de 2026, 23:08) lo que sale cada lunes es «Te abrí un libro», la sección que empieza en paPreparar_. Lo de abajo, la pregunta
+ * con tres botones, es lo que sale si Meta no ha aprobado esa plantilla, y lo que contesta a los mensajes que ya están en el teléfono de alguien.
+ *
  * La puerta cambia; el gesto no: cada lunes una pregunta distinta con tres botones, un toque, un libro, y ahí termina. No es una
  * plática y no la contesta ninguna inteligencia artificial. Por dentro la pregunta siempre es la misma: 1, con poca energía; 2, con
  * la cabeza revuelta; 3, con ganas. Por eso, cada cuatro lunes, la persona ve su Espiral: cómo llegó y qué libro la encontró.
@@ -96,18 +99,19 @@ function puProbarKids() { return puProbar_(1, null, "es", true); }
 function puProbarMiEspiralKids() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "es", true); }
 function puProbarKidsEnIngles() { return puProbar_(1, null, "en", true); }
 function puProbarMiEspiralKidsEnIngles() { return puProbar_(PU_LUNES_POR_ESPIRAL, null, "en", true); }
-/** La muestra del domingo a las 19:00: la pregunta del lunes que viene, a WA_PRUEBA_TEL, para que Badir la toque antes que nadie. null si está apagada o si
+/** La muestra del domingo a las 19:00: «Te abrí un libro» o, si no está prendida o aprobada, la pregunta del lunes que viene, a WA_PRUEBA_TEL, para que Badir la toque antes que nadie. null si está apagada o si
  *  Meta no la ha aprobado: ese lunes sale el libro de la semana y es lo que le llega. La llama correrVispera_ («Triggui Correos Semanales»), con la de adultos y la de Kids. */
 function puMuestra_(dia, kids) {
+  const pagina = typeof paMuestra_ === "function" ? paMuestra_(kids) : null; if (pagina) return pagina;
   const cfg = waConfig_(), datos = puPrendida_() ? puDatos_() : null, enMeta = datos && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
   return datos && puVista_(datos, "es", kids) && puDelLunes_(datos, puLunes_(dia), enMeta, cfg, "es", kids) ? puProbar_(1, dia, "es", kids) : null;
 }
-/** El correo del lunes que viene, con su pregunta y el libro de hoy, solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llegan solos los dos. */
+/** El correo de la semana, ya abierto en su primera página, con el libro de hoy y solo a Badir: para verlo en su buzón con días de sobra. El domingo a las 19:00 llegan solos los dos. */
 function puProbarCorreo() { return puCorreoDeMuestra_("adultos"); }
 function puProbarCorreoKids() { return puCorreoDeMuestra_("kids"); }
 function puCorreoDeMuestra_(perfil) {
-  const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: perfil, pregunta: new Date(Date.now() + 7 * 864e5) });
-  Logger.log("Puertas: la muestra del correo " + (perfil === "kids" ? "de Kids " : "") + (r.ok ? "salió a Badir." : "no salió: " + r.reason)); return r;
+  const r = enviarTrigguiAUno(DIAG_EMAIL, 0, "Badir", { perfil: perfil });
+  Logger.log("La muestra del correo " + (perfil === "kids" ? "de Kids " : "") + (r.ok ? "salió a Badir." : "no salió: " + r.reason)); return r;
 }
 
 /** Prende o apaga las puertas. Prendida, cada lunes sale la pregunta de esa semana si Meta ya la aprobó; si no, el libro de la semana, como siempre: por eso se
@@ -133,8 +137,9 @@ function puEstado() {
     };
     r.esteLunes = de(0, "es"); r.elQueSigue = de(7, "es"); r.elQueSigueEnIngles = de(7, "en"); r.elQueSigueEnKids = de(7, "es", true); r.elQueSigueEnKidsEnIngles = de(7, "en", true);
   }
+  r.pagina = paEstado_(cfg, enMeta);
   r.lasDemas = {};
-  Object.keys(enMeta || {}).filter(function (k) { return k.indexOf(PU_PLANTILLA) !== 0; }).sort().forEach(function (k) {
+  Object.keys(enMeta || {}).filter(function (k) { return k.indexOf(PU_PLANTILLA) !== 0 && !/_pagina(_|\|)/.test(k); }).sort().forEach(function (k) {
     (r.lasDemas[enMeta[k]] = r.lasDemas[enMeta[k]] || []).push(k.replace(/^triggui_/, ""));
   });
   Logger.log("Puertas: " + JSON.stringify(r));
@@ -237,13 +242,13 @@ function puHistoria_() {
     const ed = String(f[1]), x = de(f[2]), w = String(f[6] || ""), alMomento = ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA;
     if (alMomento) x.saludado = true; else { x.lunes++; x._w.push([cuando(f), w]); deW[w] = x; }
     if (ed.indexOf(PU_EDICION) === 0) x.puertas++;
-    else x.tuvo[alMomento ? String(f[8]) : ed] = true;
+    else x.tuvo[ed.indexOf(PA_EDICION) === 0 ? puPartes_(f[8])[1] : alMomento ? puPartes_(f[8])[0] : ed] = true;
   });
   if (eventos) eventos.getDataRange().getValues().slice(1).forEach(function (f) {
     const tipo = String(f[1]), t = cuando(f), senal = function (x) { if (x && t > x._senal) x._senal = t; };
     if (tipo === "puerta") de(f[3]).tuvo[puPartes_(f[5])[0]] = true;
-    if (tipo === "puerta" || tipo === "hoja" || tipo === "boton") de(f[3]).toco = true;
-    if (["puerta", "hoja", "boton", "ajustes", "pausa", "volver", "perfil"].indexOf(tipo) !== -1) senal(de(f[3]));
+    if (tipo === "puerta" || tipo === "hoja" || tipo === "boton" || tipo === "abrio") de(f[3]).toco = true;
+    if (["puerta", "hoja", "boton", "abrio", "ajustes", "pausa", "volver", "perfil"].indexOf(tipo) !== -1) senal(de(f[3]));
     if (tipo === "estado") { const w = String(f[2]), v = String(f[4]); if (v === "delivered" || v === "read") llego[w] = true; if (v === "read") senal(deW[w]); }
   });
   Object.keys(h).forEach(function (c) {
@@ -272,45 +277,6 @@ function puSaludo_(nombre, fecha, lang) {
   try { n = String(sanitizarNombre(nombre) || "").trim().split(/\s+/)[0]; } catch (e) {}
   const suyo = /^\p{L}[\p{L}'’-]{1,19}$/u.test(n) ? n : "";
   return lang === "en" ? suyo || "friend" : hola + (suyo ? ", " + suyo : "");
-}
-
-/* ─────────────────────────────── abre tu libro, en el correo (C1059) ─────────────────────────────── */
-
-/** Dónde se puede abrir un libro, con la página que toca: los mismos tres lugares del robot de WhatsApp (triggui.com, api/wa.js, `lugares`), que tampoco abren una página
- *  con una palabra que pesa: aquí no se ve antes de tocar. Regresa [[página, español, inglés]]; menos de dos, si al libro le falta algo. */
-const PU_PESAN = /ansiedad|sufrimiento|culpa|soledad|depresi|muerte|miedo|triste|anxiety|suffering|guilt|lonel|depress|death|fear|sad/i;
-function puLugares_(libro, en) {
-  const p = en ? libro.palabras_en : libro.palabras, llena = function (l) { return Array.isArray(l) && l.length === 4 && l.every(function (x) { return !!String(x || "").trim(); }); };
-  if (!/^[a-z0-9-]{1,90}$/.test(String(libro._slug || "")) || !llena(p) || !llena(en ? libro.frases_en : libro.frases) || !llena(libro.colores)) return [];
-  const n = [1, 2, 3, 4].filter(function (k) { return !PU_PESAN.test(String(p[k - 1])); }), medio = n.slice(1, -1)[0];
-  return [[n[0], "Al principio", "At the start"], [medio, "A la mitad", "In the middle"], [n.length > 1 ? n[n.length - 1] : 0, "Casi al final", "Near the end"]].filter(function (x) { return !!x[0]; });
-}
-/** El libro de la semana, cerrado, con los lugares donde se puede abrir: { html, plano }. Va después del saludo. Cada lugar abre la app en esa página, y el libro, la app con el libro cerrado,
- *  para pasarle el dedo. Adultos, en el negro de la app; Kids, en su hoja blanca con orilla negra. Lo llama piezasDeFila_ («Triggui Correos Semanales»); vacío si al libro le falta algo. */
-function puAbre_(libro, kids, en) {
-  const l = puLugares_(libro || {}, en);
-  if (l.length < 2) return { html: "", plano: "" };
-  const c = TRIGGUI_STYLE_CONFIG, liga = function (h) { return "https://app.triggui.com/" + (kids ? "kids/" : "") + "?libro=" + libro._slug + (h ? "&hoja=" + h : "") + "&de=correo&lang=" + (en ? "en" : "es") + "&utm_source=triggui&utm_medium=email&utm_campaign=abre_tu_libro" + (kids ? "_kids" : ""); };
-  const pide = kids ? (en ? "Where should we open it?" : "¿Dónde lo abrimos?") : (en ? "Where should I open it?" : "¿Dónde lo abro?"), como = en ? "Tap a spot and see which page you get." : (kids ? "Toquen un lugar y miren qué les toca." : "Toca un lugar y te digo qué te tocó.");
-  const imagen = "https://triggui.com/api/hoja?b=" + libro._slug + "&p=0" + (en ? "&i=en" : "") + (kids ? "&k=1" : "&m=1"), dice = kids ? (en ? "Your story, closed, its edge painted in four colors" : "Su cuento, cerrado, con el canto pintado de cuatro colores") : (en ? "Your book, closed, its edge painted in four colors" : "Tu libro, cerrado, con el canto pintado de cuatro colores");
-  const z = kids ? { fondo: "#FFFFFF", orla: "border:3px solid #000000;", titulo: "#000000", peso: 300, texto: "#474747", boton: "#FFD60A", orilla: "border:3px solid #000000;", aire: 12 } : { fondo: "#08080C", orla: "", titulo: "#FFFFFF", peso: 300, texto: "#C9C9CE", boton: "#FFFFFF", orilla: "", aire: 15 };
-  const ancho = Math.floor((100 - 2.6 * (l.length - 1)) / l.length * 100) / 100;
-  const boton = function (x) { return `<td width="${ancho}%" align="center" valign="middle" bgcolor="${z.boton}" style="width:${ancho}%;background:${z.boton};border-radius:15px;${z.orilla}padding:0;"><a href="${_esc(liga(x[0]))}" target="_blank" style="display:block;padding:${z.aire}px 3px;font-family:${c.sans};font-size:14px;line-height:20px;font-weight:600;color:#111111;text-decoration:none;text-align:center;mso-line-height-rule:exactly;">${x[en ? 2 : 1]}</a></td>`; };
-  return {
-    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr><td align="center" style="padding:8px 12px 13px 12px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${c.cardWidth}px;">
-        <tr><td align="center" bgcolor="${z.fondo}" style="background:${z.fondo};border-radius:20px;${z.orla}padding:26px 13px 13px 13px;text-align:center;">
-          <div style="font-family:${c.sans};font-size:28px;line-height:34px;font-weight:${z.peso};letter-spacing:-0.5px;color:${z.titulo};mso-line-height-rule:exactly;">${pide}</div>
-          <div style="font-family:${c.sans};font-size:15px;line-height:22px;color:${z.texto};padding:5px 8px 8px 8px;mso-line-height-rule:exactly;">${como}</div>
-          <a href="${_esc(liga(0))}" target="_blank" style="display:block;color:${z.titulo};text-decoration:none;"><img src="${_esc(imagen)}" width="494" border="0" alt="${dice}" style="display:block;width:100%;height:auto;border:0;border-radius:13px;color:${z.texto};font-family:${c.sans};font-size:15px;line-height:22px;text-align:center;"></a>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:8px;border-collapse:separate;"><tr>${l.map(boton).join('<td width="2.6%" style="width:2.6%;padding:0;font-size:0;line-height:0;">&nbsp;</td>')}</tr></table>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>`,
-    plano: "\n" + pide + " " + como + "\n" + l.map(function (x) { return x[en ? 2 : 1] + ": " + liga(x[0]); }).join("\n") + "\n"
-  };
 }
 
 /** Los libros que existen en un catálogo: { slug: true }. */
@@ -364,6 +330,214 @@ function puProbar_(cual, dia, lang, kids, sePresenta) {
   const r = waMandar_(cfg, m.cuerpo);
   Logger.log(r.ok ? "Listo: revisa tu WhatsApp y toca un botón." : "No salió: " + (r.codigo || r.http) + " · " + r.detalle);
   return r;
+}
+
+/* ─────────────────────────────── 📖 te abrí un libro (C1090) ─────────────────────────────── */
+
+/* Llega una página ya abierta, «Te abrí un libro.» y un solo botón, «Pasa la página», que cae en la app: ahí el scroll pasa las demás y al final sale la portada. No pregunta nada, no hay nada que escribir y
+ * no dice cuál libro es («no hagas pensar al usuario… sólo quiere dar scroll picar y disfrutar», Badir, 28 de diciembre de 2026, 22:01). Una sola plantilla sirve para todos los lunes: lo que cambia es la
+ * imagen, que dibuja triggui.com/api/hoja. A cada quien le toca otro libro, que no le haya llegado por aquí, de los que mejor empiezan (lunes/paginas.json; triggui-app, scripts/hojas/lunes.txt).
+ *   · Quien apenas empieza sabe quién le escribe: en sus dos primeros lunes, mientras no haya tocado nada, dice «Soy Triggui. Cada lunes te abro un libro.»
+ *   · La bienvenida de quien paga y el mensaje de la prueba también llegan abiertos, con el libro de esta semana.
+ *   · WhatsApp no avisa cuándo alguien toca un botón que es una liga: la liga lleva una marca y la app avisa que ese mensaje se abrió (paAbrio_). La marca es de ese mensaje y no dice de quién es.
+ *   · Apagada mientras la propiedad WA_PAGINA no diga «si». Si Meta no ha aprobado la plantilla, si no se puede leer la lista o si ya no le queda libro, le sale lo de antes: la pregunta y, si tampoco, el
+ *     libro de la semana.
+ * Lo que se corre a mano: paCrearPlantillas() las manda a revisión de Meta; paProbarConmigo(), paProbarPrimerLunes(), paProbarBienvenida(), paProbarPrueba(), paProbarEnIngles(), paProbarKids() y
+ * paProbarKidsEnIngles(), solo a WA_PRUEBA_TEL; y, con el go de Badir, paPrender() y paApagar(). puEstado() dice cómo están. */
+const PA_LISTA = "https://app.triggui.com/lunes/paginas.json";
+const PA_FICHAS = { adultos: "https://app.triggui.com/paginas.json", kids: "https://app.triggui.com/paginas-kids.json" };
+const PA_EDICION = "pagina:";
+const PA_HOJA = 2;      // con cuál de sus cuatro colores empieza: el segundo siempre es de los más vivos (medido en los 259 libros)
+const PA_TRAMO = 24;    // le toca uno de los primeros veinticuatro que le faltan: los que mejor empiezan, y no el mismo para todos
+const PA_DICE = { es: ["Te abrí un libro.", "Pasa la página"], en: ["I opened a book for you.", "Turn the page"], kids_es: ["Te abrí un cuento.", "Pasa la página"], kids_en: ["I opened a story for you.", "Turn the page"] };
+const PA_SE_PRESENTA = { es: "Soy Triggui. Cada lunes te abro un libro.", en: "I'm Triggui. Every Monday I open a book for you.",
+  kids_es: "Soy Triggui Kids. Cada lunes te abro un cuento.", kids_en: "I'm Triggui Kids. Every Monday I open a story for you." };
+/* {{1}} es el saludo de siempre: «Listo, Ana», o «Listo»; en inglés, el nombre o «friend». Dice «cada semana», sin día ni hora (Badir, 16 de noviembre de 2026, 21:32). */
+const PA_BIENVENIDA = {
+  es: "¡{{1}}! Ya estás en Triggui. Te abrí tu primer libro.\n\nCada semana te abro otro por aquí, y dos más llegan a tu correo.",
+  en: "All set, {{1}}! You're in Triggui. I opened your first book.\n\nEvery week I open another one here, and two more go to your email.",
+  kids_es: "¡{{1}}! Ya están en Triggui Kids. Les abrí su primer cuento.\n\nCada semana les abro otro por aquí, y dos más llegan a tu correo.",
+  kids_en: "All set, {{1}}! You're in Triggui Kids. I opened your first story.\n\nEvery week I open another one here, and two more go to your email." };
+const PA_PRUEBA = {
+  es: "Te abrí tu primer libro.\n\nPor WhatsApp te mando solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
+  en: "I opened your first book.\n\nThis is the only one on WhatsApp. The next ones go to your email: two every week, free for 28 days.",
+  kids_es: "Les abrí su primer cuento.\n\nPor WhatsApp les mando solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
+  kids_en: "I opened your first story.\n\nThis is the only one on WhatsApp. The next ones go to your email: two every week, free for 28 days." };
+
+/** Las dieciséis plantillas: cuatro usos («pagina», cada lunes; «hola», los dos primeros; «bienvenida» y «prueba», al momento), en adultos y Kids, en español y en inglés. */
+function paDefiniciones_() {
+  const r = [];
+  PU_CUALES.forEach(function (c) {
+    const l = c[0], kids = c[1], v = (kids ? "kids_" : "") + l, cola = kids ? "_kids" : "";
+    [["pagina", "triggui_pagina" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["hola", "triggui_pagina_hola" + cola, PA_SE_PRESENTA[v], PU_SALIDA[l]],
+      ["bienvenida", "triggui_bienvenida_pagina" + cola, PA_BIENVENIDA[v], PU_SALIDA[l]], ["prueba", "triggui_prueba_pagina" + cola, PA_PRUEBA[v], PU_PIE[v]]].forEach(function (x) {
+      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1] });
+    });
+  });
+  return r;
+}
+function paDef_(uso, cat, lang) { return paDefiniciones_().filter(function (d) { return d.uso === uso && d.cat === (cat === "kids" ? "kids" : "adultos") && d.idioma === (lang === "en" ? "en" : "es"); })[0]; }
+function paAprobada_(d, enMeta, cfg) { return !!d && !!enMeta && enMeta[d.nombre + "|" + cfg.idioma[d.idioma]] === "APPROVED"; }
+function paPrendida_() { return waSinAcentos_(waProp_("WA_PAGINA", "")).toLowerCase() === "si"; }
+
+/** v=2: cuando cambie el dibujo, cambia el número, porque WhatsApp y Gmail recuerdan cada imagen por su dirección. */
+function paImagen_(slug, en, kids) { return "https://triggui.com/api/hoja?b=" + slug + "&p=" + PA_HOJA + (en ? "&i=en" : "") + (kids ? "&k=1" : "") + "&v=2"; }
+/** Lo que va después de https://app.triggui.com/. de: por dónde viene («whatsapp» o «correo»); uso: lo que lee Analytics; marca: solo en WhatsApp. */
+function paLiga_(slug, en, kids, de, uso, marca) {
+  return (kids ? "kids/" : "") + "?libro=" + slug + "&hoja=" + PA_HOJA + "&de=" + de + "&lang=" + (en ? "en" : "es") + "&utm_source=" + (de === "correo" ? "triggui" : "whatsapp") + "&utm_medium=" + (de === "correo" ? "email" : "sala") +
+    (de === "correo" ? "&utm_campaign=" : "&utm_content=") + uso + (marca ? "&m=" + marca : "");
+}
+function paMarca_() { return Utilities.getUuid().replace(/-/g, "").slice(0, 16); }
+
+/** El mensaje de una persona con una de las plantillas. saludo: solo en la bienvenida. */
+function paCuerpo_(d, tel, slug, cfg, saludo, marca) {
+  const en = d.idioma === "en", kids = d.cat === "kids";
+  return { messaging_product: "whatsapp", recipient_type: "individual", to: tel, type: "template",
+    template: { name: d.nombre, language: { code: cfg.idioma[d.idioma] }, components: [{ type: "header", parameters: [{ type: "image", image: { link: paImagen_(slug, en, kids) } }] }]
+      .concat(d.uso === "bienvenida" ? [{ type: "body", parameters: [{ type: "text", text: saludo }] }] : [])
+      .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, marca) }] }]) } };
+}
+
+/** La lista de los lunes: { adultos: [slug…], kids: [slug…] }, los que mejor empiezan primero. null si no se pudo leer. */
+function paLista_() {
+  try {
+    const r = UrlFetchApp.fetch(PA_LISTA, { muteHttpExceptions: true }), j = r.getResponseCode() === 200 ? JSON.parse(r.getContentText("UTF-8") || "{}") : null;
+    return j && ["adultos", "kids"].every(function (q) { return Array.isArray(j[q]) && j[q].length >= PA_TRAMO && j[q].every(function (s) { return /^[a-z0-9-]{1,90}$/.test(String(s)); }); }) ? j : null;
+  } catch (e) { return null; }
+}
+/** El de esta persona este lunes: uno que no le haya llegado por aquí ni sea el de esta semana, que ya va en su correo. "" si ya los tuvo todos. */
+function paLibroPara_(lista, clave, lunes, tuvo, fuera) {
+  const faltan = lista.filter(function (s) { return !tuvo[s] && fuera.indexOf(s) === -1; }).slice(0, PA_TRAMO);
+  return faltan.length ? faltan[puSemilla_(clave + "|" + lunes) % faltan.length] : "";
+}
+/** Prepara el lunes. semanal: { adultos, kids }, el libro de la semana de cada catálogo. Devuelve una función que arma el mensaje de cada persona, o null si este lunes sale lo de antes. */
+function paPreparar_(cfg, enMeta, semanal, historia) {
+  if (!paPrendida_() || !enMeta) return null;
+  if (!paDefiniciones_().some(function (d) { return d.uso === "pagina" && paAprobada_(d, enMeta, cfg); })) return null;
+  const lista = paLista_(), lunes = puLunes_(new Date());
+  if (!lista) return null;
+  return function (p) {
+    const cat = p.cat === "kids" ? "kids" : "adultos", h = historia[p.clave] || { tuvo: {}, lunes: 0 }, nuevo = !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION;
+    const d = [nuevo ? "hola" : "", "pagina"].filter(Boolean).map(function (uso) { return paDef_(uso, cat, p.lang); }).filter(function (x) { return paAprobada_(x, enMeta, cfg); })[0];
+    const slug = d ? paLibroPara_(lista[cat], p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : []) : "";
+    if (!slug) return null;
+    const marca = paMarca_();
+    return { edicion: PA_EDICION + lunes, nombre: d.nombre, imagen: paImagen_(slug, d.idioma === "en", cat === "kids"), detalle: slug + " · " + marca, cuerpo: paCuerpo_(d, p.tel, slug, cfg, "", marca) };
+  };
+}
+
+/** Alguien abrió un mensaje: lo avisa la app con la marca de su liga (doPost, action=wa_abrio). Solo cuenta si esa marca salió de aquí; repetida en seis horas, una vez. No regresa nada de nadie. */
+function paAbrio_(m) {
+  const marca = String(m || "");
+  if (!/^[a-z0-9]{10,32}$/.test(marca)) return { ok: false, error: "marca" };
+  const cache = CacheService.getScriptCache(), k = "wa_abrio_" + marca;
+  if (cache.get(k)) return { ok: true, repetido: true };
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WA_HOJA_ENVIOS), n = hoja ? hoja.getLastRow() : 0, desde = Math.max(2, n - 2999);
+  const f = (n < 2 ? [] : hoja.getRange(desde, 1, n - desde + 1, 9).getValues()).filter(function (x) { return puPartes_(x[8])[2] === marca && String(x[7]) === "aceptado"; })[0];
+  if (!f) return { ok: false, error: "marca" };
+  const partes = puPartes_(f[8]);
+  waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "abrio", String(f[6]), "'" + waTel_(f[2]), "página", String(f[1]).indexOf(PA_EDICION) === 0 ? partes[1] : partes[0]]);
+  cache.put(k, "1", 21600);
+  return { ok: true };
+}
+
+/** Un renglón para el resumen de la noche: «Abrieron su libro: 12 de 46, la mitad en los primeros 20 minutos». */
+function paResumen_(eventosDeHoy, wamidsDeHoy, enviados, salio) {
+  const quien = {}, min = [];
+  eventosDeHoy.forEach(function (f) { const w = String(f[2]); if (String(f[1]) !== "abrio" || wamidsDeHoy[w] === undefined || quien[w]) return; quien[w] = true; if (salio && salio[w]) min.push(Math.max(0, Math.round((f[0].getTime() - salio[w]) / 60000))); });
+  const n = Object.keys(quien).length; min.sort(function (a, b) { return a - b; });
+  return { n: n, texto: "Abrieron su libro: " + n + " de " + enviados + (n > 1 && min.length === n ? ", la mitad en los primeros " + (min[Math.floor((n - 1) / 2)] || 1) + " minutos" : "") + "." };
+}
+
+/** Las manda a revisión de Meta; no repite ninguna. Es un envío a Meta: pide el go de Badir (28 de diciembre de 2026, 23:08). */
+function paCrearPlantillas() {
+  const cfg = waConfig_(), lista = paLista_();
+  if (!cfg.token || !cfg.wabaId || !cfg.appId) return waAviso_("Faltan WA_TOKEN, WA_WABA_ID o WA_APP_ID.", false);
+  if (!lista) return waAviso_("No pude leer " + PA_LISTA + ": no mandé ninguna plantilla.", false);
+  const enMeta = waPlantillasEnMeta_(cfg), subidas = {};
+  if (!enMeta) return waAviso_("No pude leer qué plantillas hay en Meta: no mandé ninguna, para no repetir.", false);
+  const r = paDefiniciones_().map(function (d) {
+    const ya = enMeta[d.nombre + "|" + cfg.idioma[d.idioma]], base = { plantilla: d.nombre, idioma: d.idioma };
+    if (ya) return Object.assign(base, { estado: ya, yaEstaba: true });
+    try {
+      const slug = lista[d.cat][0], en = d.idioma === "en", kids = d.cat === "kids", imagen = paImagen_(slug, en, kids);
+      if (!subidas[imagen]) subidas[imagen] = waSubirMuestra_(cfg, imagen);
+      const x = waPideCrear_(cfg, paDefinicion_(d, cfg, subidas[imagen], paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, "0123456789abcdef")));
+      return Object.assign(base, x);
+    } catch (e) { return Object.assign(base, { estado: "", error: waLimpia_(e.message, 200) }); }
+  });
+  Logger.log("Te abrí un libro: " + JSON.stringify(r));
+  return r;
+}
+/** La plantilla como la pide Meta: su imagen, su texto, su pie y un botón que es una liga. */
+function paDefinicion_(d, cfg, handle, liga) {
+  return { name: d.nombre, language: cfg.idioma[d.idioma], category: "MARKETING", components: [
+    { type: "HEADER", format: "IMAGE", example: { header_handle: [handle] } },
+    Object.assign({ type: "BODY", text: d.cuerpo }, /\{\{1\}\}/.test(d.cuerpo) ? { example: { body_text: [[d.idioma === "en" ? "Ana" : "Listo, Ana"]] } } : {}),
+    { type: "FOOTER", text: d.pie },
+    { type: "BUTTONS", buttons: [{ type: "URL", text: d.toque, url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/" + liga] }] }
+  ] };
+}
+
+function paPrender() {
+  if (!paLista_()) return waAviso_("No la prendí: no pude leer " + PA_LISTA + ".", false);
+  PropertiesService.getScriptProperties().setProperty("WA_PAGINA", "si"); return puEstado();
+}
+function paApagar() { PropertiesService.getScriptProperties().setProperty("WA_PAGINA", "no"); return puEstado(); }
+function paEstado_(cfg, enMeta) {
+  const r = { prendida: paPrendida_(), lista: null, plantillas: {} }, l = paLista_();
+  if (l) r.lista = { adultos: l.adultos.length, kids: l.kids.length };
+  paDefiniciones_().forEach(function (d) { r.plantillas[d.nombre + " " + d.idioma] = enMeta ? enMeta[d.nombre + "|" + cfg.idioma[d.idioma]] || "no está en Meta" : "no pude leer Meta"; });
+  return r;
+}
+
+function paProbarConmigo() { return paProbar_("pagina", "adultos", "es"); }
+function paProbarPrimerLunes() { return paProbar_("hola", "adultos", "es"); }
+function paProbarBienvenida() { return paProbar_("bienvenida", "adultos", "es"); }
+function paProbarPrueba() { return paProbar_("prueba", "adultos", "es"); }
+function paProbarEnIngles() { return paProbar_("pagina", "adultos", "en"); }
+function paProbarKids() { return paProbar_("pagina", "kids", "es"); }
+function paProbarKidsEnIngles() { return paProbar_("pagina", "kids", "en"); }
+/** La del domingo a las 19:00, para que Badir la toque antes que nadie: null si está apagada o sin aprobar. */
+function paMuestra_(kids) { const cfg = waConfig_(), enMeta = paPrendida_() && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, cat = kids ? "kids" : "adultos"; return paAprobada_(paDef_("pagina", cat, "es"), enMeta, cfg) ? paProbar_("pagina", cat, "es", enMeta) : null; }
+function paProbar_(uso, cat, lang, leidas) {
+  const cfg = waConfig_(), tel = waTel_(cfg.pruebaTel), d = paDef_(uso, cat, lang), lista = paLista_();
+  if (!cfg.token || !cfg.numeroId || !tel) return waAviso_("Faltan WA_TOKEN, WA_NUMERO_ID o WA_PRUEBA_TEL.", false);
+  if (!lista) return waAviso_("No pude leer " + PA_LISTA + ".", false);
+  if (!paAprobada_(d, leidas || (cfg.wabaId ? waPlantillasEnMeta_(cfg) : null), cfg)) return waAviso_("Meta todavía no aprueba «" + d.nombre + "»" + (lang === "en" ? " en inglés" : "") + ".", false);
+  const r = waMandar_(cfg, paCuerpo_(d, tel, lista[cat][Math.floor(Date.now() / 864e5) % PA_TRAMO], cfg, lang === "en" ? "Badir" : "Listo, Badir", ""));
+  Logger.log(r.ok ? "Listo: revisa tu WhatsApp y pasa la página." : "No salió: " + (r.codigo || r.http) + " · " + r.detalle);
+  return r;
+}
+
+/* ──────────── en el correo ──────────── */
+
+let PA_LEIDAS = {};   // las páginas de cada catálogo, una lectura por corrida
+/** El renglón de un libro en paginas.json, o null. */
+function paFicha_(slug, kids) {
+  const q = kids ? "kids" : "adultos";
+  if (PA_LEIDAS[q] === undefined) {
+    PA_LEIDAS[q] = null;
+    try { const r = UrlFetchApp.fetch(PA_FICHAS[q], { muteHttpExceptions: true }); if (r.getResponseCode() === 200) PA_LEIDAS[q] = JSON.parse(r.getContentText("UTF-8") || "{}").libros || null; } catch (e) { Logger.log("⚠️ Las páginas de los libros: " + e.message); }
+  }
+  const f = (PA_LEIDAS[q] || {})[slug];
+  return f && Array.isArray(f.p) && f.p.length > 1 && Array.isArray(f.P) && f.P.length === f.p.length ? f : null;
+}
+/** Su libro, ya abierto: { asunto, vista, html, plano }. El asunto es la primera línea de su cuento, que cada vez es otra; la vista previa dice qué es; y la caja, la misma en todos los correos, trae esa página y
+ *  un botón que cae en la app. Adultos, en el negro de la app; Kids, en su hoja blanca con orilla negra. Lo llama piezasDeFila_ («Triggui Correos Semanales»); vacío si el libro no tiene sus páginas. */
+function paAbre_(libro, kids, en) {
+  const nada = { asunto: "", vista: "", html: "", plano: "" }, slug = String((libro || {})._slug || ""), f = /^[a-z0-9-]{1,90}$/.test(slug) ? paFicha_(slug, kids) : null;
+  if (!f) return nada;
+  const c = TRIGGUI_STYLE_CONFIG, dice = PA_DICE[(kids ? "kids_" : "") + (en ? "en" : "es")], linea = String((en ? f.P : f.p)[0]).replace(/\*/g, ""), liga = "https://app.triggui.com/" + paLiga_(slug, en, kids, "correo", "te_abri_un_libro" + (kids ? "_kids" : ""), "");
+  const z = cajaTonos_(kids);
+  return { asunto: linea, vista: dice[0] + " " + dice[1] + ".",
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="padding:8px 12px 13px 12px;">
+      ${cajaDeTriggui_(dice[0], "", `<a href="${_esc(liga)}" target="_blank" style="display:block;color:${z.titulo};text-decoration:none;"><img src="${_esc(paImagen_(slug, en, kids))}" width="494" border="0" alt="${_esc(linea)}" style="display:block;width:100%;height:auto;border:0;border-radius:13px;color:${z.titulo};font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:32px;text-align:center;"></a>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:13px;border-collapse:separate;"><tr><td align="center" valign="middle" bgcolor="${z.boton}" style="background:${z.boton};border-radius:15px;${kids ? "border:3px solid #000000;" : ""}padding:0;"><a href="${_esc(liga)}" target="_blank" style="display:block;padding:${kids ? 13 : 16}px 8px;font-family:${c.sans};font-size:16px;line-height:21px;font-weight:600;color:#111111;text-decoration:none;text-align:center;mso-line-height-rule:exactly;">${dice[1]}</a></td></tr></table>`, kids)}
+    </td></tr>
+  </table>`,
+    plano: "\n" + dice[0] + "\n\n" + linea + "\n\n" + dice[1] + ": " + liga + "\n" };
 }
 
 /* ─────────────────────────────── el toque ─────────────────────────────── */

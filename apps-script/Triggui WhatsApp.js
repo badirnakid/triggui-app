@@ -178,29 +178,8 @@ const WA_PLANTILLAS = [
     cuerpo: "All set, {{1}}! You're in Triggui Kids.\nYour first book is waiting for you: *{{2}}*\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA.en,
     pie: "A story that opens a book", ligas: ["Open it together", "The Kids app"], app: WA_APP_EXPLORAR_KIDS }
 ];
-/* 📖 El libro cerrado (C1068, go de Badir del 27 de diciembre de 2026, 20:07): el primer mensaje de quien paga o prueba ya es «Abre tu libro», como el de los lunes. La imagen es su libro, cerrado
- * (triggui.com/api/hoja), y los tres botones dicen dónde abrirlo; al tocar uno, triggui.com/api/wa contesta con esa página. Salen solo si ese libro se puede abrir en tres lugares y Meta ya las
- * aprobó; si no, las «_v2» de arriba. {{1}} es el saludo de la bienvenida; las de la prueba no llevan variables. */
-const WA_LUGARES = { es: ["Al principio", "A la mitad", "Casi al final"], en: ["At the start", "In the middle", "Near the end"] };
-const WA_SALIDA_CORTA = { es: "Cambios, una pausa o ya no recibirlos: escribe AJUSTES.", en: "Changes, a break or no more messages: write SETTINGS." };
-const WA_CERRADAS = [
-  { uso: "bienvenida", cat: "adultos", idioma: "es", nombre: "triggui_bienvenida_v3", pie: "Una señal para mejorar tu ánimo",
-    cuerpo: "¡{{1}}! Ya estás en Triggui. Tu primer libro llegó cerrado.\n\n*¿Dónde lo abro?* Toca un lugar y te digo qué te tocó.\n\nCada semana te llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA_CORTA.es },
-  { uso: "bienvenida", cat: "adultos", idioma: "en", nombre: "triggui_bienvenida_v3", pie: "A signal to lift your mood",
-    cuerpo: "All set, {{1}}! You're in Triggui. Your first book came closed.\n\n*Where should I open it?* Tap a spot and see which page you get.\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA_CORTA.en },
-  { uso: "bienvenida", cat: "kids", idioma: "es", nombre: "triggui_bienvenida_kids_v3", pie: "Un cuento que abre un libro",
-    cuerpo: "¡{{1}}! Ya están en Triggui Kids. Su primer cuento llegó cerrado.\n\n*¿Dónde lo abrimos?* Toquen un lugar y miren qué les toca.\n\nCada semana les llega otro por aquí, y dos a tu correo.\n\n" + WA_SALIDA_CORTA.es },
-  { uso: "bienvenida", cat: "kids", idioma: "en", nombre: "triggui_bienvenida_kids_v3", pie: "A story that opens a book",
-    cuerpo: "All set, {{1}}! You're in Triggui Kids. Your first story came closed.\n\n*Where should we open it?* Tap a spot and see which page you get.\n\nAnother one comes here every week, and two to your email.\n\n" + WA_SALIDA_CORTA.en },
-  { uso: "prueba", cat: "adultos", idioma: "es", nombre: "triggui_prueba_v3", pie: "Una señal para mejorar tu ánimo",
-    cuerpo: "Tu primer libro ya está aquí, todavía cerrado.\n\n*¿Dónde lo abro?* Toca un lugar y te digo qué te tocó.\n\nPor WhatsApp te mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis." },
-  { uso: "prueba", cat: "adultos", idioma: "en", nombre: "triggui_prueba_v3", pie: "A signal to lift your mood",
-    cuerpo: "Your first book is here, still closed.\n\n*Where should I open it?* Tap a spot and see which page you get.\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days." },
-  { uso: "prueba", cat: "kids", idioma: "es", nombre: "triggui_prueba_kids_v3", pie: "Un cuento que abre un libro",
-    cuerpo: "Su primer cuento ya está aquí, todavía cerrado.\n\n*¿Dónde lo abrimos?* Toquen un lugar y miren qué les toca.\n\nPor WhatsApp les mandamos solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis." },
-  { uso: "prueba", cat: "kids", idioma: "en", nombre: "triggui_prueba_kids_v3", pie: "A story that opens a book",
-    cuerpo: "Your first story is here, still closed.\n\n*Where should we open it?* Tap a spot and see which page you get.\n\nOnly this one comes by WhatsApp. The next ones go to your email: two every week, free for 28 days." }
-].map(function (d) { return Object.assign(d, { cerrado: true, toques: WA_LUGARES[d.idioma] }); });
+/* 📖 El primer mensaje de quien paga o prueba, y el de cada lunes, son «Te abrí un libro» (paDefiniciones_, en «Triggui Puertas»; C1090, go de Badir del 28 de diciembre de 2026, 23:08). Estas de aquí son su
+ * respaldo mientras Meta las aprueba. Las ocho «_v3» del libro cerrado (C1068) duraron del 27 al 29 de diciembre: preguntaban dónde abrirlo, y ese paso sobraba. */
 /* Las de antes, ya aprobadas: el respaldo mientras Meta revisa las nuevas o si pausa alguna. */
 const WA_ANTES = {
   lunes: { adultos: WA_PLANTILLA_ADULTOS, kids: WA_PLANTILLA_NINOS },
@@ -313,7 +292,9 @@ function waCorrer_(ensayo, continuacion) {
     const ed = waEdiciones_(personas.some(function (p) { return p.cat === "kids"; }));
     const enMeta = (cfg.token && cfg.wabaId) ? waPlantillasEnMeta_(cfg) : null;
     const fichas = enMeta ? waFichas_() : null;
-    const puerta = puPreparar_(cfg, enMeta, { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" }, historia);   // C1030: null si está apagada o si este lunes sale como siempre
+    // Lo que sale, en orden: «Te abrí un libro» (C1090); si está apagada o sin aprobar, la pregunta (C1030); y si tampoco, el libro de la semana.
+    const semanal = { adultos: String(ed.adultos._slug), kids: ed.kids ? String(ed.kids._slug) : "" };
+    const pagina = paPreparar_(cfg, enMeta, semanal, historia), puerta = puPreparar_(cfg, enMeta, semanal, historia);
     const armados = personas.map(function (p) {
       const libro = ed[p.cat];
       const lang = p.lang === "en" && waTieneEn_(libro) ? "en" : "es";
@@ -321,21 +302,18 @@ function waCorrer_(ensayo, continuacion) {
       const cuerpo = waPayload_(p, libro, cfg, "", formas[0]);
       resumen.porIdioma[cuerpo._lang]++;
       resumen.porCatalogo[p.cat]++;
-      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, puerta: puerta ? puerta(p) : null };
+      return { p: p, libro: libro, cuerpo: cuerpo, formas: formas, antes: [pagina ? pagina(p) : null, puerta ? puerta(p) : null].filter(Boolean) };
     });
-    resumen.conPuerta = armados.filter(function (a) { return a.puerta; }).length;
     resumen.plantillas = {};
-    // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite.
-    const imagenes = {};
-    armados.forEach(function (a) {
-      imagenes[a.cuerpo.template.components[0].parameters[0].image.link] = true;
-      if (a.puerta) imagenes[a.puerta.imagen] = true;
-    });
-    const faltan = Object.keys(imagenes).filter(function (u) {
-      try { return UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getResponseCode() !== 200; } catch (e) { return true; }
-    });
+    // Cada imagen de encabezado tiene que existir antes de mandar: si Meta no la encuentra, falla después y ya no se repite. Pedirla aquí también la deja lista en la orilla de Vercel, para cuando la pida
+    // Meta. Si falta la de una página, a esa persona le sale lo que sigue; si falta la del libro de la semana y alguien la necesita, no sale nada.
+    const existe = waExisteImagen_();
+    armados.forEach(function (a) { a.antes = a.antes.filter(function (x) { return existe(x.imagen); }); });
+    const faltan = Object.keys(armados.reduce(function (s, a) { const u = a.cuerpo.template.components[0].parameters[0].image.link; if (!a.antes.length && !existe(u)) s[u] = true; return s; }, {}));
     if (faltan.length) return waAviso_("No encuentro la imagen de la edición (" + faltan.join(", ") + "): no mandé nada.", !ensayo);
-    const slugs = Object.keys(armados.reduce(function (s, a) { s[a.puerta ? a.puerta.edicion : a.libro._slug] = true; return s; }, {})).sort();
+    const deLunes = function (que) { return armados.filter(function (a) { return a.antes[0] && a.antes[0].edicion.indexOf(que) === 0; }).length; };
+    resumen.conPagina = deLunes(PA_EDICION); resumen.conPuerta = deLunes(PU_EDICION);
+    const slugs = Object.keys(armados.reduce(function (s, a) { s[a.antes[0] ? a.antes[0].edicion : a.libro._slug] = true; return s; }, {})).sort();
     if (continuacion) {
       const motivo = waContinuacionVale_(slugs);
       if (motivo) { waOlvidarContinuacion_(); return waAviso_("No seguí el envío: " + motivo, true); }
@@ -355,7 +333,7 @@ function waCorrer_(ensayo, continuacion) {
     }
     if (ensayo) {
       const a = armados[0];
-      const copia = JSON.parse(JSON.stringify(a.puerta ? a.puerta.cuerpo : a.cuerpo));
+      const copia = JSON.parse(JSON.stringify(a.antes[0] ? a.antes[0].cuerpo : a.cuerpo));
       copia.to = waTapa_(copia.to);
       resumen.muestra = copia;
       Logger.log("Ensayo: " + JSON.stringify(resumen));
@@ -366,21 +344,21 @@ function waCorrer_(ensayo, continuacion) {
     const ya = {}, sinUsar = {};
     for (let i = 0; i < armados.length; i++) {
       const a = armados[i];
-      let slug = a.puerta ? a.puerta.edicion : a.libro._slug;
-      if (!ya[slug]) ya[slug] = waYaEnviados_(hoja, slug);
-      if (ya[slug][a.p.clave]) { resumen.yaTenian++; continue; }
+      const tiene = function (edicion) { if (!ya[edicion]) ya[edicion] = waYaEnviados_(hoja, edicion); return !!ya[edicion][a.p.clave]; };
+      if (a.antes.length ? a.antes.some(function (x) { return tiene(x.edicion); }) : tiene(a.libro._slug)) { resumen.yaTenian++; continue; }
       if (resumen.aceptados >= presupuesto) { resumen.pendientes++; continue; }   // no cupo hoy: sigue mañana
       // Si Meta dice que esa plantilla no se puede usar (sin aprobar, pausada o desactivada), sale la que sigue: el lunes no se detiene.
-      let r = null, usada = "";
-      if (a.puerta && !sinUsar[a.puerta.nombre]) {
-        usada = a.puerta.nombre;
-        r = waMandar_(cfg, a.puerta.cuerpo);
+      let r = null, usada = "", detalle = "", slug = a.libro._slug;
+      for (let j = 0; !r && j < a.antes.length; j++) {
+        const x = a.antes[j];
+        if (sinUsar[x.nombre]) continue;
+        usada = x.nombre; slug = x.edicion; detalle = x.detalle || "";
+        r = waMandar_(cfg, x.cuerpo);
         if (!r.ok && WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) !== -1) { sinUsar[usada] = true; r = null; }
       }
-      if (!r) {   // sin puerta, o Meta no la deja usar: el libro de la semana
-        slug = a.libro._slug;
-        if (!ya[slug]) ya[slug] = waYaEnviados_(hoja, slug);
-        if (ya[slug][a.p.clave]) { resumen.yaTenian++; continue; }
+      if (!r) {   // ni la página ni la pregunta: el libro de la semana
+        slug = a.libro._slug; detalle = "";
+        if (tiene(slug)) { resumen.yaTenian++; continue; }
       }
       for (let j = 0; !r && j < a.formas.length; j++) {
         usada = a.formas[j].nombre;
@@ -397,7 +375,7 @@ function waCorrer_(ensayo, continuacion) {
         resumen.plantillas[usada] = (resumen.plantillas[usada] || 0) + 1;
       }
       hoja.appendRow([new Date(), slug, "'" + a.p.tel, a.p.nombre, a.cuerpo._lang, a.p.cat,
-        r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? usada : r.detalle]);
+        r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? usada + (detalle ? " · " + detalle : "") : r.detalle]);
       if (!r.ok) {
         resumen.errores++;
         if (waEsFatal_(r)) { resumen.detenido = (r.codigo || ("HTTP " + r.http)) + " · " + r.detalle; break; }
@@ -622,7 +600,7 @@ function waDeLibro_(cat, idioma, clave, ficha) {
     cuerpo: base.cuerpo.replace("{{1}}", titulo).replace("{{2}}", "{{1}}").replace("{{3}}", "{{2}}") };
 }
 
-/** Las plantillas que sirven para un uso, de la mejor a la de respaldo: la del libro (solo los lunes) o la del libro cerrado (la bienvenida y la prueba), la de
+/** Las plantillas que sirven para un uso, de la mejor a la de respaldo: la del libro (solo los lunes) o «Te abrí un libro» (la bienvenida y la prueba), la de
  *  siempre y la de antes. Con lo que dice Meta, solo las aprobadas; si no se pudo leer, solo la de antes, que lleva semanas aprobada. */
 function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
   const antes = { nombre: WA_ANTES[uso][cat], antes: true };
@@ -635,8 +613,8 @@ function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
     if (d) lista.push({ nombre: d.nombre, conTitulo: true });
   }
   const deEste = function (d) { return d.uso === uso && d.cat === cat && d.idioma === lang; };
-  const cerrada = WA_CERRADAS.filter(deEste)[0], nueva = WA_PLANTILLAS.filter(deEste)[0];
-  if (cerrada && waLugares_(libro, lang).length === 3) lista.push({ nombre: cerrada.nombre, cerrado: true });
+  const pagina = uso !== "lunes" && paFicha_(String(libro._slug), cat === "kids") ? paDef_(uso, cat, lang) : null, nueva = WA_PLANTILLAS.filter(deEste)[0];
+  if (pagina) lista.push({ nombre: pagina.nombre, pagina: pagina });
   if (nueva) lista.push({ nombre: nueva.nombre });
   const listas = lista.filter(function (x) { return vale(x.nombre); });
   return listas.concat(vale(antes.nombre) || !listas.length ? [antes] : []);
@@ -644,11 +622,12 @@ function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
 
 /** «Botones: los de este libro, 25 · los de siempre, 2», para el correo del lunes. */
 function waQuePlantillas_(cuenta) {
-  const n = { puerta: 0, libro: 0, siempre: 0, antes: 0 };
+  const n = { pagina: 0, puerta: 0, libro: 0, siempre: 0, antes: 0 };
   Object.keys(cuenta || {}).forEach(function (k) {
-    n[/^triggui_puerta_/.test(k) ? "puerta" : (/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes"))] += cuenta[k];
+    n[/^triggui_pagina/.test(k) ? "pagina" : /^triggui_puerta_/.test(k) ? "puerta" : (/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes"))] += cuenta[k];
   });
   const partes = [];
+  if (n.pagina) partes.push("«Pasa la página», " + n.pagina);
   if (n.puerta) partes.push("la pregunta de este lunes, " + n.puerta);
   if (n.libro) partes.push("los de este libro, " + n.libro);
   if (n.siempre) partes.push("los de siempre, " + n.siempre);
@@ -691,23 +670,25 @@ function waResumenDelLunes() {
   const tz = Session.getScriptTimeZone();
   const hoy = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
   const deHoy = function (f) { return f instanceof Date && Utilities.formatDate(f, tz, "yyyy-MM-dd") === hoy; };
-  const wamids = {}, salioA = {}, quien = {}, porque = {};
+  const wamids = {}, salidas = {}, salioA = {}, quien = {}, porque = {};
   let enviados = 0, bienvenidas = 0, pruebas = 0;
   envios.getDataRange().getValues().slice(1).forEach(function (f) {
     if (!deHoy(f[0]) || String(f[7]) !== "aceptado" || !f[6]) return;
     if (String(f[1]) === WA_EDICION_BIENVENIDA) { bienvenidas++; return; }   // lo que sale al momento no es el envío del lunes
     if (String(f[1]) === WA_EDICION_PRUEBA) { pruebas++; return; }
     const w = String(f[6]), clave = waClaveTel_(f[2]);
-    wamids[w] = "aceptado"; enviados++;
+    wamids[w] = "aceptado"; salidas[w] = f[0].getTime(); enviados++;
     if (!salioA[clave] || f[0].getTime() < salioA[clave]) salioA[clave] = f[0].getTime();
     quien[w] = (waLimpia_(f[3], 40) || "Sin nombre") + " (termina en " + String(f[2]).replace(/\D/g, "").slice(-4) + ")";
   });
   const orden = { aceptado: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
   const botones = { tarjeta: 0, melodia: 0, video: 0, libro: 0 };
   let bajas = 0, bajasMenu = 0, pausas = 0, volvieron = 0;
-  const conPuerta = envios.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]) && String(f[7]) === "aceptado" && String(f[1]).indexOf(PU_EDICION) === 0; }).length;
+  const cuantos = function (que) { return envios.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]) && String(f[7]) === "aceptado" && String(f[1]).indexOf(que) === 0; }).length; };
+  const conPuerta = cuantos(PU_EDICION), conPagina = cuantos(PA_EDICION);
   const ev = ss.getSheetByName(WA_HOJA_EVENTOS);
   const puertas = puResumen_(ev ? ev.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]); }) : [], wamids, conPuerta);
+  const paginas = paResumen_(ev ? ev.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]); }) : [], wamids, conPagina, salidas);
   if (ev) ev.getDataRange().getValues().slice(1).forEach(function (f) {
     if (!deHoy(f[0])) return;
     const tipo = String(f[1]);
@@ -730,6 +711,7 @@ function waResumenDelLunes() {
   const sinWa = waSinWhatsApp_(envios.getDataRange().getValues().slice(1), ev ? ev.getDataRange().getValues().slice(1) : [], function (f) { return Utilities.formatDate(f, tz, "yyyy-MM-dd"); });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
     sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, pausas: pausas, volvieron: volvieron, bienvenidas: bienvenidas, pruebas: pruebas };
+  if (conPagina) r.pagina = { salieron: conPagina, abrieron: paginas.n };
   if (conPuerta) r.puerta = { salieron: conPuerta, contestaron: puertas.n, animos: puertas.cuenta };
   const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
     .map(function (w) { return "  · " + quien[w] + ": " + (porque[w] || "Meta no dijo por qué") + (sinWa[w] > 1 ? " (van " + sinWa[w] + " lunes: corrige su celular en la hoja o bórralo de la columna D)" : ""); });
@@ -741,6 +723,7 @@ function waResumenDelLunes() {
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
     " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
     "\nSin noticia todavía: " + r.sinNoticia +
+    (conPagina ? "\n\n" + paginas.texto : "") +
     (conPuerta ? "\n\n" + [puertas.texto, puAviso_(puLunes_(new Date()))].filter(Boolean).join("\n\n") : "") + "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
     "\nBajas: " + bajas + (pausas ? "\nPausas de un mes: " + pausas : "") + (volvieron ? "\nVolvieron («fue sin querer» o «seguir ya»): " + volvieron : "") + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
     "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
@@ -787,7 +770,7 @@ function waGente_(envios, eventos, fecha) {
   eventos.forEach(function (f) {
     const tipo = String(f[1]), m = deW[String(f[2])], k = m ? m.k : waClaveTel_(f[3]);
     if (!quien[k]) return;
-    if ((tipo === "estado" && m && String(f[4]) === "read") || tipo === "puerta" || tipo === "hoja" || tipo === "boton") quien[k].senal = true;
+    if ((tipo === "estado" && m && String(f[4]) === "read") || tipo === "puerta" || tipo === "hoja" || tipo === "boton" || tipo === "abrio") quien[k].senal = true;
     if (tipo === "estado" && m && String(f[4]) === "failed" && /^131026/.test(String(f[5] || ""))) quien[k].sin[m.d] = true;
   });
   const r = { porLunes: {}, numeroSinWhatsApp: 0 };
@@ -830,6 +813,7 @@ function waLunes_(envios, eventos, ahora, fecha) {
         if (valor === "failed") porque[k] = (/^\d+/.exec(String(f[5] || "")) || ["sin código"])[0];
       } else if (tipo === "puerta" && m && !contesto[k]) { contesto[k] = puPartes_(f[4])[0]; toco[k] = true; minutos.push(Math.round((f[0].getTime() - m.t) / 60000)); }
       else if (tipo === "hoja") { abrio[k] = true; toco[k] = true; paginas++; }
+      else if (tipo === "abrio") { if (m && !abrio[k]) minutos.push(Math.round((f[0].getTime() - m.t) / 60000)); abrio[k] = true; toco[k] = true; }
       else if (tipo === "boton") { botones[valor] = (botones[valor] || 0) + 1; toco[k] = true; }
       else if (tipo === "baja") bajas++;
       else if (tipo === "pausa") pausas++;
@@ -1012,8 +996,9 @@ function waCambiarPerfil_(clave, perfil) {
 /** Lo que de verdad pasa con cada aviso de plantilla, en una frase (vacía si no hay nada que añadir). */
 function waConsecuenciaPlantilla_(evento, nombre) {
   const sigue = /^triggui_libro_/.test(nombre) ? "Ese libro sale con los botones de siempre: no hay nada que hacer. "
+    : /^triggui_pagina/.test(nombre) ? "Mientras tanto, los lunes sale la pregunta de la semana: nadie se queda sin su libro. "
     : (/^triggui_puerta_/.test(nombre) ? "Ese lunes sale el libro de la semana, como siempre: no hay nada que hacer. "
-    : (/_v[23]$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
+    : (/_v[23]$|_pagina(_kids)?$/.test(nombre) ? "Mientras tanto sale la de antes: nadie se queda sin su libro. " : ""));
   if (sigue && ["PAUSED", "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION"].indexOf(evento) !== -1) return sigue;
   if (evento === "PAUSED" || evento === "DISABLED") {
     if (nombre === WA_PLANTILLA_ADULTOS || nombre === WA_PLANTILLA_NINOS) return "Mientras esté así, el envío del lunes se detiene en el primer mensaje y te avisa. ";
@@ -1179,9 +1164,21 @@ function waHoy_() { return Utilities.formatDate(new Date(), Session.getScriptTim
 function waBienvenida_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_BIENVENIDA, telefono, lang, nombre, perfil); }
 function waPrueba_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_PRUEBA, telefono, lang, nombre, perfil); }
 
+/** Una función que dice si una imagen está ahí, y lo recuerda. Vercel puede contestar 403 a varias preguntas seguidas: insiste dos veces más, con calma. Una redirección quiere decir que ese libro no tiene la suya. */
+function waExisteImagen_() {
+  const hay = {};
+  return function (u) {
+    for (let k = 0; k < 3 && hay[u] !== true && !(hay[u] === false && k === 0); k++) {
+      if (k) Utilities.sleep(1500 * k);
+      try { const c = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: false }).getResponseCode(); hay[u] = c === 200; if (c === 302 || c === 404) break; } catch (e) { hay[u] = false; }
+    }
+    return !!hay[u];
+  };
+}
+
 /** Manda, una sola vez por número y motivo, lo que sale al momento del alta, con la edición de esta semana de su perfil
  *  (C477: la de Kids si su perfil es Kids; si no, la de adultos). Solo si WA_ACTIVO y WA_BIENVENIDA dicen «si».
- *    bienvenida · la plantilla de bienvenida de su perfil (la nueva; si no está aprobada, la de antes). En Kids, si ninguna está
+ *    bienvenida · la plantilla de bienvenida de su perfil («Te abrí un libro»; si no está aprobada, la de antes). En Kids, si ninguna está
  *                 aprobada, la de los lunes de Kids (salvo que ese número ya tenga esta edición).
  *    prueba     · la suya, que dice que por aquí es una sola (si no está aprobada, la de los lunes de antes). Si ese número ya
  *                 tiene esta edición, no se repite.
@@ -1205,32 +1202,39 @@ function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
     const persona = { tel: tel, clave: clave, lang: lang === "en" ? "en" : "es", nombre: nombre, cat: cat };
     const idioma = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es";
     const enMeta = cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
+    // Cada forma: su imagen, su mensaje y lo que se anota en Detalle: el libro y, si es «Te abrí un libro», la marca de su liga.
+    const og = WA_APP_BASE + waRuta_(libro, cat) + (idioma === "en" ? "og_en.jpg" : "og.jpg"), esKids = cat === "kids";
+    const abierta = function (d) {
+      const marca = paMarca_();
+      let suyo = ""; try { suyo = sanitizarNombre(nombre) || ""; } catch (e) {}
+      return { imagen: paImagen_(libro._slug, idioma === "en", esKids), detalle: libro._slug + " · pagina · " + marca,
+        cuerpo: function () { return paCuerpo_(d, tel, libro._slug, cfg, idioma === "en" ? suyo || "friend" : suyo ? "Listo, " + suyo : "Listo", marca); } };
+    };
     const deLosLunes = function (uso) {
       return waCandidatas_(uso, cat, idioma, libro, cfg, enMeta, null).map(function (x) {
-        return function () { return x.cerrado ? waPayloadCerrado_(persona, libro, cfg, x, false) : waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); };
+        return x.pagina ? abierta(x.pagina) : { imagen: og, cuerpo: function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); } };
       });
     };
     const formas = esPrueba ? deLosLunes("prueba")
       : waCandidatas_("bienvenida", cat, idioma, libro, cfg, enMeta, null).map(function (x) {
-        return function () { return x.cerrado ? waPayloadCerrado_(persona, libro, cfg, x, true) : waPayloadBienvenida_(persona, libro, cfg, x); };
+        return x.pagina ? abierta(x.pagina) : { imagen: og, cuerpo: function () { return waPayloadBienvenida_(persona, libro, cfg, x); } };
       }).concat(kids && !tieneLaEdicion ? deLosLunes("lunes") : []);
     let nombreHoja = "";
     try { nombreHoja = sanitizarNombre(nombre) || ""; } catch (e) {}
     const anota = function (wamid, resultado, detalle) {
       hoja.appendRow([new Date(), motivo, "'" + tel, nombreHoja, idioma, motivo + (kids ? " kids" : ""), wamid, resultado, detalle]);
     };
-    const imagen = WA_APP_BASE + waRuta_(libro, cat) + (idioma === "en" ? "og_en.jpg" : "og.jpg");
-    let hay = false;
-    try { hay = UrlFetchApp.fetch(imagen, { muteHttpExceptions: true }).getResponseCode() === 200; } catch (e) {}
-    if (!hay) { anota("", "error sin imagen", imagen); return { ok: false, motivo: "sin_imagen" }; }
-    let r = null;
+    const existe = waExisteImagen_();
+    let r = null, detalle = "";
     for (let i = 0; i < formas.length; i++) {
-      const cuerpo = formas[i]();
+      if (!existe(formas[i].imagen)) continue;
+      const cuerpo = formas[i].cuerpo();
       delete cuerpo._lang; delete cuerpo._nombre;
-      r = waMandar_(cfg, cuerpo);
+      r = waMandar_(cfg, cuerpo); detalle = formas[i].detalle || libro._slug;
       if (r.ok || WA_SIN_PLANTILLA.indexOf(Number(r.codigo)) === -1) break;   // solo si esa plantilla no se puede usar se prueba la otra
     }
-    anota(r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? libro._slug : r.detalle);
+    if (!r) { anota("", "error sin imagen", og); return { ok: false, motivo: "sin_imagen" }; }
+    anota(r.ok ? r.wamid : "", r.ok ? "aceptado" : "error " + r.codigo, r.ok ? detalle : r.detalle);
     return r.ok ? { ok: true, motivo: "mandada" } : { ok: false, motivo: "meta", codigo: r.codigo };
   } catch (e) {
     Logger.log("WhatsApp al momento (" + motivo + "): " + e.message);
@@ -1274,34 +1278,6 @@ function waQuienEs_(clave) {
     }
   }
   return { fila: 0, nombre: "", correo: "" };
-}
-
-/** Dónde se puede abrir ese libro: la misma regla de los lunes (puLugares_, de «Triggui Puertas»). [] si al libro le falta una página. */
-function waLugares_(libro, lang) { return typeof puLugares_ === "function" && libro ? puLugares_(libro, lang === "en") : []; }
-
-/** Su primer libro, cerrado. Cada botón lleva su lugar («tp2|página|frase|libro», como la arma y la lee triggui.com/api/wa). saluda: la bienvenida lleva el nombre. */
-function waPayloadCerrado_(persona, libro, cfg, plantilla, saluda) {
-  const lang = persona.lang === "en" && waTieneEn_(libro) ? "en" : "es", en = lang === "en", kids = persona.cat === "kids";
-  let nombre = "";
-  try { nombre = sanitizarNombre(persona.nombre) || ""; } catch (e) {}
-  const imagen = "https://triggui.com/api/hoja?b=" + libro._slug + "&p=0" + (en ? "&i=en" : "") + (kids ? "&k=1" : "") + "&c=1";
-  return {
-    messaging_product: "whatsapp",
-    recipient_type: "individual",
-    to: persona.tel,
-    type: "template",
-    template: {
-      name: plantilla.nombre,
-      language: { code: cfg.idioma[lang] },
-      components: [{ type: "header", parameters: [{ type: "image", image: { link: imagen } }] }]
-        .concat(saluda ? [{ type: "body", parameters: [{ type: "text", text: en ? (nombre || "friend") : (nombre ? "Listo, " + nombre : "Listo") }] }] : [])
-        .concat(waLugares_(libro, lang).map(function (l, i) {
-          return { type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: "tp2|" + l[0] + "|frase|" + libro._slug + (en ? "|en" : "") + (kids ? "|k" : "") }] };
-        }))
-    },
-    _lang: lang,
-    _nombre: nombre
-  };
 }
 
 /** La bienvenida de una persona, de su perfil. plantilla: { nombre } de waCandidatas_; si falta, la de antes. _lang y _nombre: se
@@ -1456,9 +1432,9 @@ function waOlvidarContinuacion_() {
 
 /* ─────────────────────────────── las plantillas en Meta ─────────────────────────────── */
 
-/** Manda a revisión, en la cuenta WA_WABA_ID, las plantillas de WA_PLANTILLAS y de WA_CERRADAS que Meta todavía no tiene. Es un envío a Meta:
+/** Manda a revisión, en la cuenta WA_WABA_ID, las plantillas de WA_PLANTILLAS que Meta todavía no tiene. Es un envío a Meta:
  *  pide el go de Badir (22 de diciembre de 2026). Con muestras de la edición de esta semana. No repite las que ya están. */
-function waCrearPlantillas() { return waCrear_(WA_PLANTILLAS.concat(WA_CERRADAS)); }
+function waCrearPlantillas() { return waCrear_(WA_PLANTILLAS); }
 
 /** Los botones de los libros que vienen (WA_BOTONES_URL): manda a Meta la plantilla de cada uno, si no está. La llama el aviso
  *  de la víspera (domingos y miércoles hacia las 19) y se puede correr a mano. Nunca truena: sin ella salen los de siempre. */
@@ -1564,26 +1540,25 @@ function waCrearUna_(cfg, def, libro, handles) {
       error: "La edición de esta semana no trae inglés: no mandé la de inglés (su muestra saldría en español). Córrelo con una edición en inglés." });
   }
   const persona = { tel: "520000000000", clave: "520000000000", lang: def.idioma, cat: def.cat, nombre: "Ana" };
-  if (def.cerrado && waLugares_(libro, def.idioma).length !== 3) {
-    return Object.assign(base, { http: 0, id: "", estado: "", error: "El libro de esta semana no se puede abrir en tres lugares: no mandé la muestra. Córrelo con el siguiente." });
-  }
-  const muestra = def.cerrado ? waPayloadCerrado_(persona, libro, cfg, def, def.uso === "bienvenida")
-    : def.uso === "bienvenida" ? waPayloadBienvenida_(persona, libro, cfg, def)
+  const muestra = def.uso === "bienvenida" ? waPayloadBienvenida_(persona, libro, cfg, def)
     : waPayload_(persona, libro, cfg, def.uso === "prueba" ? WA_MARCA_PRUEBA : "", def);
   const og = muestra.template.components[0].parameters[0].image.link;
   if (!handles[og]) handles[og] = waSubirMuestra_(cfg, og);
   const suCuerpo = muestra.template.components.filter(function (x) { return x.type === "body"; })[0];
   const cuerpoMuestra = suCuerpo ? suCuerpo.parameters.map(function (x) { return x.text; }) : [];
   const ligaMuestra = def.ligas ? WA_APP_BASE + muestra.template.components[2].parameters[0].text : "";
+  return Object.assign(base, waPideCrear_(cfg, waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra)));
+}
+
+/** Manda una plantilla a revisión de Meta: { http, id, estado, error }. */
+function waPideCrear_(cfg, definicion) {
   const resp = UrlFetchApp.fetch("https://graph.facebook.com/" + cfg.version + "/" + encodeURIComponent(cfg.wabaId) + "/message_templates", {
-    method: "post", contentType: "application/json", muteHttpExceptions: true,
-    headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(waDefinicion_(def, cfg, handles[og], cuerpoMuestra, ligaMuestra)) });
+    method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + cfg.token }, payload: JSON.stringify(definicion) });
   let j = {};
   try { j = JSON.parse(resp.getContentText("UTF-8") || "{}"); } catch (e) {}
   const err = j.error || {};
-  return Object.assign(base, { http: resp.getResponseCode(), id: String(j.id || ""), estado: j.status || "",
-    error: j.id ? "" : waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || ("HTTP " + resp.getResponseCode())]
-      .filter(Boolean).join(" · "), 260) });
+  return { http: resp.getResponseCode(), id: String(j.id || ""), estado: j.status || "",
+    error: j.id ? "" : waLimpia_([err.code, err.error_subcode, err.error_user_title, err.error_user_msg || err.message || ("HTTP " + resp.getResponseCode())].filter(Boolean).join(" · "), 260) };
 }
 
 /** La plantilla como la pide Meta. */
@@ -1929,7 +1904,7 @@ function waYaEnviados_(hoja, slug) {
   hoja.getDataRange().getValues().slice(1).forEach(function (f) {
     if (String(f[7]) !== "aceptado") return;
     const ed = String(f[1]);
-    if (ed === slug || ((ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA) && String(f[8]) === slug)) s[waClaveTel_(f[2])] = true;
+    if (ed === slug || ((ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA) && puPartes_(f[8])[0] === slug)) s[waClaveTel_(f[2])] = true;
   });
   return s;
 }
