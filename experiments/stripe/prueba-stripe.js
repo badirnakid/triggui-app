@@ -12,7 +12,7 @@ const assert = require("assert");
 const crypto = require("crypto");
 
 const RAIZ = path.join(__dirname, "..", "..", "apps-script");
-const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Stripe.js", "Triggui Ensayos.js"];
+const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Puertas.js", "Triggui Stripe.js", "Triggui Ensayos.js"];   // los cinco viven en el mismo proyecto
 const HOY = new Date().toISOString().slice(0, 10);
 const CLAVE = "s".repeat(40);
 const ENC = ["Nombre", "Apellido", "Email", "Teléfono", "Source", "Fecha", "UTM Source", "UTM Medium", "UTM Campaign",
