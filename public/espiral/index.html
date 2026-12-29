@@ -402,7 +402,9 @@ async function arrancarMia(){
     window.__soloSuyos=!window.__soloSuyos; g.setAttribute('aria-pressed',String(!!window.__soloSuyos)); try{gtag('event','puente_guardados',{});}catch(e){} window.__pvRepinta(); };
   monta(true);
 }
-if(claveMiembro()){__bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia();}else{puertaAbrir(arrancarEspiral);cargarLibros().then(puertaColorear);}
+/* Quien llega del correo de los miembros («Entrar a mi Espiral») y no ha puesto su clave en este teléfono cae en el campo para ponerla, con sus libros detrás si ya tiene. */
+var DE_MIEMBRO=/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search);
+if(claveMiembro()){__bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia().then(function(){ if(DE_MIEMBRO) document.getElementById('hud-salir').click(); });}else{puertaAbrir(arrancarEspiral,DE_MIEMBRO);cargarLibros().then(puertaColorear);}
 </script>
 <script>
 /* manija: #form universal; en navegadores reales asciende a WhatsApp de 1 toque (los WebView del wrapper no abren esquemas) */

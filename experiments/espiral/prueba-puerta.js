@@ -54,16 +54,20 @@ async function prueba(nombre, fn) {
     p.on("pageerror", function (e) { errores.push(String(e)); });
     await p.goto(base + ruta, { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(900);
+    // Desde el 29 de diciembre de 2026 (C1090), /espiral/ invita primero a abrir un libro; el miembro toca «Soy miembro» y sale lo de su clave
+    if (await p.isVisible("#puertaSoy").catch(function () { return false; })) { invita = (await p.textContent("#puerta .sin-clave .sub")).trim(); await p.click("#puertaSoy"); }
     return { p: p, ctx: ctx, pedidos: pedidos, boveda: boveda, errores: errores };
   }
 
+  let invita = ""; const SUB = "#puerta .sub:visible";
   for (const ruta of ["/espiral/", "/mi/"]) {
     await prueba(ruta + ": el miembro sin clave la pide con su correo; la respuesta no revela nada y abre la ayuda", async function () {
       const s = await pagina(ruta);
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "¿Eres miembro y no tienes tu clave?");
       assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Tu Espiral", "la puerta de adultos sigue igual");
-      assert.ok(/su tarjeta, su melodía y su video/.test(await p.textContent("#puerta .sub")));
+      if (ruta === "/mi/") assert.ok(/su tarjeta, su melodía y su video/.test(await p.textContent(SUB)));
+      else { assert.strictEqual(invita, "Cada libro que abras se queda aquí. Con \ud83d\ude0d lo guardas."); assert.ok(/los libros de cada semana, con su melodía y su video, en cualquier teléfono/.test(await p.textContent(SUB))); }
       assert.strictEqual(await p.isVisible("#pideClave"), false);
       await p.click("#manijaClave");
       assert.strictEqual(await p.isVisible("#pideCorreo"), true);
@@ -98,7 +102,7 @@ async function prueba(nombre, fn) {
       const p = s.p;
       assert.strictEqual((await p.textContent("#manijaClave")).trim(), "Member without your key?");
       assert.strictEqual((await p.textContent("#puerta h1")).trim(), "Your family\u2019s Spiral");
-      assert.strictEqual((await p.textContent("#puerta .sub")).trim(), "When you like a story, tap \ud83d\ude0d and it stays here with its card and its melody, to read it together again.");
+      assert.strictEqual(ruta === "/mi/" ? (await p.textContent(SUB)).trim() : invita, ruta === "/mi/" ? "When you like a story, tap \ud83d\ude0d and it stays here with its card and its melody, to read it together again." : "Every story you open stays here. Tap \ud83d\ude0d to save it.");
       await p.click("#manijaClave");
       assert.strictEqual(await p.getAttribute("#pideCorreo", "placeholder"), "your member email");
       assert.strictEqual((await p.textContent("#pideBtn")).trim(), "Send it to me");
@@ -113,11 +117,11 @@ async function prueba(nombre, fn) {
     await prueba(ruta + "?de=kids en español: la puerta habla de la familia y de sus cuentos; el inglés de siempre ya no lleva raya larga", async function () {
       const s = await pagina(ruta + "?de=kids");
       assert.strictEqual((await s.p.textContent("#puerta h1")).trim(), "La Espiral de tu familia");
-      assert.strictEqual((await s.p.textContent("#puerta .sub")).trim(), "Cuando un cuento les guste, toquen \ud83d\ude0d y se queda aquí con su tarjeta y su melodía, para volver a leerlo juntos.");
+      assert.strictEqual(ruta === "/mi/" ? (await s.p.textContent(SUB)).trim() : invita, ruta === "/mi/" ? "Cuando un cuento les guste, toquen \ud83d\ude0d y se queda aquí con su tarjeta y su melodía, para volver a leerlo juntos." : "Cada cuento que abran se queda aquí. Con \ud83d\ude0d lo guardan.");
       assert.strictEqual((await s.p.textContent("#hazteMiembro")).trim(), "¿Aún no eres miembro? Conoce Triggui Kids →");
       await s.ctx.close();
       const e = await pagina(ruta, { lang: "en" });
-      assert.strictEqual((await e.p.textContent("#puerta .sub")).trim(), "When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it.");
+      assert.strictEqual(ruta === "/mi/" ? (await e.p.textContent(SUB)).trim() : invita, ruta === "/mi/" ? "When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it." : "Every book you open stays here. Tap \ud83d\ude0d to save it.");
       assert.deepStrictEqual(e.errores, []);
       await e.ctx.close();
     });
