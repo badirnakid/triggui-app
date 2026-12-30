@@ -21,6 +21,7 @@ const servidor = http.createServer((req, res) => {
   const navegador = await chromium.launch();
   let pruebas = 0;
   const visible = async (p, id) => p.locator('#' + id).isVisible();
+  const plano = async (p, sel) => (await p.textContent(sel)).replaceAll('\u00a0', ' ');   // los espacios que no se cortan se leen igual
 
   async function pagina(respuestas) {
     // respuestas: lista de funciones (url) => {json} | 'abortar', una por llamada a Apps Script, en orden
@@ -56,7 +57,7 @@ const servidor = http.createServer((req, res) => {
     assert.strictEqual(llamadas.length, 0, 'no llama antes del clic (los escáneres no dan de baja)');
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-success:not(.hidden)');
-    assert.strictEqual(await p.textContent('#mensaje'), 'Entendido, Ana.');
+    assert.strictEqual(await plano(p, '#mensaje'), 'Entendido, Ana.');
     const u = new URL(llamadas[0]);
     assert.deepStrictEqual([u.searchParams.get('action'), u.searchParams.get('email'), u.searchParams.get('token'), u.searchParams.get('format')], ['unsubscribe', 'ana@ejemplo.com', 'a'.repeat(32), 'json']);
     await ctx.close();
@@ -76,7 +77,7 @@ const servidor = http.createServer((req, res) => {
   await prueba('/entendido en inglés (l=en): todo en inglés, de principio a fin', async () => {
     const { p, ctx } = await pagina([{ ok: false, error: 'interno' }, { ok: true, first_name: 'Ana', miembro: true }]);
     await p.goto(base + '/entendido.html' + Q + '&l=en&m=1');
-    const ingles = async () => { const t = await p.innerText('.container'); assert.ok(t.trim() && !/[áéíóúñ¿¡]|\b(correo|plan sigue|dejar|enlace)\b/i.test(t), t); return t; };
+    const ingles = async () => { const t = (await p.innerText('.container')).replaceAll('\u00a0', ' '); assert.ok(t.trim() && !/[áéíóúñ¿¡]|\b(correo|plan sigue|dejar|enlace)\b/i.test(t), t); return t; };
     assert.ok(/Stop getting Triggui\?/.test(await ingles()) && /My plan/.test(await ingles()));
     await p.click('#btn-confirm'); await p.waitForSelector('#state-error:not(.hidden)'); assert.ok(/Try again/.test(await ingles()));
     await p.click('#btn-reintentar'); await p.waitForSelector('#state-success:not(.hidden)'); assert.ok(/Done, Ana\./.test(await ingles()) && /still active/.test(await ingles()));
@@ -88,7 +89,7 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/entendido.html' + Q);
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-success:not(.hidden)');
-    assert.strictEqual(await p.textContent('#mensaje'), 'Entendido.');
+    assert.strictEqual(await plano(p, '#mensaje'), 'Entendido.');
     await ctx.close();
   });
   await prueba('/entendido enlace viejo: lo dice, pide uno nuevo y avisa que revise su correo', async () => {
@@ -126,7 +127,7 @@ const servidor = http.createServer((req, res) => {
       await p.waitForSelector('#state-viejo:not(.hidden)');
       await p.click('#btn-nuevo');
       await p.waitForSelector('#state-error:not(.hidden)');
-      assert.strictEqual(await p.textContent('#error-titulo'), titulo);
+      assert.strictEqual(await plano(p, '#error-titulo'), titulo);
       assert.ok(!(await p.locator('#btn-reintentar').isVisible()));
       await ctx.close();
     }
@@ -136,7 +137,7 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/entendido.html' + Q);
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-error:not(.hidden)');
-    assert.strictEqual(await p.textContent('#error-titulo'), 'No pudimos guardarlo');
+    assert.strictEqual(await plano(p, '#error-titulo'), 'No pudimos guardarlo');
     await p.click('#btn-reintentar');
     await p.waitForSelector('#state-success:not(.hidden)');
     assert.strictEqual(new URL(llamadas[1]).searchParams.get('action'), 'unsubscribe');
@@ -147,7 +148,7 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/entendido.html' + Q);
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-error:not(.hidden)');
-    assert.strictEqual(await p.textContent('#error-detalle'), 'Revisa tu conexión e intenta de nuevo.');
+    assert.strictEqual(await plano(p, '#error-detalle'), 'Revisa tu conexión e intenta de nuevo.');
     assert.ok(!(await visible(p, 'state-success')));
     await ctx.close();
   });
@@ -165,7 +166,7 @@ const servidor = http.createServer((req, res) => {
     const { p, ctx } = await pagina([]);
     await p.goto(base + '/idioma.html?l=en');
     assert.ok(await visible(p, 'state-sin-datos'));
-    assert.strictEqual(await p.textContent('#sinDatosTitulo'), 'To change your language');
+    assert.strictEqual(await plano(p, '#sinDatosTitulo'), 'To change your language');
     await ctx.close();
   });
   await prueba('/idioma cambio que quedó y reenviado', async () => {
@@ -173,8 +174,8 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/idioma.html' + Q + '&l=en');
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-success:not(.hidden)');
-    assert.strictEqual(await p.textContent('#mensaje'), 'Done, Ana.');
-    assert.ok((await p.textContent('#subExito')).startsWith('This week'));
+    assert.strictEqual(await plano(p, '#mensaje'), 'Done, Ana.');
+    assert.ok((await plano(p, '#subExito')).startsWith('This week'));
     assert.strictEqual(new URL(llamadas[0]).searchParams.get('l'), 'en');
     await ctx.close();
   });
@@ -184,7 +185,7 @@ const servidor = http.createServer((req, res) => {
       await p.goto(base + '/idioma.html' + Q + '&l=' + l);
       await p.click('#btn-confirm');
       await p.waitForSelector('#state-viejo:not(.hidden)');
-      assert.strictEqual(await p.textContent('#viejoTitulo'), titulo);
+      assert.strictEqual(await plano(p, '#viejoTitulo'), titulo);
       assert.ok(!(await visible(p, 'state-success')));
       await ctx.close();
     }
@@ -194,7 +195,7 @@ const servidor = http.createServer((req, res) => {
     await p.goto(base + '/idioma.html' + Q + '&l=es');
     await p.click('#btn-confirm');
     await p.waitForSelector('#state-error:not(.hidden)');
-    assert.strictEqual(await p.textContent('#errorDetalle'), 'Intenta de nuevo en unos minutos.');
+    assert.strictEqual(await plano(p, '#errorDetalle'), 'Intenta de nuevo en unos minutos.');
     await p.click('#btn-reintentar');
     await p.waitForFunction(() => document.getElementById('errorDetalle').textContent.startsWith('Revisa'));
     await p.click('#btn-reintentar');

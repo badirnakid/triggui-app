@@ -22,7 +22,7 @@ const servidor = http.createServer((req, res) => {
   const navegador = await chromium.launch();
   let pruebas = 0;
   const visible = async (p, id) => p.locator('#' + id).isVisible();
-  const texto = async (p, sel) => (await p.locator(sel).first().innerText()).trim();
+  const texto = async (p, sel) => (await p.locator(sel).first().innerText()).replaceAll('\u00a0', ' ').trim();   // los espacios que no se cortan se leen igual
 
   async function pagina(respuestas) {
     const ctx = await navegador.newContext();
