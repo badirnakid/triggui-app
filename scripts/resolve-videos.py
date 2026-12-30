@@ -55,6 +55,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nombres_enteros  # noqa: E402
 import pie_limpio  # noqa: E402  🎬 C863: el pie es público; la reserva del juez nunca se publica
 
 try:
@@ -270,7 +271,7 @@ def capa1(b, key, modo="anclada"):
             vistas = 0
         out.append({
             "id": vid,
-            "titulo": html.unescape(dsn.get("title") or sn.get("title") or "")[:90],
+            "titulo": nombres_enteros.entero(html.unescape(dsn.get("title") or sn.get("title") or ""), nombres_enteros.VIDEO),   # entero: ni media palabra
             "canal": html.unescape(dsn.get("channelTitle") or sn.get("channelTitle") or "")[:60],
             "dur": d,
             "_base": p,

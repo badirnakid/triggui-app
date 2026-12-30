@@ -272,7 +272,7 @@ html[data-mode="kids"] #barraFooterLogo .bm-logo-stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletras2.png");
+  background-image: url("/trigguiletras2.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;

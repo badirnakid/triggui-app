@@ -749,6 +749,7 @@ body::before {
 window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location.search)||[])[1]||'';}catch(e){return '';}})();
 window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
 window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
+window.DE_KIDS=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');   /* de la app de Kids, de un cuento o del correo de una familia miembro */
 window.pvTitulo=function(b){return (PV_LANG==='en'&&b&&b.titulo_en)?b.titulo_en:((b&&b.titulo)||'');};
 window.pvBloques=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.edition_blocks_en&&n.edition_blocks_en.length)?n.edition_blocks_en:(n.edition_blocks_es||[]);};
 window.pvOg=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.og_phrases_en&&n.og_phrases_en.length)?n.og_phrases_en:(n.og_phrases_es||[]);};
@@ -1124,12 +1125,13 @@ function armarMenu(pz, componente, pinEl, descargaUrl, descargaOgUrl){
 }
 
 /* ---------- Fabrica de pins ---------- */
+function nombreDe(pz){ return (PV_LANG === 'en' && pz.payload && pz.payload.titulo_en) || pz.titulo || pz.slug; }   // el título, en el idioma activo
 function pinHead(pz){
   var div = document.createElement('div');
   div.className = 'pin pin-head f-head';
   var t = document.createElement('span');
   t.className = 'titulo';
-  t.textContent = pz.titulo || pz.slug;
+  t.textContent = nombreDe(pz);
   div.appendChild(t);
   var autor = pz.payload && pz.payload.autor;
   if (autor) {
@@ -1165,7 +1167,7 @@ function pinTarjeta(pz){
   var div = document.createElement('div');
   div.className = 'pin pin-tarjeta f-tarjeta' + (pz.dorada ? ' dorada' : '');
   var img = document.createElement('img');
-  img.alt = pz.titulo || pz.slug;
+  img.alt = nombreDe(pz);
   img.loading = 'lazy';
   img.decoding = 'async';
   var __base = rutaBase(pz);
@@ -1257,7 +1259,7 @@ function pinOg(pz){
   var div = document.createElement('div');
   div.className = 'pin pin-og f-og';
   var img = document.createElement('img');
-  img.alt = pz.titulo || pz.slug;
+  img.alt = nombreDe(pz);
   img.loading = 'lazy';
   img.decoding = 'async';
   img.src = rutaBase(pz) + ((PV_LANG === 'en') ? 'og_en.jpg' : 'og.jpg');
@@ -1838,17 +1840,18 @@ try{ if(document.getElementById('puerta')){ __pv_cargarLibros().then(__pv_puerta
 })();
 </script>
 <script>
-(function(){ if(window.PV_LANG!=='en') return;
-  var MT={'Semana a semana':'Week by week','Guardados':'Saved'};
-  var MS={'los que te llegan':'the ones you receive','los que te gustaron':'the ones you liked'};
-  document.querySelectorAll('.cuarto-t').forEach(function(e){ if(MT[e.textContent]) e.textContent=MT[e.textContent]; });
-  document.querySelectorAll('.cuarto-s').forEach(function(e){ if(MS[e.textContent]) e.textContent=MS[e.textContent]; });
-  var e1=document.querySelector('#manijaClave'); if(e1) e1.textContent='Member without your key?';
-  var e2=document.querySelector('#clave'); if(e2) e2.setAttribute('placeholder','your member key');
-  var e3=document.querySelector('#entrar'); if(e3) e3.textContent='Enter';
-  var e4=document.querySelector('#tipX'); if(e4) e4.setAttribute('aria-label','Close');
-  var P=[['#puerta h1','Your Spiral'],['#puerta .sub','When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it.'],['#vacio .t1','Your Spiral is ready.'],['#vacio .t2','When you like a book, tap \ud83d\ude0d: it stays here, with its phrases and its card.']];
-  P.forEach(function(par){ var e=document.querySelector(par[0]); if(e) e.textContent=par[1]; });
+/* Lo que no cambia de un libro a otro, en el idioma activo: al abrir y cada vez que se toca Español o English. */
+(function(){
+  function idioma(){ var T=window.pvT, K=window.DE_KIDS, q=function(s){return document.querySelector(s);}, pon=function(s,x){var e=q(s); if(e) e.textContent=x;}, di=function(s,x){var e=q(s); if(e) e.setAttribute('aria-label',x);}, C=document.querySelectorAll('#casa .cuarto');
+    if(C.length===2){ C[0].querySelector('.cuarto-t').textContent=T('Semana a semana','Week by week'); C[0].querySelector('.cuarto-s').textContent=T('los que te llegan','the ones you receive'); C[1].querySelector('.cuarto-t').textContent=T('Guardados','Saved'); C[1].querySelector('.cuarto-s').textContent=T('los que te gustaron','the ones you liked'); }
+    pon('#manijaClave',T('\u00bfEres miembro y no tienes tu clave?','Member without your key?')); pon('#entrar',T('Entrar','Enter')); if(q('#clave')) q('#clave').setAttribute('placeholder',T('tu clave de miembro','your member key'));
+    pon('#vacio .t1',K?T('La Espiral de tu familia est\u00e1 lista.','Your family\u2019s Spiral is ready.'):T('Tu Espiral est\u00e1 lista.','Your Spiral is ready.'));
+    pon('#vacio .t2',K?T('Cuando un cuento les guste, toquen \ud83d\ude0d: aqu\u00ed se queda, con sus frases y su tarjeta.','When you like a story, tap \ud83d\ude0d: it stays here, with its phrases and its card.'):T('Cuando un libro te guste, toca \ud83d\ude0d: aqu\u00ed se queda, con sus frases y su tarjeta.','When you like a book, tap \ud83d\ude0d: it stays here, with its phrases and its card.'));
+    di('#tipX',T('Cerrar','Close')); di('#puertaCierra',T('Volver','Back')); di('#casa',K?T('La Espiral de tu familia','Your family\u2019s Spiral'):T('Tu Espiral','Your Spiral'));
+    var v=q('#hud-volver'); if(v){ v.textContent=T('\u2190 REGRESAR','\u2190 BACK'); v.setAttribute('aria-label',T('Regresar','Back')); }
+    document.title=K?T('La Espiral de tu familia','Your family\u2019s Spiral')+' \u00b7 Triggui Kids':T('Tu Espiral','Your Spiral')+' \u00b7 Triggui'; }
+  if(window.PV_LANG==='en'){ var P=[['#puerta h1','Your Spiral'],['#puerta .sub','When you like a book, tap \ud83d\ude0d and it stays here with its card, its melody and its video, for the day you need it.']]; P.forEach(function(par){ var e=document.querySelector(par[0]); if(e) e.textContent=par[1]; }); }   /* en la puerta no se ve el bot\u00f3n del idioma */
+  idioma(); new MutationObserver(idioma).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 <style id="mi-volver-css">
@@ -1860,7 +1863,7 @@ body.hoja-abierta #hud-volver{display:none}
 </style>
 <script id="mi-volver-js">
 (function(){ try{
-  var RAIZ='https://app.triggui.com/';
+  var RAIZ=conIdioma('https://app.triggui.com/'+(window.DE_KIDS?'kids/':''));
   var ORIGEN='';
   try{ var g=window.sessionStorage.getItem('triggui_espiral_origen')||'';
     var ts=parseInt(window.sessionStorage.getItem('triggui_espiral_origen_t')||'0',10);
@@ -2088,7 +2091,7 @@ body.hoja-abierta #vinBarra{display:none !important}
   var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
   var t0=Date.now();
   var T=window.pvT||function(es){return es;};
-  var deKids=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');   /* también quien llega del correo de una familia miembro */
+  var deKids=window.DE_KIDS;
   var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
       btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
   if(!a||!caja||!inp||!btn) return;
@@ -2099,7 +2102,7 @@ body.hoja-abierta #vinBarra{display:none !important}
   else if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192');
   var aviso=document.getElementById('privacidadPuerta'); if(aviso){ aviso.textContent=T('Privacidad','Privacy'); aviso.href=T('https://triggui.com/privacy','https://triggui.com/en/privacy'); }
   if(hm){ hm.textContent=deKids?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce la Espiral \u2192','Not a member yet? See the Spiral \u2192');
-    hm.href=deKids?'https://triggui.com/kids/':'https://triggui.com/#espiral'; }
+    hm.href=deKids?T('https://triggui.com/kids/','https://triggui.com/en/kids/'):T('https://triggui.com/#espiral','https://triggui.com/en/#espiral'); }
   if(deKids){ var h1=document.querySelector('#puerta h1'),sb=document.querySelector('#puerta .sub');
     if(h1) h1.textContent=T('La Espiral de tu familia','Your family\u2019s Spiral');
     if(sb) sb.innerHTML=T('Cuando un cuento les guste, toquen &#128525; y se queda aqu\u00ed con <b>su tarjeta y su melod\u00eda</b>, para volver a leerlo juntos.',

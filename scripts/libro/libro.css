@@ -242,7 +242,7 @@ html.lt-en-cine #vinilo{display:none!important}
 }
 
 /* Pantallas bajas y acostadas: el cambio de idioma le deja su esquina a la puntita */
-@media (max-width:699px) and (max-height:700px),(max-height:559px){html.con-libro.lt-hay-mas #barraLangToggle{right:55px!important}}
+@media (max-width:699px) and (max-height:700px),(max-height:559px){html.con-libro.lt-hay-mas #barraLangToggle{right:66px!important}}
 
 /* 🧸 KIDS. El mismo gesto, vestido como lo demás de Kids: hoja blanca, colores planos, orilla negra y marcador amarillo. */
 html[data-mode="kids"] #libroT{color:#000;background:#fff}

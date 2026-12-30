@@ -5,6 +5,16 @@
   "ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" != main ]; then exit 0; fi; if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- public vercel.json; then exit 0; fi; exit 1",
   "redirects": [
     {
+      "source": "/caja",
+      "destination": "/?libro=que-es-la-fisica-cuantica&hoja=2&de=redes&lang=es",
+      "permanent": false
+    },
+    {
+      "source": "/caja/",
+      "destination": "/?libro=que-es-la-fisica-cuantica&hoja=2&de=redes&lang=es",
+      "permanent": false
+    },
+    {
       "source": "/t/ok/(.*)",
       "destination": "/t/el-libro-de-elon/",
       "permanent": false

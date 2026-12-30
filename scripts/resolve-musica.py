@@ -59,6 +59,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nombres_enteros  # noqa: E402
 import pie_limpio  # noqa: E402  🎧 C863: el pie es público; la reserva del juez nunca se publica
 
 try:
@@ -247,8 +248,8 @@ def puntua_pieza(r, query, canon=False, rank=None):
         p += 1
     return p, {
         "id": str(r.get("trackId") or ""),
-        "cancion": (r.get("trackName") or "")[:90],
-        "artista": (r.get("artistName") or "")[:70],
+        "cancion": nombres_enteros.entero(r.get("trackName"), nombres_enteros.CANCION),      # enteros: ni media palabra (29 de diciembre)
+        "artista": nombres_enteros.entero(r.get("artistName"), nombres_enteros.ARTISTA),
         "album": (r.get("collectionName") or "")[:90],
         "genero": (r.get("primaryGenreName") or "")[:30],
         "dur": dur,

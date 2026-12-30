@@ -109,7 +109,8 @@ async function prueba(nombre, fn) {
       assert.strictEqual(await p.getAttribute("#pideCorreo", "placeholder"), "your member email");
       assert.strictEqual((await p.textContent("#pideBtn")).trim(), "Send it to me");
       assert.strictEqual((await p.textContent("#hazteMiembro")).trim(), "Not a member yet? See Triggui Kids →");
-      assert.strictEqual(await p.getAttribute("#hazteMiembro", "href"), "https://triggui.com/kids/");
+      assert.strictEqual(await p.getAttribute("#hazteMiembro", "href"), "https://triggui.com/en/kids/");
+      assert.strictEqual(await p.title(), "Your family\u2019s Spiral · Triggui Kids");
       assert.deepStrictEqual(s.errores, []);
       await s.ctx.close();
     });
@@ -160,6 +161,21 @@ async function prueba(nombre, fn) {
       assert.strictEqual(s.boveda.length, 1, "en mayúsculas no hay segunda prueba");
       assert.strictEqual(await puertaAbierta(s.p), true);
       await s.ctx.close();
+    }
+  });
+
+  const COMBO = { slug: "el-alquimista", catalogo: "adulto", evento: "combo", componente: "combo", ts: "2026-12-10T14:00:00.000Z", titulo: "El Alquimista", portada: "", payload: JSON.stringify({ titulo_en: "The Alchemist", autor: "Paulo Coelho", palabras: ["sueño", "señales", "camino", "miedo"], palabras_en: ["dream", "signs", "path", "fear"], frases: ["Uno.", "Dos.", "Tres.", "Cuatro."], frases_en: ["One.", "Two.", "Three.", "Four."], colores: ["#1D2D5F", "#2D2F9B", "#9862D0", "#D5A9E4"], textColors: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#1A1A1A"], idioma: "es" }) };
+  const conLibro = function (q) { return q.get("accion") === "espiral" ? { ok: true, nombre: "Ana", estrellas: [COMBO], senales: [] } : { ok: true }; };
+  await prueba("/mi/ con sus libros: al tocar English cambia todo (lo fijo, el título y el libro), y de regreso; la familia vuelve a Kids", async function () {
+    for (const kids of [false, true]) {
+      const s = await pagina("/mi/" + (kids ? "?de=kids" : ""), { boveda: conLibro, ls: { triggui_espiral_v1: JSON.stringify({ c: BUENA }) } }), p = s.p;
+      await p.waitForFunction(function () { return document.querySelectorAll(".pin-head .titulo").length === 1; }, null, { timeout: 8000 });
+      const lee = function () { return p.evaluate(function () { return [document.title, document.querySelector(".pin-head .titulo").textContent].concat([].map.call(document.querySelectorAll("#casa .cuarto-t, #casa .cuarto-s"), function (e) { return e.textContent; }), document.getElementById("casa").getAttribute("aria-label")); }); };
+      const ES = [kids ? "La Espiral de tu familia · Triggui Kids" : "Tu Espiral · Triggui", "El Alquimista", "Semana a semana", "los que te llegan", "Guardados", "los que te gustaron", kids ? "La Espiral de tu familia" : "Tu Espiral"];
+      const EN = [kids ? "Your family\u2019s Spiral · Triggui Kids" : "Your Spiral · Triggui", "The Alchemist", "Week by week", "the ones you receive", "Saved", "the ones you liked", kids ? "Your family\u2019s Spiral" : "Your Spiral"];
+      assert.deepStrictEqual(await lee(), ES); await p.click("#tgLangPill"); await p.waitForTimeout(300);
+      assert.deepStrictEqual(await lee(), EN); await p.click("#tgLangPill"); await p.waitForTimeout(300); assert.deepStrictEqual(await lee(), ES);
+      await p.evaluate(function () { window.__miVolver(); }); await p.waitForTimeout(100); assert.deepStrictEqual(s.errores, []); await s.ctx.close();
     }
   });
 

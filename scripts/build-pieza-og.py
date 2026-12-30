@@ -3,7 +3,8 @@
 # Uso: python3 scripts/build-pieza-og.py <ruta_catalogo.json> <slug> <out_dir>   (toma _musica.candidatos[0] del libro cuyo _slug == slug)
 import sys, json, html, asyncio, re
 from playwright.async_api import async_playwright
-LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png"
+import base64, pathlib
+LOGO = "data:image/png;base64," + base64.b64encode((pathlib.Path(__file__).resolve().parent.parent / "public/trigguiletrasblanco2.png").read_bytes()).decode()   # el de aquí: no depende de que el repositorio sea público
 def esc(s): return html.escape(str(s or ""), quote=True)
 async def render(libro, out_path):
     """out_path = <out_dir>/pieza_og.jpg; escribe también pieza_og_1.jpg y pieza_og_2.jpg (una por candidata)."""

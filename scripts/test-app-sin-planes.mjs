@@ -21,7 +21,7 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
     let m = await mira(p); assert.deepEqual(m.aviso, [true, lang === 'en' ? 'Privacy' : 'Privacidad', sitio], que + ': «Privacidad»'); assert.ok(m.bajo <= m.alto, `${que}: «Privacidad» queda ${Math.round(m.bajo - m.alto)} px abajo de la pantalla`);
     if (ruta === '/espiral/') { assert.deepEqual(m.ligas, ['/', sitio], que + ': sin clave, abrir un libro'); await p.click('#puertaSoy'); await p.waitForTimeout(150); m = await mira(p); }   // la clave está a un toque
     const alSitio = () => m.ligas.filter((u) => /triggui\.com/.test(u) && !/app\.triggui\.com/.test(u) && u !== sitio);
-    if (dentro) assert.deepEqual(alSitio(), [], que + ': ligas al sitio'); else assert.deepEqual(alSitio(), [/kids/.test(ruta) ? 'https://triggui.com/kids/' : 'https://triggui.com/#espiral'], que + ': la liga de siempre');
+    if (dentro) assert.deepEqual(alSitio(), [], que + ': ligas al sitio'); else assert.deepEqual(alSitio(), ['https://triggui.com/' + (lang === 'en' ? 'en/' : '') + (/kids/.test(ruta) ? 'kids/' : '#espiral')], que + ': la liga a los planes, en su idioma');
     await p.click('#manijaClave'); await p.fill('#pideCorreo', 'prueba@example.com'); await p.click('#pideBtn'); await p.waitForFunction(() => { const a = document.getElementById('ayudaClave'); return a && !a.hidden; }, null, { timeout: 6000 }); m = await mira(p);
     if (dentro) { assert.equal(m.ayuda[0], 'SPAN', que); assert.equal(m.ayuda[3], null, que); assert.match(m.ayuda[2], /WhatsApp.*55 3239 4017/, que); assert.deepEqual(alSitio(), [], que + ': ligas al sitio con la clave pedida'); }
     else { assert.equal(m.ayuda[0], 'A', que); assert.match(m.ayuda[3], /^https:\/\/wa\.me\/5215532394017/, que); }

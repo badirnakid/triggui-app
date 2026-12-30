@@ -464,7 +464,7 @@ function iniciarPortal() {
     var img = foco.querySelector('.f-portada');
     if (it.portada) { img.src = it.portada; img.style.opacity = 1; } else { img.style.opacity = 0; }
     foco.querySelector('#f-check').className = 'f-check' + (it.estado === 'resuelto' ? ' ya' : '');
-    if (mia()) foco.querySelector('#f-check').setAttribute('aria-label', it.estado === 'resuelto' ? pvT('Quitarlo de guardados', 'Remove it from saved') : pvT('Guardarlo', 'Save it'));
+    foco.querySelector('#f-check').setAttribute('aria-label', !mia() ? pvT('Ya lo le\u00ed', 'I read it') : it.estado === 'resuelto' ? pvT('Quitarlo de guardados', 'Remove it from saved') : pvT('Guardarlo', 'Save it'));
     respirarColor(it);
     if (MOV_OK) foco.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
   }
@@ -991,7 +991,7 @@ function iniciarPortal() {
     var prog = document.getElementById('hud-prog'); if (!prog) return;
     var total = lista.length;
     var hechas = lista.filter(function (x) { return x.estado === 'resuelto'; }).length;
-    if (mia()) { prog.innerHTML = ''; var cuantos = document.getElementById('hud-pcap'); if (cuantos) { cuantos.style.color = ''; cuantos.textContent = (window.__soloSuyos ? (hechas === 1 ? pvT('1 GUARDADO', '1 SAVED') : hechas + pvT(' GUARDADOS', ' SAVED')) : (total === 1 ? pvT('1 LIBRO ABIERTO', '1 BOOK OPENED') : total + pvT(' LIBROS ABIERTOS', ' BOOKS OPENED'))); } return; }
+    if (mia()) { prog.innerHTML = ''; var cuantos = document.getElementById('hud-pcap'); if (cuantos) { cuantos.style.color = ''; cuantos.textContent = (window.__soloSuyos ? (hechas === 1 ? pvT('1 GUARDADO', '1 SAVED') : hechas + pvT(' GUARDADOS', ' SAVED')) : window.DE_KIDS ? (total === 1 ? pvT('1 CUENTO ABIERTO', '1 STORY OPENED') : total + pvT(' CUENTOS ABIERTOS', ' STORIES OPENED')) : (total === 1 ? pvT('1 LIBRO ABIERTO', '1 BOOK OPENED') : total + pvT(' LIBROS ABIERTOS', ' BOOKS OPENED'))); } return; }
     var pct = total ? (hechas / total) : 0;
     var ult = lista.slice(Math.max(0, lista.length - 6), Math.max(0, lista.length - 1));
     var h5 = ult.filter(function (x) { return x.estado === 'resuelto'; }).length;

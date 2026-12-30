@@ -160,7 +160,7 @@ function volverAlOrigen(){
   // Si el origen es la entrada anterior del historial, back() restaura la pantalla TAL CUAL
   // (sin recargar ni regenerar); si no, navegación directa al origen; si no hay origen, la raíz.
   try{gtag('event','espiral_volver_bloques',{});}catch(e){}
-  var RAIZ='https://app.triggui.com/';
+  var RAIZ=conIdioma(CASA);
   var destino='';
   try{
     var o=String(ORIGEN||'');
@@ -281,6 +281,9 @@ window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location
 window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
 window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
 window.pvT=window.pvT||function(es,en){return (window.PV_LANG==='en')?en:es;};
+/* De la app de Kids, de la página de un cuento o del correo de una familia: aquí salen solo sus cuentos, con sus palabras, y cada salida regresa a Kids. Los libros que un papá abrió en este teléfono se quedan en la suya. */
+window.DE_KIDS=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');
+window.CASA='https://app.triggui.com/'+(window.DE_KIDS?'kids/':'');
 try{
   /* Nombre visible bajo cada puente: nadie tiene que adivinar a dónde lleva la carita. */
   var __pg2=document.getElementById('puenteGuardados');
@@ -376,7 +379,7 @@ function monta(mia){
     insights:insights
   };
   try{gtag('event','espiral_view',{ediciones:String(insights.length),de:mia?'aparato':'miembro'});}catch(e){}
-  var s=document.createElement('script'); s.src='./spiral.js?v=20261229a';
+  var s=document.createElement('script'); s.src='./spiral.js?v=20261229b';
   s.onload=function(){ try{ var hoja=document.getElementById('hoja'); if(hoja){ var mo=new MutationObserver(function(){ document.body.classList.toggle('hoja-abierta', hoja.classList.contains('ver')); }); mo.observe(hoja,{attributes:true,attributeFilter:['class']}); } }catch(e){} };
   document.body.appendChild(s);
   var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.innerHTML='&#8592;&nbsp; '+((window.PV_LANG==='en')?'BACK':'REGRESAR');
@@ -391,7 +394,7 @@ function monta(mia){
    libros de cada semana, con su melodía y su video, en cualquier teléfono. */
 var LIBREROS=[['','triggui_librero'],['-kids','triggui_librero_kids']];
 function delLibrero(ls){ try{ var a=JSON.parse(lsGet(ls)||'[]'); return Array.isArray(a)?a.filter(function(x){return x&&x.c&&x.t&&Array.isArray(x.k)&&x.k.length===4;}):[]; }catch(e){ return []; } }
-function misLibros(){ var r=[]; LIBREROS.forEach(function(p){ delLibrero(p[1]).forEach(function(x,i){ r.push({m:p[0],x:x,i:i}); }); }); return r.sort(function(a,b){ return String(a.x.d||'')<String(b.x.d||'')?-1:String(a.x.d||'')>String(b.x.d||'')?1:a.i-b.i; }); }
+function misLibros(){ var r=[]; LIBREROS.forEach(function(p){ if(DE_KIDS&&!p[0]) return; delLibrero(p[1]).forEach(function(x,i){ r.push({m:p[0],x:x,i:i}); }); }); return r.sort(function(a,b){ return String(a.x.d||'')<String(b.x.d||'')?-1:String(a.x.d||'')>String(b.x.d||'')?1:a.i-b.i; }); }
 async function arrancarMia(){
   var F={}, mios=misLibros();
   await Promise.all(LIBREROS.map(function(p){ return mios.some(function(y){return y.m===p[0];}) ? fetch('/paginas'+p[0]+'.json').then(function(r){return r.json();}).then(function(d){F[p[0]]=d.libros||{};}).catch(function(){}) : null; }));
@@ -402,15 +405,14 @@ async function arrancarMia(){
       portada:p.i?(/^https?:/.test(p.i)?p.i:'/portadas/'+p.i):'', hallazgo:eco, movimiento:eco, impacto:'', estado:x.g?'resuelto':'pendiente', resuelto_el:x.g?(x.d||'1'):undefined }; }); };
   window.__miaGuarda=function(id,si){ LIBREROS.forEach(function(p){ var a=delLibrero(p[1]), y=a.filter(function(x){return 'MI-'+p[0]+x.c===id;})[0]; if(!y) return; if(si) y.g=1; else delete y.g; lsSet(p[1],JSON.stringify(a)); }); };
   var g=document.getElementById('puenteGuardados'); g.setAttribute('role','button'); g.setAttribute('aria-pressed','false');
-  g.onclick=function(ev){ ev.preventDefault(); if(!window.__soloSuyos&&!misLibros().some(function(y){return y.x.g;})){ try{window.__avisa(pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),'',2800);}catch(e){} return; }
+  g.onclick=function(ev){ ev.preventDefault(); if(!window.__soloSuyos&&!misLibros().some(function(y){return y.x.g;})){ try{window.__avisa(DE_KIDS?pvT('Toca \ud83d\ude0d en un cuento y se queda aqu\u00ed.','Tap \ud83d\ude0d on a story and it stays here.'):pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),'',2800);}catch(e){} return; }
     window.__soloSuyos=!window.__soloSuyos; g.setAttribute('aria-pressed',String(!!window.__soloSuyos)); try{gtag('event','puente_guardados',{});}catch(e){} window.__pvRepinta(); };
   monta(true);
 }
 /* Quien llega del correo de los miembros («Entrar a mi Espiral») y no ha puesto su clave en este teléfono cae en el campo para ponerla, con sus libros detrás si ya tiene. */
 var DE_MIEMBRO=/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search);
 /* La app de Kids y la página de un cuento llegan aquí, con clave o sin ella. Con la suya, la familia sigue a sus guardados (/mi/): la hélice de cada semana es la de adultos. */
-var DE_KIDS=/[?&]de=kids(&|$)/.test(location.search)||/\/kids\//.test(document.referrer||'');
-function adentro(){ if(DE_KIDS){ window.location.replace('/mi/'+(/[?&]de=kids(&|$)/.test(location.search)?location.search:conIdioma('?de=kids'))); return; } return arrancarEspiral(); }
+function adentro(){ if(DE_KIDS){ var q=location.search; window.location.replace('/mi/'+(/[?&]de=kids(&|$)/.test(q)?q:(q?q+'&':'?')+'de=kids')); return; } return arrancarEspiral(); }
 if(claveMiembro()){if(DE_KIDS) adentro(); else __bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia().then(function(){ if(DE_MIEMBRO) document.getElementById('hud-salir').click(); });}else{puertaAbrir(adentro,DE_MIEMBRO);cargarLibros().then(puertaColorear);}
 </script>
 <script>
@@ -422,15 +424,18 @@ if(claveMiembro()){if(DE_KIDS) adentro(); else __bootSync(claveMiembro(), arranc
 } catch (e) {} })();
 </script>
 <script>
-(function(){ if(window.PV_LANG!=='en') return;
-  function T(sel,txt){ var e=document.querySelector(sel); if(e) e.textContent=txt; }
-  function PH(sel,txt){ var e=document.querySelector(sel); if(e) e.setAttribute('placeholder',txt); }
-  T('#puerta h1','Your Spiral');
-  T('#puerta .sin-clave .sub','Every book you open stays here. Tap \ud83d\ude0d to save it.'); T('#puertaAbre','Open a book'); T('#puertaSoy','I\'m a member, I have my key');
-  T('#puerta .de-clave .sub','With your key you also get the book of every week, with its melody and its video, on any phone.'); T('#hazteMiembro','Not a member yet? See the plans \u2192'); T('#privacidadPuerta','Privacy');
-  T('#manijaClave','Member without your key?');
-  PH('#clave','your member key');
-  T('#entrar','Enter');
+/* Lo que dice la puerta, en el idioma activo: al abrir y cada vez que se toca Español o English (con libros en este teléfono, la puerta se abre después, con «Soy miembro»). */
+(function(){
+  function idioma(){ var T=window.pvT,K=window.DE_KIDS,app=!!window.ReactNativeWebView,q=function(s){return document.querySelector(s);},pon=function(s,x){var e=q(s); if(e) e.innerHTML=x;},hueco=function(s,x){var e=q(s); if(e) e.setAttribute('placeholder',x);};
+    pon('#puerta h1',K?T('La Espiral de tu familia','Your family\u2019s Spiral'):T('Tu Espiral','Your Spiral'));
+    pon('#puerta .sin-clave .sub',K?T('Cada cuento que abran se queda aqu\u00ed. Con \ud83d\ude0d lo guardan.','Every story you open stays here. Tap \ud83d\ude0d to save it.'):T('Cada libro que abras se queda aqu\u00ed. Con \ud83d\ude0d lo guardas.','Every book you open stays here. Tap \ud83d\ude0d to save it.'));
+    pon('#puertaAbre',K?T('Abrir un cuento','Open a story'):T('Abrir un libro','Open a book')); if(q('#puertaAbre')) q('#puertaAbre').setAttribute('href',conIdioma(K?'/kids/':'/')); pon('#puertaSoy',T('Soy miembro, tengo mi clave','I\'m a member, I have my key'));
+    pon('#puerta .de-clave .sub',K?T('Con su clave, <b>los cuentos que guarden</b> est\u00e1n en cualquier tel\u00e9fono.','With your key, <b>the stories you save</b> are on any phone.'):app?T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody</b>, on any phone.'):T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda y su video</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody and its video</b>, on any phone.'));   /* en la app no hay video: no se promete */
+    hueco('#clave',T('tu clave de miembro','your member key')); pon('#entrar',T('Entrar','Enter')); pon('#manijaClave',T('\u00bfEres miembro y no tienes tu clave?','Member without your key?')); hueco('#pideCorreo',T('tu correo de miembro','your member email')); pon('#pideBtn',T('M\u00e1ndamela','Send it to me'));
+    pon('#ayudaClave',app?T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'):T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192'));
+    pon('#hazteMiembro',K?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce los planes \u2192','Not a member yet? See the plans \u2192')); if(q('#hazteMiembro')) q('#hazteMiembro').href=K?T('https://triggui.com/kids/','https://triggui.com/en/kids/'):T('https://triggui.com/#espiral','https://triggui.com/en/#espiral');
+    pon('#privacidadPuerta',T('Privacidad','Privacy')); if(q('#privacidadPuerta')) q('#privacidadPuerta').href=T('https://triggui.com/privacy','https://triggui.com/en/privacy'); }
+  idioma(); new MutationObserver(idioma).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 <style id="tg-pill-css">
@@ -550,9 +555,9 @@ body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
       var t = (typeof window.pvT === "function") ? window.pvT
             : function (es, en) { return (window.PV_LANG === "en") ? en : es; };
       var v = document.getElementById("hud-volver");
-      if (v) v.textContent = t("\u2190 REGRESAR", "\u2190 BACK");
+      if (v) { v.textContent = t("\u2190 REGRESAR", "\u2190 BACK"); v.setAttribute("aria-label", t("Regresar", "Back")); }
       var sa = document.getElementById("hud-salir");
-      if (sa) sa.textContent = window.__MIA ? t("SOY MIEMBRO", "I'M A MEMBER") : t("CERRAR SESI\u00d3N", "LOG OUT");
+      if (sa) { sa.textContent = window.__MIA ? t("SOY MIEMBRO", "I'M A MEMBER") : t("CERRAR SESI\u00d3N", "LOG OUT"); sa.setAttribute("aria-label", window.__MIA ? t("Entrar con mi clave de miembro", "Enter with my member key") : t("Cerrar sesi\u00f3n", "Log out")); }
     } catch (e) {}
   }
   function nombresPuentes() {
@@ -563,7 +568,9 @@ body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
       var g = document.getElementById("puenteGuardados");
       if (g) { g.setAttribute("data-nombre", t("Guardados", "Saved")); g.setAttribute("aria-label", t("Ir a guardados", "Go to saved")); }
       var br = document.getElementById("puenteBarra");
-      if (br) { br.setAttribute("data-nombre", t("Inicio", "Home")); br.setAttribute("aria-label", t("Buscar otro libro", "Find another book")); }
+      if (br) { br.setAttribute("data-nombre", t("Inicio", "Home")); br.setAttribute("aria-label", DE_KIDS ? t("Buscar otro cuento", "Find another story") : t("Buscar otro libro", "Find another book")); br.href = conIdioma(CASA + "?barra=1"); }
+      var ci = document.getElementById("puertaCierra"); if (ci) ci.setAttribute("aria-label", t("Volver", "Back"));
+      document.title = DE_KIDS ? t("La Espiral de tu familia", "Your family\u2019s Spiral") + " \u00b7 Triggui Kids" : t("Tu Espiral", "Your Spiral") + " \u00b7 Triggui";
     } catch (e) {}
   }
   function arranca() {
@@ -634,26 +641,11 @@ body.hoja-abierta #vinBarra{display:none !important}
   var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
   var t0=Date.now();
   var T=window.pvT||function(es){return es;};
-  var deKids=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');   /* también quien llega del correo de una familia miembro */
+  var deKids=window.DE_KIDS;
   var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
       btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
   if(!a||!caja||!inp||!btn) return;
-  a.textContent=T('\u00bfEres miembro y no tienes tu clave?','Member without your key?');
-  inp.setAttribute('placeholder',T('tu correo de miembro','your member email'));
-  btn.textContent=T('M\u00e1ndamela','Send it to me');
   if(ayuda&&window.ReactNativeWebView){ var dicho=document.createElement('span'); dicho.id='ayudaClave'; dicho.hidden=true; dicho.textContent=T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'); ayuda.parentNode.replaceChild(dicho,ayuda); ayuda=dicho; }
-  else if(ayuda) ayuda.textContent=T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192');
-  var aviso=document.getElementById('privacidadPuerta'); if(aviso){ aviso.textContent=T('Privacidad','Privacy'); aviso.href=T('https://triggui.com/privacy','https://triggui.com/en/privacy'); }
-  if(hm){ hm.textContent=deKids?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce los planes \u2192','Not a member yet? See the plans \u2192');
-    hm.href=deKids?'https://triggui.com/kids/':'https://triggui.com/#espiral'; }
-  var h1=document.querySelector('#puerta h1'),sb=document.querySelector('#puerta .sin-clave .sub'),dc=document.querySelector('#puerta .de-clave .sub'),ab=document.getElementById('puertaAbre');
-  if(deKids){
-    if(h1) h1.textContent=T('La Espiral de tu familia','Your family\u2019s Spiral');
-    if(sb) sb.innerHTML=T('Cada cuento que abran se queda aqu\u00ed. Con &#128525; lo guardan.','Every story you open stays here. Tap &#128525; to save it.');
-    if(dc) dc.innerHTML=T('Con su clave, <b>los cuentos que guarden</b> est\u00e1n en cualquier tel\u00e9fono.','With your key, <b>the stories you save</b> are on any phone.');
-    if(ab){ ab.textContent=T('Abrir un cuento','Open a story'); ab.href='/kids/'; } }
-  else if(window.ReactNativeWebView&&dc) dc.innerHTML=T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody</b>, on any phone.');   /* en la app no hay video: no se promete */
-  if(ab&&window.conIdioma) ab.setAttribute('href',conIdioma(ab.getAttribute('href')));
   a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
     try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
   var enviando=false;

@@ -3,6 +3,7 @@
 # Cada pieza: curada a mano, resuelta en iTunes (mx→us), vetada, preview verificado HTTP 200.
 # Salida: candidatas COMPLETAS en el esquema de producción (13 llaves, mismo orden).
 import json, re, sys, time, urllib.request, urllib.parse, concurrent.futures, datetime
+from nombres_enteros import ARTISTA, CANCION, entero   # ni media palabra
 
 VETO = re.compile(r"karaoke|tribute|8.?bit|cover band|made famous|originally performed|ringtone", re.I)
 EJE_META = {
@@ -78,8 +79,8 @@ def busca(artista, pieza):
 
 def cand(x, dur, eje, kids):
     m = EJE_META[eje]
-    return {"id": str(x.get("trackId") or ""), "cancion": (x.get("trackName") or "")[:90],
-            "artista": (x.get("artistName") or "")[:70], "album": (x.get("collectionName") or "")[:90],
+    return {"id": str(x.get("trackId") or ""), "cancion": entero(x.get("trackName"), CANCION),
+            "artista": entero(x.get("artistName"), ARTISTA), "album": (x.get("collectionName") or "")[:90],
             "genero": (x.get("primaryGenreName") or "")[:30], "dur": dur,
             "preview": x.get("previewUrl"), "link": x.get("trackViewUrl") or "",
             "art": (x.get("artworkUrl100") or "").replace("100x100bb", "600x600bb"),

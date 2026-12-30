@@ -45,4 +45,9 @@ window.__vinilo = window.__vinilo || { apaga: function () { var v = id('vinilo')
 
 /* ---------- la página ---------- */
 if (KIDS) html.setAttribute('data-mode', 'kids');
-html.lang = TriggguiI18n.lang; var pastilla = id('tgLangPill'); if (pastilla) pastilla.addEventListener('click', function () { setTimeout(function () { html.lang = TriggguiI18n.lang; }, 0); });
+/* Cómo se llaman sus botones y su portada para quien los oye: en el idioma de la página, al abrir, al cambiarlo y cuando la música empieza o se calla. */
+var nombres = function () { var en = TriggguiI18n.lang === 'en', v = id('vinilo'), pon = function (e, x) { if (e && e.getAttribute('aria-label') !== x) e.setAttribute('aria-label', x); };
+  pon(v, en ? 'Music for this book' : 'Música de este libro'); pon(id('vinNucleo'), v && v.classList.contains('sonando') ? (en ? 'Pause' : 'Pausa') : (en ? 'Play 30 seconds' : 'Reproducir 30 segundos'));
+  pon(id('tgDado'), KIDS ? (en ? 'Another story at random' : 'Otro cuento al azar') : (en ? 'Another book at random' : 'Otro libro al azar')); document.querySelectorAll('#coverCTA img, #silCover').forEach(function (i) { i.alt = (en && libro.titulo_en) || libro.titulo; }); };
+html.lang = TriggguiI18n.lang; nombres(); if (id('vinilo')) new MutationObserver(nombres).observe(id('vinilo'), { attributes: true, attributeFilter: ['class'] });
+var pastilla = id('tgLangPill'); if (pastilla) pastilla.addEventListener('click', function () { setTimeout(function () { html.lang = TriggguiI18n.lang; nombres(); }, 0); });

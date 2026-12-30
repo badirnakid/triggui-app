@@ -3,7 +3,8 @@
 # Uso: python3 scripts/build-video-og.py <catalogo.json> <slug> <out_dir>
 import sys, json, html, asyncio, urllib.request
 from playwright.async_api import async_playwright
-LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png"
+import base64, pathlib
+LOGO = "data:image/png;base64," + base64.b64encode((pathlib.Path(__file__).resolve().parent.parent / "public/trigguiletrasblanco2.png").read_bytes()).decode()   # el de aquí: no depende de que el repositorio sea público
 def esc(s): return html.escape(str(s or ""), quote=True)
 def thumb(vid):
     for q in ("maxresdefault", "hqdefault"):

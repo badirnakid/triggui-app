@@ -8,7 +8,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { fondoParaLetraClara } from "./color-legible.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LOGO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png";
+const LOGO = "data:image/png;base64," + (await fs.readFile(new URL("../public/trigguiletrasblanco2.png", import.meta.url))).toString("base64");   // el de aquí: no depende de que el repositorio sea público
 async function thumb(id) {
   for (const q of ["maxresdefault", "hqdefault"]) {
     const u = `https://i.ytimg.com/vi/${id}/${q}.jpg`;

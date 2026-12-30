@@ -657,7 +657,7 @@ if (__OGSUF === "og") {
         const htmlP = tpl.replace("{{ACCENT}}", escapeHTML(A)).replace("{{ACCENT2}}", escapeHTML(B2)).replace("{{ART_TAG}}", artTag)
           .replace("{{CLASE}}", nombre.length > 40 ? " larga" : "").replace("{{CANCION}}", escapeHTML(nombre.slice(0, 110)))
           .replace("{{ARTISTA}}", escapeHTML(String(cand.artista || "").slice(0, 80))).replace("{{PIE}}", escapeHTML(String(cand.pie || "").slice(0, 220)))
-          .replace("{{LOGO}}", "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/trigguiletrasblanco2.png")
+          .replace("{{LOGO}}", "data:image/png;base64," + (await fs.readFile(new URL("../public/trigguiletrasblanco2.png", import.meta.url))).toString("base64"))
           .replace("{{LIBRO}}", escapeHTML(String(bookMeta.titulo || libro.titulo || "")));
         await pg2.setContent(htmlP, { waitUntil: "networkidle" }); await pg2.waitForTimeout(250);
         const outP = path.join(outDir, i === 0 ? "pieza_og.jpg" : `pieza_og_${i}.jpg`);

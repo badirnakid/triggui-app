@@ -8,6 +8,7 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 import colorsys, html, json, re
 from pathlib import Path
+from nombres_enteros import ARTISTA, CANCION, VIDEO, entero   # un nombre cortado a media palabra no se enseña
 
 LOGO = "/trigguiletrasblanco2.png"
 GA = "G-CLK554FCNM"
@@ -67,7 +68,7 @@ main{{flex:1;display:flex;flex-direction:column;align-items:center;justify-conte
 def escribir_pieza(libro, out_dir, slug, base_url):
     """Escribe /pieza/ (candidata 0, con rotación) y /pieza/1/, /pieza/2/ (candidata fija) con su OG cada una. True si escribió."""
     m = (libro.get("_musica") or {}).get("candidatos") or []
-    cands = [x for x in m if x.get("preview")][:3]
+    cands = [{**x, "cancion": entero(x.get("cancion"), CANCION), "artista": entero(x.get("artista"), ARTISTA)} for x in m if x.get("preview")][:3]
     if not cands:
         return False
     ok = False
@@ -168,7 +169,7 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
   if(en){{document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href={_J(ruta + "/en/?w=s")};if($('video')){{$('video').textContent=T.vd;}}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent=T.ed+" + _J(str(numero)) + ";") if numero else ""}}}
   var cur=C[idx]||C[0];
   function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
-    var d=$('dots');d.innerHTML='';C.forEach(function(x,i){{var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){{ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{{localStorage.setItem('tg_rot_p_'+{_J(slug)},String(idx));}}catch(e){{}}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);}});d.appendChild(b);}});}}
+    var d=$('dots');d.setAttribute('aria-label',en?'Other melodies for this book':'Otras melodías de este libro');d.innerHTML='';C.forEach(function(x,i){{var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){{ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{{localStorage.setItem('tg_rot_p_'+{_J(slug)},String(idx));}}catch(e){{}}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);}});d.appendChild(b);}});}}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();
   var sono=false,pausado=false,fade=null;
@@ -203,7 +204,7 @@ def escribir_video(libro, out_dir, slug, base_url):
     if "kids" in str(out_dir):
         return False
     vs = (libro.get("_video") or {}).get("candidatos") or []
-    vc = [x for x in vs if x.get("id")][:3]
+    vc = [{**x, "titulo": entero(x.get("titulo"), VIDEO)} for x in vs if x.get("id")][:3]
     if not vc:
         return False
     ok = False
@@ -295,7 +296,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
   var vcur=V[vi]||V[0];
   function pintaV(){{var m=vcur.dur?Math.max(1,Math.round(vcur.dur/60))+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
     var f=$('yt');var src='https://www.youtube-nocookie.com/embed/'+vcur.id+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1';if(f.getAttribute('src')!==src){{f.setAttribute('src',src);f.setAttribute('title',vcur.titulo);}}
-    var d=$('dots');d.innerHTML='';V.forEach(function(x,i){{var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){{if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{{localStorage.setItem('tg_rot_v_'+{_J(slug)},String(vi));}}catch(e){{}}pintaV();engancha();}});d.appendChild(b);}});}}
+    var d=$('dots');d.setAttribute('aria-label',en?'Other videos about this book':'Otros videos de este libro');d.innerHTML='';V.forEach(function(x,i){{var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){{if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{{localStorage.setItem('tg_rot_v_'+{_J(slug)},String(vi));}}catch(e){{}}pintaV();engancha();}});d.appendChild(b);}});}}
   var visto=false;
   var player=null;function engancha(){{try{{if(!window.YT||!YT.Player)return;player=new YT.Player('yt',{{events:{{onStateChange:function(e){{if(e.data===1&&!visto){{visto=true;$('hint').textContent='';try{{gtag('event','video_play',{{contexto:'video',slug:{_J(slug)},video:vcur.id,titulo:vcur.titulo,indice:vi}});}}catch(x){{}}}}}}}}}});}}catch(e){{}}}}
   window.onYouTubeIframeAPIReady=engancha;

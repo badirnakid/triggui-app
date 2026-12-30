@@ -285,8 +285,8 @@ const TOKEN_CLOSE = "{{/H}}";
 
 /* ═══════════════════════════ URLS PÚBLICAS ══════════════════════════════ */
 // 🛒 B417 (14 de noviembre de 2026): los logos blancos de las tiendas, los mismos de la app y de las ediciones.
-const URL_LOGO_CASADELIBRO = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/tiendas/casadellibro-blanco.png";
-const URL_LOGO_GANDHI      = "https://raw.githubusercontent.com/badirnakid/triggui-app/main/public/tiendas/gandhi-blanco.png";
+const URL_LOGO_CASADELIBRO = "https://app.triggui.com/tiendas/casadellibro-blanco.png";
+const URL_LOGO_GANDHI      = "https://app.triggui.com/tiendas/gandhi-blanco.png";
 // 🛒 B417: la liga de los botones. Un correo no sabe en qué país se abre: /ir/ manda a la tienda con la misma regla
 // de la app y las ediciones (México: Casa del Libro o Gandhi; fuera: Amazon del país del lector).
 const URL_IR = "https://app.triggui.com/ir/";

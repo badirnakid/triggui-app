@@ -443,6 +443,7 @@ const TriggguiI18n = {
       'aria.kids': 'Cambiar entre adultos y Kids',
       'aria.buscar': 'Buscar libro',
       'aria.campo': 'Escribe cómo te sientes',
+      'aria.musica': 'Música de este libro',
       'tienda.comprar': 'Comprar',
       'tienda.comprarAmazon': 'Comprar en Amazon',
       'tienda.explorar': 'Explorar',
@@ -487,6 +488,7 @@ const TriggguiI18n = {
       'aria.kids': 'Switch between adults and Kids',
       'aria.buscar': 'Find a book',
       'aria.campo': 'Type how you feel',
+      'aria.musica': 'Music for this book',
       'tienda.comprar': 'Buy',
       'tienda.comprarAmazon': 'Buy on Amazon',
       'tienda.explorar': 'Explore',
@@ -498,11 +500,13 @@ TriggguiI18n.lang = TriggguiI18n.detectLang();
 // El título de la pestaña: el de Kids en Kids, y cambia con el interruptor de Kids y con el del idioma.
 function tituloDeLaApp() { try { document.title = TriggguiI18n.get((window.TRIGGUI_MODE || (location.pathname.indexOf('/kids') === 0 ? 'kids' : 'adult')) === 'kids' ? 'app.titleKids' : 'app.title'); } catch (e) {} }
 tituloDeLaApp();
-try { new MutationObserver(tituloDeLaApp).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'lang'] }); } catch (e) {}
-document.addEventListener('DOMContentLoaded', function(){ try {
-  tituloDeLaApp();
+// Cómo se llaman los botones para quien los oye: en el idioma activo, al abrir y al cambiarlo.
+function nombresDeLaApp() { try {
   document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', TriggguiI18n.get(el.getAttribute('data-i18n-aria'))); });
-} catch (e) {} });
+  var v = document.getElementById('vinilo'), n = document.getElementById('vinNucleo'), en = TriggguiI18n.lang === 'en'; if (v && n) n.setAttribute('aria-label', v.classList.contains('sonando') ? (en ? 'Pause' : 'Pausa') : (en ? 'Play 30 seconds' : 'Reproducir 30 segundos'));
+} catch (e) {} }
+try { new MutationObserver(function(){ tituloDeLaApp(); nombresDeLaApp(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'lang'] }); } catch (e) {}
+document.addEventListener('DOMContentLoaded', function(){ tituloDeLaApp(); nombresDeLaApp(); });
 
 // 🌒 v3.8.6 — Detección de modo Kids vs Adultos (por URL)
 // app.triggui.com         → adulto (carga contenido.json)
@@ -2699,7 +2703,6 @@ html.kids-mode #tarjetaCard {
       ¿Cómo te sientes?
     </div>
     <div id="barraInputWrap">
-      <label for="barraInput" class="sr-only">Escribe cómo te sientes</label>
       <input id="barraInput" type="text" aria-label="Escribe cómo te sientes" data-i18n-aria="aria.campo" autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="false" inputmode="text" enterkeyhint="search" />
       <button id="barraSubmit" type="button" aria-label="Buscar libro" data-i18n-aria="aria.buscar">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3051,7 +3054,7 @@ html.lt-en-cine #vinilo{display:none!important}
 }
 
 /* Pantallas bajas y acostadas: el cambio de idioma le deja su esquina a la puntita */
-@media (max-width:699px) and (max-height:700px),(max-height:559px){html.con-libro.lt-hay-mas #barraLangToggle{right:55px!important}}
+@media (max-width:699px) and (max-height:700px),(max-height:559px){html.con-libro.lt-hay-mas #barraLangToggle{right:66px!important}}
 
 /* 🧸 KIDS. El mismo gesto, vestido como lo demás de Kids: hoja blanca, colores planos, orilla negra y marcador amarillo. */
 html[data-mode="kids"] #libroT{color:#000;background:#fff}
@@ -3463,7 +3466,44 @@ var LibroDibujo = (function () {
   }
   /** Un color que se lee sobre negro. */
   function claro(h) { var c = rgb(h); for (var i = 0; i < 24 && luz(c) < .38; i++) c = mez(c, BLANCO, .1); return css(c); }
-  return { F: F, HOJAS: HOJAS, azar: azar, rgb: rgb, mez: mez, css: css, luz: luz, suave: suave, tope: tope, parte: parte, tinte: tinte, claro: claro, pinta: pinta };
+  /** Las palabras chicas se quedan con la que sigue: un renglón nunca acaba en «de» ni en «the». */
+  var LIGERA = /^(a|al|con|de|del|e|el|en|la|las|le|les|lo|los|más|me|mi|mis|ni|no|nos|o|para|por|que|se|sí|si|sin|su|sus|te|tu|tus|u|un|una|unas|unos|y|ya|an|and|as|at|but|by|for|from|he|her|his|i|if|in|is|it|its|my|not|of|on|or|our|she|so|that|the|their|they|to|up|was|we|with|you|your)$/i;
+  /** Otras que piden la que sigue («cada noche», «muy bien», «como de niño», «dos patos»), las que juntan («es el mapa») y cómo acaba un verbo: ahí sí se puede cortar antes. */
+  var PIDE = /^(cada|muy|tan|mucho|mucha|muchos|muchas|poco|poca|pocos|pocas|casi|solo|otro|otra|otros|otras|mismo|misma|gran|buen|primer|este|esta|estos|estas|ese|esa|esos|esas|nuestro|nuestra|cuántos|cuántas|cuánto|cuánta|qué|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cien|mil|como|cómo|cuando|donde|dónde|mientras|porque|quien|aunque|hasta|desde|entre|sobre|hacia|durante|contra|each|every|all|very|too|this|these|those|no|other|same|two|three|four|five|six|seven|eight|nine|ten|twenty|hundred|thousand|how|what|when|where|while|who|which|because|until|into|about|over|under|after|before|during|between|through|across|than|like|only|just|can|could|would|should|did|does|had|has|have|been|never|always|still)$/i;
+  var TODO = /^(todo (el|lo|un|este|ese|mi|tu|su)|toda (la|una|esta|esa|mi|tu|su)|todos (los|sus|mis|tus|estos|esos)|todas (las|sus|mis|tus|estas|esas)|uno que|nada más|más (de|que|bien))$/i;
+  var SUELTA = /^(ti|mí|él|ella|ellos|eso|esto|ahí|aquí|ayer|hoy|siempre|nunca|también|tampoco|después|entonces|it|him|them|then|now|today|again)$/i, CUELGA = /^(up|down|off|out|away|back|it|him|them|us)$/i, TRAS = /^(poco|poca|pocos|pocas|mucho|mucha|muchos|muchas|mismo|misma|casi|solo|only|just|still|always|never)$/i;
+  var JUNTA = /^(es|era|eran|fue|son|soy|estoy|está|están|estaba|estaban|ser|hay|is|was|were|are|be|he's|she's|it's|they're|that's|there's|there|i'm|you're|we're|who's)$/i, VERBO = /.{2}(ó|é|aba|aban|ían?|aron|ieron|ando|iendo|[aei]r|arse|erse|irse|ed|ing)$/i, FIN = /[.;:?!…]["»”)]*$/;
+  /** Los que van pegados a la de antes («un pez negro», «palomitas chicas»), y en inglés, «up» e «it» cuando cierran el verbo («woke up», «wrote it»): ahí se corta después, no antes. Igual «que sí» y «que no», cuando cierran la idea. */
+  var VAPEGADO = /^((negr|blanc|roj|amarill|viej|viejit|nuev|pequeñ|chic|chiquit|famos|bonit|hermos|larg|flac|dorad|sencill|cansad|callad|tranquil|gastad|despostillad)[oa]s?|grandes?|enormes?|gris(es)?|azul(es)?|verdes?|elegantes?|feliz|felices|tristes?)[.,:;]?$/i, EMPIEZA = /^(and|but|when|that|if|as|so|because|how|what|where|while|then|or|before|after|until|like|once)$/i;
+  function cierra(a, b, antes) {
+    if (/^(sí|no)$/i.test(a)) return /^que$/i.test(antes || '') && /^(a|con|de|en|para|por|sin|y)$/i.test(b);
+    if (/^her$/i.test(a)) return LIGERA.test(b) || JUNTA.test(b);
+    return !!antes && !/[.,;:]$/.test(antes) && !EMPIEZA.test(antes) && (/^up$/i.test(a) || (/^it$/i.test(a) && ((LIGERA.test(b) && !JUNTA.test(b)) || /^(very|all|back|away|down|out|off)$/i.test(b))));
+  }
+  /** Los renglones de una página, para que se lea de corrido (29 de diciembre de 2026): se corta en la coma antes que a media idea, sin separar dos palabras que van juntas y sin dejar una sola en medio.
+      w, las palabras; mide(texto), lo que ocupa con la letra a su tamaño; ancho, el de la caja; marca, [primera, última] palabra subrayada. Se prueban todos los cortes que caben, y la letra puede bajar
+      hasta una séptima parte si con eso se lee mejor (y un poco más, si de otro modo quedaría mal). Contesta {t: el tamaño, de .7 a 1; r: [[desde, hasta], …]}, o null si no hay manera: una palabra no cabe. */
+  function renglones(w, mide, ancho, marca) {
+    var n = w.length, esp = mide(' '), m = w.map(mide), mejor = null, r = [], an = [], t, corte = w.map(function (a, j) {
+      if (j === n - 1) return 0; var b = w[j + 1], c = FIN.test(a) ? -.35 : /,$/.test(a) ? -.22 : /^más$/i.test(a) && /^nada$/i.test(w[j - 1]) ? .05 : cierra(a, b, w[j - 1]) ? .1 : LIGERA.test(a) ? 2 : /^there$/i.test(a) && JUNTA.test(b) ? .7 : PIDE.test(a) || TODO.test(a + ' ' + b) ? .55 : JUNTA.test(a) ? .34 : CUELGA.test(b) ? .45 : VAPEGADO.test(b) ? .62 : /^her$/i.test(b) ? .18 : SUELTA.test(a) ? .08 : TRAS.test(b) ? .22 : /^(de|del|of)$/i.test(b) ? .14 : LIGERA.test(b) || PIDE.test(b) || TODO.test(b + ' ' + (w[j + 2] || '')) ? 0 : JUNTA.test(b) ? .06 : VERBO.test(b) ? .16 : .38;
+      return c + (marca && j >= marca[0] && j < marca[1] ? .12 : 0);
+    }), dentro = w.map(function (a, j) { return FIN.test(a) ? .75 : /,$/.test(a) ? .2 : /^(pero|cuando|porque|but|when|because)$/i.test(w[j + 1] || '') ? .12 : 0; });
+    function califica() {
+      var k = r.length, M = Math.max.apply(0, an), c = k * .06 + Math.max(0, k - 4) * .05 + (1 - t) * 2.5, i, j, x, solo;
+      for (i = 0; i < k; i++) {
+        x = 1 - an[i] / M; solo = r[i][1] - r[i][0] === 1; for (j = r[i][0]; j < r[i][1] - 1; j++) c += dentro[j];
+        if (i === k - 1) { c += k > 1 ? x * x * .15 + (x > .65 ? .3 : 0) + (solo ? (x > .58 ? .25 : .08) : 0) : 0; continue; }
+        j = r[i][1] - 1; c += corte[j] + x * x * (i ? .5 : .28) + (!i ? (solo && x > .6 ? .12 : 0) : solo ? (corte[j] < 0 ? .16 : x > .38 ? .8 : .08) : x > .5 ? .1 : 0);
+      }
+      if (!mejor || c < mejor.c - 1e-9) mejor = { c: c, t: t, r: r.map(function (q) { return q.slice(); }) };
+    }
+    function sigue(de, W) { for (var j = de, s = -esp; j < n; j++) { s += m[j] + esp; if (s > W || r.length > 6) return; r.push([de, j + 1]); an.push(s); if (j === n - 1) califica(); else sigue(j + 1, W); r.pop(); an.pop(); } }
+    for (t = 1; t > .855 || (t > .7 && (!mejor || mejor.c > 1.8)); t -= .028) sigue(0, ancho / t);
+    return mejor && { t: Math.round(mejor.t * 1000) / 1000, r: mejor.r };
+  }
+  /** Una línea con lo *subrayado* entre asteriscos. t: sin ellos; w: sus palabras; de: en qué letra empieza cada una; a y b: dónde va lo subrayado; marca: en qué palabras cae. */
+  function linea(s) { var x = s.split('*'), t = x.join(''), a = x[0].length, b = a + (x[1] || '').length, w = t.split(' '), de = [], c = 0, marca = null; w.forEach(function (q, i) { de.push(c); if (b > a && c < b && c + q.length > a) marca = [marca ? marca[0] : i, i]; c += q.length + 1; }); return { t: t, w: w, de: de, a: a, b: b, marca: marca }; }
+  return { F: F, LIGERA: LIGERA, renglones: renglones, linea: linea, HOJAS: HOJAS, azar: azar, rgb: rgb, mez: mez, css: css, luz: luz, suave: suave, tope: tope, parte: parte, tinte: tinte, claro: claro, pinta: pinta };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LibroDibujo;
 /* 📖 TE ABRÍ UN LIBRO (C1090, go de Badir del 28 de diciembre de 2026, 23:08; antes, «Abre tu libro», C1059). La app solo le avisa: abre() cuando ya hay libro.
@@ -3665,7 +3705,7 @@ window.TrigguiLibro = (function () {
   function suelta() { if (M.abre || M.soltando) return; sinGuia(); M.soltando = true; setTimeout(cuida(function () { if (M.abre || E.vista !== 'mesa') return; E.k = L.parte(M.uu); M.u = M.uu; M.abre = performance.now(); papel(.2, .42, 700, 3200); vibra(16); anima(); }), M.o < .55 ? 190 : 0); }
 
   /* ---------- 2 · sus páginas: el scroll las pasa ---------- */
-  var H = {}, LIGERA = /^(a|al|con|de|del|e|el|en|la|las|le|les|lo|los|más|me|mi|mis|ni|no|nos|o|para|por|que|se|sí|si|sin|su|sus|te|tu|tus|u|un|una|unas|unos|y|ya|an|and|as|at|but|by|for|from|he|her|his|i|if|in|is|it|its|my|not|of|on|or|our|she|so|that|the|their|they|to|up|was|we|with|you|your)$/i;
+  var H = {}, LIGERA = L.LIGERA;
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function boton(c, q) { var b = el('button', c); b.type = 'button'; b.setAttribute('data-h', q); return b; }
   /** Las páginas de todos los libros: un archivo chico, aparte del catálogo. Se pide una vez por modo; si no llega, cada libro se cuenta con sus propias frases. */
@@ -3691,7 +3731,13 @@ window.TrigguiLibro = (function () {
   /** Las palabras chicas se quedan con la que sigue: un renglón nunca acaba en «de» ni en «the». */
   function junta(t, cabe) { var w = t.split(' '), r = [], e = w.length - 1, s, solo = function (x) { return x.replace(/\*/g, ''); }; for (; e >= 0; e = s - 1) { s = e; while (s > 0 && LIGERA.test(solo(w[s - 1])) && solo(w.slice(s - 1, e + 1).join(' ')).length <= cabe + (w[s - 1].length === 1)) s--; r.unshift(w.slice(s, e + 1).join('\u00a0')); } return r.join(' '); }
   /** Lo escribe, con lo marcado aparte. Si lo marcado es corto, no se parte en dos renglones. */
-  function escribe(e, t, cabe) { var x = junta(t.replace(/\*([^*]+)\*/, function (m, a) { return '*' + (a.length <= cabe ? a.replace(/ /g, '\u00a0') : a) + '*'; }), cabe).split('*'); e.textContent = ''; e.append(x[0]); if (x[1]) e.append(el('mark', '', x[1]), x[2] || ''); return e; }
+  function escribe(e, t, cabe) { var x = junta(t.replace(/\*([^*]+)\*/, function (m, a) { return '*' + (a.length <= cabe ? a.replace(/ /g, '\u00a0') : a) + '*'; }), cabe).split('*'); e._t = t; e.textContent = ''; e.append(x[0]); if (x[1]) e.append(el('mark', '', x[1]), x[2] || ''); return e; }
+  /** Los renglones de una página, con la letra de verdad: los escoge L.renglones, para leerse de corrido. Si no hay manera, se queda como lo escribió escribe(). */
+  function corta(l) {
+    var s = getComputedStyle(l), z = parseFloat(s.fontSize), aire = parseFloat(s.letterSpacing) || 0, g = corta.g || (corta.g = document.createElement('canvas').getContext('2d')), x = L.linea(l._t), t = x.t, w = x.w, de = x.de, r; g.font = s.fontWeight + ' ' + z + 'px ' + s.fontFamily;
+    r = L.renglones(w, function (q) { return g.measureText(q).width + aire * q.length; }, l.clientWidth - 1, x.marca); if (!r) return; if (r.t < 1) l.style.fontSize = z * r.t + 'px'; l.textContent = '';
+    r.r.forEach(function (q, i) { var d = de[q[0]], h = de[q[1] - 1] + w[q[1] - 1].length, p = Math.max(d, Math.min(x.a, h)), u = Math.max(p, Math.min(x.b, h)), dice = function (d, h) { return t.slice(d, h).replace(/ /g, '\u00a0'); }; if (i) l.append(' ', el('br')); if (p > d) l.append(dice(d, p)); if (u > p) l.append(el('mark', '', dice(p, u))); if (h > u) l.append(dice(u, h)); });
+  }
   /** Un color y su letra. Si con blanca casi se lee, el color se hace un pelo más hondo hasta que se lea bien; si no, letra negra. */
   function acomoda(c) { var v = L.rgb(c), B = [255, 255, 255], i; if (contra(v, B) < 3.1) return [c, '#000000']; for (i = 0; i < 30 && contra(v, B) < 4.55; i++) v = v.map(function (q) { return Math.floor(q * .98); }); return [hex(v), '#ffffff']; }
   /** En qué orden salen sus colores: primero el de la parte que te tocó; los demás, del más claro al más hondo. */
@@ -3722,7 +3768,7 @@ window.TrigguiLibro = (function () {
   }
   /** Una página: si con esa letra una palabra no cabe a lo ancho, o el texto a lo alto, la letra baja hasta que quepa. */
   function cabeLinea(q) {
-    var d = q.querySelector('.lt-p-in'), l = d.querySelector('.lt-p-l'), como = q.clientWidth + 'x' + q.clientHeight, t; if (!q.clientWidth || q._cabe === como) return; q._cabe = como; l.style.fontSize = '';
+    var d = q.querySelector('.lt-p-in'), l = d.querySelector('.lt-p-l'), como = q.clientWidth + 'x' + q.clientHeight, t; if (!q.clientWidth || q._cabe === como) return; q._cabe = como; l.style.fontSize = ''; corta(l);
     for (t = parseFloat(getComputedStyle(l).fontSize); t > 20 && (l.scrollWidth > l.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1); ) { t -= 1; l.style.fontSize = t + 'px'; }
   }
   /** Lo que mide la portada: toda la que quepa, sin pasarse. Si de plano no cabe todo, la frase baja de tamaño. */
@@ -3855,7 +3901,7 @@ window.TrigguiLibro = (function () {
     // En la app de las tiendas, WhatsApp no se puede abrir desde aquí: su contenedor contestaría «Sin conexión». Ahí se copia la liga y se pega donde sea.
     var instalada = !!window.ReactNativeWebView; $.whatsapp.hidden = instalada; $.copiar.classList.toggle('lt-si', instalada); $.copiar.parentNode.classList.toggle('lt-solo', instalada);
     x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
-    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
+    $.sobre.hidden = false; void $.sobre.offsetWidth; corta($.estampa.lastChild.querySelector('.lt-p-l')); $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
   }
   function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); setTimeout(function () { $.sobre.hidden = true; }, 420); $.rollo.focus({ preventScroll: true }); }
   function copia(t) {
@@ -3986,6 +4032,8 @@ window.TrigguiLibro = (function () {
     if (o) new MutationObserver(tapado).observe(o, { attributes: true, attributeFilter: ['class'] }); if (t) new MutationObserver(tapado).observe(t, { attributes: true, attributeFilter: ['class', 'style'] });
     var r = $id('renglonTriggui'); if (r) new MutationObserver(suave(function () { if (raiz.hidden) return; M.m = null; if (E.vista === 'mesa') anima(); else if (E.vista === 'pagina') { ponRenglon(); mideRollo(R.antes); } })).observe(r, { attributes: true, attributeFilter: ['class'], childList: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { M.m = null; if (raiz && !raiz.hidden && R.P.length && E.vista !== 'librero' && E.vista !== 'mesa') mideRollo(Math.max(0, R.antes)); });
+    // La letra de las páginas se pide la primera vez que se usa: cuando llega, los renglones se escogen otra vez con ella, sin mover el rollo.
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', suave(function () { if (raiz && !raiz.hidden && R.P.length) { R.P.forEach(function (q) { q._cabe = ''; }); pinta(); } }));
   }
 
   /** ¿Está abierta la tarjeta, encima de la página? En la página de cada libro es otra, la de siempre de ahí. */
@@ -11503,7 +11551,7 @@ bootTriggui();
 #vinilo.abierta #vinBorde{opacity:1}
 @media (prefers-reduced-motion: reduce){#vinilo.on,#vinilo::after,#vinLuz,#vinNucleo,#vinSonar,#vinIcoPlay{animation:none !important}}
 </style>
-<div id="vinilo" aria-hidden="true" role="group" aria-label="Música de este libro">
+<div id="vinilo" aria-hidden="true" role="group" aria-label="Música de este libro" data-i18n-aria="aria.musica">
   <div id="vinAro"></div>
   <div id="vinCometa"></div>
   <span class="vinOnda"></span>

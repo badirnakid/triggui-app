@@ -197,7 +197,7 @@ window.TrigguiLibro = (function () {
   function suelta() { if (M.abre || M.soltando) return; sinGuia(); M.soltando = true; setTimeout(cuida(function () { if (M.abre || E.vista !== 'mesa') return; E.k = L.parte(M.uu); M.u = M.uu; M.abre = performance.now(); papel(.2, .42, 700, 3200); vibra(16); anima(); }), M.o < .55 ? 190 : 0); }
 
   /* ---------- 2 · sus páginas: el scroll las pasa ---------- */
-  var H = {}, LIGERA = /^(a|al|con|de|del|e|el|en|la|las|le|les|lo|los|más|me|mi|mis|ni|no|nos|o|para|por|que|se|sí|si|sin|su|sus|te|tu|tus|u|un|una|unas|unos|y|ya|an|and|as|at|but|by|for|from|he|her|his|i|if|in|is|it|its|my|not|of|on|or|our|she|so|that|the|their|they|to|up|was|we|with|you|your)$/i;
+  var H = {}, LIGERA = L.LIGERA;
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function boton(c, q) { var b = el('button', c); b.type = 'button'; b.setAttribute('data-h', q); return b; }
   /** Las páginas de todos los libros: un archivo chico, aparte del catálogo. Se pide una vez por modo; si no llega, cada libro se cuenta con sus propias frases. */
@@ -223,7 +223,13 @@ window.TrigguiLibro = (function () {
   /** Las palabras chicas se quedan con la que sigue: un renglón nunca acaba en «de» ni en «the». */
   function junta(t, cabe) { var w = t.split(' '), r = [], e = w.length - 1, s, solo = function (x) { return x.replace(/\*/g, ''); }; for (; e >= 0; e = s - 1) { s = e; while (s > 0 && LIGERA.test(solo(w[s - 1])) && solo(w.slice(s - 1, e + 1).join(' ')).length <= cabe + (w[s - 1].length === 1)) s--; r.unshift(w.slice(s, e + 1).join('\u00a0')); } return r.join(' '); }
   /** Lo escribe, con lo marcado aparte. Si lo marcado es corto, no se parte en dos renglones. */
-  function escribe(e, t, cabe) { var x = junta(t.replace(/\*([^*]+)\*/, function (m, a) { return '*' + (a.length <= cabe ? a.replace(/ /g, '\u00a0') : a) + '*'; }), cabe).split('*'); e.textContent = ''; e.append(x[0]); if (x[1]) e.append(el('mark', '', x[1]), x[2] || ''); return e; }
+  function escribe(e, t, cabe) { var x = junta(t.replace(/\*([^*]+)\*/, function (m, a) { return '*' + (a.length <= cabe ? a.replace(/ /g, '\u00a0') : a) + '*'; }), cabe).split('*'); e._t = t; e.textContent = ''; e.append(x[0]); if (x[1]) e.append(el('mark', '', x[1]), x[2] || ''); return e; }
+  /** Los renglones de una página, con la letra de verdad: los escoge L.renglones, para leerse de corrido. Si no hay manera, se queda como lo escribió escribe(). */
+  function corta(l) {
+    var s = getComputedStyle(l), z = parseFloat(s.fontSize), aire = parseFloat(s.letterSpacing) || 0, g = corta.g || (corta.g = document.createElement('canvas').getContext('2d')), x = L.linea(l._t), t = x.t, w = x.w, de = x.de, r; g.font = s.fontWeight + ' ' + z + 'px ' + s.fontFamily;
+    r = L.renglones(w, function (q) { return g.measureText(q).width + aire * q.length; }, l.clientWidth - 1, x.marca); if (!r) return; if (r.t < 1) l.style.fontSize = z * r.t + 'px'; l.textContent = '';
+    r.r.forEach(function (q, i) { var d = de[q[0]], h = de[q[1] - 1] + w[q[1] - 1].length, p = Math.max(d, Math.min(x.a, h)), u = Math.max(p, Math.min(x.b, h)), dice = function (d, h) { return t.slice(d, h).replace(/ /g, '\u00a0'); }; if (i) l.append(' ', el('br')); if (p > d) l.append(dice(d, p)); if (u > p) l.append(el('mark', '', dice(p, u))); if (h > u) l.append(dice(u, h)); });
+  }
   /** Un color y su letra. Si con blanca casi se lee, el color se hace un pelo más hondo hasta que se lea bien; si no, letra negra. */
   function acomoda(c) { var v = L.rgb(c), B = [255, 255, 255], i; if (contra(v, B) < 3.1) return [c, '#000000']; for (i = 0; i < 30 && contra(v, B) < 4.55; i++) v = v.map(function (q) { return Math.floor(q * .98); }); return [hex(v), '#ffffff']; }
   /** En qué orden salen sus colores: primero el de la parte que te tocó; los demás, del más claro al más hondo. */
@@ -254,7 +260,7 @@ window.TrigguiLibro = (function () {
   }
   /** Una página: si con esa letra una palabra no cabe a lo ancho, o el texto a lo alto, la letra baja hasta que quepa. */
   function cabeLinea(q) {
-    var d = q.querySelector('.lt-p-in'), l = d.querySelector('.lt-p-l'), como = q.clientWidth + 'x' + q.clientHeight, t; if (!q.clientWidth || q._cabe === como) return; q._cabe = como; l.style.fontSize = '';
+    var d = q.querySelector('.lt-p-in'), l = d.querySelector('.lt-p-l'), como = q.clientWidth + 'x' + q.clientHeight, t; if (!q.clientWidth || q._cabe === como) return; q._cabe = como; l.style.fontSize = ''; corta(l);
     for (t = parseFloat(getComputedStyle(l).fontSize); t > 20 && (l.scrollWidth > l.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1); ) { t -= 1; l.style.fontSize = t + 'px'; }
   }
   /** Lo que mide la portada: toda la que quepa, sin pasarse. Si de plano no cabe todo, la frase baja de tamaño. */
@@ -387,7 +393,7 @@ window.TrigguiLibro = (function () {
     // En la app de las tiendas, WhatsApp no se puede abrir desde aquí: su contenedor contestaría «Sin conexión». Ahí se copia la liga y se pega donde sea.
     var instalada = !!window.ReactNativeWebView; $.whatsapp.hidden = instalada; $.copiar.classList.toggle('lt-si', instalada); $.copiar.parentNode.classList.toggle('lt-solo', instalada);
     x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
-    $.sobre.hidden = false; void $.sobre.offsetWidth; $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
+    $.sobre.hidden = false; void $.sobre.offsetWidth; corta($.estampa.lastChild.querySelector('.lt-p-l')); $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
   }
   function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); setTimeout(function () { $.sobre.hidden = true; }, 420); $.rollo.focus({ preventScroll: true }); }
   function copia(t) {
@@ -518,6 +524,8 @@ window.TrigguiLibro = (function () {
     if (o) new MutationObserver(tapado).observe(o, { attributes: true, attributeFilter: ['class'] }); if (t) new MutationObserver(tapado).observe(t, { attributes: true, attributeFilter: ['class', 'style'] });
     var r = $id('renglonTriggui'); if (r) new MutationObserver(suave(function () { if (raiz.hidden) return; M.m = null; if (E.vista === 'mesa') anima(); else if (E.vista === 'pagina') { ponRenglon(); mideRollo(R.antes); } })).observe(r, { attributes: true, attributeFilter: ['class'], childList: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { M.m = null; if (raiz && !raiz.hidden && R.P.length && E.vista !== 'librero' && E.vista !== 'mesa') mideRollo(Math.max(0, R.antes)); });
+    // La letra de las páginas se pide la primera vez que se usa: cuando llega, los renglones se escogen otra vez con ella, sin mover el rollo.
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', suave(function () { if (raiz && !raiz.hidden && R.P.length) { R.P.forEach(function (q) { q._cabe = ''; }); pinta(); } }));
   }
 
   /** ¿Está abierta la tarjeta, encima de la página? En la página de cada libro es otra, la de siempre de ahí. */
