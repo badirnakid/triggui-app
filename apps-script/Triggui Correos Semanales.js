@@ -363,7 +363,7 @@ const TRIGGUI_STYLE_CONFIG = {
   paragraphColor: "#2A2A2A",
   paragraphColorMuted: "#4A4A4A",
   footerTextColor: "#475569",
-  eyebrowLabelColor: "#9CA3AF",
+  eyebrowLabelColor: "#6B7280",
   separatorColor: "#00000012",          // hairline 7% opacity, ligeramente más visible
 
   /* Spacing */
@@ -5404,9 +5404,9 @@ function generarMediosTopHTML(libro, cardWidth, idioma, semilla) {
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td bgcolor="' + esc(q.bg) + '" height="' + ALTO + '" valign="top" style="background:' + esc(q.bg) + ';height:' + ALTO + 'px;border-radius:10px;padding:11px 12px 10px 12px;">' +
       '<a href="' + esc(q.u) + '" target="_blank" aria-label="' + esc(q.k + ": " + q.t) + '" style="display:block;text-decoration:none;color:' + esc(q.fg) + ';">' +
-      '<div style="font-family:' + SANS + ';font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.85;line-height:1.2;white-space:nowrap;overflow:hidden;mso-line-height-rule:exactly;">' + esc(q.k) + '</div>' +
+      '<div style="font-family:' + SANS + ';font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.85;line-height:1.2;white-space:nowrap;overflow:hidden;mso-line-height-rule:exactly;">' + esc(q.k) + '</div>' +
       '<div style="font-family:' + SANS + ';font-size:13px;font-weight:600;line-height:16px;height:32px;overflow:hidden;margin-top:4px;mso-line-height-rule:exactly;">' + esc(entera ? corta(q.t, 46) : enDosRenglones_(q.t, 21)) + '</div>' +
-      '<div style="margin-top:8px;white-space:nowrap;"><span style="display:inline-block;font-family:' + SANS + ';font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;color:' + esc(q.fg) + ';border:1.5px solid ' + esc(q.fg) + ';border-radius:999px;padding:5px 9px;line-height:1;mso-line-height-rule:exactly;">' + esc(q.cta) + '</span></div>' +
+      '<div style="margin-top:8px;white-space:nowrap;"><span style="display:inline-block;font-family:' + SANS + ';font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;color:' + esc(q.fg) + ';border:1.5px solid ' + esc(q.fg) + ';border-radius:999px;padding:5px 9px;line-height:1;mso-line-height-rule:exactly;">' + esc(q.cta) + '</span></div>' +
       '</a></td></tr></table></td>';
   };
   var filas = "", i = 0;
