@@ -1,232 +1,360 @@
-@el-patito-feo 🥚🩶💦🦢
-es El último huevo era el más grande de todos. | Salió un pollito gris, y nadie quería jugar con él. | Pasó el invierno. | Un día se vio en el agua: *era un cisne*.
-en The last egg was the biggest of them all. | Out came a gray chick, and no one wanted to play with him. | Winter went by. | One day he saw himself in the water: *he was a swan*.
+@el-patito-feo 🥚😔❄️🦢
+es Del huevo más grande salió un pollito gris. | Nadie quería jugar con él. | Pasó el invierno, y fue creciendo. | Un día se vio en el agua: *era un cisne*.
+en Out of the biggest egg came a gray chick. | No one wanted to play with him. | Winter went by, and he kept growing. | One day he saw himself in the water: *he was a swan*.
 =es Tardó más que los demás, y *llegó más lejos*.
 =en He took longer than the others, and *he went further*.
-@el-viento-en-los-sauces 🐾🌲❄️💡
-es Un topo salió de su casa a conocer el mundo. | Remó, cantó y se perdió en el bosque. | Ya hacía mucho frío. | Olió algo conocido: *era su casa*.
-en A mole left his house to see the world. | He rowed, he sang and he got lost in the woods. | It was getting very cold. | He smelled something familiar: *it was his home*.
-=es Una casa *con la lámpara encendida* espera al que vuelve.
-=en A home *with the lamp lit* waits for whoever comes back.
-@el-principe-feliz 🗽🐦💎💛
-es Una estatua de oro lo veía todo desde muy alto. | Vio a una mamá que no tenía ni una naranja para su hijo. | Le pidió ayuda a una golondrina. | Regaló su oro, *pedacito por pedacito*.
-en A golden statue could see everything from up high. | He saw a mother who had no orange for her sick boy. | He asked a swallow for help. | He gave his gold away, *piece by piece*.
-=es Lo que das a tiempo *vale más que el oro*.
-=en What you give in time *is worth more than gold*.
-@el-pajaro-del-alma-1-edicion 🫀🤫🎶
-es Dentro de ti vive alguien muy chiquito. | A veces canta. A veces se queda callado. | Si lo escuchas, *abre las alas*.
-en Someone very small lives inside you. | Sometimes it sings. Sometimes it stays quiet. | If you listen, *it opens its wings*.
-@orejas-de-mariposa 👂🧦🙂
-es Le dijeron que traía un hoyo en el calcetín. | Ella se asomó a ver. | No es un hoyo, dijo: *es un dedo curioso*.
-en They told her there was a hole in her sock. | She leaned over to look. | That's not a hole, she said: *it's a curious toe*.
+@el-viento-en-los-sauces 🐾🛶🌙🏠
+es Un topo salió de su casa a conocer el mundo. | Remó en el río, cantó y se perdió en el bosque. | Ya era de noche, y hacía frío. | De pronto olió algo conocido: *era su casa*.
+en A mole left home to see the world. | He rowed on the river, sang and got lost in the woods. | It was already night, and it was cold. | Suddenly he smelled something familiar: *it was his home*.
+=es Salir a pasear es bonito, y *volver a casa* también.
+=en Going out is lovely, and so is *coming home*.
+@el-principe-feliz 🤴🍊🐦✨
+es Una estatua de oro veía toda la ciudad desde muy alto. | Vio a un niño enfermo que quería una naranja. | Le pidió ayuda a una golondrina. | Entre los dos regalaron el oro, *pedacito por pedacito*.
+en A golden statue could see the whole city from up high. | He saw a sick boy who wanted an orange. | He asked a swallow for help. | Together they gave the gold away, *piece by piece*.
+=es Ayudar a alguien *vale más que el oro*.
+=en Helping someone *is worth more than gold*.
+@el-pajaro-del-alma-1-edicion 🐦🥺🫂🤫
+es Adentro de ti vive un pajarito que nadie ve. | Cuando alguien se enoja contigo, se hace bolita. | Cuando alguien te abraza, crece y crece. | Si te quedas muy callado, *lo puedes oír*.
+en Inside you lives a little bird that no one can see. | When someone is angry with you, it curls up. | When someone hugs you, it grows and grows. | If you stay very quiet, *you can hear it*.
+=es Un abrazo hace crecer *lo que llevas adentro*.
+=en A hug makes *what's inside you* grow.
+@orejas-de-mariposa 🧦👀😄
+es A una niña le dijeron que traía un hoyo en el calcetín. | Ella se asomó y movió el dedo. | No es un hoyo, dijo: *es un dedo curioso*.
+en Some kids told a girl there was a hole in her sock. | She looked down and wiggled her toe. | It's not a hole, she said: *it's a curious toe*.
 =es Cada quien trae *algo que nadie más trae*.
 =en Everyone has *something no one else has*.
-@james-y-el-melocoton-gigante 👵🌳✨🍑
-es Vivía con dos tías que no lo dejaban hacer nada. | Un señor le regaló una bolsa llena de luz verde. | Se le cayó junto a un árbol viejo. | Y creció una fruta *del tamaño de una casa*.
-en He lived with two aunts who never let him do anything. | A man gave him a bag full of green light. | He spilled it by an old tree. | And a fruit grew *as big as a house*.
+@james-y-el-melocoton-gigante 👵✨🌳🍑
+es Un niño vivía con dos tías que no lo dejaban jugar. | Un señor le regaló una bolsa llena de luces verdes. | Se le cayó junto a un árbol viejo. | Y ahí creció un durazno *del tamaño de una casa*.
+en A boy lived with two aunts who never let him play. | A man gave him a bag full of little green lights. | He dropped it by an old tree. | And there grew a peach *as big as a house*.
 =es A veces la familia *se encuentra en el camino*.
 =en Sometimes you find your family *along the way*.
-@a-que-sabe-la-luna 🐢🐘🦒🌙
-es Los animales querían darle una mordida a algo que está muy alto. | Se subió la tortuga. Encima, el elefante. | Encima, la jirafa, la cebra y el león. | Todavía faltaba *un poquito*.
-en The animals wanted a bite of something way up high. | The turtle climbed up. On top of her, the elephant. | On top, the giraffe, the zebra and the lion. | They were still *a tiny bit short*.
-@cuentos-de-la-selva 🐊🌊🤫
-es El río está quieto. | Alguien abre un ojo debajo del agua. | Quien sabe escuchar *no corre todavía*.
-en The river is very still. | Someone opens one eye under the water. | Those who know how to listen *don't run yet*.
-@el-grufalo 🐭🦊😱🌰
-es Un ratón va por el bosque, y un zorro se lo quiere comer. | El ratón inventa un monstruo con garras y colmillos. | El zorro sale corriendo. | Y entonces *aparece el monstruo*.
-en A mouse is walking in the woods, and a fox wants to eat him. | The mouse makes up a monster with claws and tusks. | The fox runs away. | And then *the monster shows up*.
+@a-que-sabe-la-luna 🌙🐢🦒🐭
+es Los animales querían darle una mordida a la luna. | Se subieron uno encima del otro: tortuga, elefante, jirafa, león. | Todavía les faltaba un poquito. | Entonces se subió un ratón, *y la alcanzó*.
+en The animals wanted to take a bite of the moon. | They climbed on top of each other: turtle, elephant, giraffe, lion. | They were still a tiny bit short. | Then a mouse climbed up, *and he reached it*.
+=es A cada animal le supo *a lo que más le gusta*.
+=en To each animal it tasted like *its favorite thing*.
+@cuentos-de-la-selva 🐊👂👁️🚢
+es Un cocodrilo dormía en un río muy tranquilo. | De pronto oyó un ruido que nunca había oído. | Abrió un ojo. | *Era un barco*.
+en A crocodile was sleeping in a very quiet river. | Suddenly he heard a noise he had never heard before. | He opened one eye. | *It was a boat*.
+=es En la selva, cada animal *tiene algo que contar*.
+=en In the jungle, every animal *has a story to tell*.
+@el-grufalo 🦊🐭💨😱
+es Un ratón va por el bosque, y un zorro se lo quiere comer. | El ratón le dice que lo espera un monstruo con garras y colmillos. | El zorro sale corriendo. | Y entonces *aparece el monstruo*.
+en A mouse is walking in the woods, and a fox wants to eat him. | The mouse says he's meeting a monster with claws and tusks. | The fox runs away. | And then *the monster shows up*.
 =es Una buena historia *asusta hasta a los grandes*.
 =en A good story *scares even the big ones*.
 @si-le-das-una-galletita-a-un-raton 🍪🥛🥤🔁
-es Le das algo dulce, y te pide leche. | Con la leche, un popote. | Con el popote, una servilleta. | Y al final, *otra galleta*.
-en Give him something sweet, and he'll ask for milk. | With the milk, a straw. | With the straw, a napkin. | And in the end, *another cookie*.
-@emil-de-lonneberga 🥣🎩🪵
-es Quería la última gota de sopa. | Metió la cabeza en la sopera, y se le atoró. | Lo hizo con *la mejor intención*.
-en He wanted the very last drop of soup. | He stuck his head in the bowl, and it got stuck. | He did it with *the best intentions*.
+es Un ratón llega a tu casa, y le das una galleta. | Te pide leche para acompañarla. | Luego quiere un popote y una servilleta. | Y al final quiere *otra galleta*.
+en A mouse comes to your house, and you offer him a cookie. | He wants some milk to go with it. | Then he wants a straw and a napkin. | And in the end he wants *another cookie*.
+=es Una cosa lleva a otra, *y a otra, y a otra*.
+=en One thing leads to another, *and another, and another*.
+@emil-de-lonneberga 🥣🙈🩺
+es Un niño quería la última gota de sopa. | Metió la cabeza en la sopera, y se le atoró. | Lo tuvieron que llevar *al doctor con todo y sopera*.
+en A boy wanted the very last drop of soup. | He put his head in the soup bowl, and it got stuck. | They had to take him *to the doctor, bowl and all*.
+=es Sus travesuras siempre empiezan *con una buena idea*.
+=en His pranks always start *with a good idea*.
 @el-monstruo-de-colores 🌀🫙💛💚
-es Amaneció con todos los colores revueltos. | Una amiga le trajo unos frascos. | Uno amarillo para la alegría. Uno azul para la tristeza. | Y uno verde *para la calma*.
-en He woke up with all his colors mixed up. | A friend brought him some jars. | A yellow one for joy. A blue one for sadness. | And a green one *for calm*.
-@charlie-y-la-fabrica-de-chocolate 🍫🥶🎫👴
-es Vive junto a una fábrica que huele riquísimo. | Solo puede comer un chocolate al año. | Abre uno, y algo brilla. | Es *un boleto dorado*.
-en He lives next to a factory that smells wonderful. | He only gets one candy bar a year. | He opens one, and something shines. | It's *a golden ticket*.
-@la-sastreria-de-gloucester 🧵🤒🐭🧥
-es Un viejito cosía un abrigo para una boda, y se enfermó. | El abrigo se quedó en la mesa, sin terminar. | En la noche se oyeron unas vocecitas. | Los ratones *lo estaban cosiendo*.
-en An old man was sewing a coat for a wedding, and he fell ill. | The coat stayed on the table, unfinished. | At night, tiny voices were heard. | The mice *were sewing it*.
-@blancanieves-y-los-siete-enanitos 🌲🏠🍽️🛏️
-es Caminó por el bosque hasta que vio una casita. | Adentro había siete platitos. | Y siete vasitos. | Y siete camas *muy chiquitas*.
-en She walked through the woods until she saw a little house. | Inside there were seven little plates. | And seven little cups. | And seven *very small beds*.
-@cenicienta-original 🎃🐭✨👠
-es Una calabaza se volvió carroza. | Seis ratones se volvieron caballos. | A las doce, todo volvió a ser como antes. | Menos *un zapato*.
-en A pumpkin turned into a carriage. | Six mice turned into horses. | At midnight, everything went back to the way it was. | Except for *one shoe*.
-@el-pequeno-nicolas 📸🤡🥪🏃
-es Hoy les toman la foto del salón. | Uno viene disfrazado. Otro está comiendo. | La maestra pide que se queden quietos. | El fotógrafo *ya se fue*.
-en Today is class picture day. | One kid is in costume. Another one is eating. | The teacher asks them to stay still. | The photographer *has already left*.
-@frederick 🌽🐭☀️❄️
-es Todos los ratones juntan maíz para el invierno. | Uno se queda sentado. | Dice que está juntando rayos de sol. | En la nieve, *todos se los piden*.
-en All the mice are gathering corn for winter. | One just sits there. | He says he's gathering sun rays. | When it snows, *everyone asks for them*.
-@cat-kid-comic-club 🐸✏️💥
-es Veintiuna ranitas quieren dibujar una historia. | Ninguna quiere la misma. | Hacen veintiuna, y *todas valen*.
-en Twenty-one little frogs want to draw a story. | No two want the same one. | They make twenty-one, and *they all count*.
-@la-hormiga-y-la-cigarra 🎶🌾❄️
-es Todo el verano, una canta y la otra carga granitos. | La que canta dice: qué bonito día. | La que carga dice: *ya viene el frío*.
-en All summer long, one sings and the other carries grain. | The singer says: what a lovely day. | The one carrying says: *cold is coming*.
+es Un monstruo amaneció con todos sus colores revueltos. | Una amiga le llevó unos frascos para ordenarlos. | El amarillo es la alegría, y el azul, la tristeza. | El verde *es la calma*.
+en A monster woke up with all his colors mixed up. | A friend brought him some jars to sort them. | Yellow is joy, and blue is sadness. | Green *is calm*.
+=es Todo lo que sientes *tiene su color*.
+=en Everything you feel *has its own color*.
+@charlie-y-la-fabrica-de-chocolate 🏭🍫✨🎫
+es Un niño muy pobre vive junto a una fábrica de chocolate. | Solo le alcanza para un chocolate al año. | Un día abre uno, y adentro brilla algo. | Es *un boleto dorado*.
+en A very poor boy lives next to a chocolate factory. | He gets only one chocolate bar a year. | One day he opens one, and something shines inside. | It's *a golden ticket*.
+=es Charlie no entra solo: lo acompaña *su abuelo*.
+=en Charlie doesn't go in alone: *his grandpa* comes with him.
+@la-sastreria-de-gloucester 🧵🧥🌙🐭
+es Un sastre viejito cosía un abrigo para una boda, y se enfermó. | El abrigo se quedó en la mesa, sin terminar. | En la noche se oyeron unas vocecitas. | Los ratones *lo estaban terminando*.
+en An old tailor was sewing a coat for a wedding, and he fell ill. | The coat stayed on the table, unfinished. | At night, tiny voices were heard. | The mice *were finishing it*.
+=es *Los ratones* no se olvidan de quien fue bueno con ellos.
+=en *The mice* never forget someone who was good to them.
+@blancanieves-y-los-siete-enanitos 🌲🍽️🛏️⛏️
+es Una niña caminó por el bosque hasta que vio una casita. | Adentro había siete platitos y siete vasitos. | También había siete camas muy chiquitas. | Ahí vivían *siete enanitos*.
+en A girl walked through the woods until she saw a little house. | Inside there were seven little plates and seven little cups. | There were seven very small beds, too. | *Seven dwarfs* lived there.
+=es Entró al bosque sola, y ahora tiene *siete amigos*.
+=en She walked into the forest alone, and now she has *seven friends*.
+@cenicienta-original 🎃💃🕛👠
+es Una calabaza se volvió carroza, y seis ratones, caballos. | Así llegó una muchacha al baile. | A las doce, todo volvió a ser como antes. | Todo, menos *un zapato*.
+en A pumpkin turned into a carriage, and six mice into horses. | That's how a young woman got to the ball. | At midnight, everything went back to the way it was. | Everything except *one shoe*.
+=es Lo que bailaste *nadie te lo quita*.
+=en The dancing *is yours to keep*.
+@el-pequeno-nicolas 📸🥪👩‍🏫🏃
+es Hoy le toman la foto a todo el salón. | Un niño viene disfrazado, y otro está comiendo. | La maestra les pide que se queden quietos. | Cuando por fin se quedan quietos, *el fotógrafo ya se fue*.
+en Today is class picture day. | One boy is in costume, and another one is eating. | The teacher asks them to stay still. | When they finally do, *the photographer has already left*.
+=es En el recreo de Nicolás es fácil jugar. Lo difícil es *ponerse de acuerdo*.
+=en At recess, playing is easy for Nicholas. *Agreeing on the rules* is hard.
+@frederick 🌽🐭❄️☀️
+es Unos ratones juntan maíz para el invierno. | Uno se queda sentado y dice que está juntando rayos de sol. | Llega la nieve, y se acaba la comida. | Entonces él les platica del sol, *y sienten calorcito*.
+en Some mice are gathering corn for the winter. | One of them just sits there and says he's gathering sunshine. | The snow comes, and the food runs out. | Then he tells them about the sun, *and they feel warm*.
+=es En invierno, *una palabra* también calienta.
+=en In winter, *a word* can keep you warm, too.
+@cat-kid-comic-club 🐸💬✏️
+es Veintiuna ranitas quieren hacer un cómic. | Cada una quiere contar una historia distinta. | Entonces *cada una hace el suyo*.
+en Twenty-one little frogs want to make a comic. | Each one wants to tell a different story. | So *each one makes its own*.
+=es Un dibujo que *salió chueco* también cuenta una historia.
+=en A drawing that *came out crooked* tells a story, too.
+@la-hormiga-y-la-cigarra 🎶☀️❄️
+es Todo el verano, una cigarra canta y una hormiga guarda comida. | La cigarra dice: qué bonito día. | La hormiga dice: *ya casi llega el frío*.
+en All summer long, a grasshopper sings and an ant stores food. | The grasshopper says: what a lovely day. | The ant says: *the cold is almost here*.
+=es Trabajar sirve, y *cantar también*.
+=en Working helps, and *so does singing*.
 @una-jirafa-y-media 🎩🌹👟😂
-es Le pusieron un sombrero, y en el sombrero vivía un ratón. | Le pusieron una rosa en la nariz. | Y un zapato con pegamento. | Y ella nada más *se estiró otro poquito*.
-en They gave her a hat, and a mouse lived in the hat. | They put a rose on her nose. | And a shoe with glue. | And she just *stretched a little more*.
-@pulgarcito 👦🌕🪨🏠
-es Eran siete hermanos, y él era el más chiquito. | Se llenó los bolsillos de piedritas blancas. | Las fue tirando por el bosque. | Con la luna, *brillaba el camino a casa*.
-en There were seven brothers, and he was the smallest. | He filled his pockets with white pebbles. | He dropped them along the forest path. | In the moonlight, *the way home was shining*.
+es A una jirafa le pusieron un sombrero, y adentro vivía un ratón. | Le pusieron una rosa en la nariz. | Le pusieron un zapato con pegamento. | Y todavía *le cabían más cosas*.
+en A giraffe got a hat, and a mouse lived inside it. | They gave her a rose for her nose. | They gave her a shoe with glue on it. | And there was still *room for more*.
+=es Cuando ya no cabe nada, todo se va quitando, *una cosa* a la vez.
+=en When nothing else fits, it all comes off, *one thing* at a time.
+@pulgarcito 👦🪨🌕🏠
+es Eran siete hermanos, y uno era muy chiquito. | En el bosque fue tirando piedritas blancas. | Se hizo de noche, y salió la luna. | Las piedritas brillaron, *y así volvieron a su casa*.
+en There were seven brothers, and one was very small. | In the forest, he dropped white pebbles along the way. | Night fell, and the moon came out. | The pebbles shone, *and that's how they got home*.
+=es De los siete hermanos, *el más chiquito* es el que encuentra el camino.
+=en Of the seven brothers, it is *the smallest* who finds the way.
 @el-zorro-y-las-uvas 🍇🦊🙄
-es Estaban altísimas, y se le antojaban todas. | Brincó una vez, dos veces, tres veces. | Se fue diciendo: *ni las quería*.
-en They were way up high, and he wanted them all. | He jumped once, twice, three times. | He walked off saying: *I didn't want them anyway*.
+es Una zorra vio unas uvas muy altas, y se le antojaron. | Brincó una vez, dos veces, tres veces, y no las alcanzó. | Se fue diciendo: *ni las quería*.
+en A fox saw some grapes way up high, and she wanted them. | She jumped once, twice, three times, and couldn't reach them. | She walked off saying: *I didn't want them anyway*.
+=es Es más fácil decir que no las quería que *volver a brincar*.
+=en It's easier to say you never wanted them than to *jump again*.
 @el-gato-ensombrerado ☔🚪🎩🌪️
-es Afuera llueve, y dos hermanos se aburren en la ventana. | Se abre la puerta. | Entra alguien con sombrero de rayas. | Y sabe hacer *mucho relajo*.
-en It's raining, and two kids are bored at the window. | The door opens. | In walks someone in a striped hat. | And he knows how to make *a huge mess*.
-@fantastico-sr-fox 🚜😠🕳️🍗
-es Tres granjeros lo esperan afuera de su casa. | No puede salir por la puerta. | Entonces cava, y cava, y cava. | Y sale justo *en la despensa de los granjeros*.
-en Three farmers are waiting outside his home. | He can't go out the front door. | So he digs, and digs, and digs. | And he comes up right *in the farmers' storeroom*.
+es Llueve, y dos hermanos se aburren en la ventana. | De pronto se abre la puerta. | Entra un gato con un sombrero de rayas. | Y se pone a hacer *muchísimo relajo*.
+en It's raining, and two kids are bored at the window. | Suddenly the door opens. | In comes a cat in a striped hat. | And he starts making *a huge mess*.
+=es Hasta el desorden más grande *se puede recoger*.
+=en Even the biggest mess can be *cleaned up*.
+@fantastico-sr-fox 🚜🦊🕳️🍗
+es Tres granjeros esperan a un zorro afuera de su casa. | El zorro no puede salir por la puerta. | Entonces hace un túnel muy largo. | Y sale justo *en la despensa de los granjeros*.
+en Three farmers are waiting for a fox outside his home. | The fox can't go out the front door. | So he digs a very long tunnel. | And he comes up right *in the farmers' storeroom*.
+=es Cuando *todos cavan juntos*, al final hay banquete para todos.
+=en When *everyone digs together*, there is a feast for everyone.
 @nadarin 🐟🌊💡👁️
-es Un pez negro nadaba con muchos peces rojos. | Los grandes se los querían comer. | Tuvo una idea: nadar juntos, en forma de pez gigante. | Y él *fue el ojo*.
-en One black fish swam with lots of red fish. | The big fish wanted to eat them. | He had an idea: swim together in the shape of a giant fish. | And he *was the eye*.
-@peter-pan 🪟👤🧵✨
-es Un niño entró volando por la ventana. | Venía por su sombra. | No sabía cómo pegársela. | Una niña *se la cosió*.
-en A boy flew in through the window. | He had come for his shadow. | He didn't know how to stick it back on. | A girl *sewed it on for him*.
+es Un pez negro nadaba con muchos peces rojos. | Los peces grandes se los querían comer. | Tuvo una idea: nadar juntos, en forma de pez gigante. | Y él, como era negro, *fue el ojo*.
+en One black fish swam with lots of red fish. | The big fish wanted to eat them. | He had an idea: swim together in the shape of a giant fish. | And since he was black, *he was the eye*.
+=es Juntos eran un pez enorme, y Nadarín era *el ojo*.
+=en Together they were one enormous fish, and Swimmy was *the eye*.
+@peter-pan 🪟👤🤔🧵
+es Un niño entró volando por la ventana. | Venía a buscar su sombra. | La encontró, pero no sabía cómo pegársela. | Una niña *se la cosió*.
+en A boy flew in through the window. | He had come looking for his shadow. | He found it, but he didn't know how to stick it back on. | A girl *sewed it on for him*.
+=es El cocodrilo hace *tictac*: por eso el capitán siempre lo oye venir.
+=en The crocodile goes *tick tock*: that is how the captain always hears it coming.
 @alicia-en-el-pais-de-las-maravillas 🥱🐇⌚🕳️
-es Estaba aburridísima en el pasto. | Pasó corriendo un conejo blanco. | Sacó un reloj y dijo: ya es tardísimo. | Ella *se fue detrás de él*.
-en She was so bored, sitting in the grass. | A white rabbit ran by. | He took out a watch and said: I'm so late. | She *went right after him*.
+es Una niña estaba aburrida, sentada en el pasto. | Pasó corriendo un conejo blanco con un reloj. | Iba diciendo que ya era tardísimo. | Ella se metió *en su madriguera, detrás de él*.
+en A girl was bored, sitting on the grass. | A white rabbit ran by with a watch. | He was saying that he was terribly late. | She followed him *down his rabbit hole*.
+=es En el país de las maravillas siempre es *la hora del té*.
+=en In Wonderland, it is always *time for tea*.
 @antologia-poetica-para-ninos 🤝🔄🌙
-es Dame la mano, y damos vueltas. | Ahora más despacito. | Y ahora bajito, *que ya se durmió*.
-en Take my hand, and round we go. | Now a little slower. | And now softly, *someone fell asleep*.
-@la-bella-durmiente-original 🏰😴🐕🌿
-es Se durmió la princesa. | Se durmieron los guardias, los cocineros y hasta el perrito. | El bosque creció alrededor. | Para que nadie *hiciera ruido*.
-en The princess fell asleep. | So did the guards, the cooks and even the little dog. | The forest grew all around. | So that no one *would make a sound*.
-@fancy-nancy 🎀👑👨‍👩‍👧💖
-es Su familia es muy normalita. | Les da una clase para volverse elegantes. | Salen a cenar con plumas, moños y corona. | Lo más elegante de la noche fue *un abrazo*.
-en Her family is very plain. | She gives them a class on being elegant. | They go out to dinner in feathers, bows and a crown. | The most elegant thing that night was *a hug*.
-@lobos-en-las-paredes 👂🧱🙄🐺
-es Oye ruidos adentro de la pared. | Su mamá dice que son ratones. | Su papá dice que son ratas. | Una noche, *salieron los lobos*.
-en She hears noises inside the wall. | Her mom says it's mice. | Her dad says it's rats. | One night, *the wolves came out*.
+es Dos niñas se dan la mano y empiezan una ronda. | Dan vueltas y vueltas, cada vez más despacito. | Una ya se durmió: *ahora se canta bajito*.
+en Two girls join hands and start dancing in a ring. | Round and round they go, slower and slower. | One has fallen asleep: *now we sing softly*.
+=es *Un poema cortito* alcanza para toda la noche.
+=en *One short poem* is enough for the whole night.
+@la-bella-durmiente-original 👸😴🌳🕰️
+es Una princesa se quedó dormida. | Se durmieron también los guardias, los cocineros y hasta el perrito. | Un bosque creció alrededor del castillo. | Y todos durmieron *cien años*.
+en A princess fell asleep. | So did the guards, the cooks and even the little dog. | A forest grew all around the castle. | And they all slept *for a hundred years*.
+=es El bosque creció alrededor para que *nadie hiciera ruido*.
+=en The forest grew all around it so that nobody would *make a sound*.
+@fancy-nancy 🎀👗👑🫂
+es A una niña le encanta ser elegante, y su familia es muy sencilla. | Les da una clase para ser elegantes. | Salen a cenar con plumas, moños y corona. | Lo que más le gusta de la noche es *un abrazo*.
+en A girl loves being elegant, and her family is very plain. | She gives them a class on being elegant. | They go out to dinner in feathers, bows and a crown. | What she likes best that night is *a hug*.
+=es No hay nada más elegante que *un abrazo*.
+=en Nothing is more elegant than *a hug*.
+@lobos-en-las-paredes 👂🐭👧🐺
+es Una niña oye ruidos adentro de la pared. | Su mamá dice que son ratones. Su papá dice que son ratas. | Ella dice que son lobos. | Una noche, *salieron los lobos*.
+en A girl hears noises inside the wall. | Her mom says it's mice. Her dad says it's rats. | She says it's wolves. | One night, *out came the wolves*.
+=es Y los lobos resultaron *más miedosos que ella*.
+=en And the wolves turned out to be *more scared than she was*.
 @la-familia-mumin 🌱🎩🥚☁️
-es Despiertan en primavera, después de dormir todo el invierno. | Encuentran un sombrero en la montaña. | Alguien le echa unos cascarones de huevo. | Salen *cinco nubecitas para pasear*.
-en They wake up in spring after sleeping all winter. | They find a hat on the mountain. | Someone drops in some eggshells. | Out come *little clouds you can ride*.
-@el-ruisenor-del-emperador 👑🎶🤖🐦
-es El pájaro que mejor canta es chiquito y gris. | Le regalaron al rey uno de oro, con cuerda. | Cantaba siempre lo mismo. | Y un día *se le acabó la cuerda*.
-en The bird that sings the best is small and gray. | Someone gave the king a golden one that you wind up. | It always sang the same song. | And one day *it wound down*.
+es Una familia despierta en primavera, después de dormir todo el invierno. | En la montaña encuentran un sombrero. | Alguien le echa unos cascarones de huevo. | Y salen *unas nubecitas para pasear*.
+en A family wakes up in spring after sleeping all winter. | They find a hat on the mountain. | Someone drops some eggshells into it. | And out come *little clouds you can ride*.
+=es En casa de los Mumin siempre hay lugar para *uno más*.
+=en At the Moomins' house there is always room for *one more*.
+@el-ruisenor-del-emperador 🐦👑🔧🎶
+es Un pájaro chiquito y gris cantaba mejor que nadie. | Al rey le regalaron otro, de oro y de cuerda. | El de oro cantaba siempre lo mismo, y se descompuso. | El pajarito gris *volvió a cantarle*.
+en A small gray bird sang better than anyone. | The king was given another one, made of gold, that you wind up. | The golden one always sang the same song, and it broke. | The little gray bird *came back to sing for him*.
+=es El de joyas canta siempre igual. El de verdad *canta para ti*.
+=en The jeweled bird always sings the same song. The real one *sings for you*.
 @el-principito 🪐🪑🌅🌹
-es Su planeta es tan chiquito que cabe en un paseo. | Para ver otro atardecer, nada más mueve la silla. | Un día vio cuarenta y cuatro. | Tiene una flor, y *es única en el mundo*.
-en His planet is so small you can walk around it. | To see another sunset, he just moves his chair. | One day he saw forty-four. | He has a flower, and *there's no other like it*.
-@pippi-calzaslargas 🏚️🐒🐴💪
-es Tiene nueve años y vive sola, con un mono y un caballo. | Duerme con los pies en la almohada. | Le preguntan quién la manda a dormir. | Ella: *yo me regaño solita*.
-en She's nine and lives on her own, with a monkey and a horse. | She sleeps with her feet on the pillow. | They ask who sends her to bed. | She says: *I scold myself*.
+es Un niño vive en un planeta apenas más grande que una casa. | Para ver otro atardecer, nada más mueve su silla. | Un día vio cuarenta y cuatro. | Tiene una sola flor, y *la cuida mucho*.
+en A boy lives on a planet barely bigger than a house. | To see another sunset, he just moves his chair. | One day he saw forty-four. | He has one single flower, and *he takes good care of it*.
+=es Un zorro le enseñó que los amigos *se hacen despacio*.
+=en A fox taught him that friends are *made slowly*.
+@pippi-calzaslargas 🐴🦶🌙💪
+es Una niña de nueve años vive sola, con un mono y un caballo. | Duerme con los pies en la almohada. | Le preguntan quién la manda a dormir. | Ella contesta: *me mando yo solita*.
+en A nine-year-old girl lives on her own, with a monkey and a horse. | She sleeps with her feet on the pillow. | People ask her who sends her to bed. | She answers: *I send myself*.
+=es Es *la niña más fuerte del mundo*: puede cargar a su caballo.
+=en She's *the strongest girl in the world*: she can lift her horse.
 @karlsson-en-el-tejado 🪟🚁🍰
-es Se oye un zumbido en la ventana. | Pasa volando un señor redondo, con una hélice en la espalda. | Saluda, entra y *se come el pastel*.
-en There's a humming at the window. | A round little man flies by with a propeller on his back. | He says hello, comes in and *eats the cake*.
-@clifford-el-gran-perro-rojo 🏠🌳👀❤️
-es Cuando juegan a las escondidas, ella siempre lo encuentra. | No cabe detrás de un árbol. | Ni detrás de la casa. | Su perro es *más grande que la casa*.
-en When they play hide-and-seek, she always finds him. | He can't fit behind a tree. | Or behind the house. | Her dog is *bigger than the house*.
-@adivina-cuanto-te-quiero 🐰🙆🦘🌙
-es La chiquita abre los brazos: te quiero todo esto. | La grande los tiene más largos. | La chiquita brinca. La grande brinca más alto. | La chiquita dijo: hasta la luna. *Y se quedó dormida*.
-en The little one opens her arms: I love you this much. | The big one has longer arms. | The little one hops. The big one hops higher. | The little one said: up to the moon. *And she fell asleep*.
-@el-reino-del-reves 🙃🐦🐟🎵
-es Hay un lugar donde nadan los pájaros. | Y vuelan los pescados. | Y los gatos no dicen miau. | Ahí *a nadie le parece raro*.
-en There's a place where birds swim. | And fish fly. | And cats don't say meow. | Over there, *no one finds it odd*.
-@la-reina-de-las-nieves 🛷❄️👞🌹
-es Su mejor amigo se fue en un trineo blanco, y no regresó. | Ella se puso sus zapatos rojos. | Cruzó un río, un bosque y una tormenta. | Lo encontró hecho hielo. *Y lo abrazó*.
-en Her best friend rode off in a white sleigh and didn't come back. | She put on her red shoes. | She crossed a river, a forest and a storm. | She found him frozen. *And she hugged him*.
+es Un niño oye un zumbido en su ventana. | Es un señor redondo que vuela, con una hélice en la espalda. | Saluda, entra y *se come todo el pastel*.
+en A boy hears a humming at his window. | It's a round little man who flies, with a propeller on his back. | He says hello, comes in and *eats the whole cake*.
+=es Un amigo que *llega volando* siempre llega con hambre.
+=en A friend who *comes flying* always comes hungry.
+@clifford-el-gran-perro-rojo 🙈🌳🏠🐕
+es Una niña juega a las escondidas con su perro, y siempre lo encuentra. | El perro no cabe detrás de un árbol. | Tampoco cabe detrás de la casa. | Es rojo, y es *más grande que la casa*.
+en A girl plays hide-and-seek with her dog, and she always finds him. | He can't fit behind a tree. | He can't fit behind the house, either. | He's red, and he's *bigger than the house*.
+=es Rompe cosas sin querer, y es *el mejor perro* de la cuadra.
+=en He breaks things without meaning to, and he is *the best dog* on the street.
+@adivina-cuanto-te-quiero 🐰🙆🐇🌙
+es Una liebre chiquita abre los brazos para enseñar cuánto quiere a la grande. | La grande tiene los brazos mucho más largos. | La chiquita brinca, y la grande brinca más alto. | La chiquita dice que la quiere hasta la luna, *y se duerme*.
+en A little hare opens his arms to show how much he loves the big one. | The big one's arms are much longer. | The little one hops, and the big one hops higher. | The little one says his love goes up to the moon, *and falls asleep*.
+=es El cariño no se puede medir, pero es muy divertido *intentarlo*.
+=en You can't measure love, but it is *a lot of fun* to try.
+@el-reino-del-reves 🙃🐟🐱🤷
+es Hay un país donde todo pasa al revés. | Los pájaros viven en el agua, y los peces, en el cielo. | Los gatos estudian inglés. | Ahí *a nadie le parece raro*.
+en There's a country where everything is backwards. | Birds live in the water, and fish live in the sky. | Cats study English. | Over there, *no one finds it odd*.
+=es Lo que está *de cabeza* también se puede cantar.
+=en *Upside down* things can be sung, too.
+@la-reina-de-las-nieves 🛷👣❄️🫂
+es El mejor amigo de una niña se fue en un trineo blanco y no regresó. | Ella se puso sus zapatos rojos y salió a buscarlo. | Cruzó un río, un bosque y una tormenta. | Lo encontró helado, *y lo abrazó hasta que se calentó*.
+en A girl's best friend rode off in a white sleigh and didn't come back. | She put on her red shoes and went to look for him. | She crossed a river, a forest and a storm. | She found him frozen, *and hugged him until he was warm*.
+=es Hasta el hielo más duro *se derrite* con un abrazo largo.
+=en Even the hardest ice *melts* with a long hug.
 @te-quiero-casi-siempre 🐞✨🙃💛
-es Ella vuela, brilla y lo dice todo. | Él se hace bolita cuando algo no le gusta. | Son muy distintos. | Unos días les encanta. *Otros, no tanto*.
-en She flies, she glows and she says everything. | He curls into a ball when he doesn't like something. | They're very different. | Some days they love it. *Some days, not so much*.
+es Una luciérnaga y un bicho bolita se quieren mucho. | Ella vuela y brilla. Él se hace bolita cuando algo no le gusta. | Son muy distintos. | Unos días les encanta, *y otros días no tanto*.
+en A firefly and a pill bug love each other very much. | She flies and glows. He curls into a ball when he doesn't like something. | They're very different. | Some days they love it, *and some days not so much*.
+=es Se puede querer mucho a alguien *muy distinto a ti*.
+=en You can love someone *very different from you*.
 @el-libro-de-la-selva 🌙👶🐺
-es Una noche, un niño chiquito llegó a la cueva de unos lobos. | No les tuvo miedo. | Se acurrucó entre los lobitos. *Y se quedó*.
-en One night, a small boy walked into a den of wolves. | He wasn't afraid of them. | He curled up with the cubs. *And he stayed*.
-@buenas-noches-luna 🪑🐱🧦💤
-es Un conejito no tiene sueño, y empieza a despedirse. | De la silla. De los gatitos. | De los calcetines. | Ya casi no queda nadie *despierto*.
-en A little bunny isn't sleepy, so he starts saying goodnight. | To the chair. To the kittens. | To the socks. | There's hardly anyone *still awake*.
-@la-pequena-oruga-glotona 🍎🍐🍰🦋
-es Tenía mucha hambre, y empezó por una manzana. | Luego peras, ciruelas, fresas y hasta pastel. | Le dolió la panza. | Durmió dos semanas y salió *con alas*.
-en She was so hungry that she started with an apple. | Then pears, plums, strawberries and even cake. | Her tummy hurt. | She slept for two weeks and came out *with wings*.
-@matilda 📚👧🏫🧠
-es A los cuatro años ya había leído todos los libros para niños de la biblioteca. | Pidió los de los grandes. | En su casa, nadie leía. | En su escuela, una maestra *se dio cuenta*.
-en By the age of four she had read every children's book in the library. | She asked for the grown-up ones. | At home, no one read. | At school, one teacher *noticed*.
-@junie-b-jones 🚌🤢🙋
-es Es su primer día de kínder, y el camión huele raro. | La maestra pregunta quién quiere hablar. | Ella *ya estaba hablando*.
-en It's her first day of kindergarten, and the bus smells funny. | The teacher asks who wants to talk. | She *was already talking*.
+es Una noche, un niño chiquito entró a la cueva de unos lobos. | No les tuvo miedo. | Se acurrucó entre los lobitos, *y se quedó a vivir con ellos*.
+en One night, a small boy walked into a den of wolves. | He wasn't afraid of them. | He curled up with the cubs, *and he stayed to live with them*.
+=es En la selva, cada animal *saluda a su manera*, y Mowgli se sabe todos los saludos.
+=en In the jungle every animal has *its own hello*, and Mowgli knows them all.
+@buenas-noches-luna 🐰🐱🧦💤
+es Un conejito no tiene sueño, y se despide de todo su cuarto. | Se despide de la silla y de los gatitos. | Se despide de los calcetines y del reloj. | Cuando acaba, *ya está dormido*.
+en A little bunny isn't sleepy, so he says goodbye to his whole room. | He says goodbye to the chair and the kittens. | He says goodbye to the socks and the clock. | By the time he's done, *he's asleep*.
+=es Cuando ya te despediste de todo, el sueño *llega solito*.
+=en Once you have said goodnight to everything, sleep *comes by itself*.
+@la-pequena-oruga-glotona 🍎🍓😴🦋
+es Una oruga tenía mucha hambre, y se comió una manzana. | Luego comió peras, ciruelas, fresas y hasta pastel. | Le dolió la panza, y se durmió dos semanas. | Cuando despertó, *tenía alas*.
+en A caterpillar was very hungry, and she ate an apple. | Then she ate pears, plums, strawberries and even cake. | Her tummy hurt, and she slept for two weeks. | When she woke up, *she had wings*.
+=es Comió, durmió y se volvió *mariposa*.
+=en It ate, it slept and it turned into *a butterfly*.
+@matilda 📚🙋😔👩‍🏫
+es Una niña de cuatro años ya había leído todos los cuentos de la biblioteca. | Pidió los libros de los grandes. | En su casa nadie leía ni le hacía caso. | En la escuela, una maestra *sí se dio cuenta*.
+en A four-year-old girl had already read every storybook in the library. | She asked for the grown-up ones. | At home, no one read, and no one paid attention to her. | At school, one teacher *did notice*.
+=es Era chiquita, y tenía *las ideas más grandes* del salón.
+=en She was small, and she had *the biggest ideas* in the class.
+@junie-b-jones 🚌👩‍🏫💬
+es Una niña va a su primer día de kínder, y el camión huele raro. | La maestra pregunta quién quiere hablar. | Ella *ya lleva un rato hablando*.
+en It's a girl's first day of kindergarten, and the bus smells funny. | The teacher asks who wants to talk. | She *has been talking for a while*.
+=es Junie B. dice lo que piensa. A veces, *antes de pensarlo*.
+=en Junie B. says what she thinks. Sometimes, *before she thinks it*.
 @geronimo-stilton-aventuras 📰🏠🚀
-es Es un ratón muy casero, y dirige un periódico. | No le gustan los viajes. | Hoy trae puesto *un traje de astronauta*.
-en He's a stay-at-home mouse who runs a newspaper. | He doesn't like trips. | Today he's wearing *a space suit*.
-@corduroy-el-osito 🧸💚🌙🔘
-es Un osito espera en una tienda enorme. | Una niña lo quiere, pero le falta un botón. | En la noche se baja a buscarlo. | Al otro día, la niña regresó *por él, así*.
-en A teddy bear is waiting in a huge store. | A girl wants him, but he's missing a button. | At night he climbs down to look for it. | The next day the girl came back *for him, just as he was*.
+es Un ratón tiene un periódico, y no le gusta viajar. | Lo que más le gusta es quedarse en su casa. | Hoy le toca *ir al espacio*.
+en A mouse runs a newspaper, and he doesn't like to travel. | What he likes best is staying home. | Today he has *to go to outer space*.
+=es El espacio es enorme, y *cabe* en un libro abierto.
+=en Space is enormous, and it *fits* in an open book.
+@corduroy-el-osito 🧸🔘🌙💚
+es Un osito espera en una tienda a que alguien se lo lleve. | A una niña le gusta, pero al osito le falta un botón. | En la noche, el osito se baja a buscarlo. | Al otro día, la niña regresa y *se lo lleva así*.
+en A teddy bear waits in a store for someone to take him home. | A girl likes him, but he's missing a button. | At night, the bear climbs down to look for it. | The next day, the girl comes back and *takes him just as he is*.
+=es Le falta un botón, y *así lo quieren*.
+=en He is missing a button, and *he is loved* just like that.
 @el-gigante-egoista 🧱❄️👦🌷
-es Le puso un muro a su jardín, para que nadie jugara ahí. | Llegó el invierno, y no se quería ir. | Un día los niños se metieron por un hoyito. | Con ellos *entró la primavera*.
-en He built a wall around his garden so no one could play there. | Winter came, and it wouldn't leave. | One day the children crawled in through a little hole. | And *spring came in with them*.
-@donde-viven-los-monstruos 🐺🌲⛵🍲
-es Lo mandaron a su cuarto sin cenar. | Ahí creció un bosque, y luego un mar. | Fue el rey de los que tienen garras. | Regresó, y *lo esperaba su cena*.
-en He was sent to his room with no dinner. | A forest grew there, and then a sea. | He became king of the ones with claws. | He came home, and *his dinner was waiting*.
-@la-gran-fabrica-de-las-palabras 🗣️💰🦋🍒
-es Hay un país donde, para hablar, hay que comprar lo que dices. | Un niño no tiene dinero. | Atrapa con su red tres que trajo el viento. | Se las regala *a una niña*.
-en In a faraway country, you have to buy what you say. | One boy has no money. | With his net he catches three that came on the wind. | He gives them *to a girl*.
+es Un gigante puso un muro para que los niños no entraran a su jardín. | Llegó el invierno, y ya no se iba. | Un día, los niños se metieron por un hoyito. | Con ellos *entró la primavera*.
+en A giant built a wall so that children couldn't come into his garden. | Winter came, and it wouldn't leave. | One day, the children crawled in through a little hole. | *Spring came in with them*.
+=es Al jardín le faltaban *las risas*.
+=en What the garden was missing was *laughter*.
+@donde-viven-los-monstruos 🛏️⛵👑🍲
+es A un niño lo mandaron a su cuarto sin cenar. | Ahí creció un bosque, y él se fue en barco a ver a los monstruos. | Los monstruos lo hicieron su rey. | Cuando regresó, *lo esperaba su cena*.
+en A boy was sent to his room with no dinner. | A forest grew there, and he sailed away to see the monsters. | The monsters made him their king. | When he came home, *his dinner was waiting*.
+=es Por lejos que vayas, *en tu casa te guardan tu lugar*.
+=en However far you go, *home keeps a place for you*.
+@la-gran-fabrica-de-las-palabras 🗣️💰🌬️🎁
+es En un país, para poder hablar, hay que comprar las palabras. | Un niño no tiene dinero para comprarlas. | Con su red atrapa tres que trajo el viento. | Se las regala *a la niña que le gusta*.
+en There's a country where you have to buy words to be able to speak. | One boy has no money to buy any. | With his net he catches three that came on the wind. | He gives them *to the girl he likes*.
+=es Con tres palabras chiquitas se puede decir *algo enorme*.
+=en With three little words you can say *something enormous*.
 @los-tres-cerditos 🌾🪵🧱🐺
-es Uno la hizo de paja, y terminó rapidísimo. | Otro la hizo de madera. | El tercero cargó ladrillos todo el día. | Llegó alguien *con mucho aire*.
-en One built his out of straw and finished in no time. | Another one used sticks. | The third carried bricks all day long. | Someone came by *with a lot of breath*.
-@el-osito-polar 🧊😴🌊🌴
-es Se durmió sobre el hielo, junto a su papá. | El hielo se partió. | Se fue flotando muy, muy lejos. | Despertó donde *hacía calor*.
-en He fell asleep on the ice, next to his dad. | The ice cracked. | He floated very, very far away. | He woke up where *it was warm*.
-@olivia 👗🎤🏖️📚
-es Se prueba toda la ropa, canta fuerte y hace castillos altísimos. | Cansa a todos. | En la noche pide cinco cuentos. | Le leen *tres*.
-en She tries on everything, sings loudly and builds very tall sandcastles. | She wears everyone out. | At night she asks for five stories. | She gets *three*.
+es Un cerdito hizo su casa de paja, y acabó rapidísimo. | Otro la hizo de madera. | El tercero cargó ladrillos todo el día. | Llegó el lobo a soplar, y solo aguantó *la de ladrillos*.
+en One little pig built his house out of straw and finished in no time. | Another one used sticks. | The third carried bricks all day long. | The wolf came and blew, and only *the brick one* stayed up.
+=es La casa que más se tardó es donde *caben los tres*.
+=en The house that took the longest has *room for all three*.
+@el-osito-polar 😴🧊🌊🌴
+es Un osito se quedó dormido en el hielo, junto a su papá. | El hielo se partió. | El osito se fue flotando muy, muy lejos. | Despertó en una playa *donde hacía calor*.
+en A little bear fell asleep on the ice, next to his dad. | The ice cracked. | The little bear floated very, very far away. | He woke up on a beach *where it was warm*.
+=es Lejos de casa también hay quien *te ayuda a volver*.
+=en Far from home, *someone will help you* find the way back.
+@olivia 👗🥱🖐️📚
+es Una cerdita se prueba toda la ropa, canta fuerte y hace castillos. | Cansa a todos en su casa. | En la noche pide cinco cuentos. | Le leen *tres*.
+en A little pig tries on everything, sings loudly and builds castles. | She wears everyone out. | At night she asks for five stories. | They read her *three*.
 =es Los mejores días acaban *con un cuento*.
 =en The best days end *with a story*.
-@el-arbol-generoso 🍎👦🌿🪵
-es Le daba manzanas y sombra a un niño. | El niño creció, y ya casi no venía. | Un día regresó, muy viejito y cansado. | Todavía había *dónde sentarse*.
-en He gave a boy apples and shade. | The boy grew up and hardly ever came. | One day he returned, very old and tired. | There was still *a place to sit*.
-@caperucita-roja 🧺🌼🐺👵
-es Le lleva pan a su abuelita, del otro lado del bosque. | Alguien muy amable le pregunta a dónde va. | Ella le dice. | Y él *llega primero*.
-en She's taking bread to her grandma, across the woods. | Someone very polite asks where she's going. | She tells him. | And he *gets there first*.
-@ricitos-de-oro-y-los-tres-osos 🥣🪑🛏️🐻
-es El primer plato estaba muy caliente. El segundo, muy frío. | El chiquito estaba perfecto. | También la silla chiquita, y la cama chiquita. | Hasta que *llegaron los dueños*.
-en The first bowl was too hot. The second, too cold. | The little one was just right. | So was the little chair, and the little bed. | Until *the owners came home*.
-@el-gato-con-botas 😿👢🎁🏰
-es A sus hermanos les tocó el molino y el burro. | A él, nada más una mascota. | La mascota pidió un saco y algo para los pies. | Y le consiguió *un castillo*.
-en His brothers got the mill and the donkey. | All he got was a pet. | The pet asked for a sack and something for its feet. | And it got him *a castle*.
-@la-casa-del-arbol-magico 🌳📖👉💨
-es Dos hermanos encontraron una casita llena de libros, allá arriba. | Uno señaló un dibujo. | Dijo: quiero estar ahí. | Y empezó *a soplar el viento*.
-en A brother and sister found a little room full of books, way up high. | One of them pointed at a picture. | He said: I wish we could go there. | And *the wind began to blow*.
-@el-cuervo-y-el-zorro 🧀🐦🦊🎵
-es Uno tiene un queso en el pico. | El otro le dice: qué plumas tan bonitas, qué ojos. | Seguro cantas precioso. | Abrió el pico, *y se cayó el queso*.
-en One has a piece of cheese in his beak. | The other says: what lovely feathers, what eyes. | You must sing beautifully. | He opened his beak, *and down fell the cheese*.
+@el-arbol-generoso 🍎👋👴🪵
+es Un árbol le daba manzanas y sombra a un niño. | El niño creció, y ya casi no venía. | Un día regresó, muy viejito y cansado. | El árbol le dio *un lugar para sentarse*.
+en A tree gave a boy apples and shade. | The boy grew up and hardly ever came. | One day he came back, very old and tired. | The tree gave him *a place to sit*.
+=es Hay amigos que *siempre están ahí*, esperándote.
+=en Some friends are *always there*, waiting for you.
+@caperucita-roja 🧺🐺🌼🚪
+es Una niña cruza el bosque para llevarle pan a su abuelita. | Un lobo le pregunta a dónde va. | Ella le dice, y se queda juntando flores. | El lobo *llega primero*.
+en A girl crosses the woods to take bread to her grandma. | A wolf asks her where she's going. | She tells him, and stays to pick flowers. | The wolf *gets there first*.
+=es En el camino largo hay *más flores*.
+=en The long path has *more flowers*.
+@ricitos-de-oro-y-los-tres-osos 🥣😋🛏️🐻
+es Una niña entró a una casa y vio tres platos de avena. | El grande estaba caliente, el mediano frío y el chiquito, perfecto. | También le gustaron la silla chiquita y la cama chiquita. | Se quedó dormida, *y llegaron los osos*.
+en A girl walked into a house and saw three bowls of porridge. | The big one was hot, the middle one was cold and the little one, perfect. | She liked the little chair and the little bed, too. | She fell asleep, *and the bears came home*.
+=es Siempre hay uno que es *justo de tu tamaño*.
+=en There is always one that is *exactly your size*.
+@el-gato-con-botas 🐈👢👑🏰
+es A un muchacho pobre solo le tocó un gato. | El gato le pidió un saco y unas botas. | Con eso se fue a ver al rey. | Y le consiguió a su dueño *un castillo*.
+en A poor young man was left nothing but a cat. | The cat asked him for a sack and a pair of boots. | With those, it went off to see the king. | And it got its owner *a castle*.
+=es De un saco vacío salió *un castillo*.
+=en An empty sack turned into *a castle*.
+@la-casa-del-arbol-magico 🌳📖💨🦕
+es Dos hermanos encontraron una casita llena de libros en un árbol. | El niño vio un dinosaurio en un dibujo y dijo que quería conocerlo. | Empezó a soplar el viento. | Cuando paró, *ahí estaba el dinosaurio*.
+en A brother and sister found a little house full of books in a tree. | The boy saw a dinosaur in a picture and wished he could meet it. | The wind began to blow. | When it stopped, *there was the dinosaur*.
+=es Primero sopla el viento. Luego, *la aventura*.
+=en First the wind blows. Then comes *the adventure*.
+@el-cuervo-y-el-zorro 🐦🦊🎵🧀
+es Un cuervo tiene un queso en el pico, y un zorro se lo quiere comer. | El zorro le dice que qué plumas tan bonitas. | Le dice que seguro canta precioso. | El cuervo abre el pico para cantar, *y se le cae el queso*.
+en A crow has some cheese in his beak, and a fox wants it. | The fox tells him that his feathers are lovely. | He says he must sing beautifully. | The crow opens his beak to sing, *and down falls the cheese*.
+=es Con el pico lleno *no se canta*.
+=en You *can't sing* with your beak full.
 @jorge-el-curioso 👒📞🎈🐵
-es Vio un sombrero en el suelo, y se lo puso. | Vio un teléfono, y llamó. | Vio unos globos, y los agarró todos. | *Y salió volando*.
-en He saw a hat on the ground and put it on. | He saw a phone and made a call. | He saw some balloons and grabbed them all. | *And off he flew*.
-@el-soldadito-de-plomo 🥄💂🐟🏠
-es Eran veinticinco hermanos, hechos de la misma cuchara. | Al último no le alcanzó para una pierna. | Se cayó por la ventana, y se lo tragó un pez. | Compraron el pez, y *regresó a su casa*.
-en There were twenty-five brothers, all made from the same spoon. | There wasn't enough left for the last one's leg. | He fell out the window, and a fish swallowed him. | Someone bought the fish, and *he was home again*.
-@donde-el-camino-se-corta 🐊🦷📺✏️
-es Un cocodrilo va al dentista. | Una niña no quiere sacar la basura. | Un niño ve tanta tele que se le ponen antenas. | Todo eso cabe *en un lápiz*.
-en A crocodile goes to the dentist. | A girl won't take out the trash. | A boy watches so much TV he grows antennas. | It all fits *inside a pencil*.
-@las-mil-y-una-noches-para-ninos 👑🌙🤫🌅
-es Cada noche le contaba un cuento al rey. | Se detenía en la mejor parte. | El rey decía: y luego qué pasó. | Ella decía: *mañana te cuento*.
-en Every night she told the king a story. | She stopped at the best part. | The king would say: then what happened. | She'd say: *I'll tell you tomorrow*.
-@horton-escucha-a-quien 🐘👂🌫️🍀
-es Se estaba bañando cuando oyó una vocecita. | No había nadie. Nada más una mota de polvo. | La puso en un trébol, con mucho cuidado. | Ahí adentro vivía *un pueblo entero*.
-en He was taking a bath when he heard a tiny voice. | No one was there. Just a speck of dust. | He set it on a clover, very gently. | Inside it lived *a whole town*.
+es Un changuito vio un sombrero en el suelo y se lo puso. | Vio un teléfono y llamó a los bomberos. | Vio unos globos y los agarró todos. | *Y salió volando*.
+en A little monkey saw a hat on the ground and put it on. | He saw a phone and called the fire department. | He saw some balloons and grabbed them all. | *And off he flew*.
+=es La curiosidad lo mete en líos, y *también le enseña*.
+=en Curiosity gets him into trouble, and it *teaches him things*, too.
+@el-soldadito-de-plomo 💂🐟🧺🏠
+es Un soldadito de juguete tenía una sola pierna. | Se cayó por la ventana, y se lo tragó un pez. | La cocinera de su casa compró ese pez en el mercado. | Así el soldadito *regresó a su casa*.
+en A little toy soldier had only one leg. | He fell out the window, and a fish swallowed him. | The cook from his own house bought that fish at the market. | That's how the little soldier *got back home*.
+=es Se cayó, navegó en un barco de papel y *nunca se rindió*.
+=en He fell, sailed in a paper boat and *never gave up*.
+@donde-el-camino-se-corta 🐊🗑️📺✏️
+es Un cocodrilo fue al dentista. | Una niña no quería sacar la basura. | Un niño vio tanta tele que le salieron antenas. | Alguien los dibujó a todos *y les hizo un poema*.
+en A crocodile went to the dentist. | A girl wouldn't take out the trash. | A boy watched so much TV that he grew antennas. | Someone drew them all *and wrote them a poem*.
+=es Con un lápiz y *un disparate* ya se puede hacer un poema.
+=en With a pencil and *some nonsense*, you can already make a poem.
+@las-mil-y-una-noches-para-ninos 👑🤫🤔🌅
+es Cada noche, una muchacha le contaba un cuento al rey. | Se detenía en la mejor parte. | El rey le preguntaba qué seguía. | Ella le decía: *mañana te cuento*.
+en Every night, a young woman told the king a story. | She stopped at the best part. | The king asked her what came next. | She told him: *I'll tell you tomorrow*.
+=es *El mejor cuento* es el que sigue mañana.
+=en *The best story* is the one that goes on tomorrow.
+@horton-escucha-a-quien 🐘🔍🍀🏘️
+es Un elefante se estaba bañando cuando oyó una vocecita. | Venía de una mota de polvo. | La puso en un trébol, con mucho cuidado. | Ahí adentro vivía *un pueblo entero*.
+en An elephant was taking a bath when he heard a tiny voice. | It came from a speck of dust. | He set it on a clover, very gently. | Inside it lived *a whole town*.
 =es Una voz chiquita también *merece que la oigan*.
 =en A tiny voice *deserves to be heard*, too.
 @heidi ⛰️👴🌾⭐
-es Todos decían que su abuelo era un gruñón. | Ella lo miró y le cayó bien. | Escogió dormir arriba, sobre el heno. | Desde ahí *se veían las estrellas*.
-en Everyone said her grandpa was a grump. | She looked at him and liked him. | She chose to sleep upstairs, on the hay. | From there *you could see the stars*.
-@ali-baba-y-los-cuarenta-ladrones 🐎🌳🪨🗝️
-es Oyó caballos, y se escondió. | Un hombre se paró frente a una roca. | Dijo dos palabras. | *Y la roca se abrió*.
-en He heard horses and hid. | A man stood in front of a rock. | He said two words. | *And the rock opened*.
-@la-pequena-locomotora-que-si-pudo 🧸⛰️🚂💙
-es Un tren lleno de juguetes se quedó parado frente a la montaña. | Pasó una máquina grande, y no quiso. | Pasó otra, muy elegante, y tampoco. | La más chiquita dijo: *voy a intentarlo*.
-en A train full of toys was stuck in front of the mountain. | A big engine came by and said no. | A fancy one came by and said no. | The smallest one said: *I'll give it a try*.
-@el-flautista-de-hamelin 🐀🎶🤝😶
-es Había tantos ratones que ya nadie podía cenar. | Llegó un músico y se los llevó a todos con una canción. | El pueblo había prometido pagarle. | Y *se hizo el distraído*.
-en There were so many rats that no one could eat dinner. | A musician came and led them all away with a song. | The town had promised to pay him. | And *it pretended to forget*.
-@el-sastrecillo-valiente 🍞🪰🪡😏
-es Llegaron unas moscas a su pan con mermelada. | De un golpe, espantó siete. | Bordó en su cinturón: siete de un golpe. | Los gigantes *no preguntaron siete qué*.
-en Some flies landed on his bread and jam. | With one swat, he got seven. | He stitched on his belt: seven in one blow. | The giants *never asked seven what*.
-@tutu-maramba 🐮👓🏫
-es Una vaca muy viejita quiso ir a la escuela. | Se puso sus lentes y se sentó hasta adelante. | Los niños se reían. *Ella aprendió a leer*.
-en A very old cow wanted to go to school. | She put on her glasses and sat in the front row. | The kids laughed. *She learned to read*.
+es Una niña se fue a vivir con su abuelo a la montaña. | Todos decían que él era un gruñón, pero a ella le cayó bien. | Escogió dormir arriba, en una cama de heno. | Desde ahí *se veían las estrellas*.
+en A girl went to live with her grandfather in the mountains. | Everyone said he was a grump, but she liked him. | She chose to sleep upstairs, on a bed of hay. | From there *you could see the stars*.
+=es El abuelo casi no hablaba, hasta que *llegó Heidi*.
+=en Grandpa hardly ever spoke, until *Heidi came*.
+@ali-baba-y-los-cuarenta-ladrones 🐎🪨✨🚪
+es Un leñador oyó caballos y se escondió en un árbol. | Vio que un hombre se paraba frente a una roca. | El hombre dijo dos palabras mágicas. | *Y la roca se abrió*.
+en A woodcutter heard horses and hid in a tree. | He saw a man stop in front of a rock. | The man said two magic words. | *And the rock opened*.
+=es La llave del tesoro *no pesa nada*: son dos palabras.
+=en The key to the treasure weighs *nothing at all*: it is two words.
+@la-pequena-locomotora-que-si-pudo ⛰️🚂🙅💪
+es Un tren lleno de juguetes se descompuso antes de subir la montaña. | Pasó una máquina grande, y no quiso ayudar. | Pasó otra muy elegante, y tampoco. | La más chiquita dijo: *voy a intentarlo*.
+en A train full of toys broke down before climbing the mountain. | A big engine went past and wouldn't help. | A fancy engine went past, and it wouldn't either. | The smallest one said: *I'll give it a try*.
+=es Era la más chiquita, y *sí pudo*.
+=en She was the smallest one, and *she did it*.
+@el-flautista-de-hamelin 🐀🎶💰🙅
+es En un pueblo había tantas ratas que nadie podía dormir. | Llegó un músico y se las llevó a todas con su flauta. | Le habían prometido una bolsa de monedas. | Cuando acabó, *ya no se la quisieron dar*.
+en A town had so many rats that no one could sleep. | A musician came and led them all away with his flute. | He had been promised a bag of coins. | When he was done, *they wouldn't give it to him*.
+=es El flautista *se acuerda de todas las promesas*.
+=en The piper *remembers every promise*.
+@el-sastrecillo-valiente 🪰🪡🤔😨
+es Un sastre espantó siete moscas de un solo golpe. | Bordó en su cinturón: siete de un golpe. | Un gigante lo leyó y creyó que eran siete guerreros. | *Y le dio miedo*.
+en A tailor swatted seven flies with a single blow. | He stitched on his belt: seven in one blow. | A giant read it and thought it meant seven warriors. | *And he got scared*.
+=es Nunca dijo que eran moscas. *Nadie le preguntó*.
+=en He never said they were flies. *Nobody asked*.
+@tutu-maramba 🐮👓😂📚
+es Una vaca muy viejita quiso ir a la escuela. | Se puso sus lentes y se sentó hasta adelante. | Los niños se reían de ella. | Al final, la que más aprendió *fue la vaca*.
+en A very old cow wanted to go to school. | She put on her glasses and sat in the front row. | The children laughed at her. | In the end, the one who learned the most *was the cow*.
+=es Estos versos *se pegan*, y luego se cantan en el baño.
+=en These verses *stick*, and then you sing them in the bathtub.

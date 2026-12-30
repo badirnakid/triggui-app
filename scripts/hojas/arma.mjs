@@ -2,12 +2,13 @@
 // la página de cada libro, el robot, el correo y el sitio. Con ese archivo se puede contar un libro entero sin esperar el catálogo, que pesa veinte veces más.
 //   node scripts/hojas/arma.mjs            revisa, arma y escribe
 //   node scripts/hojas/arma.mjs --revisa   no escribe: dice qué está mal o qué no está al día, y sale con 1
+// También deja un archivo por libro (public/paginas/<libro>.json y public/paginas-kids/<libro>.json, mil letras cada uno): a quien llega por la liga de un libro, la app le enseña su primera página con ese.
 // Cada libro, en tres renglones (o cinco, si trae su propia frase del final):
 //   @<libro> 🎾👋🧹🌱          su nombre y un dibujito por página
 //   es De niño, … | Los demás se iban. | … *más que nadie*.      de dos a cuatro páginas; lo que va entre asteriscos, solo en la última, es lo que se subraya
 //   en …                        las mismas páginas, en inglés
 //   =es … / =en …               opcional: la frase que va debajo de la portada. Si no, la cuarta del libro
-// Las reglas: lo cuenta Triggui con sus palabras, nunca entre comillas; una página no adelanta el título ni el autor; no habla del libro desde afuera; no pregunta ni deja tarea.
+// Las reglas: se entiende a la primera (la primera página dice de quién habla, cada una es una oración completa y en orden, y la última dice la idea completa); lo cuenta Triggui con sus palabras, nunca entre comillas; una página no adelanta el título ni el autor; no habla del libro desde afuera; no pregunta ni deja tarea.
 // Un libro sin escribir sale con sus propias frases (de(b), abajo): nunca se queda sin páginas. Los nuevos los escribe scripts/hojas/nuevas.mjs.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.join(AQUI, '..', '..'), PUB = path.join(RAIZ, 'public');
@@ -26,14 +27,17 @@ const llano = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g
 // Palabras del título que no adelantan nada: son del tema y salen en cualquier plática
 const COMUNES = new Set('como cosas about anyone before being business camino carta change contra cuando desde donde everything experiencias forma formas guia historia ideas libro life living lograr mejor mundo negocios nunca otra otras para people perder personal pequeno poder power primero propuestas quiero secreto secretos should siempre sobre start story tenido think tiempo todas todo todos together trabajar trabajo under vida viaje viento world never ever tener haces cambiar pequenas conversaciones importantes little night first years great house'.split(' '));
 // Donde el nombre es parte del cuento y no se puede contar sin él, o la palabra es el tema: se revisó a mano
-const PERMITE = { 'excelencia-interior': ['libro', 'book'], '365-days-with-self-discipline': ['libro'], 'como-la-vida-imita-al-ajedrez': ['ajedrez', 'chess'], 'juntos-el-poder-de-la-conexion-humana': ['lonely'], 'el-gato-que-amaba-los-libros': ['libros', 'books'], 'lecciones-de-liderazgo-creativo': ['disney'], 'el-tallador-del-diamante': ['diamond'], 'el-valor-del-silencio': ['silencio', 'silence'] };
+const PERMITE = { 'excelencia-interior': ['libro', 'book'], '365-days-with-self-discipline': ['libro'], 'como-la-vida-imita-al-ajedrez': ['ajedrez', 'chess'], 'juntos-el-poder-de-la-conexion-humana': ['lonely'], 'el-gato-que-amaba-los-libros': ['libros', 'books'], 'lecciones-de-liderazgo-creativo': ['disney'], 'el-tallador-del-diamante': ['diamond'], 'el-valor-del-silencio': ['silencio', 'silence'], 'tu-supercerebro': ['brain'] };
 // En Kids el cuento se adivina antes de la portada, y es parte del juego: lo que no se adelanta es el nombre de quien sale en ella
 const NOMBRES = new Set('alicia alice babá baba blancanieves caperucita cenicienta charlie cinderella clifford corduroy emil fancy frederick geronimo grufalo gruffalo heidi horton james jorge george junie karlsson kid matilda moomin mumin nadarin nancy nicolas nicholas olivia pan peter pippi pulgarcito stilton swimmy tutu'.split(' '));
+// Que se entienda a la primera (Badir, 30 de diciembre de 2026, 00:10): la primera página dice de quién o de qué habla; nunca empieza con «él», «se» o «eso»
+const SIN_QUIEN = { es: /^(el (?=(se|no|lo|la|le|ya|era|fue|es|tenia|iba|solo|tambien|nunca|siempre)\b)|ella|ellos|ellas|eso|esto|ese|esa|se|lo|le|les|me|te|nos|y|pero|asi|ya|tampoco|tambien|entonces)\b/, en: /^(he|she|they|that|this|and|but|so|then|his|her|their)\b/ };
 /** Lo que está mal en un libro. */
 export function revisa(k, x, b, kids) {
   const mal = [], tope = kids ? 80 : 96, di = (t) => mal.push(`${x.donde} ${k}: ${t}`); if (!x.es || !x.en) return [`${x.donde} ${k}: falta un idioma`];
   if (x.es.length !== x.en.length) di(`${x.es.length} páginas en español y ${x.en.length} en inglés`); if (x.es.length < 2 || x.es.length > 4) di('lleva de dos a cuatro páginas'); if (x.d.length !== x.es.length) di(`${x.d.length} dibujitos para ${x.es.length} páginas: ${x.d.join(' ')}`);
   for (const l of ['es', 'en']) { const P = x[l], todo = llano(P.join(' ').replace(/\*/g, '')), quien = llano([b.autor, l === 'en' ? b.titulo_en || b.titulo : b.titulo].join(' '));
+    if (SIN_QUIEN[l].test(llano(P[0]))) di(`${l} 1: empieza sin decir de quién habla: ${P[0]}`);
     P.forEach((t, i) => { const limpio = t.replace(/\*/g, ''), n = (t.match(/\*/g) || []).length; if (n !== (i === P.length - 1 ? 2 : 0)) di(`${l} ${i + 1}: ${i === P.length - 1 ? 'la última lleva una sola marca' : 'solo la última va marcada'}`); if (/\*\s|\s\*[.!]?$|\*\*/.test(t.replace(/\*([^*]*)\*/, (m, a) => (/^\s|\s$/.test(a) ? '* ' : 'x')))) di(`${l} ${i + 1}: la marca lleva un espacio de más`);
       if (limpio.length > tope) di(`${l} ${i + 1}: ${limpio.length} letras (caben ${tope})`); if (!/[.!…]$/.test(limpio)) di(`${l} ${i + 1}: no termina en punto: ${limpio.slice(-20)}`); if (/[—–«»“”"]/.test(limpio)) di(`${l} ${i + 1}: raya o comillas`); if (/[?¿]/.test(limpio)) di(`${l} ${i + 1}: pregunta`); if (/\s{2}/.test(limpio)) di(`${l} ${i + 1}: dos espacios`); });
     if (!(PERMITE[k] || []).includes('libro') && /\b(este|el) libro\b|\bthis book\b|\bthe author\b|\bautor(a)?\b/.test(todo)) di(`${l}: habla del libro desde afuera`);
@@ -60,22 +64,23 @@ export const textos = (kids, aqui = AQUI) => fs.readdirSync(aqui).filter((f) => 
 export const SALIDAS = [[false, 'catalogo.json', 'paginas.json'], [true, 'catalogo-kids.json', 'paginas-kids.json']];
 /** Los del lunes por WhatsApp (lunes.txt): { adultos: […], kids: […] }, en su orden. */
 export function delLunes(de = path.join(AQUI, 'lunes.txt')) { const r = { adultos: [], kids: [] }; let q = ''; for (const l of fs.readFileSync(de, 'utf8').split('\n').map((x) => x.trim())) { if (!l || l[0] === '#') continue; if (l[0] === '@') { q = l.slice(1); if (!r[q]) throw new Error('lunes.txt: no conozco @' + q); } else r[q].push(l); } return r; }
-/** Arma los tres. { archivos: {nombre: texto}, mal: […], sin: […] } */
+/** Arma los tres, y uno por libro. { archivos: {nombre: texto}, sueltas: {nombre: texto}, mal: […], sin: […] } */
 export function arma() {
-  const archivos = {}, mal = [], sin = [], sobran = [], lunes = delLunes(), salen = { v: 1 };
+  const archivos = {}, sueltas = {}, mal = [], sin = [], sobran = [], lunes = delLunes(), salen = { v: 1 };
   for (const [kids, de, a] of SALIDAS) { const L = JSON.parse(fs.readFileSync(path.join(PUB, de), 'utf8')).libros, { r, mal: m } = lee(textos(kids)), libros = {}, primeras = {}; mal.push(...m);
     for (const b of L) { const k = clave(b), x = r[k]; if (x) { mal.push(...revisa(k, x, b, kids)); for (const l of ['es', 'en']) { const p = l + llano(x[l] ? x[l][0] : ''); if (primeras[p]) mal.push(`${x.donde} ${k}: empieza igual que ${primeras[p]}`); primeras[p] = k; } } else sin.push(k); libros[k] = ficha(b, x); if (x && TAREA.test(libros[k].e)) mal.push(`${k}: la frase del final pregunta o deja tarea: ${libros[k].e}`); }
-    for (const k of Object.keys(r)) if (!libros[k]) sobran.push(k); archivos[a] = JSON.stringify({ v: 1, libros }) + '\n';
+    for (const k of Object.keys(r)) if (!libros[k]) sobran.push(k); archivos[a] = JSON.stringify({ v: 1, libros }) + '\n'; for (const [k, x] of Object.entries(libros)) sueltas[a.replace('.json', '/') + k + '.json'] = JSON.stringify({ v: 1, libros: { [k]: x } }) + '\n';
     const q = kids ? 'kids' : 'adultos', repe = lunes[q].filter((k, i) => lunes[q].indexOf(k) !== i), nadie = lunes[q].filter((k) => libros[k] && libros[k].x); if (repe.length) mal.push('lunes.txt: dos veces ' + repe.join(', ')); if (nadie.length) mal.push('lunes.txt: sin sus páginas escritas, ' + nadie.join(', '));
     sobran.push(...lunes[q].filter((k) => !libros[k]).map((k) => k + ' (lunes.txt)')); salen[q] = lunes[q].filter((k) => libros[k]); if (salen[q].length < 24) mal.push(`lunes.txt: quedan ${salen[q].length} de ${q}, y hacen falta veinticuatro`); }
   // Los que tienen su propia página de melodía o de video: el robot del WhatsApp solo puede mandar las de esos (C1094). De aquí salen el libro de la semana del video, el de la melodía y «Otro libro».
   const vigentes = (kids) => new Set(JSON.parse(fs.readFileSync(path.join(PUB, SALIDAS[+kids][1]), 'utf8')).libros.map((b) => b._slug).filter(Boolean)), con = (kids, que) => { const s = vigentes(kids); return salen[kids ? 'kids' : 'adultos'].filter((k) => s.has(k) && fs.existsSync(path.join(PUB, kids ? 'kids/t' : 't', k, que, 'index.html'))); };
   salen.video = con(false, 'video'); salen.melodia = con(false, 'pieza'); salen.melodia_kids = con(true, 'pieza');
   archivos['lunes/paginas.json'] = JSON.stringify(salen) + '\n';
-  return { archivos, mal, sin, sobran };
+  return { archivos, sueltas, mal, sin, sobran };
 }
 if (process.argv[1] && process.argv[1].endsWith('hojas/arma.mjs')) {
-  const { archivos, mal, sin, sobran } = arma(), revisar = process.argv.includes('--revisa'); if (revisar) for (const [f, t] of Object.entries(archivos)) { const d = path.join(PUB, f); if (!fs.existsSync(d) || fs.readFileSync(d, 'utf8') !== t) mal.push('public/' + f + ' no está al día: node scripts/hojas/arma.mjs'); }
-  if (mal.length) { console.error(mal.join('\n') + '\n' + mal.length + ' por arreglar'); process.exit(1); } if (!revisar) for (const [f, t] of Object.entries(archivos)) fs.writeFileSync(path.join(PUB, f), t);
-  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => { const j = JSON.parse(t); return `${f}, ${j.libros ? Object.keys(j.libros).length : j.adultos.length + ' y ' + j.kids.length} libros${j.video ? ` (con video, ${j.video.length}; con melodía, ${j.melodia.length} y ${j.melodia_kids.length})` : ''}, ${Math.round(t.length / 1024)} K`; }).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + '.');
+  const { archivos, sueltas, mal, sin, sobran } = arma(), revisar = process.argv.includes('--revisa'), casas = SALIDAS.map(([, , a]) => a.replace('.json', '')), viejas = casas.flatMap((c) => (fs.existsSync(path.join(PUB, c)) ? fs.readdirSync(path.join(PUB, c)) : []).map((f) => c + '/' + f)).filter((f) => !sueltas[f]);
+  if (revisar) { mal.push(...viejas.map((f) => 'public/' + f + ' ya no es de ningún libro')); for (const [f, t] of Object.entries({ ...archivos, ...sueltas })) { const d = path.join(PUB, f); if (!fs.existsSync(d) || fs.readFileSync(d, 'utf8') !== t) mal.push('public/' + f + ' no está al día: node scripts/hojas/arma.mjs'); } }
+  if (mal.length) { console.error(mal.join('\n') + '\n' + mal.length + ' por arreglar'); process.exit(1); } if (!revisar) { for (const f of viejas) fs.unlinkSync(path.join(PUB, f)); for (const c of casas) fs.mkdirSync(path.join(PUB, c), { recursive: true }); for (const [f, t] of Object.entries({ ...archivos, ...sueltas })) fs.writeFileSync(path.join(PUB, f), t); }
+  console.log('Las páginas de cada libro: ' + Object.entries(archivos).map(([f, t]) => { const j = JSON.parse(t); return `${f}, ${j.libros ? Object.keys(j.libros).length : j.adultos.length + ' y ' + j.kids.length} libros${j.video ? ` (con video, ${j.video.length}; con melodía, ${j.melodia.length} y ${j.melodia_kids.length})` : ''}, ${Math.round(t.length / 1024)} K`; }).join('; ') + (sin.length ? `; con sus propias frases: ${sin.join(', ')}` : '; todas escritas') + (sobran.length ? `; ya no están en el catálogo: ${sobran.join(', ')}` : '') + `; y uno por libro, ${Object.keys(sueltas).length}.`);
 }

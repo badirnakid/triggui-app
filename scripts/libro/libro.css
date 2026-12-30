@@ -282,3 +282,8 @@ html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 @media (min-width:700px) and (min-height:560px){html[data-mode="kids"] .lt-p{border-radius:21px}html[data-mode="kids"] .lt-tomo::after{box-shadow:none}}
 
 @media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-punta::before,.lt-pagina.lt-llego>.lt-punta::before,.lt-z-i,#libroCine{animation:none!important}}
+
+/* De noche: la portada y los dibujos bajan con lo demás */
+html.lt-noche #libroT .lt-portada img{filter:brightness(.84) sepia(.13)}
+html.lt-noche #libroT .lt-p-e{filter:brightness(.9)}
+html.lt-noche #libroT .lt-me,html.lt-noche #libroT .lt-lee{background:#EADCC4}

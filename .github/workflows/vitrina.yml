@@ -69,7 +69,7 @@ jobs:
       - name: 💾 Guardar
         run: |
           set -euo pipefail
-          LO_SUYO="scripts/puertas/animos.json scripts/hojas/textos-nuevos.txt scripts/hojas/textos-kids-nuevos.txt public/paginas.json public/paginas-kids.json public/lunes/paginas.json public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/videos.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
+          LO_SUYO="scripts/puertas/animos.json scripts/hojas/textos-nuevos.txt scripts/hojas/textos-kids-nuevos.txt public/paginas.json public/paginas-kids.json public/paginas public/paginas-kids public/lunes/paginas.json public/vitrina.json public/catalogo.json public/catalogo-kids.json public/compras.json public/videos.json public/puertas.json public/puertas-sitio.json public/puertas-sitio-en.json public/puertas-sitio-kids.json public/puertas-sitio-kids-en.json"
           if git diff --quiet -- $LO_SUYO; then echo "🟡 sin cambios"; exit 0; fi
           git config user.name "Triggui Bot"
           git config user.email "bot@triggui.com"

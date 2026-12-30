@@ -295,6 +295,11 @@ html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 
 @media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-punta::before,.lt-pagina.lt-llego>.lt-punta::before,.lt-z-i,#libroCine{animation:none!important}}
 
+/* De noche: la portada y los dibujos bajan con lo demás */
+html.lt-noche #libroT .lt-portada img{filter:brightness(.84) sepia(.13)}
+html.lt-noche #libroT .lt-p-e{filter:brightness(.9)}
+html.lt-noche #libroT .lt-me,html.lt-noche #libroT .lt-lee{background:#EADCC4}
+
 /* 📖 EN LA PÁGINA DE CADA LIBRO. Lo de arriba es libro.css, el de la app; aquí, lo que en la página es distinto. Los bloques siguen debajo: si algo falla, se ven ellos.
    Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
 html{--libro-css:1}   /* si este estilo no llegó, edicion.js lo sabe y deja los bloques */

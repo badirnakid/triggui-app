@@ -204,7 +204,22 @@ def escribir_variantes(datos, slug):
                 f.write(buf.getvalue())
             os.replace(ruta + ".tmp", ruta)
         hechos.append((a, nombre))
+    chica(im, os.path.join(DIR, "%s.%s.120.webp" % (slug, sello)))
     return sello, W, H, hechos
+
+
+def chica(im, ruta):
+    """La de 120 de ancho, para tu Espiral (scripts/portadas-chicas.py). Si no sale, la Espiral usa la de 640."""
+    if os.path.exists(ruta):
+        return
+    try:
+        import importlib.util
+        m = importlib.util.spec_from_file_location("portadas_chicas", os.path.join(os.path.dirname(os.path.abspath(__file__)), "portadas-chicas.py"))
+        c = importlib.util.module_from_spec(m)
+        m.loader.exec_module(c)
+        c.hace(im, ruta)
+    except Exception as e:
+        print("  ⚠️ sin portada chica: %s" % e)
 
 
 def ficha(hechos, W, H, origen, de, fecha=None):

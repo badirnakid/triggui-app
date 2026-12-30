@@ -259,7 +259,7 @@ function iniciarPortal() {
     svg.setAttribute('width', vw);
     svg.setAttribute('height', vh);
     svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
-    R = Math.max(96, Math.min(Math.min(vw, vh) * 0.30, 200));
+    R = mia() ? Math.max(100, Math.min(Math.min(vw, vh) * 0.36, 190)) : Math.max(96, Math.min(Math.min(vw, vh) * 0.30, 200));   /* con portadas, la vuelta es más ancha */
     TILT_R = R * 0.34;
     var paso = (2 * R) / PHI;         // aurea: paso de vuelta = diametro / PHI
     dz = paso / POR_VUELTA;
@@ -288,12 +288,34 @@ function iniciarPortal() {
     return t * t * (3 - 2 * t);
   }
 
+  /* Lo que se ve de cada lugar del camino que sigue: el primero, claro; el último, apenas. Son ocho: con más, al dar la vuelta se encimaban. */
+  var SIGUEN = 8;
+  function loQueSigue(n) { return Math.max(0, 1 - Math.max(0, n - 1) / SIGUEN); }
   /* 🌀 Sin clave (C1090): la misma hélice, con los libros que tú has abierto. Los guardados con 😍 van encendidos. */
   function mia() { return !!(datos && datos.cliente && datos.cliente.mia); }
 
   /* ---------- Construccion de nodos ---------- */
+  /* 🌀 C1106: en la tuya no hay cuentas con número: van tus libros, con su portada (la chica, de 120 de ancho). Mientras llega se ve su color; si no llega, la de su tamaño. */
+  var ALTO = 68, clips = 0;
+  function rec(cls, w, h, r) { return mk('rect', { 'class': cls, x: (-w / 2).toFixed(1), y: (-h / 2).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: r }); }
+  function elLibro(k) {
+    var it = lista[k], z = it.z || [], w = Math.max(38, Math.min(56, ALTO * (z[0] > 0 && z[1] > 0 ? z[0] / z[1] : .66))), id = 'recorta' + (++clips);
+    var g = mk('g', { 'class': 'nodo libro est-' + it.estado }), inner = mk('g', { 'class': 'inner' }), corte = mk('clipPath', { id: id }), foto = mk('image', { 'class': 'n-foto', x: (-w / 2).toFixed(1), y: (-ALTO / 2).toFixed(1), width: w.toFixed(1), height: ALTO, preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#' + id + ')' });
+    g.style.setProperty('--c1', it.c1); g.style.setProperty('--c2', it.c2); g.appendChild(inner); corte.appendChild(rec('', w, ALTO, 3.5)); inner.appendChild(corte); var luz = rec('n-luz', w + 9, ALTO + 9, 7); inner.appendChild(luz); inner.appendChild(rec('n-base', w, ALTO, 3.5));
+    foto.addEventListener('error', function () { if (it.portada && foto.getAttribute('href') !== it.portada) foto.setAttribute('href', it.portada); else foto.remove(); }); if (it.mini || it.portada) { foto.setAttribute('href', it.mini || it.portada); inner.appendChild(foto); }
+    else { var sin = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 22 }); sin.textContent = '\ud83d\udcd6'; inner.appendChild(sin); }   // sin portada: un libro de su color
+    var sombra = rec('n-sombra', w, ALTO, 3.5); inner.appendChild(sombra); inner.appendChild(rec('n-filo', w, ALTO, 3.5));
+    if (it.estado === 'resuelto') { var badge = mk('g', { 'class': 'n-badge', transform: 'translate(' + (w / 2 - 1).toFixed(1) + ' ' + (-ALTO / 2 + 1) + ')' }), cara = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 16 }); cara.textContent = '\ud83d\ude0d'; badge.appendChild(cara); inner.appendChild(badge); }
+    return { el: g, inner: inner, depth: 0, sombra: sombra, luz: luz };
+  }
+  /* El camino que sigue: los lugares de los libros que todavía no abres. En el primero hay un «+»: ahí va el que sigue, y al tocarlo se abre otro. */
+  function elHueco(k) {
+    var g = mk('g', { 'class': 'nodo hueco' }), inner = mk('g', { 'class': 'inner' }), primero = k === lista.length; g.appendChild(inner); inner.appendChild(rec('n-hueco' + (primero ? ' n-sigue' : ''), 45, ALTO, 3.5));
+    if (primero) inner.appendChild(mk('path', { 'class': 'n-mas', d: 'M -7 0 H 7 M 0 -7 V 7' })); return { el: g, inner: inner, depth: 0, hueco: true };
+  }
   function elNodo(k) {
-    var it = lista[k];
+    if (k >= lista.length) return elHueco(k);
+    var it = lista[k]; if (mia()) return elLibro(k);
     var g = mk('g', { 'class': 'nodo est-' + it.estado });
     if (mia()) { g.style.setProperty('--c1', it.c1); g.style.setProperty('--c2', it.c2); g.style.setProperty('--ct', lum(it.c2) > .179 ? '#000' : '#fff'); }   // cada libro con sus colores, como su lomo en tu librero
     var inner = mk('g', { 'class': 'inner' });
@@ -353,8 +375,8 @@ function iniciarPortal() {
     if (!ignitando) {
       var t0 = Math.max(-0.45, camK - K_WIN - 0.6);
       var t1 = Math.min(maxK + 0.45, camK + K_WIN + 0.6);
-      hiloSegs(poolBase, gSegBase, t0, t1, function (tm) {
-        return { c: 'var(--thread)', w: 1.2, o: 0.08 + 0.8 * fadeFoco(tm - camK) };
+      hiloSegs(poolBase, gSegBase, t0, mia() ? Math.min(maxK + SIGUEN + .4, camK + K_WIN + 0.6) : t1, function (tm) {
+        return tm > maxK + .3 ? { c: '#fff', w: 1, o: .2 * loQueSigue(tm - maxK) } : { c: 'var(--thread)', w: 1.2, o: 0.08 + 0.8 * fadeFoco(tm - camK) };
       });
       hiloSegs(poolTint, gSegTint, t0, t1, function (tm) {
         var f = fadeFoco(tm - camK);
@@ -371,7 +393,7 @@ function iniciarPortal() {
     // Nodos: virtualizacion
     var visibles = [];
     var desde = Math.max(0, Math.ceil(camK - K_WIN));
-    var hasta = Math.min(maxK, Math.floor(camK + K_WIN));
+    var hasta = Math.min(mia() ? maxK + SIGUEN : maxK, Math.floor(camK + K_WIN));
     var k;
     for (k = desde; k <= hasta; k++) {
       var reg = nodosVivos[k];
@@ -379,8 +401,12 @@ function iniciarPortal() {
     try { nodosVivos[k].el.dataset.k = String(k); } catch (e0) {} gNodos.appendChild(reg.el); }
       var p = proyectar(k);
       reg.depth = p.depth;
+      var cerca = Math.min(1, Math.abs(k - camK)); cerca = 1 - cerca * cerca * (3 - 2 * cerca); if (reg.sombra || reg.hueco) p.s *= Math.max(.78, Math.min(1.4, R / 140)) * (reg.sombra ? 1 + .18 * cerca : 1); if (reg.luz) reg.luz.setAttribute('opacity', cerca.toFixed(3));   // el de enfrente, un poco más grande y con su orilla prendida
       reg.el.setAttribute('transform', 'translate(' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ') scale(' + p.s.toFixed(3) + ')');
-      var ve = p.o * fadeFoco(k - camK); reg.el.setAttribute('opacity', (mia() ? Math.pow(ve, .55) : ve).toFixed(3));   // los tuyos se ven también atrás: son sus colores
+      var ve = p.o * fadeFoco(k - camK); if (reg.hueco) ve = loQueSigue(k - maxK) * (.45 + .55 * (p.depth + 1) / 2) * Math.pow(fadeFoco(k - camK), .3);
+      else if (reg.sombra) { var fe = fadeFoco(k - camK); ve = Math.min(1, fe * 5); reg.sombra.setAttribute('opacity', (1 - (.42 + .58 * (p.depth + 1) / 2) * (.3 + .7 * fe)).toFixed(3)); }   // los de atrás y los lejanos se oscurecen; no se transparentan
+      else if (mia()) ve = Math.pow(ve, .55);
+      reg.el.setAttribute('opacity', ve.toFixed(3));   // los tuyos se ven también atrás: son sus colores
       var dfoco = Math.min(1, Math.abs(k - camK) / 2.2);
       var pfoco = 1 - dfoco; pfoco = pfoco * pfoco * (3 - 2 * pfoco);
       reg.el.style.setProperty('--p', pfoco.toFixed(3));
@@ -447,12 +473,19 @@ function iniciarPortal() {
     var r = document.documentElement.style;
     r.setProperty('--gold', c1);
     r.setProperty('--gold-2', c2);
+    r.setProperty('--raya', typeof window.clarito === 'function' ? window.clarito(c1) : c1);
     var s1 = document.querySelector('#gradOro stop:first-child');
     var s2 = document.querySelector('#gradOro stop:last-child');
     if (s1) s1.setAttribute('stop-color', c1);
     if (s2) s2.setAttribute('stop-color', c2);
   }
 
+  /* La frase se lee de corrido: una palabra chica nunca se queda sola al final del renglón, y lo que el libro subraya va subrayado. */
+  var CHICAS = /^(a|al|ante|con|cuando|de|del|el|en|entre|es|esa|ese|esta|este|hasta|la|las|le|les|lo|los|me|mi|muy|ni|no|o|para|por|que|se|si|sin|sobre|su|sus|te|tu|tus|un|una|unas|uno|unos|y|ya|m\u00e1s|the|an|and|as|at|but|by|for|from|if|in|into|is|it|its|my|not|of|on|or|our|so|than|that|to|we|when|with|you|your)$/i;
+  function ponFrase(e, t) {
+    t = String(t).trim().split(' ').reduce(function (r, w, i, a) { return r + w + (i === a.length - 1 ? '' : CHICAS.test(w.replace(/[*\u00bf\u00a1]/g, '')) ? '\u00a0' : ' '); }, ''); var p = t.split('*'); e.textContent = p[0];
+    if (p.length > 1) { var m = document.createElement('mark'); m.textContent = p[1]; e.append(m, p.slice(2).join('')); }
+  }
   function actualizarLector() {
     if (secuencia || lista.length === 0) { foco.classList.add('oculto'); cima.classList.add('oculto'); return; }
     foco.classList.remove('oculto'); cima.classList.remove('oculto');
@@ -460,7 +493,7 @@ function iniciarPortal() {
     if (k === focoK) return;
     focoK = k;
     var it = lista[k];
-    cima.querySelector('.c-senal').textContent = (window.pvF ? window.pvF(it, "movimiento") : it.movimiento) || (window.pvF ? window.pvF(it, "hallazgo") : it.hallazgo) || '';
+    ponFrase(cima.querySelector('.c-senal'), it.frase || (window.pvF ? window.pvF(it, "movimiento") : it.movimiento) || (window.pvF ? window.pvF(it, "hallazgo") : it.hallazgo) || '');
     var img = foco.querySelector('.f-portada');
     if (it.portada) { img.src = it.portada; img.style.opacity = 1; } else { img.style.opacity = 0; }
     foco.querySelector('#f-check').className = 'f-check' + (it.estado === 'resuelto' ? ' ya' : '');
@@ -849,8 +882,8 @@ function iniciarPortal() {
 
   var hojaAbiertaEn = 0;   /* v15.15: instante en que abrio la hoja (el velo ignora la cola del mismo toque) */
   function abrirHoja(k) {
+    var it = lista[k]; if (mia() && it.ver) { try { gtag('event', 'espiral_abre_libro', { edicion: it.id }); } catch (e) {} location.href = it.ver; return; }   /* el tuyo se abre de una vez: su hoja no decía nada más */
     hojaAbiertaEn = performance.now();
-    var it = lista[k];
     if (!(k === hojaK && iframeActual())) {
       var mem = memLeer(), visita = mem.visitas[it.id] || 0;
       var sel = elegirVideo(it, visita);
@@ -948,6 +981,7 @@ function iniciarPortal() {
       window.dispatchEvent(new CustomEvent('tg:nodo', { detail: { numero: n, id: it.id, slug: it.slug || '' } })); } catch (e) {}
   }
   function tocarNodo(k) {
+    if (k >= lista.length) { if (k === lista.length) location.href = window.conIdioma ? window.conIdioma(window.CASA || '/') : '/'; return; }   /* el «+»: a abrir otro */
     avisaRadio(k);
     var centro = Math.max(0, Math.min(lista.length - 1, Math.round(camK)));
     if (k === centro) { abrirHoja(k); }
@@ -991,7 +1025,7 @@ function iniciarPortal() {
     var prog = document.getElementById('hud-prog'); if (!prog) return;
     var total = lista.length;
     var hechas = lista.filter(function (x) { return x.estado === 'resuelto'; }).length;
-    if (mia()) { prog.innerHTML = ''; var cuantos = document.getElementById('hud-pcap'); if (cuantos) { cuantos.style.color = ''; cuantos.textContent = (window.__soloSuyos ? (hechas === 1 ? pvT('1 GUARDADO', '1 SAVED') : hechas + pvT(' GUARDADOS', ' SAVED')) : window.DE_KIDS ? (total === 1 ? pvT('1 CUENTO ABIERTO', '1 STORY OPENED') : total + pvT(' CUENTOS ABIERTOS', ' STORIES OPENED')) : (total === 1 ? pvT('1 LIBRO ABIERTO', '1 BOOK OPENED') : total + pvT(' LIBROS ABIERTOS', ' BOOKS OPENED'))); } return; }
+    if (mia()) { prog.innerHTML = ''; var cuantos = document.getElementById('hud-pcap'); if (cuantos) { cuantos.style.color = ''; cuantos.textContent = (window.__soloSuyos ? (hechas === 1 ? pvT('1 guardado', '1 saved') : hechas + pvT(' guardados', ' saved')) : window.DE_KIDS ? (total === 1 ? pvT('1 cuento abierto', '1 story opened') : total + pvT(' cuentos abiertos', ' stories opened')) : (total === 1 ? pvT('1 libro abierto', '1 book opened') : total + pvT(' libros abiertos', ' books opened'))); } return; }
     var pct = total ? (hechas / total) : 0;
     var ult = lista.slice(Math.max(0, lista.length - 6), Math.max(0, lista.length - 1));
     var h5 = ult.filter(function (x) { return x.estado === 'resuelto'; }).length;
