@@ -234,35 +234,39 @@ function puLibroPara_(datos, animo, clave, lunes, tuvo, catalogo, fuera) {
  *  ignorados: lunes que sí le llegaron desde su última señal, ultimo: cuándo salió el último que le llegó } }. Una sola lectura de las dos hojas. */
 function puHistoria_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), h = {}, llego = {}, deW = {};
-  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0, lunes: 0, saludado: false, toco: false, ignorados: 0, ultimo: 0, _w: [], _senal: 0 }); };
+  const de = function (tel) { const c = waClaveTel_(tel); return h[c] || (h[c] = { tuvo: {}, puertas: 0, lunes: 0, saludado: false, toco: false, ignorados: 0, ultimo: 0, preguntas: 0, pregunto: 0, llegaron: 0, leyo: 0, abrio: 0, senal: 0, fuerte: 0, anterior: "", _t: 0, _w: [], _p: [], _l: {}, _a: {} }); };
   const cuando = function (f) { return f[0] && typeof f[0].getTime === "function" ? f[0].getTime() : 0; };
   const envios = ss.getSheetByName(WA_HOJA_ENVIOS), eventos = ss.getSheetByName(WA_HOJA_EVENTOS);
   if (envios) envios.getDataRange().getValues().slice(1).forEach(function (f) {
     if (String(f[7]) !== "aceptado") return;
     const ed = String(f[1]), x = de(f[2]), w = String(f[6] || ""), alMomento = ed === WA_EDICION_BIENVENIDA || ed === WA_EDICION_PRUEBA;
-    if (alMomento) x.saludado = true; else { x.lunes++; x._w.push([cuando(f), w]); deW[w] = x; }
+    if (alMomento) x.saludado = true; else { x.lunes++; x._w.push([cuando(f), w]); deW[w] = x; if (puPartes_(f[8])[0].indexOf(AP_PLANTILLA) === 0) x._p.push([cuando(f), w]); }
     if (ed.indexOf(PU_EDICION) === 0) x.puertas++;
-    else x.tuvo[ed.indexOf(PA_EDICION) === 0 ? puPartes_(f[8])[1] : alMomento ? puPartes_(f[8])[0] : ed] = true;
+    else { const s = ed.indexOf(PA_EDICION) === 0 ? puPartes_(f[8])[1] : alMomento ? puPartes_(f[8])[0] : ed; x.tuvo[s] = true; if (cuando(f) >= x._t) { x._t = cuando(f); x.anterior = s; } }
   });
   if (eventos) eventos.getDataRange().getValues().slice(1).forEach(function (f) {
-    const tipo = String(f[1]), t = cuando(f), senal = function (x) { if (x && t > x._senal) x._senal = t; };
+    const tipo = String(f[1]), t = cuando(f), senal = function (x) { if (x && t > x.senal) x.senal = t; };
     if (tipo === "puerta") de(f[3]).tuvo[puPartes_(f[5])[0]] = true;
-    if (tipo === "puerta" || tipo === "hoja" || tipo === "boton" || tipo === "abrio") de(f[3]).toco = true;
-    if (["puerta", "hoja", "boton", "abrio", "ajustes", "pausa", "volver", "perfil"].indexOf(tipo) !== -1) senal(de(f[3]));
-    if (tipo === "estado") { const w = String(f[2]), v = String(f[4]); if (v === "delivered" || v === "read") llego[w] = true; if (v === "read") senal(deW[w]); }
+    if (tipo === "puerta" || tipo === "hoja" || tipo === "boton" || tipo === "abrio" || tipo === "apunta") { const x = de(f[3]); x.toco = true; x.fuerte = Math.max(x.fuerte, t); }
+    if (tipo === "abrio") de(f[3])._a[String(f[2])] = true;
+    if (["puerta", "hoja", "boton", "abrio", "ajustes", "pausa", "volver", "perfil", "apunta"].indexOf(tipo) !== -1) senal(de(f[3]));
+    if (tipo === "estado") { const w = String(f[2]), v = String(f[4]); if (v === "delivered" || v === "read") llego[w] = true; if (v === "read" && deW[w]) { senal(deW[w]); deW[w]._l[w] = true; } }
   });
   Object.keys(h).forEach(function (c) {
     const x = h[c], suyos = x._w.filter(function (y) { return llego[y[1]]; });
-    x.ignorados = suyos.filter(function (y) { return y[0] > x._senal; }).length;
+    x.ignorados = suyos.filter(function (y) { return y[0] > x.senal; }).length;
+    const pr = x._p.filter(function (y) { return llego[y[1]]; }); x.preguntas = pr.length; x.pregunto = pr.length ? Math.min.apply(null, pr.map(function (y) { return y[0]; })) : 0; x.llegaron = suyos.length; x.leyo = Object.keys(x._l).length; x.abrio = Object.keys(x._a).length;
     x.ultimo = suyos.reduce(function (m, y) { return Math.max(m, y[0]); }, 0);
-    delete x._w; delete x._senal;
+    delete x._w; delete x._p; delete x._l; delete x._a; delete x._t;
   });
   return h;
 }
 
-/** Por qué hoy no le toca: "al mes", va en uno de cada cuatro lunes; "descansa", ya van siete sin una señal; "", hoy le toca. Los tres días de holgura son de la continuación, que sale martes. */
+/** Por qué hoy no le toca: "no contestó", se le preguntó dos lunes si quiere uno cada semana, y no contestó ni abrió nada; "al mes", va en uno de cada cuatro lunes; "descansa", ya van siete sin una señal; "", hoy le toca. Los tres días de holgura son de la continuación, que sale martes. */
 function puHoyNo_(p, h, hoy) {
-  if (p.miembro || !h || h.ignorados < PU_SIN_SENAL) return "";
+  if (p.miembro || p.fijo || !h) return "";
+  if (apCalla_(p, h)) return "no contestó";
+  if (h.ignorados < PU_SIN_SENAL) return "";
   if (h.ignorados >= PU_DESCANSA) return "descansa";
   return (hoy.getTime() - h.ultimo) / 864e5 < PU_UNO_DE_CADA * 7 - 3 ? "al mes" : "";
 }
@@ -381,11 +385,11 @@ function paDefiniciones_() {
   const r = [];
   PU_CUALES.forEach(function (c) {
     const l = c[0], kids = c[1], v = (kids ? "kids_" : "") + l, cola = kids ? "_kids" : "";
-    [["pagina", "triggui_pagina" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["hola", "triggui_pagina_hola" + cola, PA_SE_PRESENTA[v], PU_SALIDA[l]],
+    [["pagina", "triggui_pagina" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["hola", "triggui_pagina_hola" + cola, PA_SE_PRESENTA[v], PU_SALIDA[l]], ["pregunta", AP_PLANTILLA + cola, AP_PREGUNTA[v], PU_PIE[v]],
       ["bienvenida", "triggui_bienvenida_pagina" + cola, PA_BIENVENIDA[v], PU_SALIDA[l]], ["prueba", "triggui_prueba_pagina" + cola, PA_PRUEBA[v], PU_PIE[v]],
       ["melodia", "triggui_pagina_melodia" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["espiral", "triggui_pagina_espiral" + cola, PA_ESPIRAL[v], PU_SALIDA[l]]]
       .concat(kids ? [] : [["video", "triggui_pagina_video", PA_DICE[v][0], PU_SALIDA[l]]]).forEach(function (x) {
-      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1], boton: (PA_BOTON[x[0]] || {})[l] || "" });
+      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1], boton: (PA_BOTON[x[0]] || {})[l] || "", contesta: x[0] === "pregunta" ? AP_BOTONES[l] : null });
     });
   });
   return r;
@@ -412,8 +416,9 @@ function paCuerpo_(d, tel, slug, cfg, saludo, marca) {
   return { messaging_product: "whatsapp", recipient_type: "individual", to: tel, type: "template",
     template: { name: d.nombre, language: { code: cfg.idioma[d.idioma] }, components: [{ type: "header", parameters: [{ type: "image", image: { link: paImagen_(slug, en, kids) } }] }]
       .concat(d.uso === "bienvenida" ? [{ type: "body", parameters: [{ type: "text", text: saludo }] }] : [])
-      .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, marca) }] }])
-      .concat(d.uso === "video" || d.uso === "melodia" ? [{ type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: paCarga_(d, slug) }] }] : []) } };
+      .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" || d.uso === "pregunta" ? "pagina" : d.uso, marca) }] }])
+      .concat(d.uso === "video" || d.uso === "melodia" ? [{ type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: paCarga_(d, slug) }] }] : [])
+      .concat(d.contesta ? [true, false].map(function (si, i) { return { type: "button", sub_type: "quick_reply", index: String(i + 1), parameters: [{ type: "payload", payload: apCarga_(si, d.cat, d.idioma) }] }; }) : []) } };
 }
 
 /** La lista de los lunes: { adultos: [slug…], kids: [slug…] }, los que mejor empiezan primero; y video, melodia y melodia_kids, los que además tienen esa página: el robot solo puede mandar las de esos. null si no
@@ -426,9 +431,11 @@ function paLista_() {
 }
 /** De cuáles se escoge según el uso: los del video, los de la melodía o todos. */
 function paDeCuales_(lista, uso, cat) { return uso === "video" ? lista.video : uso === "melodia" ? lista[cat === "kids" ? "melodia_kids" : "melodia"] : lista[cat]; }
-/** El de esta persona este lunes: uno que no le haya llegado por aquí ni sea el de esta semana, que ya va en su correo. "" si ya los tuvo todos. */
-function paLibroPara_(lista, clave, lunes, tuvo, fuera) {
-  const faltan = lista.filter(function (s) { return !tuvo[s] && fuera.indexOf(s) === -1; }).slice(0, PA_TRAMO);
+/** El de esta persona este lunes: uno que no le haya llegado por aquí ni sea el de esta semana, que ya va en su correo. "" si ya los tuvo todos. formas: cómo se cuenta cada uno (lunes/paginas.json); anterior: el
+ *  último que le llegó. Mientras haya de dónde, no le toca uno que se cuente igual: que nadie se aprenda la receta (Badir, 30 de diciembre de 2026). */
+function paLibroPara_(lista, clave, lunes, tuvo, fuera, formas, anterior) {
+  const suya = (formas || {})[anterior], todos = lista.filter(function (s) { return !tuvo[s] && fuera.indexOf(s) === -1; }), otros = suya ? todos.filter(function (s) { return formas[s] !== suya; }) : todos;
+  const faltan = (otros.length ? otros : todos).slice(0, PA_TRAMO);
   return faltan.length ? faltan[puSemilla_(clave + "|" + lunes) % faltan.length] : "";
 }
 /** Prepara el lunes. semanal: { adultos, kids }, el libro de la semana de cada catálogo. Devuelve una función que arma el mensaje de cada persona, o null si este lunes sale lo de antes. */
@@ -439,9 +446,9 @@ function paPreparar_(cfg, enMeta, semanal, historia) {
   if (!lista) return null;
   return function (p) {
     const cat = p.cat === "kids" ? "kids" : "adultos", h = historia[p.clave] || { tuvo: {}, lunes: 0 }, nuevo = !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION;
-    // La de su presentación, si apenas empieza; si no, la sorpresa de esta semana; y si Meta no la ha aprobado o ya no le queda libro que la traiga, la de siempre.
+    // Si está por un «sí» a mano, se le pregunta si quiere uno cada lunes («Triggui Apuntados»). Si no, la de su presentación, si apenas empieza; si no, la sorpresa de esta semana; y si Meta no la ha aprobado o ya no le queda libro que la traiga, la de siempre.
     let d = null, slug = "";
-    [nuevo ? "hola" : paPieza_(lunes, cat === "kids"), "pagina"].some(function (uso) { d = paDef_(uso, cat, p.lang); slug = paAprobada_(d, enMeta, cfg) ? paLibroPara_(paDeCuales_(lista, uso, cat), p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : []) : ""; return !!slug; });
+    [apPregunta_(p, h) ? "pregunta" : "", nuevo ? "hola" : paPieza_(lunes, cat === "kids"), "pagina"].filter(String).some(function (uso) { d = paDef_(uso, cat, p.lang); slug = paAprobada_(d, enMeta, cfg) ? paLibroPara_(paDeCuales_(lista, uso, cat), p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : [], lista.formas, h.anterior) : ""; return !!slug; });
     if (!slug) return null;
     const marca = paMarca_();
     return { edicion: PA_EDICION + lunes, nombre: d.nombre, imagen: paImagen_(slug, d.idioma === "en", cat === "kids"), detalle: slug + " · " + marca, cuerpo: paCuerpo_(d, p.tel, slug, cfg, "", marca) };
@@ -484,7 +491,7 @@ function paCrearPlantillas() {
     try {
       const slug = paDeCuales_(lista, d.uso, d.cat)[0] || lista[d.cat][0], en = d.idioma === "en", kids = d.cat === "kids", imagen = paImagen_(slug, en, kids);
       if (!subidas[imagen]) subidas[imagen] = waSubirMuestra_(cfg, imagen);
-      const x = waPideCrear_(cfg, paDefinicion_(d, cfg, subidas[imagen], paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" ? "pagina" : d.uso, "0123456789abcdef")));
+      const x = waPideCrear_(cfg, paDefinicion_(d, cfg, subidas[imagen], paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" || d.uso === "pregunta" ? "pagina" : d.uso, "0123456789abcdef")));
       return Object.assign(base, x);
     } catch (e) { return Object.assign(base, { estado: "", error: waLimpia_(e.message, 200) }); }
   });
@@ -498,7 +505,7 @@ function paDefinicion_(d, cfg, handle, liga) {
     Object.assign({ type: "BODY", text: d.cuerpo }, /\{\{1\}\}/.test(d.cuerpo) ? { example: { body_text: [[d.idioma === "en" ? "Ana" : "Listo, Ana"]] } } : {}),
     { type: "FOOTER", text: d.pie },
     { type: "BUTTONS", buttons: [{ type: "URL", text: d.toque, url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/" + liga] }]
-      .concat(d.uso === "espiral" ? [{ type: "URL", text: d.boton, url: paLigaEspiral_(d.cat === "kids") }] : d.boton ? [{ type: "QUICK_REPLY", text: d.boton }] : []) }
+      .concat(d.uso === "espiral" ? [{ type: "URL", text: d.boton, url: paLigaEspiral_(d.cat === "kids") }] : d.boton ? [{ type: "QUICK_REPLY", text: d.boton }] : (d.contesta || []).map(function (t) { return { type: "QUICK_REPLY", text: t }; })) }
   ] };
 }
 
@@ -520,6 +527,8 @@ function paProbarVideo() { return paProbar_("video", "adultos", "es"); }
 function paProbarMelodia() { return paProbar_("melodia", "adultos", "es"); }
 function paProbarEspiral() { return paProbar_("espiral", "adultos", "es"); }
 function paProbarPrimerLunes() { return paProbar_("hola", "adultos", "es"); }
+function paProbarPregunta() { return paProbar_("pregunta", "adultos", "es"); }
+function paProbarPreguntaKids() { return paProbar_("pregunta", "kids", "es"); }
 function paProbarBienvenida() { return paProbar_("bienvenida", "adultos", "es"); }
 function paProbarPrueba() { return paProbar_("prueba", "adultos", "es"); }
 function paProbarEnIngles() { return paProbar_("pagina", "adultos", "en"); }
@@ -528,7 +537,7 @@ function paProbarKidsEnIngles() { return paProbar_("pagina", "kids", "en"); }
 /** La del domingo a las 19:00, para que Badir la toque antes que nadie: null si está apagada o sin aprobar. */
 function paMuestra_(kids) {
   const cfg = waConfig_(), enMeta = paPrendida_() && cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null, cat = kids ? "kids" : "adultos", manana = new Date(Date.now() + 864e5);   // la muestra sale el domingo; la semana que enseña empieza el lunes
-  const uso = [paPieza_(puLunes_(manana), kids), "pagina"].filter(function (u) { return paAprobada_(paDef_(u, cat, "es"), enMeta, cfg); })[0]; return uso ? paProbar_(uso, cat, "es", enMeta) : null;
+  const uso = [apHayPreguntas_(kids) ? "pregunta" : "", paPieza_(puLunes_(manana), kids), "pagina"].filter(String).filter(function (u) { return paAprobada_(paDef_(u, cat, "es"), enMeta, cfg); })[0]; return uso ? paProbar_(uso, cat, "es", enMeta) : null;
 }
 function paProbar_(uso, cat, lang, leidas) {
   const cfg = waConfig_(), tel = waTel_(cfg.pruebaTel), d = paDef_(uso, cat, lang), lista = paLista_();

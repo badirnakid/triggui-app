@@ -10,6 +10,7 @@
  *     «sí» (con o sin fecha) → plantilla de adultos  ·  «sí kids» → la de Kids  ·  «baja …» → nada
  *     «pausa hasta AAAA-MM-DD · antes: sí …» → nada hasta ese día; después, como estaba
  *     «sí prueba AAAA-MM-DD» → pidió UN solo mensaje, el de su prueba (salió al registrarse): no recibe los lunes
+ *     «sí fijo» → le llega siempre, sin preguntarle (lo escribe Badir)  ·  «sí AAAA-MM-DD hasta AAAA-MM-DD» → tocó «Sí, cada lunes»: le llega hasta ese día («Triggui Apuntados»)
  *   triggui.com/api/wa escribe «baja AAAA-MM-DD · antes: …» cuando alguien responde BAJA o STOP (o toca «Ya no recibirlos» en
  *   AJUSTES), y la regresa a como estaba si toca «Fue sin querer».
  *
@@ -276,10 +277,13 @@ function waCorrer_(ensayo, continuacion) {
     // El ritmo de cada quien (puHoyNo_, «Triggui Puertas»): a quien no da señal le llega uno al mes, sin preguntarle ni avisarle. Quien hoy descansa no ocupa lugar en el tope.
     const L = waPersonas_(), historia = puHistoria_(), hoy = new Date();
     const descansan = L.personas.filter(function (p) { return puHoyNo_(p, historia[p.clave], hoy); });
-    const personas = L.personas.filter(function (p) { return !puHoyNo_(p, historia[p.clave], hoy); });
+    // El freno («Triggui Apuntados»): si el lunes pasado se fueron varios, este solo sale a quien dijo que sí, a quien paga, a los fijos y a quien ha dado señal.
+    const lee = function (n) { const h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); return h ? h.getDataRange().getValues().slice(1) : []; };
+    const freno = apFreno_(apSemanas_(lee(WA_HOJA_ENVIOS), lee(WA_HOJA_EVENTOS)).filter(function (x) { return x.dia !== puLunes_(hoy); }));
+    const lesToca = L.personas.filter(function (p) { return !puHoyNo_(p, historia[p.clave], hoy); }), personas = lesToca.filter(function (p) { return !freno || apPasaElFreno_(p, historia[p.clave], hoy); }), frenados = lesToca.length - personas.length;
     resumen = { ensayo: ensayo, personas: personas.length, filtros: L.resumen, porIdioma: { es: 0, en: 0 },
       porCatalogo: { adultos: 0, kids: 0 }, aceptados: 0, yaTenian: 0, errores: 0, detenido: "", muestra: null,
-      pendientes: 0, limite: null, continua: false, fueraDelTope: 0, descansan: descansan.length };
+      pendientes: 0, limite: null, continua: false, fueraDelTope: 0, descansan: descansan.length, freno: freno, frenados: frenados };
     // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice.
     if (personas.length > cfg.tope) {
       resumen.fueraDelTope = personas.length - cfg.tope;
@@ -312,7 +316,7 @@ function waCorrer_(ensayo, continuacion) {
     const faltan = Object.keys(armados.reduce(function (s, a) { const u = a.cuerpo.template.components[0].parameters[0].image.link; if (!a.antes.length && !existe(u)) s[u] = true; return s; }, {}));
     if (faltan.length) return waAviso_("No encuentro la imagen de la edición (" + faltan.join(", ") + "): no mandé nada.", !ensayo);
     const deLunes = function (que) { return armados.filter(function (a) { return a.antes[0] && a.antes[0].edicion.indexOf(que) === 0; }).length; };
-    resumen.conPagina = deLunes(PA_EDICION); resumen.conPuerta = deLunes(PU_EDICION);
+    resumen.conPagina = deLunes(PA_EDICION); resumen.conPuerta = deLunes(PU_EDICION); resumen.preguntamos = armados.filter(function (a) { return a.antes[0] && a.antes[0].nombre.indexOf(AP_PLANTILLA) === 0; }).length;
     const slugs = Object.keys(armados.reduce(function (s, a) { s[a.antes[0] ? a.antes[0].edicion : a.libro._slug] = true; return s; }, {})).sort();
     if (continuacion) {
       const motivo = waContinuacionVale_(slugs);
@@ -384,12 +388,16 @@ function waCorrer_(ensayo, continuacion) {
     }
     if (resumen.pendientes > 0 && !resumen.detenido) resumen.continua = waProgramarContinuacion_(slugs, !!continuacion);
     else waOlvidarContinuacion_();
-    const lim = resumen.limite;
+    const lim = resumen.limite, deQuien = function (p) { return "  · " + (waLimpia_(p.nombre, 40) || "Sin nombre") + " (termina en " + p.tel.slice(-4) + ")"; };
+    const callaron = descansan.filter(function (p) { return puHoyNo_(p, historia[p.clave], hoy) === "no contestó"; }), alMes = descansan.filter(function (p) { return callaron.indexOf(p) === -1; });
     waCorreo_("Triggui WhatsApp: " + resumen.aceptados + " de " + resumen.personas + (continuacion ? " (continuación)" : " este lunes"),
       "Salieron: " + resumen.aceptados + " de " + resumen.personas + "\n" +
       "Ya la tenían de antes: " + resumen.yaTenian + "\n" +
-      (descansan.length ? "Hoy no les tocaba: " + descansan.length + ". Llevan " + PU_SIN_SENAL + " lunes o más sin dar señal y les llega uno al mes; en cuanto tocan algo, vuelven a cada lunes.\n" +
-        descansan.map(function (p) { return "  · " + (waLimpia_(p.nombre, 40) || "Sin nombre") + " (termina en " + p.tel.slice(-4) + ")" + (puHoyNo_(p, historia[p.clave], hoy) === "descansa" ? ": ya son " + PU_DESCANSA + " o más; descansa hasta que toque algo" : ""); }).join("\n") + "\n" : "") +
+      (alMes.length ? "Hoy no les tocaba: " + alMes.length + ". Llevan " + PU_SIN_SENAL + " lunes o más sin dar señal y les llega uno al mes; en cuanto tocan algo, vuelven a cada lunes.\n" +
+        alMes.map(function (p) { return deQuien(p) + (puHoyNo_(p, historia[p.clave], hoy) === "descansa" ? ": ya son " + PU_DESCANSA + " o más; descansa hasta que toque algo" : ""); }).join("\n") + "\n" : "") +
+      (callaron.length ? "Ya no les llega: " + callaron.length + ". Se les preguntó dos lunes si quieren uno cada semana, y no contestaron ni abrieron su libro. Si quieres dejar a alguien, escribe «sí fijo» en su columna.\n" + callaron.map(deQuien).join("\n") + "\n" : "") +
+      (resumen.preguntamos ? "Se les preguntó si quieren uno cada lunes: " + resumen.preguntamos + "\n" : "") +
+      (freno ? "El freno está puesto: " + freno + ". A " + frenados + " que no han dicho que sí ni han dado señal, hoy no les salió.\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
       "Errores: " + resumen.errores + (resumen.detenido ? "\nSe detuvo: " + resumen.detenido : "") + "\n" +
@@ -442,13 +450,14 @@ function waPersonas_() {
   const personas = [];
   // sinSi: tienen celular y no tienen un «sí» que se entienda, así que no les llega (quien dice «no» no cuenta); sinSiNuevas: de esas, las que nunca han recibido un correo, o sea, los
   // renglones recién puestos a mano; sinSiRenglones: en qué renglón de la hoja están, sin su nombre ni su número.
-  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, repetidos: 0, lada52: 0, siSinEntender: 0, sinSi: 0, sinSiNuevas: 0, sinSiRenglones: [] };
+  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, terminaron: 0, repetidos: 0, lada52: 0, siSinEntender: 0, sinSi: 0, sinSiNuevas: 0, sinSiRenglones: [] };
   for (let i = 1; i < data.length; i++) {
     const permiso = waLeerPermiso_(data[i][col - 1]);
     if (permiso.baja) { r.baja++; continue; }
     if (permiso.pausa) { r.pausa++; continue; }
     if (permiso.prueba) { r.prueba++; continue; }   // pidió uno solo y ya salió, al registrarse
     if (permiso.raro) { r.siSinEntender++; continue; }
+    if (permiso.termino) { r.terminaron++; continue; }   // ya pasaron los 28 días que pidió
     if (!permiso.si) {
       if (/\d/.test(String(data[i][3] || "")) && !isRowUnsubscribed(data[i]) && !/^(no|sin permiso)\b/i.test(String(data[i][col - 1] || "").trim())) {
         r.sinSi++;
@@ -462,11 +471,12 @@ function waPersonas_() {
     if (!crudo.replace(/\D/g, "")) { r.sinTel++; continue; }
     const tel = waTel_(crudo);
     if (!tel) { r.telRaro++; continue; }
-    if (isRowUnsubscribed(data[i])) { r.unsub++; continue; }
+    // Quien tocó «Sí, cada lunes» lo pidió aquí mismo: le llega aunque haya dejado el correo o se le haya acabado la prueba.
+    if (isRowUnsubscribed(data[i]) && !permiso.hasta) { r.unsub++; continue; }
     const status = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
-    if (status.startsWith("SUBSCRIBED_EXPIRED") || debeMarcarseExpired(data[i])) { r.expirados++; continue; }
+    if ((status.startsWith("SUBSCRIBED_EXPIRED") || debeMarcarseExpired(data[i])) && !permiso.hasta) { r.expirados++; continue; }
     // La prueba recibe la bienvenida por WhatsApp al registrarse y después solo correo (Badir, 16 de noviembre de 2026, 18:54).
-    if (status.toUpperCase().startsWith("SUBSCRIBED_TRIAL")) { r.prueba++; continue; }
+    if (status.toUpperCase().startsWith("SUBSCRIBED_TRIAL") && !permiso.hasta) { r.prueba++; continue; }
     const clave = waClaveTel_(tel);
     if (vistos[clave]) { r.repetidos++; continue; }
     vistos[clave] = true;
@@ -475,10 +485,11 @@ function waPersonas_() {
     if (/^(04[45])?\d{10}$/.test(crudo.replace(/\D/g, ""))) r.lada52++;   // diez dígitos: se les puso el 52 de México
     personas.push({ fila: i + 1, nombre: String(data[i][0] || "").trim(), tel: tel, clave: clave,
       lang: lang === "en" ? "en" : "es", cat: perfilDeValores_(colPerfil ? data[i][colPerfil - 1] : "", data[i][col - 1]),
-      miembro: status.toUpperCase().startsWith("SUBSCRIBED_MEMBER") });
+      miembro: status.toUpperCase().startsWith("SUBSCRIBED_MEMBER"), fijo: !!permiso.fijo, hasta: permiso.hasta || "" });
   }
-  // C481: los que pagan primero; dentro de cada grupo, el orden de la hoja (el orden de JavaScript es estable).
-  personas.sort(function (a, b) { return (b.miembro ? 1 : 0) - (a.miembro ? 1 : 0); });
+  // C481: los que pagan primero; luego los fijos, los que dijeron que sí y los demás. Dentro de cada grupo, el orden de la hoja (el orden de JavaScript es estable).
+  const lugar = function (p) { return p.miembro ? 0 : p.fijo ? 1 : p.hasta ? 2 : 3; };
+  personas.sort(function (a, b) { return lugar(a) - lugar(b); });
   return { personas: personas, resumen: r };
 }
 
@@ -683,7 +694,7 @@ function waResumenDelLunes() {
   });
   const orden = { aceptado: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
   const botones = { tarjeta: 0, melodia: 0, video: 0, libro: 0 };
-  let bajas = 0, bajasMenu = 0, pausas = 0, volvieron = 0;
+  const si = {}, no = {}; let bajas = 0, bajasMenu = 0, pausas = 0, volvieron = 0;
   const cuantos = function (que) { return envios.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]) && String(f[7]) === "aceptado" && String(f[1]).indexOf(que) === 0; }).length; };
   const conPuerta = cuantos(PU_EDICION), conPagina = cuantos(PA_EDICION);
   const ev = ss.getSheetByName(WA_HOJA_EVENTOS);
@@ -700,6 +711,8 @@ function waResumenDelLunes() {
       const salio = salioA[waClaveTel_(f[3])];
       if (salio && f[0].getTime() >= salio) botones[String(f[4])]++;
     }
+    else if (tipo === "apunta" && String(f[4]) === "sí") si[waClaveTel_(f[3])] = true;
+    else if (tipo === "baja" && String(f[4]) === AP_BOTONES.es[1]) no[waClaveTel_(f[3])] = true;   // se le preguntó y contestó: no es alguien que se fue
     else if (tipo === "baja") bajas++;
     else if (tipo === "pausa") pausas++;
     else if (tipo === "volver") volvieron++;
@@ -711,6 +724,7 @@ function waResumenDelLunes() {
   const sinWa = waSinWhatsApp_(envios.getDataRange().getValues().slice(1), ev ? ev.getDataRange().getValues().slice(1) : [], function (f) { return Utilities.formatDate(f, tz, "yyyy-MM-dd"); });
   const r = { enviados: enviados, entregados: cuenta.delivered + cuenta.read, leidos: cuenta.read, fallidos: cuenta.failed,
     sinNoticia: cuenta.aceptado + cuenta.sent, botones: botones, bajas: bajas, bajasMenu: bajasMenu, pausas: pausas, volvieron: volvieron, bienvenidas: bienvenidas, pruebas: pruebas };
+  r.dijeronQueSi = Object.keys(si).length; r.dijeronQueNo = Object.keys(no).length; const preguntamos = envios.getDataRange().getValues().slice(1).filter(function (f) { return deHoy(f[0]) && String(f[7]) === "aceptado" && String(f[8]).indexOf(AP_PLANTILLA) === 0; }).length;
   if (conPagina) r.pagina = { salieron: conPagina, abrieron: paginas.n };
   if (conPuerta) r.puerta = { salieron: conPuerta, contestaron: puertas.n, animos: puertas.cuenta };
   const noLlego = Object.keys(wamids).filter(function (w) { return wamids[w] === "failed"; })
@@ -719,17 +733,21 @@ function waResumenDelLunes() {
   const cfg = waConfig_();
   const calidad = (cfg.token && cfg.numeroId) ? waCalidad_(cfg) : null;   // C485: cómo quedó el número después del envío
   r.calidad = calidad ? waCalidadTexto_(calidad) : "no la leí: faltan WA_TOKEN o WA_NUMERO_ID";
+  let tablas = "";
+  try { const t = waTablas(r.calidad); r.freno = t.freno; tablas = "\n\nUna por una: la pestaña «" + AP_HOJA_PERSONAS + "» dice qué ha hecho cada quien y qué le toca el próximo lunes; «" + AP_HOJA_SEMANAS + "», cómo va cada lunes." + (t.freno ? "\nSe puso el freno: " + t.freno + ". El próximo lunes solo sale a quien dijo que sí, a quien paga, a los fijos y a quien ha dado señal." : ""); }
+  catch (e) { tablas = "\n\nNo pude rehacer las tablas: " + waLimpia_(e.message, 160); }
   waCorreo_("Triggui WhatsApp: el resumen del lunes",
     "Salieron: " + r.enviados + "\nEntregados: " + r.entregados + "\nLeídos: " + r.leidos +
     " (solo cuentan quienes tienen activado el aviso de leído)\nFallidos: " + r.fallidos + (noLlego.length ? "\n" + noLlego.join("\n") : "") +
     "\nSin noticia todavía: " + r.sinNoticia +
     (conPagina ? "\n\n" + paginas.texto : "") +
+    (preguntamos || r.dijeronQueSi || r.dijeronQueNo ? "\n\n" + (preguntamos ? (preguntamos === 1 ? "A una persona se le preguntó si quiere" : "A " + preguntamos + " se les preguntó si quieren") + " uno cada lunes. " : "") + "«Sí, cada lunes»: " + r.dijeronQueSi + ". «No, gracias»: " + r.dijeronQueNo + "." : "") +
     (conPuerta ? "\n\n" + [puertas.texto, puAviso_(puLunes_(new Date()))].filter(Boolean).join("\n\n") : "") + "\n\nBotones: tarjeta " + botones.tarjeta + " · melodía " + botones.melodia + " · video " + botones.video + " · quiero el libro " + botones.libro +
     "\nBajas: " + bajas + (pausas ? "\nPausas de un mes: " + pausas : "") + (volvieron ? "\nVolvieron («fue sin querer» o «seguir ya»): " + volvieron : "") + (bajasMenu ? "\nDejaron el marketing desde el menú de WhatsApp: " + bajasMenu : "") +
     "\n\nAl momento, hoy: bienvenidas de pago " + bienvenidas + " · mensajes de prueba " + pruebas +
     "\n\nCalidad del número ahora: " + r.calidad +
     (calidad && !calidad.puede ? "\nAtención: " + calidad.motivo + ". Si sigue así a la hora del próximo envío, no sale nada y te aviso." : "") +
-    "\n\nLas visitas a la edición se ven en Analytics: fuente whatsapp, contenido lunes.");
+    tablas + "\n\nLas visitas a la edición se ven en Analytics: fuente whatsapp, contenido lunes.");
   Logger.log("Resumen: " + JSON.stringify(r));
   return r;
 }
@@ -895,6 +913,11 @@ function waPuente_(p) {
   // C1030 · el toque de la pregunta del lunes, y la cuenta de respuestas del mes (sin decir de quién).
   if (tipo === "puerta") return puContesta_(p);
   if (tipo === "hoja") return puHoja_(p);   // C1059 · dónde quiso abrir su libro
+  // El botón para apuntarse («Triggui Apuntados»).
+  if (tipo === "apunta") return waApunta_(p, tel);
+  if (tipo === "ofrece") return waOfrece_(tel);
+  if (tipo === "respuesta") return waRespuesta_(p, tel);
+  if (tipo === "anuncio") return waAnuncio_(p, tel);
   if (tipo === "cuenta") return { ok: true, tope: puCuenta_(Math.min(10, Math.max(0, parseInt(p.n, 10) || 0))).ahora >= PU_TOPE_DEL_MES };
   // C1060 · ¿quien manda la foto de un libro dirige Triggui? Es el número de las pruebas (WA_PRUEBA_TEL). Solo contesta sí o no, y no lo anota.
   if (tipo === "director") { const suyo = waClaveTel_(waProp_("WA_PRUEBA_TEL", "")); return { ok: true, es: !!tel && !!suyo && waClaveTel_(tel) === suyo }; }
@@ -1081,7 +1104,7 @@ function waComoEsta_(clave) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   const data = sheet && clave ? sheet.getDataRange().getValues() : [];
   const cW = waColumna_(data[0] || [], WA_COL_PERMISO), cP = waColumna_(data[0] || [], PERFIL_HEADER);
-  const e = { filas: 0, lang: "es", perfil: "adultos", estado: "nada", hasta: "", correo: false, volveria: false };
+  const e = { filas: 0, lang: "es", perfil: "adultos", estado: "nada", hasta: "", correo: false, volveria: false, tuvo: false };
   const peso = { nada: 0, baja: 1, prueba: 2, pausa: 3, lunes: 4 };
   for (let i = 1; i < data.length; i++) {
     if (waClaveTel_(data[i][3]) !== clave) continue;
@@ -1093,6 +1116,7 @@ function waComoEsta_(clave) {
     }
     const estado = p.si ? "lunes" : p.pausa ? "pausa" : p.prueba ? "prueba" : p.baja ? "baja" : "nada";
     if (peso[estado] > peso[e.estado]) { e.estado = estado; e.hasta = p.hasta || ""; }
+    if (p.termino) e.tuvo = true;   // ya tuvo sus 28 días
     if (p.baja && waLeerPermisoDeAntes_(valor).si) e.volveria = true;   // antes de la baja recibía: se le puede ofrecer volver
     const status = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
     if (!isRowUnsubscribed(data[i]) && !status.startsWith("SUBSCRIBED_EXPIRED") && !debeMarcarseExpired(data[i])) e.correo = true;
@@ -1129,8 +1153,8 @@ function waPermisoFormulario_(sheet, rowIdx, telFila, telForm, lang, recibe) {
 
 /** El pago del Completo o del Anual: la liga de pago pide el número con el texto del permiso («Te mandamos tus tarjetas de
  *  Triggui por WhatsApp al teléfono que pongas aquí. Para dejarlas, escribe BAJA.»). Ese número manda: si la fila tenía
- *  otro, se cambia (telAntes dice cuál era, tapado). Escribe «sí AAAA-MM-DD», también encima de «sí prueba» o de una baja
- *  vieja, porque acaba de pedirlo, y manda la bienvenida. Nunca truena. */
+ *  otro, se cambia (telAntes dice cuál era, tapado). Escribe «sí AAAA-MM-DD», también encima de «sí prueba», de una baja
+ *  vieja o de un «sí … hasta …» (a quien paga no se le acaba), porque acaba de pedirlo, y manda la bienvenida. Nunca truena. */
 function waPermisoPago_(sheet, rowIdx, telFila, telPago, lang) {
   try {
     const tel = waTel_(telPago);
@@ -1140,7 +1164,7 @@ function waPermisoPago_(sheet, rowIdx, telFila, telPago, lang) {
     if (!habia || otro) sheet.getRange(rowIdx, 4).setValue("'" + String(telPago).trim());
     const col = waColumnaPermiso_(sheet);
     const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue());
-    if (!actual.si || otro) sheet.getRange(rowIdx, col).setValue("sí " + (actual.kids ? "kids " : "") + waHoy_());
+    if (!actual.si || otro || actual.hasta) sheet.getRange(rowIdx, col).setValue("sí " + (actual.kids ? "kids " : "") + waHoy_());
     return { permiso: true, motivo: actual.si && !otro ? "ya_tenia" : "nuevo", telAntes: otro ? (waTapa_(waTel_(telFila) || habia)) : "",
       bienvenida: waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
   } catch (e) {
@@ -1802,7 +1826,8 @@ function waLeerPermisoDeAntes_(valor) {
 }
 
 /** «sí», «sí 2026-11-15», «sí 15/11», «Sí, kids» → recibe; «sí prueba 2026-12-21» → pidió un solo mensaje, no los lunes;
- *  «pausa hasta 2027-01-21 · antes: sí …» → no recibe hasta ese día y después sigue como estaba; «baja …» → no. Después del «sí» solo se aceptan fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso.
+ *  «pausa hasta 2027-01-21 · antes: sí …» → no recibe hasta ese día y después sigue como estaba; «baja …» → no.
+ *  «sí fijo» → siempre; «sí 2027-01-04 hasta 2027-02-01» → lo pidió con el botón: recibe hasta ese día, y después termino. Después del «sí» solo se acepta eso, fechas y «kids» o «niños»: «si no contesta, quitar» no es permiso.
  *  Vacío o cualquier otra cosa → no. */
 function waLeerPermiso_(valor) {
   const nada = { si: false, baja: false, kids: false };
@@ -1816,13 +1841,18 @@ function waLeerPermiso_(valor) {
   }
   const m = /^si\b(.*)$/.exec(t);
   if (!m) return nada;
-  const resto = m[1].replace(/[,;.]/g, " ").trim();
+  const plazo = /\shasta (\d{4}-\d{2}-\d{2})(?=\s|$)/.exec(m[1]);
+  const resto = (plazo ? m[1].replace(plazo[0], " ") : m[1]).replace(/[,;.]/g, " ").trim();
   const piezas = resto ? resto.split(/\s+/) : [];
   const esFecha = function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x) || /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(x); };
   if (piezas[0] === "prueba" && piezas.slice(1).every(esFecha)) return { si: false, baja: false, kids: false, prueba: true };
-  const valen = piezas.every(function (x) { return x === "kids" || x === "ninos" || esFecha(x); });
+  const valen = piezas.every(function (x) { return x === "kids" || x === "ninos" || x === "fijo" || x === "fija" || esFecha(x); });
   if (!valen) return { si: false, baja: false, kids: false, raro: true };   // empieza con «sí» pero no se entiende: no cuenta y se cuenta
-  return { si: true, baja: false, kids: piezas.indexOf("kids") !== -1 || piezas.indexOf("ninos") !== -1 };
+  const r = { si: true, baja: false, kids: piezas.indexOf("kids") !== -1 || piezas.indexOf("ninos") !== -1 };
+  if (piezas.indexOf("fijo") !== -1 || piezas.indexOf("fija") !== -1) r.fijo = true;
+  else if (plazo && waHoy_() > plazo[1]) { r.si = false; r.termino = true; }
+  else if (plazo) r.hasta = plazo[1];
+  return r;
 }
 
 /** Para mandar: solo dígitos con lada. 10 dígitos = México; 044/045 + 10 = celular viejo de México; 00 = salida internacional. */
