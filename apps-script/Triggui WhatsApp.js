@@ -16,7 +16,7 @@
  *
  * Candados:
  *   · Nada sale si la propiedad WA_ACTIVO no dice «si». Primero waEnsayo(): cuenta y arma, no manda.
- *   · Primero los que pagan. Si los elegibles pasan de WA_TOPE (60 si falta), salen los primeros WA_TOPE en ese orden
+ *   · Primero los que pagan. Si los elegibles pasan de WA_TOPE (250 si falta), salen los primeros WA_TOPE en ese orden
  *     y el aviso dice cuántos quedaron fuera (C481).
  *   · La prueba de 28 días (SUBSCRIBED_TRIAL) no recibe el WhatsApp de los lunes: un solo mensaje, en el momento de
  *     registrarse, y después correo (Badir, 16 de noviembre de 2026, 18:54, y 21 de diciembre, 22:56).
@@ -53,7 +53,7 @@
  *   WA_TOKEN        token del usuario del sistema con whatsapp_business_messaging
  *   WA_NUMERO_ID    identificador del número en la API (no es el número de teléfono)
  *   WA_ACTIVO       «si» para mandar de verdad
- *   WA_TOPE         máximo de personas por lunes (60 si falta)
+ *   WA_TOPE         máximo de personas por lunes (250 si falta: lo que Meta deja hoy en un día)
  *   WA_PRUEBA_TEL   tu número con lada (52…), para waProbarConmigo()
  *   WA_PUENTE_CLAVE la misma clave que tiene triggui.com/api/wa en Vercel (32 caracteres o más)
  *   WA_BIENVENIDA   «si» para mandar lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba
@@ -66,7 +66,7 @@
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 const WA_VERSION_DEF = "v26.0";
-const WA_TOPE_DEF = 60;
+const WA_TOPE_DEF = 250;   // antes, 60: era un freno para no gastar de más, no un límite de Meta. Con el sí de Badir del 30 de diciembre de 2026, 21:11
 const WA_HORA_DEF = 9;
 const WA_PAUSA_MS = 300;
 const WA_APP_BASE = "https://app.triggui.com/";
@@ -400,6 +400,7 @@ function waCorrer_(ensayo, continuacion) {
       (freno ? "El freno está puesto: " + freno + ". A " + frenados + " que no han dicho que sí ni han dado señal, hoy no les salió.\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
+      (L.resumen.eeuu ? "En Estados Unidos: " + L.resumen.eeuu + ". Meta no entrega ahí este mensaje; a quien dejó su correo le llega por correo.\n" : "") +
       "Errores: " + resumen.errores + (resumen.detenido ? "\nSe detuvo: " + resumen.detenido : "") + "\n" +
       "Límite de Meta hoy: " + (isFinite(lim.limite) ? lim.limite + " (se usa " + lim.presupuesto + ")" : "ilimitado") +
       (lim.leido ? "" : ", el más bajo, porque no se pudo leer el escalón") + "\n" +
@@ -450,7 +451,7 @@ function waPersonas_() {
   const personas = [];
   // sinSi: tienen celular y no tienen un «sí» que se entienda, así que no les llega (quien dice «no» no cuenta); sinSiNuevas: de esas, las que nunca han recibido un correo, o sea, los
   // renglones recién puestos a mano; sinSiRenglones: en qué renglón de la hoja están, sin su nombre ni su número.
-  const r = { conSi: 0, sinTel: 0, telRaro: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, terminaron: 0, repetidos: 0, lada52: 0, siSinEntender: 0, sinSi: 0, sinSiNuevas: 0, sinSiRenglones: [] };
+  const r = { conSi: 0, sinTel: 0, telRaro: 0, eeuu: 0, baja: 0, pausa: 0, unsub: 0, expirados: 0, prueba: 0, terminaron: 0, repetidos: 0, lada52: 0, siSinEntender: 0, sinSi: 0, sinSiNuevas: 0, sinSiRenglones: [] };
   for (let i = 1; i < data.length; i++) {
     const permiso = waLeerPermiso_(data[i][col - 1]);
     if (permiso.baja) { r.baja++; continue; }
@@ -471,6 +472,7 @@ function waPersonas_() {
     if (!crudo.replace(/\D/g, "")) { r.sinTel++; continue; }
     const tel = waTel_(crudo);
     if (!tel) { r.telRaro++; continue; }
+    if (waEsEEUU_(tel)) { r.eeuu++; continue; }   // ahí Meta no lo entrega: a esa persona le llega su correo
     // Quien tocó «Sí, cada lunes» lo pidió aquí mismo: le llega aunque haya dejado el correo o se le haya acabado la prueba.
     if (isRowUnsubscribed(data[i]) && !permiso.hasta) { r.unsub++; continue; }
     const status = String(data[i][UNSUBSCRIBE_COL - 1] || "").trim();
@@ -1137,6 +1139,7 @@ function waPermisoFormulario_(sheet, rowIdx, telFila, telForm, lang, recibe) {
     const tel = waTel_(telForm);
     if (!tel) return { permiso: false, motivo: "tel" };
     if (!recibe) return { permiso: false, motivo: "no_recibe" };
+    if (waEsEEUU_(tel)) return { permiso: false, motivo: "eeuu" };   // la página le dice que le llega por correo
     const crudoFila = String(telFila == null ? "" : telFila).replace(/\D/g, "");
     if (crudoFila && waClaveTel_(telFila) !== waClaveTel_(tel)) return { permiso: false, motivo: "otro_tel" };
     if (!crudoFila) sheet.getRange(rowIdx, 4).setValue("'" + String(telForm).trim());
@@ -1166,7 +1169,7 @@ function waPermisoPago_(sheet, rowIdx, telFila, telPago, lang) {
     const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue());
     if (!actual.si || otro || actual.hasta) sheet.getRange(rowIdx, col).setValue("sí " + (actual.kids ? "kids " : "") + waHoy_());
     return { permiso: true, motivo: actual.si && !otro ? "ya_tenia" : "nuevo", telAntes: otro ? (waTapa_(waTel_(telFila) || habia)) : "",
-      bienvenida: waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
+      bienvenida: waEsEEUU_(tel) ? { ok: false, motivo: "no: Meta no la entrega en Estados Unidos" } : waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
   } catch (e) {
     Logger.log("Permiso de WhatsApp del pago: " + e.message);
     return { permiso: false, motivo: "error" };
@@ -1863,6 +1866,11 @@ function waTel_(raw) {
   if (/^\d{10}$/.test(d)) d = "52" + d;
   return /^[1-9]\d{10,14}$/.test(d) ? d : "";
 }
+
+/** ¿Es un número de Estados Unidos? Meta no entrega ahí las plantillas de marketing, y eso es el mensaje del lunes (developers.facebook.com, «per-user limits», leído el 30 de diciembre de 2026; empezó el 1 de abril de 2025 y
+ *  no tiene fecha de regreso). Lo que se contesta a quien escribe sí llega. Del +1 se quitan Canadá y las islas. Si algún día Meta lo prende, basta con que esta función diga que no. */
+const WA_MAS_UNO_SIN_EEUU = "204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 403 416 418 428 431 437 438 450 460 468 474 506 514 519 548 579 581 584 587 600 604 613 622 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905 942 242 246 264 268 284 345 441 473 649 658 664 721 758 767 784 787 809 829 849 868 869 876 939".split(" ");
+function waEsEEUU_(raw) { const d = waTel_(raw); return /^1\d{10}$/.test(d) && WA_MAS_UNO_SIN_EEUU.indexOf(d.slice(1, 4)) === -1; }
 
 /** Para comparar: México con y sin el «1» de antes son el mismo número. */
 function waClaveTel_(raw) {

@@ -26,7 +26,7 @@ function fila(nombre, email, tel, estado, idioma, whatsapp) {
 function filasBase() {
   return [ENC.slice(),
     fila("Ana", "a@x.com", "'+525511111111", "SUBSCRIBED_TRIAL " + HOY + " 10:00", "", "sí 2026-11-10"),
-    fila("Bob", "b@x.com", "'+15125550101", "SUBSCRIBED_MEMBER", "en", ""),
+    fila("Bob", "b@x.com", "'+14165550101", "SUBSCRIBED_MEMBER", "en", ""),
     fila("Cy", "c@x.com", "", "UNSUBSCRIBED 2026-10-01", "", ""),
     fila("Di", "d@x.com", "'+525544444444", "SUBSCRIBED_EXPIRED 2026-11-01 (era SUBSCRIBED_TRIAL 2026-10-01)", "", "sí"),
     fila("Eve", "e@x.com, e2@x.com", "'+525555555555", "SUBSCRIBED_MEMBER_129 2026-10-01", "", "")];
@@ -440,13 +440,13 @@ prueba("con el WhatsApp apagado la prueba entra igual y no dice que le llegó", 
 prueba("ya recibe y llena el formulario: un solo mensaje si marcó la casilla; con otro número no se toca; su «sí» de siempre se queda", function () {
   const E = entorno();
   const filas = E.principal.filas;
-  assert.deepStrictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+15125550101", wa_ok: "1", perfil: "adultos" })), { first_name: "Zoe", result: "already_active", correo: false, wa: true, perfil: "adultos" });
+  assert.deepStrictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+14165550101", wa_ok: "1", perfil: "adultos" })), { first_name: "Zoe", result: "already_active", correo: false, wa: true, perfil: "adultos" });
   assert.strictEqual(filas[2][17], "sí prueba " + HOY);
-  assert.strictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+15125550101", wa_ok: "1" })).wa, false, "es uno solo: la segunda vez no sale otro");
+  assert.strictEqual(doPost(E, formulario({ email: "b@x.com", phone: "+14165550101", wa_ok: "1" })).wa, false, "es uno solo: la segunda vez no sale otro");
   const eve = doPost(E, formulario({ email: "e@x.com", phone: "+525500000000", wa_ok: "1" }));
   assert.deepStrictEqual([eve.result, eve.wa, filas[5][3], filas[5][17]], ["already_active", false, "'+525555555555", ""], "con otro número no se toca");
   assert.deepStrictEqual([doPost(E, formulario({ email: "a@x.com", phone: "+525511111111", wa_ok: "1" })).wa, filas[1][17]], [true, "sí 2026-11-10"], "un «sí» de antes es más amplio y se queda");
-  assert.deepStrictEqual(deQue(E), [["15125550101", "triggui_lunes", "en_US"], ["525511111111", "triggui_lunes", "es_MX"]]);
+  assert.deepStrictEqual(deQue(E), [["14165550101", "triggui_lunes", "en_US"], ["525511111111", "triggui_lunes", "es_MX"]]);
   assert.strictEqual(E.librosMandados.length, 0, "ya recibe: no se le manda otro correo");
 });
 
@@ -544,7 +544,7 @@ prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin t
   const E = entorno();
   const filas = E.principal.filas;
   // Bob ya era miembro de $149 sin «sí»; paga otra suscripción con su mismo número.
-  const rb = puente(E, { tipo: "alta", email: "b@x.com", tel: "+1 512 555 0101", cliente: "cus_BOB222", suscripcion: "sub_BOB222", plan: "149" });
+  const rb = puente(E, { tipo: "alta", email: "b@x.com", tel: "+1 416 555 0101", cliente: "cus_BOB222", suscripcion: "sub_BOB222", plan: "149" });
   assert.strictEqual(filas[2][17], "sí " + HOY);
   assert.ok(/WhatsApp: «sí» nuevo, por su pago; bienvenida mandada/.test(rb.detalle), rb.detalle);
   // Cy no tenía teléfono (y estaba de baja del correo): pagar lo hace miembro y su número de Stripe queda en la fila.
@@ -557,7 +557,7 @@ prueba("C823, quien ya estaba: con el mismo número, «sí» y bienvenida; sin t
   assert.ok(/con el número que puso al pagar \(antes 52…55\); bienvenida mandada/.test(re.detalle), re.detalle);
   assert.ok(avisosABadir(E).some(function (c) { return /e2@x\.com[\s\S]*antes 52…55/.test(c.texto); }));
   assert.deepStrictEqual(mensajes(E).map(function (m) { return [m.to, m.template.language.code]; }),
-    [["15125550101", "en_US"], ["525533332222", "es_MX"], ["525500000000", "es_MX"]], "Bob en inglés por su IDIOMA; Cy y Eve en español");
+    [["14165550101", "en_US"], ["525533332222", "es_MX"], ["525500000000", "es_MX"]], "Bob en inglés por su IDIOMA; Cy y Eve en español");
 });
 
 prueba("C823, quien ya tenía «sí» paga el Completo: no se reescribe ni se repite la bienvenida; una baja de WhatsApp no la tumba un pago sin número", function () {
@@ -596,8 +596,8 @@ prueba("paga nuevo desde Kids: la fila nace en Kids antes de su bienvenida; corr
   assert.strictEqual(E.hojas["WA envíos"].filas.length, 2, "un solo renglón: le llegó uno");
   assert.ok(/Nuevo miembro de Triggui \(\$149, Kids\)/.test(avisosABadir(E)[0].texto));
   const F = entorno({ kidsAprobada: true });
-  puente(F, { tipo: "alta", perfil: "kids", idioma: "en", email: "mom@x.com", nombre: "Zoe", tel: "+15125550199", cliente: "cus_KIDS02", suscripcion: "sub_KIDS02", plan: "149", monto: "1490.00", moneda: "mxn" });
-  assert.deepStrictEqual(deQue(F), [["15125550199", "triggui_bienvenida_kids", "en_US"]], "aprobada, sale sola; y en inglés, porque pagó desde la página en inglés");
+  puente(F, { tipo: "alta", perfil: "kids", idioma: "en", email: "mom@x.com", nombre: "Zoe", tel: "+14165550199", cliente: "cus_KIDS02", suscripcion: "sub_KIDS02", plan: "149", monto: "1490.00", moneda: "mxn" });
+  assert.deepStrictEqual(deQue(F), [["14165550199", "triggui_bienvenida_kids", "en_US"]], "aprobada, sale sola; y en inglés, porque pagó desde la página en inglés");
   assert.deepStrictEqual([EN_LA_HOJA(F, 6).idioma, EN_LA_HOJA(F, 6).perfil], ["en", "kids"]); assert.ok(/\$1,490 al año, Kids/.test(avisosABadir(F)[0].texto));
 });
 

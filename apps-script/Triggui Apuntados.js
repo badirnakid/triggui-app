@@ -53,6 +53,7 @@ function apNombre_(t) { return waLimpia_(String(t == null ? "" : t).replace(/[\u
  *  se había dado de baja, vuelve, sin fecha. Quien ya tuvo sus 28 días no los empieza otra vez: { ok: false, error: "ya_tuvo" }. El mismo mensaje repetido recibe la misma respuesta. */
 function waApunta_(p, tel) {
   if (!tel) return { ok: false, error: "tel" };
+  if (waEsEEUU_(tel)) return { ok: false, error: "eeuu", lang: p.lang === "en" ? "en" : "es" };   // no se le promete un lunes que Meta no entrega: el robot le ofrece el correo
   const wamid = String(p.wamid || "").slice(0, 200), guardada = waRespuestaGuardada_(wamid);
   if (guardada) return Object.assign(guardada, { repetido: true });
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
@@ -95,7 +96,7 @@ function waOfrece_(tel) {
   const clave = waClaveTel_(tel), e = waComoEsta_(clave), q = apPregunto_(clave);
   if (["lunes", "pausa", "baja"].indexOf(e.estado) !== -1 || e.tuvo || q.no || q.cuando) return { ok: true, preguntar: false };
   waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "pregunta", "", "'" + tel, "¿quieres uno cada lunes?", "chat"]);
-  return { ok: true, preguntar: true };
+  return { ok: true, preguntar: true, eeuu: waEsEEUU_(tel) };   // eeuu: la misma pregunta, pero por correo
 }
 
 /** { cuando: la última vez que se le preguntó en los últimos siete días, o 0; contesto: si desde entonces dijo que sí o que no; no: si lo último que dijo, alguna vez, fue que no }. Cuenta el mensaje del lunes que pregunta y la
@@ -194,6 +195,17 @@ function apPersonas_(data, historia, hoy, fecha) {
       no === "no contestó" ? "nada: se le preguntó dos lunes, y no contestó ni abrió su libro" : no === "descansa" ? "nada: lleva " + h.ignorados + " sin dar señal" : no === "al mes" ? "nada: le toca uno al mes" : apPregunta_(p, h) ? "se le pregunta si quiere" : "le llega" + (q.hasta ? ", gratis hasta el " + q.hasta : q.fijo ? ", fijo" : p.miembro ? ", paga" : "");
     r.push([apNombre_(data[i][0]) || "Sin nombre", "'" + tel.slice(-4), v, h.lunes || 0, h.llegaron || 0, h.leyo || 0, h.abrio || 0, h.toco ? "sí" : "no", h.senal ? fecha(new Date(h.senal), "yyyy-MM-dd") : "", toca]);
   }
+  return r;
+}
+
+/** Cuántos reciben el lunes, por dónde entraron y quién llegó en los últimos días, sin un nombre ni un número. Solo lee. (Badir, 30 de diciembre de 2026, 21:11: «¿alguien más se suscribió y no lo sé?»). Quiénes son, en «WA personas». */
+function waQuienes() {
+  const data = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME).getDataRange().getValues(), L = waPersonas_(), tz = Session.getScriptTimeZone(), desde = apMas_(-14), r = { lunes: L.personas.length, tope: waConfig_().tope, eeuu: L.resumen.eeuu, por: {}, altas: {} };
+  const suma = function (o, k) { o[k] = (o[k] || 0) + 1; }, fuente = function (f) { return waLimpia_(f[4], 40) || "a mano"; }, dia = function (v) { return v && typeof v.getTime === "function" ? Utilities.formatDate(v, tz, "yyyy-MM-dd") : String(v || "").slice(0, 10) || "sin fecha"; };
+  L.personas.forEach(function (p) { suma(r.por, (p.miembro ? "paga" : p.fijo ? "fijo" : p.hasta ? "dijo que sí" : "a mano, sin confirmar") + (p.lang === "en" ? ", en inglés" : "")); });
+  data.slice(1).forEach(function (f) { const d = dia(f[5]); if (d >= desde && d !== "sin fecha") suma(r.altas, d + " · " + fuente(f) + (String(f[3] || "").replace(/\D/g, "") ? " · con número" : "")); });
+  r.sinFecha = data.slice(1).filter(function (f) { return dia(f[5]) === "sin fecha" && (f[0] || f[3]); }).length;
+  Logger.log("Quiénes: " + JSON.stringify(r, null, 1));
   return r;
 }
 
