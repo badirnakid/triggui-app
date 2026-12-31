@@ -1,6 +1,6 @@
 🎬 ULTIMO PUBLICADO — La lista Kids
-fecha:    2026-12-27 22:27 UTC
-libro:    El patito feo | Hans Christian Andersen (de la lista aprobada)
+fecha:    2026-12-31 00:03 UTC
+libro:    El Nuevo Traje del Emperador | Hans Christian Andersen (de la lista aprobada)
 saltados: ninguno
 estado:   pipeline OK y el libro ya está en su catálogo (comprobado antes de consumir)
 correo:   el libro Kids más reciente (arriba de contenido_kids.json)
