@@ -12,6 +12,7 @@
  "kids": {
   "el-principe-feliz": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"},
   "orejas-de-mariposa": {"animo":2,"en":true,"deja":"donde otros ven un calcetín roto, ve un dedo curioso","por":"a mano"},
-  "el-gigante-egoista": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"}
+  "el-gigante-egoista": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"},
+  "el-nuevo-traje-del-emperador": {"animo":0,"en":false,"deja":"Que decir la verdad en voz alta, aunque dé vergüenza, es lo que rompe el engaño que todos callan.","por":"IA, 2026-12-30"}
  }
 }

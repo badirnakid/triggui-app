@@ -1,1 +1,7 @@
 # Las páginas de los cuentos nuevos de Kids: las escribe scripts/hojas/nuevas.mjs y se corrigen aquí a mano.
+# IA, 2026-12-30
+@el-nuevo-traje-del-emperador 🧵☀️👀👦 ~cosa
+es Hay una tela que nadie puede ver, y todos dicen que es hermosa. | Un emperador se la pone y camina bajo el sol, muy orgulloso de su traje. | La gente lo mira con los ojos muy abiertos, y nadie dice nada. | Hasta que un niño señala lo que ve, y *la multitud empieza a reír*.
+en There is a cloth that nobody can see, and everyone says it is beautiful. | An emperor puts it on and walks in the sun, very proud of his suit. | The people watch him with wide eyes, and nobody says a word. | Until a child points at what he sees, and *the whole crowd starts to laugh*.
+=es Un pueblo entero puede callar *lo que todos ven*.
+=en A whole town can stay quiet about *what everyone sees*.
