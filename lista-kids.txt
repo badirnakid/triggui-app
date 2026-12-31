@@ -33,3 +33,117 @@
 El Mago de Oz | L Frank Baum
 Las aventuras de Pinocho | Carlo Collodi
 Los recreos del pequeño Nicolás | René Goscinny y Jean-Jacques Sempé
+
+# ✅ Todo 2027, aprobado por Badir en su página «Todo 2027». Los de un día en especial están en fechas-fijas.json.
+El día que los crayones hicieron amigos | Drew Daywalt
+La peor señora del mundo | Francisco Hinojosa
+Elmer | David McKee
+El increíble niño comelibros | Oliver Jeffers
+Las jirafas no pueden bailar | Giles Andreae
+Willy el soñador | Anthony Browne
+¡Diez manzanas en la cabeza! | Dr. Seuss
+Selma | Jutta Bauer
+El hilo invisible | Miriam Tirado
+El cocodrilo al que no le gustaba el agua | Gemma Merino
+Por favor te lo suplico, no abras este libro | Andy Lee
+Papá, por favor, consígueme la luna | Eric Carle
+Me gustan los libros | Anthony Browne
+El hijo del grúfalo | Julia Donaldson
+La fórmula del doctor Funes | Francisco Hinojosa
+Gracias a Winn-Dixie | Kate DiCamillo
+Un bicho extraño | Mon Daporta
+Su propio color | Leo Lionni
+El señor Tigre se vuelve salvaje | Peter Brown
+Huevos verdes con jamón | Dr. Seuss
+Faltan 10 minutos para dormir | Peggy Rathmann
+Voces en el parque | Anthony Browne
+Atrapados | Oliver Jeffers
+Los colores de Elmer | David McKee
+El mago de los colores | Arnold Lobel
+La casa de los besos | Claudia Bielinsky
+Frindel | Andrew Clements
+El león y el ratón | Esopo
+Una niña hecha de libros | Oliver Jeffers
+¡Mi boca es un volcán! | Julia Cook
+Un libro | Hervé Tullet
+Robot salvaje | Peter Brown
+El pequeño conejo blanco | Xosé Ballesteros
+Mi mamá | Anthony Browne
+Emocionario: Di lo que sientes | Cristina Núñez Pereira
+Los cretinos | Roald Dahl
+La parte que falta | Shel Silverstein
+Los monstruos adoran los calzoncillos | Claire Freedman
+Cosita linda | Anthony Browne
+Aníbal y Melquiades | Francisco Hinojosa
+Oso panda, oso panda, ¿qué ves allí? | Bill Martin Jr.
+Judy Moody adivina el futuro | Megan McDonald
+Un libro es un libro | Jenny Bornholdt
+Este alce es mío | Oliver Jeffers
+Mi papá | Anthony Browne
+Isadora Moon va a la feria | Harriet Muncaster
+El pequeño dragón Coco | Ingo Siegner
+Rapunzel | Hermanos Grimm
+Colores | Hervé Tullet
+Dónde esconder una estrella | Oliver Jeffers
+¡No!, dijo Conejo | Marjoke Henrichs
+El Lórax | Dr. Seuss
+Las pinturas de Willy | Anthony Browne
+Vacío | Anna Llenas
+El día que la abuela rompió internet | Marc-Uwe Kling
+El camaleón camaleónico | Eric Carle
+Winnie y Wilbur: Buscando a Wilbur | Valerie Thomas
+Mofeto y Tejón | Amy Timberlake
+Elmer y el clima | David McKee
+El misterioso caso del oso | Oliver Jeffers
+El túnel | Anthony Browne
+El ratón de campo y el ratón de ciudad | Esopo
+Los calzoncillos maléficos | Aaron Reynolds
+Amadís de anís, Amadís de codorniz | Francisco Hinojosa
+Cómo leer con tu abuelo o con tu abuela | Jean Reagan
+El punto | Peter H. Reynolds
+Pinta ratones | Ellen Stoll Walsh
+Agu Trot | Roald Dahl
+Smon Smon | Sonja Danowski
+Willy el tímido | Anthony Browne
+El pozo de los ratones y otros cuentos al calor del fogón | Pascuala Corona
+El emocionómetro del inspector Drilo | Susanna Isern
+Dog Man | Dav Pilkey
+Los siete cabritillos y el lobo | Hermanos Grimm
+La elefanta del mago | Kate DiCamillo
+Pequeña mancha | Lionel Le Néouanic
+Olivia y las princesas | Ian Falconer
+El niño raíz | Kitty Crowther
+Un gorila | Anthony Browne
+Daniela pirata y la bruja Sofronisa | Susanna Isern
+El milagroso viaje de Edward Tulane | Kate DiCamillo
+Cómo atrapar una estrella | Oliver Jeffers
+¡Fuera de aquí, horrible monstruo verde! | Ed Emberley
+El fantasma de Canterville | Oscar Wilde
+El sonido de los colores | Jimmy Liao
+Hansel y Gretel | Hermanos Grimm
+Los viajes del pequeño Nicolás | René Goscinny
+La sirenita | Hans Christian Andersen
+Por favor no abras este libro de nuevo | Andy Lee
+Vamos a cazar un oso | Michael Rosen
+Sapo y Sepo son amigos | Arnold Lobel
+Por cuatro esquinitas de nada | Jérôme Ruillier
+Cuentos por teléfono | Gianni Rodari
+El topo que quería saber quién se había hecho aquello en su cabeza | Werner Holzwarth
+No te rías, Pepe | Keiko Kasza
+Pequeño Azul y Pequeño Amarillo | Leo Lionni
+Julieta y su caja de colores | Carlos Pellicer López
+El cerdito de Navidad | J.K. Rowling
+El cascanueces | E.T.A. Hoffmann
+La telaraña de Carlota | E.B. White
+Perdido y encontrado | Oliver Jeffers
+Siete ratones ciegos | Ed Young
+Un oso llamado Paddington | Michael Bond
+Yo quiero mi sombrero | Jon Klassen
+El pez arcoíris | Marcus Pfister
+Ahora no, Bernardo | David McKee
+Sopa de ratón | Arnold Lobel
+Un beso en mi mano | Audrey Penn
+El cazo de Lorenzo | Isabelle Carrier
+La jirafa, el pelícano y el mono | Roald Dahl
+Los tres bandidos | Tomi Ungerer
+Bambi | Felix Salten

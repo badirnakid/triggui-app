@@ -87,11 +87,31 @@ class Lista(Fixture):
         r = self.decidir(revisar=tiendas(desconocidos=("Heidi",)))
         self.assertEqual((r["hay"], r["libro"]), ("true", "Heidi | Johanna Spyri"))
 
-    def test_si_ninguno_se_consigue_no_publica_nada(self):
+    def test_si_ninguno_se_consigue_sale_el_que_sigue_con_otras_tiendas(self):
+        # Badir, 27 de diciembre de 2026: «no importa si no lo tienen ni casa del libro ni gandhi»; y el 30: todo 2027, solo.
         r = self.decidir(revisar=tiendas(no=("Heidi", "Matilda", "Pippi")))
-        self.assertEqual((r["hay"], r["libro"], r["catalogo"]), ("", "", "kids"))
-        self.assertEqual(r["saltados"].count("("), 3)
-        self.assertIn("Ningún título", r["mensaje"])
+        self.assertEqual((r["hay"], r["libro"], r["catalogo"], r["forzar"]), ("true", "Heidi | Johanna Spyri", "kids", "true"))
+        self.assertEqual(r["saltados"].count("("), 2)
+        self.assertIn("Buscalibre y Amazon", r["mensaje"])
+
+    def test_los_de_un_dia_en_especial_esperan_su_dia_y_ese_dia_van_primero(self):
+        escribir(os.path.join(self.app, "fechas-fijas.json"), json.dumps({"kids": {"2027-12-20": "Matilda | Roald Dahl"}, "adultos": {"2027-12-20": "Heidi | Johanna Spyri"}}))
+        vispera = lambda *a: datetime(*a, tzinfo=timezone.utc)
+        antes, ese, despues = vispera(2027, 12, 15, 22, 17), vispera(2027, 12, 19, 22, 17), vispera(2027, 12, 22, 22, 17)
+        self.assertEqual(self.decidir(ahora=antes)["libro"], "Heidi | Johanna Spyri")
+        r = self.decidir(ahora=antes, revisar=tiendas(no=("Heidi",)))
+        self.assertEqual(r["libro"], "Pippi | Astrid Lindgren")   # Matilda espera su día
+        r = self.decidir(ahora=ese)
+        self.assertEqual((r["libro"], r["forzar"], r["crono_para"][:10]), ("Matilda | Roald Dahl", "true", "2027-12-20"))
+        r = self.decidir(ahora=ese, revisar=tiendas(no=("Matilda",)))
+        self.assertEqual((r["libro"], r["forzar"]), ("Matilda | Roald Dahl", "true"))   # lo tengan o no
+        self.assertIn("es el de este día", r["mensaje"])
+        self.assertEqual(self.decidir(ahora=despues)["libro"], "Heidi | Johanna Spyri")
+        r = self.decidir(ahora=antes, revisar=tiendas(no=("Heidi", "Pippi")))
+        self.assertEqual(r["libro"], "Matilda | Roald Dahl")   # si de verdad no queda otro
+        for roto in ("", "[]", '{"kids": []}', '{"kids": {"navidad": "Matilda | Roald Dahl"}}'):
+            escribir(os.path.join(self.app, "fechas-fijas.json"), roto)
+            self.assertEqual(self.decidir(ahora=ese)["libro"], "Heidi | Johanna Spyri", roto)
 
     def test_la_lista_vacia_no_elige_nada_sola(self):
         escribir(os.path.join(self.app, "lista-kids.txt"), COMENTARIOS)
@@ -214,7 +234,7 @@ class Forzado(Fixture):
         raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         for nombre in (ls.LISTA_KIDS, ls.LISTA_ADULTOS):
             for linea in ls.lineas_utiles(os.path.join(raiz, nombre)):
-                self.assertRegex(ls.sin_forzar(linea), r"^[^!|]+ \| [^|]+$", nombre)
+                self.assertRegex(ls.sin_forzar(linea), r"^(?!!)[^|]+ \| [^|]+$", nombre)   # el «!» de «¡No!, dijo Conejo» es del título; el que se quita va al principio
 
     def test_el_tachado_del_flujo_encuentra_la_linea_con_la_marca(self):
         with open(os.path.join(RAIZ, ".github", "workflows", "triggui.yml"), encoding="utf-8") as f:

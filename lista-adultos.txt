@@ -30,3 +30,123 @@ Martes con mi viejo profesor | Mitch Albom
 La psicología del dinero | Morgan Housel
 Cómo ganar amigos | Dale Carnegie
 The Creative Act | Rick Rubin
+
+# ✅ Todo 2027, aprobado por Badir en su página «Todo 2027». Los de un día en especial están en fechas-fijas.json.
+Hábitos atómicos | James Clear
+El hombre que calculaba | Malba Tahan
+Empieza con el porqué | Simon Sinek
+Como agua para chocolate | Laura Esquivel
+El arte de amar | Erich Fromm
+La vida secreta de los árboles | Peter Wohlleben
+Sólo una cosa | Gary Keller
+Historias de cronopios y de famas | Julio Cortázar
+Rompe la barrera del no | Chris Voss
+Juan Salvador Gaviota | Richard Bach
+Mujeres de ojos grandes | Ángeles Mastretta
+Libera tu magia | Elizabeth Gilbert
+Pensar rápido, pensar despacio | Daniel Kahneman
+La oveja negra y demás fábulas | Augusto Monterroso
+Respira: La nueva ciencia de un arte olvidado | James Nestor
+El libro del Niksen | Olga Mecking
+¿Quién se ha llevado mi queso? | Spencer Johnson
+El mundo de Sofía | Jostein Gaarder
+Creatividad, S.A. | Ed Catmull
+Siddhartha | Hermann Hesse
+Focus | Daniel Goleman
+Cuentos para pensar | Jorge Bucay
+Charlas TED | Chris Anderson
+El infinito en un junco | Irene Vallejo
+Don Quijote de la Mancha | Miguel de Cervantes
+El caballero de la armadura oxidada | Robert Fisher
+Los 7 hábitos de la gente altamente efectiva | Stephen R. Covey
+El libro del té | Kakuzo Okakura
+La felicidad cabe en una taza de café | Toshikazu Kawaguchi
+Como una novela | Daniel Pennac
+Enamórate del problema, no de la solución | Uri Levine
+Walden | Henry David Thoreau
+Cerebro activo, vida feliz | Wendy Suzuki
+Zen en el arte de escribir | Ray Bradbury
+Los cuatro acuerdos | Miguel Ruiz
+Momentos estelares de la humanidad | Stefan Zweig
+Mini hábitos: cómo lograr grandes resultados con el mínimo esfuerzo | Stephen Guise
+El elogio de la sombra | Junichiro Tanizaki
+Se regalan dudas | Lety Sahagún
+El viejo y el mar | Ernest Hemingway
+El emprendedor: 10 pasos para empezar o potenciar tu negocio | Arturo Elías Ayub
+Cosmos | Carl Sagan
+Fueras de serie | Malcolm Gladwell
+Mis días en la librería Morisaki | Satoshi Yagisawa
+Mapas mentales | Tony Buzan
+La vuelta al mundo en 80 días | Julio Verne
+De qué hablo cuando hablo de correr | Haruki Murakami
+Wabi sabi: aprender a aceptar la imperfección | Tomás Navarro
+El poder del desorden | Tim Harford
+Las aventuras de Sherlock Holmes | Arthur Conan Doyle
+Cómo ser un estoico | Massimo Pigliucci
+Cuentos para entender el mundo | Eloy Moreno
+Todo el mundo miente | Seth Stephens-Davidowitz
+Los misterios de la taberna Kamogawa | Hisashi Kashiwai
+Pensar con claridad | Shane Parrish
+Zen en el arte del tiro con arco | Eugen Herrigel
+La ciencia del lenguaje positivo | Luis Castellanos
+Greenlights | Matthew McConaughey
+Nacidos para correr | Christopher McDougall
+El libro salvaje | Juan Villoro
+Roba como un artista | Austin Kleon
+Meditaciones | Marco Aurelio
+Qué hace la gente exitosa antes del desayuno | Laura Vanderkam
+La biblioteca de los nuevos comienzos | Michiko Aoyama
+Sin querer queriendo | Roberto Gómez Bolaños
+Instrucciones para vivir en México | Jorge Ibargüengoitia
+Cointeligencia: Vivir y trabajar con la IA | Ethan Mollick
+Mientras escribo | Stephen King
+El andar del borracho | Leonard Mlodinow
+Dios nunca parpadea | Regina Brett
+Starbucks, la fórmula del éxito | Joseph A. Michelli
+Fahrenheit 451 | Ray Bradbury
+La nueva ciencia de la atención | Amishi Jha
+El hombre más feliz del mundo | Eddie Jaku
+Zara: Visión y estrategia de Amancio Ortega | David Martínez
+El hombre que confundió a su mujer con un sombrero | Oliver Sacks
+El arte de la guerra | Sun Tzu
+Confabulario | Juan José Arreola
+Pedro Páramo | Juan Rulfo
+Autobiografía y otros escritos | Benjamin Franklin
+Sin filtro: La historia secreta de Instagram | Sarah Frier
+Vida contemplativa | Byung-Chul Han
+Sprint | Jake Knapp
+Ikigai: Los secretos de Japón para una vida larga y feliz | Héctor García
+El hombre más rico de Babilonia | George S. Clason
+Dan-sha-ri: ordena tu vida | Hideko Yamashita
+¡Crear o morir! | Andrés Oppenheimer
+Orgullo y prejuicio | Jane Austen
+Cómo hacer que te pasen cosas buenas | Marian Rojas Estapé
+Antes de que se enfríe el café | Toshikazu Kawaguchi
+Titanes | Tim Ferriss
+La vida bien vivida | Gladys McGarey
+Canción de Navidad | Charles Dickens
+El libro de los abrazos | Eduardo Galeano
+Cuatro mil semanas: Gestión del tiempo para mortales | Oliver Burkeman
+El juego infinito | Simon Sinek
+El camino del artista | Julia Cameron
+El diario de un CEO | Steven Bartlett
+Lo que nunca cambia | Morgan Housel
+Supremacía cuántica | Michio Kaku
+El pequeño libro del sí | Steve Martin
+La vida que vale la pena vivir | Miroslav Volf
+El arte de pensar | Rolf Dobelli
+Sal, grasa, ácido, calor | Samin Nosrat
+Vidas de los estoicos | Ryan Holiday
+Lagom: El secreto sueco de la buena vida | Lola Akinmade Åkerström
+Autobiografía de un yogui | Paramahansa Yogananda
+La vía del creativo | Guillaume Lamarre
+Freakonomics | Steven D. Levitt
+Somos lo que hablamos | Luis Rojas Marcos
+Este libro te cargará las pilas | Henrik Fexeus
+Despierta | Anthony de Mello
+Diseña tu mente | Ryan A. Bush
+Máxima conexión | Brad Stulberg
+Matemáticas: el alfabeto del universo | Guadalupe Castellano
+Haz de tu vida una obra de arte | Enrique Quezadas
+Generación dopamina | Anna Lembke
+El arte de no amargarse la vida | Rafael Santandreu

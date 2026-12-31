@@ -1,0 +1,30 @@
+{
+ "adultos": {
+  "2027-02-11": "Como agua para chocolate | Laura Esquivel",
+  "2027-02-15": "El arte de amar | Erich Fromm",
+  "2027-03-08": "Mujeres de ojos grandes | Ángeles Mastretta",
+  "2027-04-22": "El infinito en un junco | Irene Vallejo",
+  "2027-05-10": "La felicidad cabe en una taza de café | Toshikazu Kawaguchi",
+  "2027-05-13": "Como una novela | Daniel Pennac",
+  "2027-09-16": "Instrucciones para vivir en México | Jorge Ibargüengoitia",
+  "2027-11-01": "Pedro Páramo | Juan Rulfo",
+  "2027-11-25": "Dan-sha-ri: ordena tu vida | Hideko Yamashita",
+  "2027-12-20": "Canción de Navidad | Charles Dickens",
+  "2027-12-23": "El libro de los abrazos | Eduardo Galeano",
+  "2027-12-27": "Cuatro mil semanas: Gestión del tiempo para mortales | Oliver Burkeman"
+ },
+ "kids": {
+  "2027-02-11": "El hilo invisible | Miriam Tirado",
+  "2027-04-22": "Una niña hecha de libros | Oliver Jeffers",
+  "2027-04-29": "Un libro | Hervé Tullet",
+  "2027-05-10": "Mi mamá | Anthony Browne",
+  "2027-06-17": "Mi papá | Anthony Browne",
+  "2027-08-26": "Cómo leer con tu abuelo o con tu abuela | Jean Reagan",
+  "2027-08-30": "El punto | Peter H. Reynolds",
+  "2027-09-16": "El pozo de los ratones y otros cuentos al calor del fogón | Pascuala Corona",
+  "2027-10-28": "¡Fuera de aquí, horrible monstruo verde! | Ed Emberley",
+  "2027-11-01": "El fantasma de Canterville | Oscar Wilde",
+  "2027-12-20": "El cerdito de Navidad | J.K. Rowling",
+  "2027-12-23": "El cascanueces | E.T.A. Hoffmann"
+ }
+}

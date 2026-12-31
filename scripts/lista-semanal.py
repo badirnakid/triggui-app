@@ -22,12 +22,16 @@ instalado.
 Curaduría (decisión de Badir del 16 de noviembre, 14:17): solo se publica lo que Badir aprobó,
 es decir, lo que está en su lista. Nada se elige solo. Se toma el primer título de la lista que
 se consiga en Casa del Libro o en Gandhi (tiendas-horno.mjs revisar). Los que no se consiguen se
-saltan y se quedan en la lista. Si ninguno se consigue, o la lista está vacía, no se publica nada.
+saltan y se quedan en la lista. Si la lista está vacía, no se publica nada.
 Lo que Badir manda por WhatsApp con la foto de un libro es distinto: sale en su turno, lo tengan o no las
 dos tiendas (decisión suya del 27 de diciembre de 2026, 20:23: «si yo mando foto por whatsapp a triggui y
 digo que sea el próximo pues quiero que sea el próximo»). Son los renglones que van debajo de su firma,
 «# 📷 Badir, por WhatsApp, <fecha>», hasta el primer renglón vacío u otro comentario. Su botón de compra
 lleva a Buscalibre y a Amazon (public/tiendas.js).
+Los que salen un día en especial (el de Navidad, el del Día de las Madres) están en fechas-fijas.json: esperan su día
+y ese día van primero, los tengan o no las dos tiendas. Y si un día ninguno de los demás se consigue, sale el primero de
+la lista con Buscalibre y Amazon, en lugar de quedarse sin libro (30 de diciembre de 2026, con la lista de todo 2027;
+Badir, el 27: «no importa si no lo tienen ni casa del libro ni gandhi»).
 Si las tiendas no responden, se toma el título aprobado y la puerta de tiendas del horno lo vuelve
 a revisar: si entonces no se consigue, se detiene y no se publica; solo sigue si las tiendas
 tampoco le responden a ella.
@@ -58,6 +62,7 @@ CONTENIDO_KIDS = "contenido_kids.json"
 CONTENIDO_ADULTOS = "contenido.json"
 TIENDAS = os.path.join("data", "tiendas.json")
 
+FECHAS_FIJAS = "fechas-fijas.json"   # {"adultos": {"2027-12-20": "Canción de Navidad | Charles Dickens"}, "kids": {…}}
 FIRMA_DE_BADIR = re.compile(r"^#\s*📷\s*Badir\b")   # la escribe api/_foto.js de triggui.com
 
 LARGO_MAXIMO = 200
@@ -131,6 +136,23 @@ def pedidos_de_badir(ruta):
     return suyos
 
 
+def fechas_fijas(raiz_app, catalogo):
+    """{libro: «AAAA-MM-DD»}: los que salen un día en especial. Sin archivo, o si no se entiende, ninguno."""
+    try:
+        with open(os.path.join(raiz_app, FECHAS_FIJAS), encoding="utf-8") as f:
+            suyas = json.load(f).get("kids" if catalogo == "kids" else "adultos") or {}
+        return {limpiar(libro): dia for dia, libro in suyas.items() if re.fullmatch(r"\d{4}-\d\d-\d\d", dia)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def en_su_turno(lineas, fijas, dia):
+    """El orden de este día: el que lo tiene apartado; luego los que no tienen día; al final, los que esperan el suyo o ya
+    se les pasó (solo salen si no queda otro)."""
+    return ([l for l in lineas if fijas.get(l) == dia] + [l for l in lineas if l not in fijas]
+            + [l for l in lineas if l in fijas and fijas[l] != dia])
+
+
 def revisar_con_horno(nucleus, tiendas):
     """La revisión de tiendas del horno (Casa del Libro o Gandhi): devuelve ("si"|"no"|"?", detalle)."""
     def revisar(libro):
@@ -167,22 +189,30 @@ def decidir(evento, cron, modo, catalogo_manual, raiz_app, ref="", revisar=None,
     lineas, suyos = lineas_utiles(ruta), pedidos_de_badir(ruta)
     if not lineas:
         return dict(vacio, catalogo=catalogo, mensaje=f"🟡 La lista {nombre} está vacía: no se publica nada")
+    para = crono_para(ahora)
+    dia = para[:10] or (ahora or datetime.now(timezone.utc)).astimezone(ZONA).date().isoformat()
+    fijas = fechas_fijas(raiz_app, catalogo)
+    orden = en_su_turno(lineas, fijas, dia)
+    cuando = f" · escrito para {para}" if para else ""
+
+    def sale(libro, detalle, forzar, saltados):
+        aviso = f" · saltados: {'; '.join(saltados)}" if saltados else ""
+        return {"hay": "true", "libro": libro, "catalogo": catalogo, "origen": "lista",
+                "saltados": limpiar("; ".join(saltados)), "crono_para": para, "forzar": "true" if forzar else "",
+                "mensaje": f"🎬 Libro de la semana ({catalogo}): {libro} · {detalle}{aviso}{cuando}"}
+
     saltados = []
-    for libro in lineas:
+    for libro in orden:
         estado, detalle = revisar(sin_forzar(libro)) if revisar else ("?", "sin revisar tiendas")
-        if libro in suyos and estado == "no":
-            detalle = "hoy no lo tienen ni Casa del Libro ni Gandhi, y sale porque lo pidió Badir"
+        suyo = libro in suyos or fijas.get(libro) == dia
+        if suyo and estado == "no":
+            detalle = "hoy no lo tienen ni Casa del Libro ni Gandhi, y sale " + ("porque lo pidió Badir" if libro in suyos else "porque es el de este día")
         elif estado == "no":
             saltados.append(f"{libro} ({detalle})")
             continue
-        aviso = f" · saltados: {'; '.join(saltados)}" if saltados else ""
-        para = crono_para(ahora)
-        cuando = f" · escrito para {para}" if para else ""
-        return {"hay": "true", "libro": libro, "catalogo": catalogo, "origen": "lista",
-                "saltados": limpiar("; ".join(saltados)), "crono_para": para, "forzar": "true" if libro in suyos else "",
-                "mensaje": f"🎬 Libro de la semana ({catalogo}): {libro} · {detalle}{aviso}{cuando}"}
-    return dict(vacio, catalogo=catalogo, saltados=limpiar("; ".join(saltados)),
-                mensaje=f"🟡 Ningún título de la lista {nombre} se consigue hoy: no se publica nada · {'; '.join(saltados)}")
+        return sale(libro, detalle, suyo, saltados)
+    # Ninguno se consigue hoy: sale el que sigue, y «Comprar» lleva a Buscalibre y a Amazon.
+    return sale(orden[0], f"ninguno de la lista {nombre} se consigue hoy en Casa del Libro ni en Gandhi: sale el que sigue, con Buscalibre y Amazon", True, saltados[1:])
 
 
 def normalizar(titulo):
