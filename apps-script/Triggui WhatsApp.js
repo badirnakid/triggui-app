@@ -222,10 +222,12 @@ function waEstado() {
   return r;
 }
 
-/** Qué día salieron el último correo y el último WhatsApp del lunes, y qué está programado: para el vigía de cada mañana (scripts/vigia.py), que lo lee por triggui.com/api/salud. Solo fechas y nombres de
- *  funciones: ni personas, ni cuántas son. */
+/** Qué día salieron el último correo y el último WhatsApp del lunes, qué está programado y qué mensajes no tiene Meta aprobados («nombre idioma CÓMO_VA»; null si no se pudo saber): para el vigía de cada mañana
+ *  (scripts/vigia.py), que lo lee por triggui.com/api/salud. Solo fechas y nombres: ni personas, ni cuántas son. */
 function waSalud_() {
-  return { ok: true, correo: waProp_("ULTIMO_CORREO_DIA", ""), whatsapp: waProp_("WA_ULTIMO_LUNES", ""), activadores: ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }) };
+  const cfg = waConfig_(), en = cfg.token && cfg.wabaId ? waPlantillasEnMeta_(cfg) : null;
+  return { ok: true, correo: waProp_("ULTIMO_CORREO_DIA", ""), whatsapp: waProp_("WA_ULTIMO_LUNES", ""), activadores: ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }),
+    plantillas: en ? Object.keys(en).filter(function (k) { return en[k] !== "APPROVED"; }).map(function (k) { return k.replace("|", " ") + " " + en[k]; }) : null };
 }
 
 /** Prende o apaga lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba. Pide el go de Badir. */
