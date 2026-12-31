@@ -68,6 +68,23 @@
     "melodia": "How does a race sound?",
     "video": "Show me those sneakers"
    }
+  },
+  "the-end-of-everything": {
+   "titulo": "The End of Everything",
+   "autor": "M. John Harrison",
+   "fecha": "2026-12-30",
+   "es": {
+    "titulo": "El fin de todo",
+    "tarjeta": "¿Qué queda al final?",
+    "melodia": "¿A qué suena el fin?",
+    "video": "Quiero ver ese final"
+   },
+   "en": {
+    "titulo": "The End of Everything",
+    "tarjeta": "What is left at the end?",
+    "melodia": "How does the end sound?",
+    "video": "Show me that ending"
+   }
   }
  },
  "kids": {
@@ -129,6 +146,21 @@
     "titulo": "The Wonderful Wizard of Oz",
     "tarjeta": "What is in Emerald City?",
     "melodia": "How does Oz sound?"
+   }
+  },
+  "las-aventuras-de-pinocho": {
+   "titulo": "Las aventuras de Pinocho",
+   "autor": "Carlo Collodi",
+   "fecha": "2026-12-30",
+   "es": {
+    "titulo": "Las aventuras de Pinocho",
+    "tarjeta": "¿Qué le pasó a Pinocho?",
+    "melodia": "¿Cómo suena el taller?"
+   },
+   "en": {
+    "titulo": "The Adventures of Pinocchio",
+    "tarjeta": "What did Pinocchio do?",
+    "melodia": "What does a puppet hear?"
    }
   }
  }
