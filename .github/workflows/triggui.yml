@@ -226,7 +226,11 @@ jobs:
       # 📷 Lo mandó Badir por WhatsApp: sale en su turno, lo tengan o no las dos tiendas (su decisión del 27 de diciembre de 2026, 20:23)
       forzar: ${{ steps.leer.outputs.forzar }}
     steps:
+      # 🔗 Lo último que haya en la rama, no lo que había cuando se formó la corrida: el 30 de diciembre de 2026 GitHub las retrasó, la de Kids
+      #    guardó su libro mientras la de adultos esperaba, y la de adultos chocó con él al guardar el suyo. Igual en las otras tres copias.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       # 🎬 C477: solo se publica lo que Badir aprobó (su lista), y el primero que se consiga en Casa del Libro o Gandhi.
       #    La revisión de tiendas usa tiendas-horno.mjs y data/tiendas.json de triggui-content (aquí solo se lee).
       - name: 📦 Checkout triggui-content (solo lectura, para revisar tiendas)
@@ -363,6 +367,7 @@ jobs:
       - name: 📦 Checkout triggui-app
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: 📦 Checkout triggui-content (producción)
@@ -1769,6 +1774,7 @@ jobs:
       - name: 📦 Checkout triggui-app
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: 📦 Checkout triggui-content (producción)
@@ -1915,6 +1921,8 @@ jobs:
     if: ${{ (github.event_name == 'schedule' || contains(inputs.modo, '🎬')) && github.ref == 'refs/heads/main' && inputs.modo_prueba != true && needs.lista.outputs.hay == 'true' && needs.generar.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: 📦 Checkout triggui-content (solo lectura, para comprobar que el libro entró)
         uses: actions/checkout@v4
         with:
