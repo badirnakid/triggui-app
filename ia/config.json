@@ -40,6 +40,7 @@
   "claude": {
     "url": "https://api.anthropic.com/v1/messages",
     "version": "2023-06-01",
+    "respaldo": "claude-sonnet-5-6",
     "max_tokens_por_omision": 8192,
     "max_tokens_minimo": 1024,
     "timeout_ms": 600000,

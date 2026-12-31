@@ -336,9 +336,43 @@ async function postClaude(body, opciones = {}, cuenta = { reintentos: 0 }) {
   }
 }
 
+// ─── Claude: cuando un modelo se retira ───────────────────────────────────────────────────────────────────
+// Claude retira sus modelos con el tiempo, y uno retirado contesta 404 (documentación oficial, leída el 31 de diciembre de 2026). Para que
+// nada se pare ese día: se pide la lista de los que hay, se toma el más nuevo de la misma familia y la petición sale otra vez con lo mínimo
+// que todos aceptan (sin forma de pensar ni esfuerzo, y con más espacio, porque los nuevos piensan antes de escribir y eso cuenta como
+// salida). El vigía avisa con sesenta días para que el cambio se haga con calma; esto es la red.
+const _relevos = new Map();   // modelo que ya no está → promesa con el que lo releva, o null
+const familia = (m) => (/haiku|sonnet|opus/.exec(String(m)) || [''])[0];
+/** El 404 de un modelo que ya no existe, no el de una dirección mal escrita. */
+const sinModelo = (e) => !!e && e.status === 404 && /not_found_error/.test(String(e.body)) && /model/i.test(String(e.body));
+function buscaRelevo(modelo) {
+  if (!_relevos.has(modelo)) _relevos.set(modelo, (async () => {
+    const c = config().claude;
+    try {
+      const res = await fetch(c.url.replace(/\/messages$/, '/models?limit=100'), { headers: { 'x-api-key': llaveClaude(), 'anthropic-version': c.version }, signal: AbortSignal.timeout(30000) });
+      if (res.ok) {
+        const l = ((await res.json()).data || []).filter((m) => m && m.id && m.id !== modelo).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+        const f = familia(modelo), x = (f && l.find((m) => familia(m.id) === f)) || l.find((m) => familia(m.id) === 'sonnet');
+        if (x) return x.id;
+      }
+    } catch (e) { /* sin lista: el de respaldo */ }
+    return c.respaldo && c.respaldo !== modelo ? c.respaldo : null;
+  })());
+  return _relevos.get(modelo);
+}
+/** La misma petición para el relevo, con lo mínimo que todos aceptan. */
+function conRelevo(body, modelo) {
+  const b = Object.assign({}, body, { model: modelo, max_tokens: Math.max(body.max_tokens * 2, 8192) });
+  delete b.thinking;
+  if (b.output_config) { const o = Object.assign({}, b.output_config); delete o.effort; if (Object.keys(o).length) b.output_config = o; else delete b.output_config; }
+  return b;
+}
+
 /** Una petición de Chat Completions resuelta con Claude; devuelve la forma de Chat Completions. */
 async function llamaClaude(params, opciones = {}) {
-  const { body, jsonLibre } = aClaude(params);
+  const ida = aClaude(params), jsonLibre = ida.jsonLibre;
+  let body = ida.body;
+  if (_relevos.has(body.model)) { const m = await _relevos.get(body.model); if (m) body = conRelevo(body, m); }
   const de = process.env.TRIGGUI_IA_REGISTRO ? origen() : null;
   const una = async (intento) => {
     const t0 = Date.now();
@@ -359,7 +393,14 @@ async function llamaClaude(params, opciones = {}) {
       fin: data.stop_reason || null, json_ok: jsonLibre ? r._claude.json_ok : null, ms: Date.now() - t0, reintentos: cuenta.reintentos, error: null });
     return r;
   };
-  let r = await una(1);
+  let r;
+  try { r = await una(1); } catch (e) {
+    const m = sinModelo(e) ? await buscaRelevo(body.model) : null;
+    if (!m) throw e;
+    console.warn(`⚠️ IA: Claude ya no tiene ${body.model}; sigo con ${m}. Hay que cambiarlo en ia/config.json.`);
+    body = conRelevo(body, m);
+    r = await una(1);
+  }
   if (jsonLibre && r._claude.json_ok === false && r.choices[0].finish_reason === 'stop') r = await una(2);   // un reintento si no llegó JSON
   return r;
 }
@@ -425,5 +466,5 @@ module.exports = {
   crearCliente, chatCompat,
   // para pruebas
   _interno: { limpiaEsquema, aClaude, deClaude, extraeJson, conModelo, origen, INSTRUCCION_JSON,
-    planCache, cierraCache, conCache, claveCache, _cache, CACHE_VIGENCIA_MS, _reset: () => { _cfg = null; _cache.clear(); } }
+    planCache, cierraCache, conCache, claveCache, _cache, CACHE_VIGENCIA_MS, sinModelo, buscaRelevo, conRelevo, _relevos, _reset: () => { _cfg = null; _cache.clear(); _relevos.clear(); } }
 };

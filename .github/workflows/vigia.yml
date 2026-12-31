@@ -3,7 +3,7 @@
 # Mira que lo que tenía que salir haya salido, repite solo lo que falló y, si de verdad hace falta Badir, le abre un asunto con
 # palabras normales (GitHub se lo manda a su correo). Si todo está bien, no dice nada. Qué mira y cómo avisa: scripts/vigia.py.
 # No publica nada por su cuenta: solo vuelve a pedir el horno que no salió, con los libros que Badir ya aprobó. No cuesta: el
-# repositorio es público y no llama a ninguna inteligencia artificial.
+# repositorio es público, y a la inteligencia artificial solo le pregunta hasta cuándo dura cada modelo.
 
 name: 🦉 Vigía
 
@@ -44,6 +44,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MOMENTO: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '43 16 * * *') && 'diario' || 'edicion' }}
           ENSAYO: ${{ inputs.ensayo }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}       # solo para preguntar hasta cuándo dura cada modelo: esa pregunta no cuesta
+          CONTENT_REPO_TOKEN: ${{ secrets.CONTENT_REPO_TOKEN }}     # solo para saber cuándo vence
         run: |
           set -euo pipefail
           args=(--app . --momento "$MOMENTO")

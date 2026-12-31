@@ -23,8 +23,12 @@ def momento(*a):
 class Mundo:
     """GitHub y la red de mentira. Todo está bien mientras no se diga otra cosa."""
 
-    def __init__(self, ahora, listas=(9, 9), ediciones=None, corridas=None, flujos=None, propuestas=(), asuntos=(), salud=None, caidas=(), pago=(303, "https://checkout.stripe.com/c/pay/x")):
+    def __init__(self, ahora, listas=(9, 9), ediciones=None, corridas=None, flujos=None, propuestas=(), asuntos=(), salud=None, caidas=(), pago=(303, "https://checkout.stripe.com/c/pay/x"), llaves=None, contesta=None):
         self.ahora, self.app = ahora, tempfile.mkdtemp()
+        self.llaves, self.contesta, self.preguntas = llaves or {}, contesta or {}, []
+        os.mkdir(os.path.join(self.app, "ia"))
+        with open(os.path.join(AQUI, "..", "ia", "config.json"), encoding="utf-8") as de, open(os.path.join(self.app, "ia", "config.json"), "w", encoding="utf-8") as a:
+            a.write(de.read())
         for perfil, n in zip(("adultos", "kids"), listas):
             with open(os.path.join(self.app, f"lista-{perfil}.txt"), "w", encoding="utf-8") as f:
                 f.write("# la lista\n" + "".join(f"Libro {i} | Autor\n" for i in range(n)))
@@ -58,8 +62,12 @@ class Mundo:
             return 200, json.dumps(self.salud or {"ok": True, "correo": hoy, "whatsapp": hoy, "activadores": list(v.ACTIVADORES) + ["avisoVispera"]})
         return 200, next(t for u, t, _ in v.PAGINAS if u == url)
 
+    def pregunta(self, url, cabeceras):
+        self.preguntas.append((url, cabeceras))
+        return next((r for u, r in self.contesta.items() if url.endswith(u)), (200, '{"lifecycle": "active", "retires_at": null}', {}))
+
     def corre(self, cual="diario", ensayo=False):
-        x = v.Vigia(self.app, self.ahora, self.gh, self.trae, ensayo)
+        x = v.Vigia(self.app, self.ahora, self.gh, self.trae, ensayo, self.pregunta, self.llaves)
         x.mira(cual)
         if not ensayo:
             x.avisa()
@@ -176,6 +184,47 @@ class Vigilancia(unittest.TestCase):
         self.assertEqual((x.problemas, m.de("issue", "close")), ({}, []))   # si el lunes no salió, se sabe hasta el lunes que sigue
         self.assertEqual(Mundo(VIERNES, caidas=("api/salud",)).corre().problemas["cartero"][0], "El cartero no contesta")
 
+    def test_las_llaves_del_sitio(self):
+        todas = {k: True for k in v.LLAVES}
+        base = {"ok": True, "correo": "2027-01-07", "whatsapp": "2027-01-04", "activadores": list(v.ACTIVADORES)}
+        abiertos = [("llave-github", "2027-01-05T16:43:00Z", "app/github-actions"), ("llave-claude", "2027-01-05T16:43:00Z", "app/github-actions")]
+        m = Mundo(VIERNES, salud=dict(base, llaves=dict(todas, whatsapp=False, claude=None)), asuntos=abiertos)
+        x = m.corre()
+        self.assertEqual({k: t for k, (t, _) in x.problemas.items()}, {"llave-whatsapp": "Se vence la llave de WhatsApp"})
+        self.assertEqual([a[2] for a in m.de("issue", "close")], ["10"])   # la de GitHub ya sirve; la de Claude no se pudo saber, y se queda abierta
+        m = Mundo(VIERNES, caidas=("api/salud",), asuntos=abiertos)
+        m.corre()
+        self.assertEqual(m.de("issue", "close"), [])   # si el sitio no contesta, no se da nada por arreglado
+
+    def test_los_mensajes_que_frena_meta(self):
+        base = {"ok": True, "correo": "2027-01-07", "whatsapp": "2027-01-04", "activadores": list(v.ACTIVADORES)}
+        x = Mundo(VIERNES, salud=dict(base, plantillas=["triggui_lunes_si es_MX PENDING"])).corre()
+        self.assertEqual((x.problemas, "Meta todavía revisa 1 mensaje(s) de WhatsApp." in x.bien), ({}, True))
+        x = Mundo(VIERNES, salud=dict(base, plantillas=["triggui_lunes_si es_MX REJECTED", "otra en_US PENDING"])).corre()
+        self.assertEqual(x.problemas["plantillas"][0], "Meta frenó un mensaje de WhatsApp")
+        self.assertIn("triggui_lunes_si. Mientras tanto sale el de siempre.", x.problemas["plantillas"][1])
+        self.assertIn("plantillas", Mundo(VIERNES, salud=dict(base, plantillas=None)).corre().no_vi)
+
+    def test_la_llave_del_horno_se_dice_tres_semanas_antes(self):
+        for vence, titulo in (("2027-06-01 10:00:00 UTC", None), ("2027-01-20 10:00:00 -0600", "La llave del horno se vence el 20 de enero"), ("2027-01-28 12:00:00 UTC", "La llave del horno se vence el 28 de enero"), ("", None)):
+            x = Mundo(VIERNES, llaves={"contenido": "t"}, contesta={"/rate_limit": (200, "{}", {"github-authentication-token-expiration": vence} if vence else {})}).corre()
+            self.assertEqual((x.problemas.get("llave-horno") or (None,))[0], titulo, vence)
+        self.assertEqual(Mundo(VIERNES, llaves={"contenido": "t"}, contesta={"/rate_limit": (401, "", {})}).corre().problemas["llave-horno"][0], "La llave del horno ya no sirve")
+        x = Mundo(VIERNES, llaves={"contenido": "t"}, contesta={"/rate_limit": (0, "", {})}).corre()
+        self.assertEqual(({}, True), (x.problemas, "llave-horno" in x.no_vi))
+
+    def test_los_modelos_se_dicen_sesenta_dias_antes(self):
+        m = Mundo(VIERNES, llaves={"claude": "k"})
+        self.assertEqual(m.corre().problemas, {})
+        usa = [u.split("/")[-1] for u, _ in m.preguntas]
+        self.assertEqual(usa, sorted(set(usa)))
+        self.assertGreater(len(usa), 2)   # los del horno y el de respaldo
+        for r, dice in ((200, '{"lifecycle": "active", "retires_at": "2027-02-20T00:00:00Z"}', {}), "se retira el 20 de febrero"), ((200, '{"lifecycle": "deprecated", "retires_at": null}', {}), "va de salida"), ((404, "", {}), "ya no existe"), \
+                ((200, '{"lifecycle": "active", "retires_at": "2027-09-28T00:00:00Z"}', {}), None), ((200, '{"lifecycle": "active", "retires_at": "2019-12-27T18:11:19.117Z"}', {}), None), ((500, "", {}), None):
+            x = Mundo(VIERNES, llaves={"claude": "k"}, contesta={usa[0]: r}).corre()
+            texto = (x.problemas.get("modelo") or ("", ""))[1]
+            self.assertEqual((usa[0] + " " + dice if dice else "") in texto and bool(texto), bool(dice), (r, texto))
+
     def test_si_github_no_contesta_no_inventa_ni_cierra_nada(self):
         m = Mundo(VIERNES, caidas=("contenido",), asuntos=[("edicion-kids", "2027-01-04T01:47:00Z", "app/github-actions")])
         x = m.corre()
@@ -185,7 +234,7 @@ class Vigilancia(unittest.TestCase):
             if a[0] == "api":
                 raise RuntimeError("502")
             return m.gh(*a)
-        x = v.Vigia(m.app, VIERNES, se_cae, m.trae)
+        x = v.Vigia(m.app, VIERNES, se_cae, m.trae, llaves={})
         x.mira("diario")
         self.assertEqual(x.problemas, {})
         self.assertTrue(any("No pude mirar flujo-propuestas" in b for b in x.bien))
@@ -210,7 +259,7 @@ class Vigilancia(unittest.TestCase):
         w = yaml.safe_load(t)
         self.assertEqual([c["cron"] for c in w[True]["schedule"]], ["47 0 * * 1,4", "47 1 * * 1,4", "43 16 * * *"])
         self.assertEqual(w["permissions"], {"contents": "read", "actions": "write", "issues": "write", "pull-requests": "read"})
-        self.assertNotIn("secrets.", t)
+        self.assertEqual(re.findall(r"secrets\.(\w+)", t), ["ANTHROPIC_API_KEY", "CONTENT_REPO_TOKEN"])   # solo para preguntar cuándo vencen
         for f in v.FLUJOS:
             self.assertTrue(os.path.exists(os.path.join(AQUI, "..", ".github", "workflows", f)), f)
         with open(os.path.join(AQUI, "..", ".github", "workflows", "triggui.yml"), encoding="utf-8") as f:

@@ -360,6 +360,65 @@ def _post_claude(body, timeout, cuenta=None):
             raise
 
 
+# ─── Claude: cuando un modelo se retira (las mismas reglas que ia.cjs; ver allá el porqué) ───
+_RELEVOS = {}   # modelo que ya no está → el que lo releva, o None
+_RELEVOS_CANDADO = threading.Lock()
+
+
+def _familia(m):
+    x = re.search(r"haiku|sonnet|opus", str(m))
+    return x.group(0) if x else ""
+
+
+def sin_modelo(e):
+    """El 404 de un modelo que ya no existe. Lee el cuerpo y lo deja listo para volver a leerse."""
+    if not isinstance(e, urllib.error.HTTPError) or e.code != 404:
+        return False
+    try:
+        cuerpo = e.read()
+    except Exception:  # noqa: BLE001
+        return False
+    e.fp = e.file = io.BytesIO(cuerpo)
+    e.read = e.fp.read
+    t = cuerpo.decode("utf-8", "replace")
+    return "not_found_error" in t and "model" in t.lower()
+
+
+def busca_relevo(modelo):
+    """El modelo más nuevo de la misma familia; si la lista no contesta, el de respaldo de config.json."""
+    with _RELEVOS_CANDADO:
+        if modelo in _RELEVOS:
+            return _RELEVOS[modelo]
+        c, x = config()["claude"], None
+        try:
+            req = urllib.request.Request(re.sub(r"/messages$", "/models?limit=100", c["url"]),
+                                         headers={"x-api-key": llave_claude(), "anthropic-version": c["version"]})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                todos = [m for m in (json.loads(r.read().decode("utf-8")).get("data") or []) if m and m.get("id") and m["id"] != modelo]
+            todos.sort(key=lambda m: str(m.get("created_at") or ""), reverse=True)
+            f = _familia(modelo)
+            x = next((m["id"] for m in todos if f and _familia(m["id"]) == f), None) or next((m["id"] for m in todos if _familia(m["id"]) == "sonnet"), None)
+        except Exception:  # noqa: BLE001  sin lista: el de respaldo
+            x = None
+        if not x and c.get("respaldo") and c["respaldo"] != modelo:
+            x = c["respaldo"]
+        _RELEVOS[modelo] = x
+        return x
+
+
+def con_relevo(body, modelo):
+    """La misma petición para el relevo, con lo mínimo que todos aceptan."""
+    b = dict(body, model=modelo, max_tokens=max(body["max_tokens"] * 2, 8192))
+    b.pop("thinking", None)
+    if b.get("output_config"):
+        o = {k: v for k, v in b["output_config"].items() if k != "effort"}
+        if o:
+            b["output_config"] = o
+        else:
+            del b["output_config"]
+    return b
+
+
 def chat(payload, timeout=90):
     """Una llamada de Chat Completions. Devuelve el dict de respuesta; los errores HTTP son urllib.error.HTTPError."""
     de = _origen() if os.environ.get("TRIGGUI_IA_REGISTRO") else None
@@ -385,6 +444,8 @@ def chat(payload, timeout=90):
                    "fin": ((d.get("choices") or [{}])[0] or {}).get("finish_reason"), "ms": int((time.time() - t0) * 1000), "reintentos": 0, "error": None})
         return d
     body, json_libre = a_claude(payload)
+    if _RELEVOS.get(body["model"]):
+        body = con_relevo(body, _RELEVOS[body["model"]])
 
     def una(intento):
         t0, cuenta = time.time(), {"reintentos": 0}
@@ -407,7 +468,15 @@ def chat(payload, timeout=90):
                    "ms": int((time.time() - t0) * 1000), "reintentos": cuenta["reintentos"], "error": None})
         return r
 
-    r = una(1)
+    try:
+        r = una(1)
+    except urllib.error.HTTPError as e:
+        relevo = busca_relevo(body["model"]) if sin_modelo(e) else None
+        if not relevo:
+            raise
+        print("⚠️ IA: Claude ya no tiene %s; sigo con %s. Hay que cambiarlo en ia/config.json." % (body["model"], relevo), flush=True)
+        body = con_relevo(body, relevo)
+        r = una(1)
     if json_libre and r["_claude"]["json_ok"] is False and r["choices"][0]["finish_reason"] == "stop":
         r = una(2)
     return r

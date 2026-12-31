@@ -12,6 +12,8 @@ Qué mira:
   3. Los demás flujos que corren solos: si la última corrida de uno falló, la repite una vez; si vuelve a fallar, avisa.
   4. Lo que ve la gente: el sitio, la app, las ligas cortas, el calendario y, los lunes, la página de pago.
   5. El cartero (Apps Script), por triggui.com/api/salud: que el lunes y el jueves haya salido el correo, que el lunes haya salido el WhatsApp, y que sus activadores sigan puestos. Solo son fechas: ahí no hay datos de nadie.
+  6. Lo que se vence (31 de diciembre de 2026): las llaves del sitio y la del horno, con tres semanas de anticipación, y los modelos con que se escriben los libros, con sesenta días. Si un modelo se retira sin que nadie lo
+     cambie, el horno sigue solo con el que lo releva (ia/ia.cjs y ia/ia.py); el aviso es para hacerlo con calma.
 
 Cómo avisa: abre un asunto (issue) en este repositorio, mencionando a Badir y asignado a él: GitHub se lo manda a su correo. Un problema, un asunto: no lo repite, y cuando el problema se va, lo cierra solo. El repositorio es
 público: aquí no se escribe nada de personas, ni cuántas son.
@@ -43,6 +45,7 @@ CATALOGO = {"kids": "kids", "adultos": "adulto"}   # como se llama en el horno
 MODO = "🎬 Publicar ya el siguiente libro"
 POCOS = 6            # con esto o menos en una lista, se avisa
 MARCA = "<!-- vigia:"
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 # Los flujos que corren solos, y qué deja de pasar si no corren. El horno no va aquí: lo cuida la edición.
 FLUJOS = {"propuestas.yml": "El robot que propone los libros que siguen", "decisiones.yml": "El robot que anota qué libros aprobaste", "tiendas.yml": "La revisión semanal de dónde se compra cada libro",
@@ -54,7 +57,14 @@ PAGINAS = [("https://triggui.com/", "Triggui", "la página de Triggui"), ("https
            ("https://triggui.com/lunes.ics", "BEGIN:VEVENT", "el calendario de los lunes")]
 PAGO = "https://triggui.com/seguir"
 SALUD = "https://triggui.com/api/salud"
-ACTIVADORES = {"enviarTrigguiLunes": "el correo de los lunes y los jueves", "waEnviarLunes": "el WhatsApp de los lunes"}
+ACTIVADORES = {"enviarTrigguiLunes": "el correo de los lunes y los jueves", "waEnviarLunes": "el WhatsApp de los lunes", "avisaComputadora": "el aviso de tu computadora"}
+# Las llaves del sitio, como las cuenta /api/salud (sí, no, o nada si no se pudo saber), y qué se para sin cada una.
+LLAVES = {"claude": ("Claude no le contesta al sitio", "Puede ser el saldo o la llave. Sin eso no se leen las fotos de libros que te mandan por WhatsApp, ni se escriben los libros que vienen."),
+          "github": ("Se vence una llave del sitio", "Es con la que guarda en GitHub los libros que alguien manda por foto. Ya no sirve, o le quedan menos de tres semanas."),
+          "acciones": ("Se vence una llave del sitio", "Es con la que pide las páginas y las ediciones a GitHub. Ya no sirve, o le quedan menos de tres semanas."),
+          "whatsapp": ("Se vence la llave de WhatsApp", "Ya no sirve, o le quedan menos de tres semanas. Sin ella no sale el lunes ni contesta el robot."),
+          "numero": ("Meta le puso un alto al número de Triggui", "Su calidad está en rojo, o el número no está conectado. Mientras siga así, conviene no mandar más.")}
+MODELOS = "https://api.anthropic.com/v1/models/"
 
 
 def gh(*args):
@@ -88,6 +98,24 @@ def trae(url, seguir=True):
     return ultimo
 
 
+def pregunta(url, cabeceras):
+    """(código, texto, cabeceras de la respuesta), para lo que pide llave. Tres intentos."""
+    ultimo = (0, "", {})
+    for i in range(3):
+        if i:
+            time.sleep(5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=dict({"User-Agent": "triggui-vigia"}, **cabeceras)), timeout=30) as r:
+                return r.status, r.read().decode("utf-8", "replace"), {k.lower(): x for k, x in r.headers.items()}
+        except urllib.error.HTTPError as e:
+            ultimo = (e.code, "", {})
+            if e.code < 500 and e.code != 429:
+                return ultimo
+        except Exception:   # red, tiempo o certificado
+            ultimo = (0, "", {})
+    return ultimo
+
+
 def cuando(texto):
     try:
         return datetime.datetime.fromisoformat(str(texto).replace("Z", "+00:00"))
@@ -107,8 +135,9 @@ def horno_que_toca(perfil, ahora):
 
 
 class Vigia:
-    def __init__(self, app, ahora=None, gh_=gh, trae_=trae, ensayo=False):
-        self.app, self.gh, self.trae, self.ensayo = app, gh_, trae_, ensayo
+    def __init__(self, app, ahora=None, gh_=gh, trae_=trae, ensayo=False, pregunta_=pregunta, llaves=None):
+        self.app, self.gh, self.trae, self.ensayo, self.pregunta = app, gh_, trae_, ensayo, pregunta_
+        self.llaves = llaves if llaves is not None else {"claude": os.environ.get("ANTHROPIC_API_KEY", "").strip(), "contenido": os.environ.get("CONTENT_REPO_TOKEN", "").strip()}
         self.ahora = ahora or datetime.datetime.now(datetime.timezone.utc)
         self.hoy = self.ahora.astimezone(curaduria.MEXICO).date()
         self.problemas, self.bien, self.hice, self.no_vi = {}, [], [], set()
@@ -196,21 +225,77 @@ class Vigia:
         s = self.json_de(SALUD)
         if not isinstance(s, dict) or not s.get("ok"):
             self.problema("cartero", "El cartero no contesta", "El programa que manda los correos y los WhatsApp (Google Apps Script) no contestó. Puede ser de un momento: mañana lo vuelvo a mirar.")
+            self.no_vi |= {"activadores", "correo", "whatsapp", "plantillas"} | {f"llave-{k}" for k in LLAVES}   # lo que no se pudo ver no se da por arreglado
             return
         hoy, dia = self.hoy.isoformat(), self.hoy.weekday()
         faltan = [d for f, d in ACTIVADORES.items() if f not in (s.get("activadores") or [])]
         if faltan:
             self.problema("activadores", "Se le quitó un horario al cartero", "Ya no está programado " + " ni ".join(faltan) + ".")
+        for k, (titulo, texto) in LLAVES.items():
+            v = (s.get("llaves") or {}).get(k)
+            if v is False:
+                self.problema(f"llave-{k}", titulo, texto + " Pídele a Claude: «cambia la llave».")
+            elif v is None:
+                self.no_vi.add(f"llave-{k}")
+        if isinstance(s.get("plantillas"), list):   # los mensajes de WhatsApp que Meta no tiene aprobados: «nombre idioma CÓMO_VA»
+            mal = [p for p in s["plantillas"] if re.fullmatch(r"\w+ \w+ (REJECTED|PAUSED|DISABLED)", str(p))]
+            if mal:
+                self.problema("plantillas", "Meta frenó " + ("un mensaje" if len(mal) == 1 else f"{len(mal)} mensajes") + " de WhatsApp", f"{', '.join(p.split()[0] for p in mal[:6])}. Mientras tanto sale el de siempre. Pídele a Claude: «revisa los mensajes que frenó Meta».")
+            espera = [p for p in s["plantillas"] if str(p).endswith(" PENDING")]
+            if espera:
+                self.bien.append(f"Meta todavía revisa {len(espera)} mensaje(s) de WhatsApp.")
+        else:
+            self.no_vi.add("plantillas")
         if dia in (0, 3) and s.get("correo") != hoy:
             self.problema("correo", f"El correo del {DIAS[dia]} no salió", f"Ya son más de las diez y no consta ningún envío de hoy. El último fue el {s.get('correo') or 'no consta'}.")
         if dia == 0 and s.get("whatsapp") != hoy:
             self.problema("whatsapp", "El WhatsApp del lunes no salió", f"Ya son más de las diez y no consta ningún envío de hoy. El último fue el {s.get('whatsapp') or 'no consta'}.")
 
+    # ── 6. lo que se vence
+    def llave_del_horno(self):
+        """La llave con que el horno guarda los libros nuevos en triggui-content. GitHub dice en cada respuesta cuándo vence."""
+        if not self.llaves.get("contenido"):
+            self.no_vi.add("llave-horno")
+            return
+        codigo, _, h = self.pregunta("https://api.github.com/rate_limit", {"Authorization": "Bearer " + self.llaves["contenido"]})
+        vence = cuando(str(h.get("github-authentication-token-expiration") or "").replace(" UTC", "+00:00").replace(" -0", "-0").replace(" +0", "+0"))
+        if codigo in (401, 403):
+            self.problema("llave-horno", "La llave del horno ya no sirve", "Es con la que guarda los libros nuevos. Sin ella no sale ninguno. Pídele a Claude: «cambia la llave del horno».")
+        elif codigo != 200:
+            self.no_vi.add("llave-horno")
+        elif vence and vence - self.ahora < datetime.timedelta(days=21):
+            self.problema("llave-horno", f"La llave del horno se vence el {vence.day} de {MESES[vence.month - 1]}", "Es con la que guarda los libros nuevos. Pídele a Claude: «cambia la llave del horno».")
+
+    def modelos(self):
+        if not self.llaves.get("claude"):
+            self.no_vi.add("modelo")
+            return
+        with open(os.path.join(self.app, "ia", "config.json"), encoding="utf-8") as f:
+            c = json.load(f)
+        usa, mal = sorted({p["claude"] for p in c["papeles"].values()} | {c["claude"].get("respaldo") or c["papeles"]["grande"]["claude"]}), []
+        for m in usa:
+            codigo, t, _ = self.pregunta(MODELOS + m, {"x-api-key": self.llaves["claude"], "anthropic-version": c["claude"]["version"]})
+            if codigo == 404:
+                mal.append(f"{m} ya no existe")
+                continue
+            if codigo != 200:
+                self.no_vi.add("modelo")
+                continue
+            d = json.loads(t)
+            fin = cuando(d.get("retires_at"))
+            faltan = (fin - self.ahora).days if fin else None
+            if faltan is not None and 0 <= faltan <= 60:
+                mal.append(f"{m} se retira el {fin.day} de {MESES[fin.month - 1]}")
+            elif d.get("lifecycle") not in (None, "active"):
+                mal.append(f"{m} va de salida")
+        if mal:
+            self.problema("modelo", "Hay que cambiar el modelo que escribe los libros", f"{'; '.join(mal)}. Nada se para: si llega el día, el horno sigue solo con el que lo releva. Pero conviene probarlo antes. Pídele a Claude: «cambia el modelo del horno».")
+
     def mira(self, momento):
         pasos = [(f"edicion-{p}", lambda p=p: self.edicion(p)) for p in EDICIONES]
         if momento == "diario":
             pasos += [(f"lista-{p}", lambda p=p: self.lista(p)) for p in EDICIONES] + [("flujo-" + f.split(".")[0], lambda f=f: self.flujo(f)) for f in FLUJOS]
-            pasos += [("", lambda p=p: self.pagina(*p)) for p in PAGINAS] + ([("pago", self.pago)] if self.hoy.weekday() == 0 else []) + [("cartero", self.cartero)]
+            pasos += [("", lambda p=p: self.pagina(*p)) for p in PAGINAS] + ([("pago", self.pago)] if self.hoy.weekday() == 0 else []) + [("cartero", self.cartero), ("llave-horno", self.llave_del_horno), ("modelo", self.modelos)]
         for clave, paso in pasos:
             try:
                 paso()
