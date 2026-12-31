@@ -171,6 +171,7 @@ html.lt-en-cine #vinilo{display:none!important}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d;order:-1}
 .lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
+.lt-firma{margin-top:5px;padding:12px 13px;font-size:14px;line-height:20px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.44)}.lt-firma[hidden]{display:none}
 
 /* Si el teléfono no trae su propia hoja para compartir: así le llega, y por dónde mandarla */
 .lt-sobre{z-index:8;display:grid;align-items:end;background:rgba(5,5,7,.85)}
