@@ -2152,9 +2152,10 @@ prueba("cada alta le avisa a Badir en ese momento: quién, por dónde llegó y c
 prueba("a quien ya tuvo sus 28 días y pide otro libro, el robot le dice cómo seguir: una vez cada siete días, y nunca a quien dijo que no", function () {
   const E = conFin({ filas: gente([["Ya", "5510000002", "", "es", "sí 2026-01-01 hasta 2026-01-29"], ["Llega", "5510000003", "", "es", "sí"]]) }), o = function (t) { return JSON.parse(JSON.stringify(E.ctx.waOfrece_(t))); }; assert.deepStrictEqual([o("5215510000002"), o("5215510000002"), o("5215510000003")], [{ ok: true, preguntar: false, tuvo: true }, { ok: true, preguntar: false }, { ok: true, preguntar: false }]);
 });
-prueba("el vigía: por el puente, solo fechas y qué está programado; el día del WhatsApp se anota cuando algo salió, y un ensayo no lo anota", function () {
+prueba("el vigía: por el puente, solo fechas, qué está programado y qué mensajes no tiene Meta aprobados; el día del WhatsApp se anota cuando algo salió, y un ensayo no lo anota", function () {
   const E = conFin({ filas: gente([["Ana", "5510000001", "", "es", "sí fijo"]]) }), salud = function () { return JSON.parse(JSON.stringify(P_(E, { tipo: "salud" }))); }; ["enviarTrigguiLunes", "waEnviarLunes"].forEach(function (f) { E.activadores.push({ f: f, getHandlerFunction: function () { return f; } }); });
-  E.ctx.waEnsayo(); assert.strictEqual(salud().whatsapp, ""); E.ctx.waEnviarLunes(); E.props.ULTIMO_CORREO_DIA = "2026-12-28"; assert.deepStrictEqual(salud(), { ok: true, correo: "2026-12-28", whatsapp: HOY_TXT, activadores: ["enviarTrigguiLunes", "waEnviarLunes"] });
+  E.ctx.waEnsayo(); assert.strictEqual(salud().whatsapp, ""); E.ctx.waEnviarLunes(); E.props.ULTIMO_CORREO_DIA = "2026-12-28"; assert.deepStrictEqual(salud(), { ok: true, correo: "2026-12-28", whatsapp: HOY_TXT, activadores: ["enviarTrigguiLunes", "waEnviarLunes"], plantillas: [] });
+  const deMeta = function (o) { return JSON.parse(JSON.stringify(P_(conFin(o), { tipo: "salud" }))).plantillas; }; assert.deepStrictEqual(deMeta({ enMeta: [["uno", "es_MX", "APPROVED"], ["dos", "es_MX", "PENDING"], ["tres", "en_US", "PAUSED"]] }), ["dos es_MX PENDING", "tres en_US PAUSED"], "los que Meta no tiene aprobados"); assert.strictEqual(deMeta({ enMeta: "sin red" }), null, "si no se pudo saber, no se inventa");
   assert.strictEqual(E.ctx.waPuente_({ clave: "otra", tipo: "salud" }).ok, false); assert.ok(!/55100/.test(JSON.stringify(salud())), "nada de personas");
 });
 prueba("«WA personas» dice quién está en su último lunes, y a quién ya no le toca el próximo", function () {
