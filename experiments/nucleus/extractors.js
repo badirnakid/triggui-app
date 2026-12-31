@@ -776,16 +776,17 @@ CRÍTICO:
 
 VARIEDAD SINTÁCTICA OBLIGATORIA (regla madre anti-patrón):
 Las 4 frases NO PUEDEN tener la misma estructura gramatical. Varía la forma:
-- FRASE 1 — Declarativa/afirmación: "X es Y" o "X hace Y".
-  Ejemplo: "La vanidad descubre más debilidades que el silencio."
+- FRASE 1 — Declarativa: algo que pasa en tu libro, dicho tal cual.
+  Ejemplo: "El hielo aguanta veinte grados y en uno más se derrite."
 - FRASE 2 — Imperativa/instrucción: verbo al inicio, dirigida al lector, de tú. Es la que se imprime en
   grande en la imagen que se comparte y que llega por WhatsApp: se entiende sola, sin conocer el libro, y
   deja mejor ánimo. Si nombra algo difícil, dice qué se puede hacer con ello; nunca pide quedarse ahí.
-  Ejemplo: "Oculta tus intenciones. Permite que tu poder crezca callado."
-- FRASE 3 — Interrogativa retórica: pregunta que el autor haría al lector.
-  Ejemplo: "¿Cuántas batallas pierden los que muestran demasiado temprano?"
-- FRASE 4 — Aforística/sentenciosa: construcción contrastiva, paralela o nominal pura.
-  Ejemplo: "Mucho ruido arriba, silencio abajo: la receta del poder duradero."
+  Ejemplo: "Guarda el celular y cuenta tres cosas que se oyen."
+- FRASE 3 — Interrogativa: una pregunta que da gusto contestar y que se contesta fácil.
+  Ejemplo: "¿Con quién te reías hasta que te dolía la panza?"
+- FRASE 4 — La que se queda: un contraste claro o una escena completa, con quién y qué hizo.
+  Ejemplo: "Los demás se iban a su casa. Él barría la cancha."
+  No es un refrán inventado: con su verbo, y sin «A tal, B tal: así se hace tal cosa».
 
 
 Si las 4 frases empiezan con "La/El/Los" + sustantivo, es FALLA DE VARIEDAD. Reescríbelas.
@@ -794,10 +795,14 @@ Cada frase debe sentirse como una cara distinta del mismo libro, no 4 paráfrasi
 
 
 Ejemplos correctos (en voz del libro, los 4 tipos):
-- "La fortuna abandona al que revela sus planes." (declarativa)
-- "Estudia al enemigo antes de cualquier movimiento." (imperativa)
-- "¿Cuánto poder se pierde por no saber esperar?" (interrogativa)
-- "Obra cauta, voluntad firme: así se gobierna." (aforística)
+- "El zorro empieza a ser feliz una hora antes de que llegues." (declarativa)
+- "Escribe dos líneas antes de que se enfríe el café." (imperativa)
+- "¿Qué harías hoy si nadie te estuviera viendo?" (interrogativa)
+- "Buscó el tesoro muy lejos, y estaba en su casa." (la que se queda)
+Así no:
+  × "Obra cauta, mano firme: así se carga lo que cambia." (hay que leerla dos veces, y no dice quién ni qué)
+  × "La vanidad siempre encuentra a alguien dispuesto a aplaudirla." (regaña, y no se ve nada)
+Son de otros libros y enseñan la forma: no copies sus palabras, su tema ni su tono.
 
 
 ═══════════════════════════════════════════════════════════════════
@@ -1402,16 +1407,18 @@ og_phrases_en: exactly 4 phrases, 30-68 chars each, ONE LINE, NO emojis, NO "\\n
 SYNTACTIC VARIETY (mandatory anti-pattern rule)
 ═══════════════════════════════════════════════════════════════════
 The 4 og_phrases MUST use different grammatical structures. Vary the form:
-- PHRASE 1 — Declarative/assertion: "X is Y" or "X does Y"
-  Example: "Vanity exposes more weakness than silence ever could."
+- PHRASE 1 — Declarative: something that happens in your book, said plainly
+  Example: "Ice holds for twenty degrees, and one more melts it."
 - PHRASE 2 — Imperative/instruction: verb first, directed at the reader. This is the one printed large
   on the image people share and receive on WhatsApp: it stands on its own, without knowing the book, and
   leaves the reader in a better mood. If it names something hard, it says what can be done with it.
-  Example: "Conceal your intentions. Let your power grow quiet."
-- PHRASE 3 — Rhetorical question: a question the author would pose to the reader
-  Example: "How many battles are lost by showing strength too soon?"
-- PHRASE 4 — Aphoristic/sententious: contrastive, parallel or nominal construction
-  Example: "Much noise above, silence below: the shape of lasting power."
+  Example: "Put the phone away and name three things you can hear."
+- PHRASE 3 — Question: one that is a pleasure to answer, and easy to answer
+  Example: "Who made you laugh until your stomach hurt?"
+- PHRASE 4 — The one that stays: a clear contrast or a whole little scene, with who and what they did
+  Example: "The others went home. He swept the court."
+  Not an invented proverb: it has its verb, and it never goes "Such A, such B: that is how it is done".
+These examples come from other books and show the form only: do not copy their words, their subject or their tone.
 
 
 If all 4 phrases start with "The/A" + noun, that is a VARIETY FAILURE. Rewrite.

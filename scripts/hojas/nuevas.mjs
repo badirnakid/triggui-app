@@ -31,6 +31,7 @@ Escribe de dos a cuatro páginas (las que hagan falta: si con dos basta, son dos
 · Nada de títulos ni autores: ni el nombre del libro, ni el de quien lo escribió${kids ? ', ni el del personaje que sale en la portada' : ''}, ni palabras del título que lo delaten. Tampoco «este libro», «el autor», «la autora».
 · Solo hechos que vengan en la ficha. No inventes nombres, números, fechas ni frases.
 · Sin preguntas, sin órdenes, sin consejos, sin comillas, sin rayas, sin signos de admiración de más. No le digas a nadie cómo se siente ni qué debería hacer.
+· Léelas en voz alta antes de entregar. Si una se puede entender de dos maneras, cámbiale el orden o las palabras: «cargando tierra adentro algo» suena a que carga tierra.
 · Palabras de todos los días, las que se dicen en voz alta. Nada de «chispa», «fricción», «insight», «increíble», «transformar», «descubre», «viaje interior».
 · En la última página, y solo en ella, marca entre asteriscos las dos a siete palabras donde cae la idea: era para que nunca se creyera *más que nadie*.
 · Un dibujito (un solo emoji) por página: lo que se ve en ESA página, no en la que sigue. Sin repetir.
