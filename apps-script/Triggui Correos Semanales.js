@@ -3466,6 +3466,7 @@ function doPost(e) {
     }
     if (!r) r = altaNueva_(sheetLeads, email, perfilPedido, params);
     Logger.log(`📝 doPost lead: ${r.result} · correo ${r.correo} · WhatsApp ${r.wa} · ${r.perfil}`);
+    if (/^(new|reactivated)/.test(r.result)) apAvisaFormulario_(params, r);   // Badir se entera en ese momento (C1129)
     return ContentService.createTextOutput(JSON.stringify(Object.assign({ first_name: sanitizarNombre(params.first_name) || "" }, r)))
       .setMimeType(ContentService.MimeType.JSON);
 
@@ -4553,6 +4554,7 @@ function sendToRow(row, batchInfo) {
   if (filasProcesadas > 0) {
     PropertiesService.getScriptProperties()
       .setProperty('ULTIMA_EDICION_ENVIADA', String(libro._edicion_numero || ''));
+    PropertiesService.getScriptProperties().setProperty('ULTIMO_CORREO_DIA', Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'));   // lo lee el vigía (waSalud_)
     Logger.log(`📮 Marcador: ULTIMA_EDICION_ENVIADA = #${formatEdicionNumero(libro._edicion_numero)}`);
   }
 

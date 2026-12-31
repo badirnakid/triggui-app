@@ -30,7 +30,7 @@ const AP_HOJA_SEMANAS = "WA semanas", AP_HOJA_PERSONAS = "WA personas";
 const AP_ENC_SEMANAS = ["Lunes", "Salieron", "Les llegó", "Lo leyeron", "Abrieron su libro", "Tocaron o escribieron", "Dijeron: sí, cada lunes", "Dijeron: no, gracias", "Se fueron", "No les llegó", "Por qué no les llegó", "Calidad del número", "Costó (USD)"];
 const AP_ENC_PERSONAS = ["Nombre", "Termina en", "Qué dice su columna", "Le han salido", "Le llegaron", "Leyó", "Abrió su libro", "Tocó o escribió", "Su última señal", "El próximo lunes"];
 
-/** «tgs|si|a|es|l»: lo que trae cada botón. si o no; a o k; es o en; de dónde: l, el lunes; c, el chat; a, un anuncio. */
+/** «tgs|si|a|es|l»: lo que trae cada botón. si o no; a o k; es o en; de dónde: l, el lunes; c, el chat; a, un anuncio. Y k, sin botón: quien llega de triggui.com/si, la liga que se le contesta en LinkedIn a quien dijo que sí. */
 function apCarga_(si, cat, lang) { return ["tgs", si ? "si" : "no", cat === "kids" ? "k" : "a", lang === "en" ? "en" : "es", "l"].join("|"); }
 
 /** ¿Hay que saber si quiere? Solo a quien está por un «sí» a mano: ni quien paga, ni los fijos, ni quien ya dijo que sí. */
@@ -59,7 +59,7 @@ function waApunta_(p, tel) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   if (!sheet) return { ok: false, error: "" };
   const clave = waClaveTel_(tel), col = waColumnaPermiso_(sheet), data = sheet.getDataRange().getValues(), colP = waColumna_(data[0] || [], PERFIL_HEADER);
-  const pideKids = perfilNormal_(p.perfil) === "kids", hoy = waHoy_(), hasta = apMas_(AP_DIAS), de = { l: "lunes", c: "chat", a: "anuncio" }[p.de] || "chat";
+  const pideKids = perfilNormal_(p.perfil) === "kids", hoy = waHoy_(), hasta = apMas_(AP_DIAS), de = { l: "lunes", c: "chat", a: "anuncio", k: "linkedin" }[p.de] || "chat";
   const dice = function (kids) { return "sí " + (kids ? "kids " : "") + hoy + " hasta " + hasta; };
   let filas = 0, tuvo = false, antes = "", queda = null, lang = p.lang === "en" ? "en" : "es";
   for (let i = 1; i < data.length; i++) {
@@ -75,7 +75,7 @@ function waApunta_(p, tel) {
     queda = { ya: false, hasta: paga ? "" : hasta, kids: kids };
   }
   if (!filas) {
-    const f = new Array(16).fill(""); f[0] = apNombre_(p.nombre); f[3] = "'" + tel; f[4] = de === "anuncio" ? "whatsapp anuncio" : "whatsapp"; f[5] = new Date();
+    const f = new Array(16).fill(""); f[0] = apNombre_(p.nombre); f[3] = "'" + tel; f[4] = de === "anuncio" || de === "linkedin" ? "whatsapp " + de : "whatsapp"; f[5] = new Date();
     sheet.appendRow(f);
     const fila = sheet.getLastRow();
     sheet.getRange(fila, col).setValue(dice(pideKids));
@@ -86,15 +86,45 @@ function waApunta_(p, tel) {
   const r = queda ? { ok: true, hasta: queda.hasta, ya: queda.ya, nuevo: !!queda.nuevo, perfil: queda.kids ? "kids" : "adultos", lang: lang } : { ok: false, error: tuvo ? "ya_tuvo" : "", lang: lang };
   waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "apunta", wamid, "'" + tel, r.ok ? (r.ya ? "ya estaba" : "sí") : "ya tuvo sus 28 días", de + (r.nuevo ? " · nuevo" : antes ? " · antes: " + antes : "")]);
   waGuardarRespuesta_(wamid, r);
+  if (r.ok && !r.ya) {
+    let nombre = ""; try { nombre = sanitizarNombre(p.nombre) || ""; } catch (e) {}
+    const conSi = {}; data.slice(1).forEach(function (f) { if (waLeerPermiso_(f[col - 1]).si && waTel_(f[3])) conSi[waClaveTel_(f[3])] = true; }); conSi[clave] = true;
+    apAvisa_(nombre, (nombre || "Alguien") + " quiere un " + (r.perfil === "kids" ? "cuento" : "libro") + " cada lunes en su WhatsApp." + (r.hasta ? " Es gratis hasta el " + r.hasta + "." : "") + " " +
+      { lunes: "Contestó el mensaje del lunes.", chat: "Le escribió a Triggui.", anuncio: "Llegó por un anuncio.", linkedin: "Llegó por LinkedIn." }[de], "Con esta persona, ya son " + Object.keys(conSi).length + " las que reciben los lunes por WhatsApp.");
+  }
   return r;
 }
 
+/** Un correo a Badir cada vez que alguien se apunta (C1129; su sí del 30 de diciembre de 2026, 22:16; un día antes preguntó «¿alguien más se suscribió y no lo sé?»): quién, por dónde llegó y cuántos van hoy. Los pagos ya
+ *  avisaban («Triggui Stripe»). Gmail deja cien correos al día y los de la gente van primero: si quedan menos de ocho, este no sale, y el siguiente trae la cuenta completa. Nunca truena ni detiene un alta. */
+const AP_CORREOS_LIBRES = 8;
+function apAvisa_(nombre, que, cuantos) {
+  try {
+    const props = PropertiesService.getScriptProperties(), hoy = waHoy_(), a = String(props.getProperty("ALTAS_DEL_DIA") || "").split("|"), n = (a[0] === hoy ? parseInt(a[1], 10) || 0 : 0) + 1;
+    props.setProperty("ALTAS_DEL_DIA", hoy + "|" + n);
+    if (MailApp.getRemainingDailyQuota() < AP_CORREOS_LIBRES) return false;
+    MailApp.sendEmail(DIAG_EMAIL, "Triggui: " + (nombre || "alguien") + " se apuntó", que + "\n\n" + (n === 1 ? "Es la primera persona de hoy." : "Hoy van " + n + ".") + (cuantos ? " " + cuantos : ""));
+    return true;
+  } catch (e) { Logger.log("Aviso de un alta: " + e.message); return false; }
+}
+/** El alta del formulario, dicha en una línea. Lo llama doPost cuando la hoja ya quedó. */
+function apAvisaFormulario_(params, r) {
+  let nombre = ""; try { nombre = sanitizarNombre(params.first_name) || ""; } catch (e) {}
+  const u = [params.utm_source, params.utm_medium, params.utm_campaign].map(function (x) { return waLimpia_(x, 40); }).filter(String).join(" / ");
+  return apAvisa_(nombre, (nombre || "Alguien") + (/^reactivated/.test(r.result) ? " volvió: recibe otra vez " : " se apuntó a los 28 días gratis de ") + (r.perfil === "kids" ? "Triggui Kids" : "Triggui") + " por correo." + (r.wa ? " También pidió su primer libro por WhatsApp." : "") + " Llegó por " + (u || "triggui.com") + ".", "");
+}
+
 /** Después de abrirle su libro a quien escribió: ¿le pregunta si quiere uno cada lunes? No, si ya le llega o está en pausa, si ya tuvo sus 28 días, si alguna vez dijo que no o se dio de baja, o si se le preguntó en los
- *  últimos siete días. Si sí, queda anotado que se le preguntó. */
+ *  últimos siete días. Si sí, queda anotado que se le preguntó. A quien ya tuvo sus 28 días no se le ofrecen otra vez: tuvo, para que el robot le diga cómo seguir. */
 function waOfrece_(tel) {
   if (!tel) return { ok: false, error: "tel" };
   const clave = waClaveTel_(tel), e = waComoEsta_(clave), q = apPregunto_(clave);
-  if (["lunes", "pausa", "baja"].indexOf(e.estado) !== -1 || e.tuvo || q.no || q.cuando) return { ok: true, preguntar: false };
+  const callado = ["lunes", "pausa", "baja"].indexOf(e.estado) !== -1 || q.no || q.cuando;
+  if (callado || e.tuvo) {
+    if (callado) return { ok: true, preguntar: false };
+    waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "pregunta", "", "'" + tel, "¿quieres seguir?", "chat"]);
+    return { ok: true, preguntar: false, tuvo: true };   // el robot le dice el plan que trae los lunes, una vez cada siete días cuando mucho
+  }
   waHoja_(WA_HOJA_EVENTOS, WA_ENC_EVENTOS).appendRow([new Date(), "pregunta", "", "'" + tel, "¿quieres uno cada lunes?", "chat"]);
   return { ok: true, preguntar: true, eeuu: waEsEEUU_(tel) };   // eeuu: la misma pregunta, pero por correo
 }
@@ -185,14 +215,14 @@ function apPasaElFreno_(p, h, hoy) { return !apPorConfirmar_(p) || (!!h && !!h.s
 
 /** Un renglón por cada persona que tiene algo en la columna WhatsApp y un número: qué ha hecho y qué le toca. */
 function apPersonas_(data, historia, hoy, fecha) {
-  const col = waColumna_(data[0] || [], WA_COL_PERMISO), vistos = {}, r = [];
+  const col = waColumna_(data[0] || [], WA_COL_PERMISO), vistos = {}, r = [], proximo = puLunes_(new Date(hoy.getTime() + 7 * 86400000));
   for (let i = 1; col && i < data.length; i++) {
     const v = String(data[i][col - 1] == null ? "" : data[i][col - 1]).trim(), tel = waTel_(data[i][3]), k = waClaveTel_(tel);
     if (!v || !tel || vistos[k]) continue;
     vistos[k] = true;
     const q = waLeerPermiso_(v), h = historia[k] || {}, p = { miembro: /^SUBSCRIBED_MEMBER/i.test(String(data[i][UNSUBSCRIBE_COL - 1] || "").trim()), fijo: q.fijo, hasta: q.hasta }, no = q.si ? puHoyNo_(p, historia[k], hoy) : "";
-    const toca = q.baja ? "nada: se dio de baja" : q.pausa ? "nada: en pausa hasta el " + q.hasta : q.prueba ? "nada: pidió uno solo" : q.termino ? "nada: terminaron sus 28 días" : q.raro ? "nada: no entiendo su columna" : !q.si ? "nada" :
-      no === "no contestó" ? "nada: se le preguntó dos lunes, y no contestó ni abrió su libro" : no === "descansa" ? "nada: lleva " + h.ignorados + " sin dar señal" : no === "al mes" ? "nada: le toca uno al mes" : apPregunta_(p, h) ? "se le pregunta si quiere" : "le llega" + (q.hasta ? ", gratis hasta el " + q.hasta : q.fijo ? ", fijo" : p.miembro ? ", paga" : "");
+    const toca = q.baja ? "nada: se dio de baja" : q.pausa ? "nada: en pausa hasta el " + q.hasta : q.prueba ? "nada: pidió uno solo" : q.termino ? "nada: terminaron sus 28 días" : q.raro ? "nada: no entiendo su columna" : !q.si ? "nada" : q.hasta && !p.miembro && q.hasta < proximo ? "nada: sus 28 días terminan el " + q.hasta :
+      no === "no contestó" ? "nada: se le preguntó dos lunes, y no contestó ni abrió su libro" : no === "descansa" ? "nada: lleva " + h.ignorados + " sin dar señal" : no === "al mes" ? "nada: le toca uno al mes" : apPregunta_(p, h) ? "se le pregunta si quiere" : "le llega" + (q.hasta && paUltimo_(p, proximo) ? ": es el último de sus 28 días, con cómo seguir" : q.hasta ? ", gratis hasta el " + q.hasta : q.fijo ? ", fijo" : p.miembro ? ", paga" : "");
     r.push([apNombre_(data[i][0]) || "Sin nombre", "'" + tel.slice(-4), v, h.lunes || 0, h.llegaron || 0, h.leyo || 0, h.abrio || 0, h.toco ? "sí" : "no", h.senal ? fecha(new Date(h.senal), "yyyy-MM-dd") : "", toca]);
   }
   return r;

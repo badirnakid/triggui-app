@@ -10,7 +10,7 @@ const assert = require('assert');
 const path = require('path');
 
 const DIR = path.join(__dirname, '..', '..', 'apps-script');
-const CODIGO = ['Triggui Correos Semanales.js', 'Triggui WhatsApp.js', 'Triggui Ensayos.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8'));
+const CODIGO = ['Triggui Correos Semanales.js', 'Triggui WhatsApp.js', 'Triggui Apuntados.js', 'Triggui Ensayos.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8'));
 const RAIZ = 'https://raw.githubusercontent.com/badirnakid/triggui-content/main/';
 const SECRETO = 'x'.repeat(96);
 const firmados = buf => Array.from(buf, b => (b > 127 ? b - 256 : b));

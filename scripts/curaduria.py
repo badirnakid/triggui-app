@@ -82,7 +82,8 @@ META = 12            # y completa hasta aquí (6 semanas a dos por semana)
 MIN_MISION = 0.6     # la misión mínima para entrar
 MIN_PARECIDO = 0.6   # el parecido mínimo para entrar en lugar de otro
 DIAS_VIGENCIA = 25   # lo mismo que el horno (tiendas-horno.mjs)
-LOTE = 25            # candidatos por llamada al juez
+LOTE = 15            # candidatos por llamada al juez (25 hasta el 29 de diciembre de 2026: con seis variables a prueba la respuesta ya no cabía y Kids se quedó sin propuesta)
+LOTE_MINIMO = 4      # una respuesta cortada se parte en dos y se vuelve a pedir, hasta este tamaño
 RECIENTES = 12       # ediciones recientes para medir la variedad
 POOL_PARECIDO = 40   # candidatos que el juez compara al buscar el más parecido
 SEGUIDAS_SIN_RESPUESTA = 3   # como el horno: tras 3 revisiones de tiendas sin respuesta, seguidas, ya no se revisa más
@@ -100,7 +101,7 @@ LISTAS = {"adultos": "lista-adultos.txt", "kids": "lista-kids.txt"}
 DESCARTADOS = {"adultos": "descartados-adultos.txt", "kids": "descartados-kids.txt"}
 EDADES_ARCHIVO = "edades-kids.json"
 DIAS_DE_EDICION = (0, 3)   # lunes y jueves (datetime: lunes = 0)
-HORA_DEL_HORNO = {"kids": 11, "adultos": 12}   # en UTC: los crons del horno en triggui.yml (5 y 6 de la mañana en México)
+HORA_DEL_HORNO = {"kids": 22, "adultos": 23}   # en UTC, la víspera: los crons del horno en triggui.yml (domingo y miércoles, 16:17 y 17:17 en México; C831)
 MARGEN_DEL_HORNO = 3   # horas: la demora de GitHub más lo que tarda el horno en publicar y quitar el título de la lista
 DIAS_CORTOS = ("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
 MESES_CORTOS = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
@@ -420,6 +421,10 @@ def _acotar(x, lo=0.0, hi=1.0):
         return lo
 
 
+class Cortada(Exception):
+    """La respuesta del juez no cupo en su tope: repetir la misma petición daría lo mismo. Quien llama la parte en dos."""
+
+
 def juez_ia(perfil, avisos=None, papeles=("grande", "grande", "mini")):
     """El juez de verdad: Claude por ia/ia.py (la misma llave y el mismo registro de uso que el horno). El papel «grande»
     (el del núcleo del horno), con un reintento; si no responde, el papel «mini» (el del reordenador del horno), y se dice.
@@ -436,7 +441,12 @@ def juez_ia(perfil, avisos=None, papeles=("grande", "grande", "mini")):
                        "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}]}
             try:
                 d = ia.chat(payload, timeout=300)
-                r = json.loads(d["choices"][0]["message"]["content"] or "{}")
+                try:
+                    r = json.loads(d["choices"][0]["message"]["content"] or "{}")
+                except ValueError as e:   # con salida estructurada, un JSON roto solo puede ser uno que no cupo
+                    raise Cortada(f"la respuesta no cupo ({e})")
+                if d["choices"][0].get("finish_reason") == "length":
+                    raise Cortada("la respuesta llegó a su tope")
                 faltan = [k for k in esq.get("required", []) if k not in (r if isinstance(r, dict) else {})]
                 if faltan:   # un rechazo llega vacío: es una falla, no un lote sin libros
                     raise ValueError(f"respuesta sin {', '.join(faltan)}")
@@ -445,6 +455,8 @@ def juez_ia(perfil, avisos=None, papeles=("grande", "grande", "mini")):
                 usado.add(papel)
                 llamar.ultimo_papel = papel   # el segundo juez de Kids necesita saber qué modelo calificó cada lote
                 return r
+            except Cortada:
+                raise
             except Exception as e:   # una falla pasajera se reintenta; después, ese lote no entra
                 ultimo = e
         raise RuntimeError(f"el juez no respondió: {ultimo}")
@@ -490,14 +502,23 @@ def juzgar(perfil, cands, recientes_, llamar, avisos, criterio=(), casos=(), var
     activas = [v for v in variables if v["estado"] == "activa" and v["peso"]]
     factor = (100 - sum(v["peso"] for v in activas)) / 100
     juicios = {}
-    for k in range(0, len(cands), LOTE):
-        lote = cands[k:k + LOTE]
+    por_libro = 340 + 50 * len(variables)   # lo que ocupa cada juicio, con holgura: un JSON cortado tira el lote entero
+    pendientes = [(k, cands[k:k + LOTE]) for k in range(0, len(cands), LOTE)]
+    while pendientes:
+        k, lote = pendientes.pop(0)
         usuario = ("Ediciones recientes de Triggui (para el parecido): " + json.dumps(recientes_, ensure_ascii=False) +
                    "\n\nLibros candidatos (califica todos, con su mismo número i):\n" +
                    json.dumps([{"i": k + n, "titulo": c["titulo"], "autor": c["autor"], "de_que_trata": c.get("tagline", "")}
                                for n, c in enumerate(lote)], ensure_ascii=False))
         try:
-            r = llamar(sistema, usuario, esq, 600 + 300 * len(lote))   # holgado: un JSON cortado tira el lote entero
+            r = llamar(sistema, usuario, esq, 600 + por_libro * len(lote))
+        except Cortada as e:
+            if len(lote) > LOTE_MINIMO:
+                mitad = (len(lote) + 1) // 2
+                pendientes[:0] = [(k, lote[:mitad]), (k + mitad, lote[mitad:])]
+                continue
+            avisos.append(f"Un lote de {len(lote)} candidatos no se calificó ({e}); esos no entran esta vez.")
+            continue
         except Exception as e:
             avisos.append(f"Un lote de {len(lote)} candidatos no se calificó ({e}); esos no entran esta vez.")
             continue
@@ -836,16 +857,15 @@ def erratas(perfil, cands):
 
 def fechas_de_publicacion(ahora, despues_de, cuantas, perfil):
     """Las fechas en que saldrían los libros nuevos si cada uno se consigue el día que le toca: los lunes y jueves que
-    vienen, saltando los que ocupan los títulos que ya están en la lista. Un lunes o jueves cuenta mientras su horno no
-    haya pasado (su hora en UTC más el margen): hasta entonces, el primer título de la lista todavía es de ese día.
-    «ahora» es un datetime en UTC."""
-    d = ahora.date()
-    corte = datetime.datetime.combine(d, datetime.time(HORA_DEL_HORNO[perfil] + MARGEN_DEL_HORNO),
-                                      tzinfo=datetime.timezone.utc)
-    fechas = [d] if d.weekday() in DIAS_DE_EDICION and ahora < corte else []
+    vienen, saltando los que ocupan los títulos que ya están en la lista. Un lunes o jueves cuenta mientras su horno, que
+    corre la víspera, no haya pasado (su hora en UTC más el margen): hasta entonces, el primer título de la lista todavía
+    es de ese día. «ahora» es un datetime en UTC."""
+    d, fechas = ahora.date() - datetime.timedelta(days=1), []
     while len(fechas) < despues_de + cuantas:
         d += datetime.timedelta(days=1)
-        if d.weekday() in DIAS_DE_EDICION:
+        corte = (datetime.datetime.combine(d, datetime.time(0), tzinfo=datetime.timezone.utc)
+                 + datetime.timedelta(hours=HORA_DEL_HORNO[perfil] - 24 + MARGEN_DEL_HORNO))
+        if d.weekday() in DIAS_DE_EDICION and ahora < corte:
             fechas.append(d)
     return fechas[despues_de:despues_de + cuantas]
 

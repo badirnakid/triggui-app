@@ -32,6 +32,7 @@ name: 🌒 Triggui — Generar contenido
 
 run-name: >-
   ${{ inputs.modo }}
+  ${{ inputs.modo == '🎬 Publicar ya el siguiente libro' && format('· {0}', inputs.catalogo) || '' }}
   ${{ inputs.libro_input != '' && format('· {0}', inputs.libro_input) || '' }}
 
 on:

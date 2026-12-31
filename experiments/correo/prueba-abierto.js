@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), vm = require('vm'), crypto = require('crypto'), assert = require('assert'), path = require('path');
 const APP = path.join(__dirname, '..', '..'), DIR = path.join(APP, 'apps-script'), CON = 'https://raw.githubusercontent.com/badirnakid/triggui-content/main/';
-const CODIGO = ['Triggui Correos Semanales.js', 'Triggui WhatsApp.js', 'Triggui Puertas.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n;\n');
+const CODIGO = ['Triggui Correos Semanales.js', 'Triggui WhatsApp.js', 'Triggui Puertas.js', 'Triggui Apuntados.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n;\n');
 const REAL = JSON.parse(fs.readFileSync(path.join(APP, 'public', 'puertas.json'), 'utf8')), firmados = b => Array.from(b, x => (x > 127 ? x - 256 : x));
 const frases = b => ['abrir', 'profundizar', 'aterrizar', 'resonar'].map((r, i) => ({ phrase: b + ' ' + (i + 1) + '.', rol_sinfonico: r, role_symphonic: r }));
 const tarjeta = t => ({ titulo: t, subtitulo: '¿Y si fuera hoy?', parrafoTop: 'Uno. [H]Lo que importa[/H].', parrafoBot: 'Dos. [H]Basta con empezar[/H].', style: { accent: '#E8C24A' } });

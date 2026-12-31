@@ -1,0 +1,51 @@
+# 🦉 El vigía (30 de diciembre de 2026, encargo de Badir de las 22:16: «ya quiero que todo esté 100% automatizado … para todo 2027»)
+#
+# Mira que lo que tenía que salir haya salido, repite solo lo que falló y, si de verdad hace falta Badir, le abre un asunto con
+# palabras normales (GitHub se lo manda a su correo). Si todo está bien, no dice nada. Qué mira y cómo avisa: scripts/vigia.py.
+# No publica nada por su cuenta: solo vuelve a pedir el horno que no salió, con los libros que Badir ya aprobó. No cuesta: el
+# repositorio es público y no llama a ninguna inteligencia artificial.
+
+name: 🦉 Vigía
+
+run-name: 🦉 Vigía · ${{ github.event_name == 'workflow_dispatch' && (inputs.ensayo && 'ensayo' || 'a mano') || (github.event.schedule == '43 16 * * *' && 'mañana' || 'la edición') }}
+
+on:
+  schedule:
+    - cron: '47 0 * * 1,4'    # domingo y miércoles, 18:47 en México: ¿ya está el libro de mañana? Si no, lo pide otra vez
+    - cron: '47 1 * * 1,4'    # 19:47: ¿ya quedó? Si no, avisa
+    - cron: '43 16 * * *'     # todos los días, 10:43 en México: todo lo demás
+  workflow_dispatch:
+    inputs:
+      ensayo:
+        description: 'Ensayo: mirar y contarlo, sin pedir nada ni avisar'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: write         # volver a pedir el horno o repetir una corrida que falló
+  issues: write          # el aviso a Badir
+  pull-requests: read    # si hay una propuesta esperando
+
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 🦉 Mirar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOMENTO: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '43 16 * * *') && 'diario' || 'edicion' }}
+          ENSAYO: ${{ inputs.ensayo }}
+        run: |
+          set -euo pipefail
+          args=(--app . --momento "$MOMENTO")
+          if [ "${ENSAYO:-false}" = "true" ]; then args+=(--ensayo); fi
+          python3 -I -B scripts/vigia.py "${args[@]}"

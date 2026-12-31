@@ -12,7 +12,7 @@ const assert = require("assert");
 const crypto = require("crypto");
 
 const RAIZ = path.join(__dirname, "..", "..", "apps-script");
-const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Puertas.js", "Triggui Stripe.js", "Triggui Ensayos.js"];   // los cinco viven en el mismo proyecto
+const ARCHIVOS = ["Triggui Correos Semanales.js", "Triggui WhatsApp.js", "Triggui Puertas.js", "Triggui Apuntados.js", "Triggui Stripe.js", "Triggui Ensayos.js"];   // los seis viven en el mismo proyecto
 const HOY = new Date().toISOString().slice(0, 10);
 const CLAVE = "s".repeat(40);
 const ENC = ["Nombre", "Apellido", "Email", "Teléfono", "Source", "Fecha", "UTM Source", "UTM Medium", "UTM Campaign",
@@ -642,6 +642,17 @@ prueba("paga con otro correo y el mismo teléfono de una fila: entra, y a Badir 
   const E = entorno();
   puente(E, { tipo: "alta", email: "otro@x.com", nombre: "Ana", tel: "+52 1 55 1111 1111", cliente: "cus_DOBLE1", suscripcion: "sub_DOBLE1", plan: "149" });
   assert.ok(/Ese teléfono ya estaba en la fila 2 con otro correo/.test(avisosABadir(E)[0].texto), avisosABadir(E)[0].texto);
+});
+
+prueba("quien se apuntó por WhatsApp y paga con ese número se queda en su misma fila, con su correo; le llega su libro ese día y «Sigues en Triggui»; Badir no tiene que borrar nada", function () {
+  const hasta = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), solo = function (nombre, wa) { return fila(nombre, "", "'5215599990001", "", "es", wa); }, filas = filasBase().concat([solo("Zoe", "sí 2026-12-31 hasta " + hasta)]), E = entorno({ filas: filas }), n = filas.length;
+  const r = puente(E, { tipo: "alta", email: "zoe@x.com", nombre: "Zoe Ruiz", tel: "+52 55 9999 0001", cliente: "cus_WHATS1", suscripcion: "sub_WHATS1", plan: "149" }), f = E.principal.filas[n - 1];
+  assert.strictEqual(r.ok, true); assert.strictEqual(E.principal.filas.length, n, "ni una fila de más"); assert.deepStrictEqual([f[0], f[2], f[14].slice(0, 17), f[17]], ["Zoe", "zoe@x.com", "SUBSCRIBED_MEMBER", "sí " + HOY]); assert.deepStrictEqual(E.librosMandados, [["zoe@x.com", n, "Zoe"]], "su primer correo sale hoy");
+  assert.strictEqual(alClient(E, "zoe@x.com").length, 1, "y «Ya eres miembro»"); const a = avisosABadir(E); assert.strictEqual(a.length, 1); assert.ok(/Nuevo miembro de Triggui \(\$149\): zoe@x\.com \(fila \d+, antes «solo WhatsApp»\)\./.test(a[0].texto) && !/quita la fila/.test(a[0].texto), a[0].texto);
+  // la factura del mismo pago, el mes que sigue y la baja encuentran esa misma fila
+  puente(E, { tipo: "renovacion", email: "zoe@x.com", cliente: "cus_WHATS1", suscripcion: "sub_WHATS1", plan: "149" }); puente(E, { tipo: "baja", motivo: "cancelada", cliente: "cus_WHATS1", suscripcion: "sub_WHATS1" }); assert.strictEqual(E.principal.filas.length, n); assert.ok(/^SUBSCRIBED_EXPIRED/.test(E.principal.filas[n - 1][14]));
+  // ya se le habían acabado los 28 días y no tenía nombre: también; y si el Básico, sin WhatsApp, igual es su fila
+  const F = entorno({ filas: filasBase().concat([solo("", "sí 2026-01-01 hasta 2026-01-29")]) }); puente(F, { tipo: "alta", email: "nuevo@x.com", nombre: "Leo Paz", tel: "5599990001", cliente: "cus_WHATS2", suscripcion: "sub_WHATS2", plan: "149" }); const g = F.principal.filas[n - 1]; assert.deepStrictEqual([g[0], g[2], g[17], F.principal.filas.length], ["Leo", "nuevo@x.com", "sí " + HOY, n]);
 });
 
 prueba("los ensayos corren lo de verdad a nombre de Badir y se limpian sin tocar lo demás; el teléfono no sale en el registro", function () {

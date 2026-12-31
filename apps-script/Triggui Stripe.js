@@ -150,7 +150,13 @@ function stripeAlta_(d, previos) {
   const estado = d.plan === "129" ? "SUBSCRIBED_MEMBER_129" : "SUBSCRIBED_MEMBER";
   const etiqueta = (d.plan === "129" ? "$129" : (d.monto === "1490.00" ? "$1,490 al año" : "$149")) + (d.perfil === "kids" ? ", Kids" : "");
   const marca = stripeMarca_(d);
-  const fila = stripeFilaPorCorreo_(data, d.email);
+  // Quien se apuntó por WhatsApp está en la hoja con su número y sin correo. Si paga con ese número es la misma persona: su fila se queda con el correo que puso, en lugar de nacer otra que Badir tenía que
+  // borrar a mano (30 de diciembre de 2026).
+  const porTel = stripeFilaPorCorreo_(data, d.email) ? 0 : stripeFilaPorTel_(data, d.tel, true), fila = porTel || stripeFilaPorCorreo_(data, d.email);
+  if (porTel) {
+    sheet.getRange(fila, 3).setValue(d.email); data[fila - 1][2] = d.email;
+    if (!String(data[fila - 1][0] || "").trim() && d.nombre) { data[fila - 1][0] = d.nombre.split(" ")[0]; sheet.getRange(fila, 1).setValue(data[fila - 1][0]); }
+  }
   const otro = d.plan === "otro" ? " El monto (" + d.monto + " " + d.moneda + ") no es de $149 ni de $129: la marqué como miembro de $149; revísalo." : "";
 
   if (!fila) {
@@ -193,7 +199,7 @@ function stripeAlta_(d, previos) {
     return { ok: true, detalle: "ya era miembro" + (kidsFila !== kidsAntes ? "; pasó a " + (kidsFila ? "Kids" : "adultos") : "") };   // el mismo pago avisado dos veces (sesión y factura)
   }
   // Si ya tiene el estado (un intento anterior lo escribió y falló después), no se reescribe: se termina lo que faltó.
-  if (!yaTieneEstado) sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(estado + " " + stripeHoy_() + " (pagó en Stripe; era " + previo.slice(0, 60) + ")");
+  if (!yaTieneEstado) sheet.getRange(fila, UNSUBSCRIBE_COL).setValue(estado + " " + stripeHoy_() + " (pagó en Stripe; era " + (previo.slice(0, 60) || "por WhatsApp") + ")");
   if (marca) sheet.getRange(fila, colS).setValue(marca);
   let lang = "es";
   try { lang = leerIdiomaFila(sheet, fila) || "es"; } catch (e) {}
@@ -205,9 +211,11 @@ function stripeAlta_(d, previos) {
     const colWa = waColumna_(data[0] || [], WA_COL_PERMISO);
     if (colWa && waLeerPermiso_(data[fila - 1][colWa - 1]).si) whatsapp = "WhatsApp: " + waBienvenida_(data[fila - 1][3], lang, data[fila - 1][0], kidsFila ? "kids" : "adultos").motivo;
   }
+  // Es la primera vez que hay a dónde mandarle un correo: su libro sale hoy, y no hasta el lunes o el jueves.
+  if (porTel) { const envio = enviarTrigguiAUno(d.email, fila, String(data[fila - 1][0] || ""), { motivo: "pago" }); if (envio && envio.ok) recordSend(sheet, fila); }
   const paso = kidsFila !== kidsAntes ? (kidsFila ? "Pasó a Kids: pagó desde Kids" : "Pasó a adultos: pagó desde la página de adultos") : "";
   return stripeAvisar_({ ok: true, detalle: "fila " + fila + "; correo " + (correo ? "mandado" : "sin cuota") + "; " + whatsapp + "; " + esp.detalle + (paso ? "; " + paso : "") },
-    "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + " (fila " + fila + ", antes «" + (previo || "sin estado") + "»)." + otro +
+    "Nuevo miembro de Triggui (" + etiqueta + "): " + d.email + " (fila " + fila + ", antes «" + (previo || (porTel ? "solo WhatsApp" : "sin estado")) + "»)." + otro +
     (paso ? " " + paso + "." : "") +
     (correo ? "" : " No había cuota de correo para su «Ya eres miembro».") + (waPago ? " " + waPago + "." : "") + " " + esp.aviso);
 }
@@ -336,11 +344,11 @@ function stripeFilaPorCorreo_(data, email) {
   return 0;
 }
 
-/** La primera fila con ese teléfono (0 si ninguna): para avisar cuando alguien paga con otro correo. */
-function stripeFilaPorTel_(data, tel) {
+/** La primera fila con ese teléfono (0 si ninguna): para avisar cuando alguien paga con otro correo. sinCorreo: solo si esa fila no trae correo, la de quien se apuntó por WhatsApp. */
+function stripeFilaPorTel_(data, tel, sinCorreo) {
   const clave = waClaveTel_(tel);
   if (!clave) return 0;
-  for (let i = 1; i < data.length; i++) if (waClaveTel_(data[i][3]) === clave) return i + 1;
+  for (let i = 1; i < data.length; i++) if (waClaveTel_(data[i][3]) === clave && !(sinCorreo && parseEmailsFromCell(data[i][2]).length)) return i + 1;
   return 0;
 }
 

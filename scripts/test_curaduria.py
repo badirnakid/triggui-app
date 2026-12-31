@@ -416,7 +416,7 @@ class Propuesta(Base):
     def test_una_falla_del_juez_se_avisa_y_lo_demas_sigue(self):
         self.maestro_grande = [{"titulo": f"Extra {i}", "autor": f"Autor {i}"} for i in range(cu.LOTE)]
         escribir(os.path.join(self.con, "data", "libros_master.csv"), csv_de(self.maestro + self.maestro_grande))
-        juez = JuezFalso(JUICIOS, falla_en="Extra 24")
+        juez = JuezFalso(JUICIOS, falla_en=f"Extra {cu.LOTE - 1}")
         codigo, _ = self.correr(juez, respuestas={"Libro E": "si"}, cuantos=3)
         r = self.registro()
         self.assertEqual(codigo, 0)
@@ -609,19 +609,19 @@ class Salida(Base):
         martes = datetime.datetime(2026, 11, 17, 16, 17, tzinfo=utc)   # el horario: martes 10:17 de la mañana en México
         self.assertEqual(cu.fechas_de_publicacion(martes, 9, 3, "adultos"),
                          [datetime.date(2026, 12, 21), datetime.date(2026, 12, 24), datetime.date(2026, 12, 28)])
-        # Un lunes, ya pasado su horno (12:00 UTC más el margen): la de hoy ya salió.
+        # Un lunes por la tarde: la de hoy salió ayer, la víspera (C831).
         lunes_tarde = datetime.datetime(2026, 11, 23, 20, 0, tzinfo=utc)
         self.assertEqual(cu.fechas_de_publicacion(lunes_tarde, 0, 2, "adultos"),
                          [datetime.date(2026, 11, 26), datetime.date(2026, 11, 30)])
-        # Miércoles 7 de la noche en México = jueves 01:00 UTC: el horno del jueves todavía no pasa; el jueves cuenta.
-        jueves_madrugada = datetime.datetime(2026, 11, 19, 1, 0, tzinfo=utc)
+        # Miércoles 4 de la tarde en México = 22:00 UTC: el horno del jueves todavía no pasa; el jueves cuenta.
+        jueves_madrugada = datetime.datetime(2026, 11, 18, 22, 0, tzinfo=utc)
         self.assertEqual(cu.fechas_de_publicacion(jueves_madrugada, 0, 2, "kids"),
                          [datetime.date(2026, 11, 19), datetime.date(2026, 11, 23)])
         # Mientras el horno corre (dentro del margen) el título de hoy sigue en la lista: el jueves cuenta.
-        jueves_horno = datetime.datetime(2026, 11, 19, 13, 30, tzinfo=utc)
+        jueves_horno = datetime.datetime(2026, 11, 19, 0, 30, tzinfo=utc)
         self.assertEqual(cu.fechas_de_publicacion(jueves_horno, 0, 1, "adultos"), [datetime.date(2026, 11, 19)])
         self.assertEqual(cu.fechas_de_publicacion(jueves_horno, 0, 1, "kids"), [datetime.date(2026, 11, 19)])
-        jueves_pasado = datetime.datetime(2026, 11, 19, 14, 30, tzinfo=utc)   # Kids: 11 + 3 = 14:00 UTC ya pasó
+        jueves_pasado = datetime.datetime(2026, 11, 19, 1, 30, tzinfo=utc)   # Kids: 22 + 3 = 01:00 UTC del jueves ya pasó
         self.assertEqual(cu.fechas_de_publicacion(jueves_pasado, 0, 1, "kids"), [datetime.date(2026, 11, 23)])
         self.assertEqual(cu.fechas_de_publicacion(jueves_pasado, 0, 1, "adultos"), [datetime.date(2026, 11, 19)])
         hoy = datetime.date(2026, 11, 17)
@@ -929,6 +929,30 @@ class Juez(unittest.TestCase):
         self.assertEqual(llamar("s", "u", cu.esquema_segundo(), 100), {"libros": []})
         self.assertEqual(falsa.papeles, ["mini", "mini"])
         self.assertEqual(avisos, [])
+
+    def test_una_respuesta_cortada_se_parte_en_dos_y_no_se_pierde_nadie(self):
+        # 29 de diciembre de 2026: siete de los ocho lotes de Kids llegaron cortados, se repitió la misma petición tres veces y no hubo propuesta.
+        cands, pedidos = [{"titulo": f"Libro {i}", "autor": "A", "clave": f"l{i}"} for i in range(cu.LOTE)], []
+
+        def llamar(sistema, usuario, esq, tope):
+            lote = json.loads(usuario.split("(califica todos, con su mismo número i):\n")[1])
+            pedidos.append((len(lote), tope))
+            if len(lote) > 4:
+                raise cu.Cortada("la respuesta no cupo")
+            return {"libros": [dict(juicio(), i=x["i"], titulo_bien=x["titulo"], autor_bien="A") for x in lote]}
+        avisos = []
+        juicios = cu.juzgar("adultos", cands, [], llamar, avisos)
+        self.assertEqual(sorted(juicios), list(range(cu.LOTE)))
+        self.assertEqual([juicios[i]["titulo_bien"] for i in range(cu.LOTE)], [c["titulo"] for c in cands])
+        self.assertEqual(avisos, [])
+        self.assertEqual([n for n, _ in pedidos], [15, 8, 4, 4, 7, 4, 3])
+        self.assertTrue(all(tope >= 340 * n for n, tope in pedidos))
+
+    def test_el_juez_distingue_una_respuesta_cortada_y_no_la_repite_igual(self):
+        llamar, falsa, avisos = self.llamar(['{"libros": [{"i": 0, "titulo_bien": "El '])
+        with self.assertRaises(cu.Cortada):
+            llamar("s", "u", cu.esquema("adultos"), 100)
+        self.assertEqual(len(falsa.papeles), 1)   # una sola llamada: repetirla cuesta lo mismo y da lo mismo
 
     def test_tres_fallas_tiran_el_lote_con_su_aviso(self):
         llamar, falsa, avisos = self.llamar(["", "", ""])

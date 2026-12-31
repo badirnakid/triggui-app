@@ -432,7 +432,7 @@ class RevisarTiendas(unittest.TestCase):
     def test_partir_por_punto_y_coma_o_renglon_sin_repetir(self):
         self.assertEqual(rt.partir('Heidi | Johanna Spyri; matilda | Roald Dahl\nHEIDI | Johanna Spyri;  ;"Raro" $x | A'),
                          ["Heidi | Johanna Spyri", "matilda | Roald Dahl", "Raro x | A"])
-        self.assertEqual(len(rt.partir(";".join(f"L{n} | A" for n in range(99)))), rt.TOPE)
+        self.assertEqual(len(rt.partir(";".join(f"L{n} | A" for n in range(rt.TOPE + 9)))), rt.TOPE)
 
     def test_la_tabla_cuenta_y_escapa_las_barras(self):
         texto, cuenta = rt.tabla(["Heidi | Johanna Spyri", "Matilda | Roald Dahl", "Pippi | A"],

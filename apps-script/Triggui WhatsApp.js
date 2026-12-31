@@ -69,6 +69,7 @@ const WA_VERSION_DEF = "v26.0";
 const WA_TOPE_DEF = 250;   // antes, 60: era un freno para no gastar de más, no un límite de Meta. Con el sí de Badir del 30 de diciembre de 2026, 21:11
 const WA_HORA_DEF = 9;
 const WA_PAUSA_MS = 300;
+const WA_TIEMPO_MS = 255000;   // Google corta una corrida a los seis minutos, sin avisar. A los cuatro y cuarto se deja de mandar, y lo que falta sigue en un minuto, solo (30 de diciembre de 2026: con 250 lugares ya no cabe en una corrida)
 const WA_APP_BASE = "https://app.triggui.com/";
 const WA_KIDS_URL = "https://raw.githubusercontent.com/badirnakid/triggui-content/main/contenido_kids.json";
 const WA_MARCA = "?w=s&utm_content=lunes";        // la página la vuelve utm_source=whatsapp · utm_medium=sala
@@ -221,6 +222,12 @@ function waEstado() {
   return r;
 }
 
+/** Qué día salieron el último correo y el último WhatsApp del lunes, y qué está programado: para el vigía de cada mañana (scripts/vigia.py), que lo lee por triggui.com/api/salud. Solo fechas y nombres de
+ *  funciones: ni personas, ni cuántas son. */
+function waSalud_() {
+  return { ok: true, correo: waProp_("ULTIMO_CORREO_DIA", ""), whatsapp: waProp_("WA_ULTIMO_LUNES", ""), activadores: ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }) };
+}
+
 /** Prende o apaga lo que sale al momento: la bienvenida de quien paga y el mensaje de la prueba. Pide el go de Badir. */
 function waPrenderAlMomento() { PropertiesService.getScriptProperties().setProperty("WA_BIENVENIDA", "si"); return waEstado(); }
 function waApagarAlMomento() { PropertiesService.getScriptProperties().setProperty("WA_BIENVENIDA", "no"); return waEstado(); }
@@ -272,6 +279,7 @@ function waCorrer_(ensayo, continuacion) {
     if (cache.get("wa_envio_en_curso")) return waAviso_("Ya hay un envío corriendo: no mandé nada.", true);
     cache.put("wa_envio_en_curso", "1", 1800);
   }
+  const empezo = Date.now();
   let resumen = { aceptados: 0, personas: 0 };   // afuera del try: si algo truena a medio ciclo, el aviso dice cuántos sí salieron
   try {
     // El ritmo de cada quien (puHoyNo_, «Triggui Puertas»): a quien no da señal le llega uno al mes, sin preguntarle ni avisarle. Quien hoy descansa no ocupa lugar en el tope.
@@ -283,7 +291,7 @@ function waCorrer_(ensayo, continuacion) {
     const lesToca = L.personas.filter(function (p) { return !puHoyNo_(p, historia[p.clave], hoy); }), personas = lesToca.filter(function (p) { return !freno || apPasaElFreno_(p, historia[p.clave], hoy); }), frenados = lesToca.length - personas.length;
     resumen = { ensayo: ensayo, personas: personas.length, filtros: L.resumen, porIdioma: { es: 0, en: 0 },
       porCatalogo: { adultos: 0, kids: 0 }, aceptados: 0, yaTenian: 0, errores: 0, detenido: "", muestra: null,
-      pendientes: 0, limite: null, continua: false, fueraDelTope: 0, descansan: descansan.length, freno: freno, frenados: frenados };
+      pendientes: 0, sinTiempo: 0, limite: null, continua: false, fueraDelTope: 0, descansan: descansan.length, freno: freno, frenados: frenados };
     // C481: si son más que el tope, salen los primeros del tope en orden (primero los que pagan) y el aviso lo dice.
     if (personas.length > cfg.tope) {
       resumen.fueraDelTope = personas.length - cfg.tope;
@@ -317,6 +325,7 @@ function waCorrer_(ensayo, continuacion) {
     if (faltan.length) return waAviso_("No encuentro la imagen de la edición (" + faltan.join(", ") + "): no mandé nada.", !ensayo);
     const deLunes = function (que) { return armados.filter(function (a) { return a.antes[0] && a.antes[0].edicion.indexOf(que) === 0; }).length; };
     resumen.conPagina = deLunes(PA_EDICION); resumen.conPuerta = deLunes(PU_EDICION); resumen.preguntamos = armados.filter(function (a) { return a.antes[0] && a.antes[0].nombre.indexOf(AP_PLANTILLA) === 0; }).length;
+    resumen.ultimos = armados.filter(function (a) { return a.antes[0] && a.antes[0].nombre.indexOf("triggui_ultimo_lunes") === 0; }).length;
     const slugs = Object.keys(armados.reduce(function (s, a) { s[a.antes[0] ? a.antes[0].edicion : a.libro._slug] = true; return s; }, {})).sort();
     if (continuacion) {
       const motivo = waContinuacionVale_(slugs);
@@ -343,14 +352,17 @@ function waCorrer_(ensayo, continuacion) {
       Logger.log("Ensayo: " + JSON.stringify(resumen));
       return resumen;
     }
-    const presupuesto = resumen.limite.presupuesto === null ? Infinity : resumen.limite.presupuesto;
     const hoja = waHoja_(WA_HOJA_ENVIOS, WA_ENC_ENVIOS);
+    // Lo que ya salió hoy también cuenta para el límite de Meta: el envío puede ir en varias corridas.
+    const deHoy = lee(WA_HOJA_ENVIOS).filter(function (f) { return f[0] && typeof f[0].getTime === "function" && String(f[7]) === "aceptado" && Utilities.formatDate(f[0], Session.getScriptTimeZone(), "yyyy-MM-dd") === waHoy_(); }).length;
+    const presupuesto = resumen.limite.presupuesto === null ? Infinity : Math.max(0, resumen.limite.presupuesto - deHoy);
     const ya = {}, sinUsar = {};
     for (let i = 0; i < armados.length; i++) {
       const a = armados[i];
       const tiene = function (edicion) { if (!ya[edicion]) ya[edicion] = waYaEnviados_(hoja, edicion); return !!ya[edicion][a.p.clave]; };
       if (a.antes.length ? a.antes.some(function (x) { return tiene(x.edicion); }) : tiene(a.libro._slug)) { resumen.yaTenian++; continue; }
       if (resumen.aceptados >= presupuesto) { resumen.pendientes++; continue; }   // no cupo hoy: sigue mañana
+      if (Date.now() - empezo > WA_TIEMPO_MS) { resumen.sinTiempo++; continue; }   // no alcanzó el tiempo de esta corrida: sigue en un minuto
       // Si Meta dice que esa plantilla no se puede usar (sin aprobar, pausada o desactivada), sale la que sigue: el lunes no se detiene.
       let r = null, usada = "", detalle = "", slug = a.libro._slug;
       for (let j = 0; !r && j < a.antes.length; j++) {
@@ -386,7 +398,8 @@ function waCorrer_(ensayo, continuacion) {
       }
       Utilities.sleep(WA_PAUSA_MS);
     }
-    if (resumen.pendientes > 0 && !resumen.detenido) resumen.continua = waProgramarContinuacion_(slugs, !!continuacion);
+    if (resumen.aceptados > 0) try { PropertiesService.getScriptProperties().setProperty("WA_ULTIMO_LUNES", waHoy_()); } catch (e) { Logger.log("No pude anotar el día del envío: " + e.message); }
+    if ((resumen.pendientes > 0 || resumen.sinTiempo > 0) && !resumen.detenido) resumen.continua = waProgramarContinuacion_(slugs, !!continuacion, resumen.sinTiempo > 0);
     else waOlvidarContinuacion_();
     const lim = resumen.limite, deQuien = function (p) { return "  · " + (waLimpia_(p.nombre, 40) || "Sin nombre") + " (termina en " + p.tel.slice(-4) + ")"; };
     const callaron = descansan.filter(function (p) { return puHoyNo_(p, historia[p.clave], hoy) === "no contestó"; }), alMes = descansan.filter(function (p) { return callaron.indexOf(p) === -1; });
@@ -397,6 +410,7 @@ function waCorrer_(ensayo, continuacion) {
         alMes.map(function (p) { return deQuien(p) + (puHoyNo_(p, historia[p.clave], hoy) === "descansa" ? ": ya son " + PU_DESCANSA + " o más; descansa hasta que toque algo" : ""); }).join("\n") + "\n" : "") +
       (callaron.length ? "Ya no les llega: " + callaron.length + ". Se les preguntó dos lunes si quieren uno cada semana, y no contestaron ni abrieron su libro. Si quieres dejar a alguien, escribe «sí fijo» en su columna.\n" + callaron.map(deQuien).join("\n") + "\n" : "") +
       (resumen.preguntamos ? "Se les preguntó si quieren uno cada lunes: " + resumen.preguntamos + "\n" : "") +
+      (resumen.ultimos ? "Hoy fue su último lunes gratis, y se les dijo cómo seguir por $149 al mes: " + resumen.ultimos + ". Si alguien paga, te llega un correo.\n" : "") +
       (freno ? "El freno está puesto: " + freno + ". A " + frenados + " que no han dicho que sí ni han dado señal, hoy no les salió.\n" : "") +
       (resumen.fueraDelTope ? "Fuera del tope (WA_TOPE, " + cfg.tope + "): " + resumen.fueraDelTope +
         ". Salieron primero los que pagan; sube WA_TOPE para llegar a todos.\n" : "") +
@@ -405,6 +419,7 @@ function waCorrer_(ensayo, continuacion) {
       "Límite de Meta hoy: " + (isFinite(lim.limite) ? lim.limite + " (se usa " + lim.presupuesto + ")" : "ilimitado") +
       (lim.leido ? "" : ", el más bajo, porque no se pudo leer el escalón") + "\n" +
       "Calidad del número: " + waCalidadTexto_(resumen.calidad) + "\n" +
+      (resumen.sinTiempo ? "Faltan " + resumen.sinTiempo + (resumen.continua ? ": siguen en un minuto, sin repetir a nadie." : ". No pude programar lo que falta: corre waEnviarLunes().") + "\n" : "") +
       (resumen.pendientes ? "No cupieron hoy: " + resumen.pendientes + (resumen.continua ? ". Siguen mañana a esta hora, sin repetir a nadie." :
         ". No pude programar la continuación: corre waEnviarLunes() mañana.") + "\n" : "") + "\n" +
       "Español: " + resumen.porIdioma.es + " · inglés: " + resumen.porIdioma.en + " · adultos: " + resumen.porCatalogo.adultos +
@@ -480,14 +495,17 @@ function waPersonas_() {
     // La prueba recibe la bienvenida por WhatsApp al registrarse y después solo correo (Badir, 16 de noviembre de 2026, 18:54).
     if (status.toUpperCase().startsWith("SUBSCRIBED_TRIAL") && !permiso.hasta) { r.prueba++; continue; }
     const clave = waClaveTel_(tel);
-    if (vistos[clave]) { r.repetidos++; continue; }
-    vistos[clave] = true;
+    // El mismo número en dos filas: vale la de quien paga, para que nunca se le diga que se le acaban sus días gratis.
+    const paga = status.toUpperCase().startsWith("SUBSCRIBED_MEMBER"), antes = vistos[clave];
+    if (antes) r.repetidos++;
+    if (antes && !(paga && !personas[antes - 1].miembro)) continue;
     let lang = "es";
     try { lang = leerIdiomaFila(sheet, i + 1) || "es"; } catch (e) {}
     if (/^(04[45])?\d{10}$/.test(crudo.replace(/\D/g, ""))) r.lada52++;   // diez dígitos: se les puso el 52 de México
-    personas.push({ fila: i + 1, nombre: String(data[i][0] || "").trim(), tel: tel, clave: clave,
+    const persona = { fila: i + 1, nombre: String(data[i][0] || "").trim(), tel: tel, clave: clave,
       lang: lang === "en" ? "en" : "es", cat: perfilDeValores_(colPerfil ? data[i][colPerfil - 1] : "", data[i][col - 1]),
-      miembro: status.toUpperCase().startsWith("SUBSCRIBED_MEMBER"), fijo: !!permiso.fijo, hasta: permiso.hasta || "" });
+      miembro: paga, fijo: !!permiso.fijo, hasta: permiso.hasta || "" };
+    if (antes) personas[antes - 1] = persona; else vistos[clave] = personas.push(persona);
   }
   // C481: los que pagan primero; luego los fijos, los que dijeron que sí y los demás. Dentro de cada grupo, el orden de la hoja (el orden de JavaScript es estable).
   const lugar = function (p) { return p.miembro ? 0 : p.fijo ? 1 : p.hasta ? 2 : 3; };
@@ -637,7 +655,7 @@ function waCandidatas_(uso, cat, lang, libro, cfg, enMeta, fichas) {
 function waQuePlantillas_(cuenta) {
   const n = { pagina: 0, puerta: 0, libro: 0, siempre: 0, antes: 0 };
   Object.keys(cuenta || {}).forEach(function (k) {
-    n[/^triggui_pagina/.test(k) ? "pagina" : /^triggui_puerta_/.test(k) ? "puerta" : (/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes"))] += cuenta[k];
+    n[/^triggui_(?:pagina|ultimo_lunes|lunes_si)/.test(k) ? "pagina" : /^triggui_puerta_/.test(k) ? "puerta" : (/^triggui_libro_/.test(k) ? "libro" : (/_v2$/.test(k) ? "siempre" : "antes"))] += cuenta[k];
   });
   const partes = [];
   if (n.pagina) partes.push("«Pasa la página», " + n.pagina);
@@ -920,6 +938,7 @@ function waPuente_(p) {
   if (tipo === "ofrece") return waOfrece_(tel);
   if (tipo === "respuesta") return waRespuesta_(p, tel);
   if (tipo === "anuncio") return waAnuncio_(p, tel);
+  if (tipo === "salud") return waSalud_();
   if (tipo === "cuenta") return { ok: true, tope: puCuenta_(Math.min(10, Math.max(0, parseInt(p.n, 10) || 0))).ahora >= PU_TOPE_DEL_MES };
   // C1060 · ¿quien manda la foto de un libro dirige Triggui? Es el número de las pruebas (WA_PRUEBA_TEL). Solo contesta sí o no, y no lo anota.
   if (tipo === "director") { const suyo = waClaveTel_(waProp_("WA_PRUEBA_TEL", "")); return { ok: true, es: !!tel && !!suyo && waClaveTel_(tel) === suyo }; }
@@ -1166,10 +1185,10 @@ function waPermisoPago_(sheet, rowIdx, telFila, telPago, lang) {
     const otro = !!habia && waClaveTel_(telFila) !== waClaveTel_(tel);
     if (!habia || otro) sheet.getRange(rowIdx, 4).setValue("'" + String(telPago).trim());
     const col = waColumnaPermiso_(sheet);
-    const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue());
+    const actual = waLeerPermiso_(sheet.getRange(rowIdx, col).getValue()), sigue = !otro && !!(actual.hasta || actual.termino);
     if (!actual.si || otro || actual.hasta) sheet.getRange(rowIdx, col).setValue("sí " + (actual.kids ? "kids " : "") + waHoy_());
     return { permiso: true, motivo: actual.si && !otro ? "ya_tenia" : "nuevo", telAntes: otro ? (waTapa_(waTel_(telFila) || habia)) : "",
-      bienvenida: waEsEEUU_(tel) ? { ok: false, motivo: "no: Meta no la entrega en Estados Unidos" } : waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx)) };
+      bienvenida: waEsEEUU_(tel) ? { ok: false, motivo: "no: Meta no la entrega en Estados Unidos" } : waBienvenida_(tel, lang, sheet.getRange(rowIdx, 1).getValue(), leerPerfilFila_(sheet, rowIdx), sigue) };
   } catch (e) {
     Logger.log("Permiso de WhatsApp del pago: " + e.message);
     return { permiso: false, motivo: "error" };
@@ -1187,8 +1206,8 @@ function waColumnaPermiso_(sheet) {
 
 function waHoy_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"); }
 
-/** La bienvenida de quien pagó, y el único mensaje de la prueba. nombre: el de su fila (puede faltar); perfil: «kids» o «adultos». */
-function waBienvenida_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_BIENVENIDA, telefono, lang, nombre, perfil); }
+/** La bienvenida de quien pagó, y el único mensaje de la prueba. nombre: el de su fila (puede faltar); perfil: «kids» o «adultos»; sigue: ya llevaba sus lunes gratis, así que no es su primer libro. */
+function waBienvenida_(telefono, lang, nombre, perfil, sigue) { return waAlMomento_(WA_EDICION_BIENVENIDA, telefono, lang, nombre, perfil, sigue); }
 function waPrueba_(telefono, lang, nombre, perfil) { return waAlMomento_(WA_EDICION_PRUEBA, telefono, lang, nombre, perfil); }
 
 /** Una función que dice si una imagen está ahí, y lo recuerda. Vercel puede contestar 403 a varias preguntas seguidas: insiste dos veces más, con calma. Una redirección quiere decir que ese libro no tiene la suya. */
@@ -1211,7 +1230,7 @@ function waExisteImagen_() {
  *                 tiene esta edición, no se repite.
  *  Si la imagen de la edición no está, no sale (queda «error sin imagen» y un alta posterior la vuelve a intentar).
  *  Se anota en «WA envíos» con su motivo en Edición y el slug en Detalle. Nunca truena. */
-function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
+function waAlMomento_(motivo, telefono, lang, nombre, perfil, sigue) {
   try {
     const cfg = waConfig_();
     if (!cfg.activo || !cfg.bienvenida) return { ok: false, motivo: "apagada" };
@@ -1242,10 +1261,11 @@ function waAlMomento_(motivo, telefono, lang, nombre, perfil) {
         return x.pagina ? abierta(x.pagina) : { imagen: og, cuerpo: function () { return waPayload_(persona, libro, cfg, esPrueba ? WA_MARCA_PRUEBA : WA_MARCA_BIENVENIDA, x); } };
       });
     };
-    const formas = esPrueba ? deLosLunes("prueba")
+    const deQuienSigue = sigue && paFicha_(String(libro._slug), kids) ? paDef_("sigue", cat, idioma) : null;
+    const formas = (deQuienSigue && paAprobada_(deQuienSigue, enMeta, cfg) ? [abierta(deQuienSigue)] : []).concat(esPrueba ? deLosLunes("prueba")
       : waCandidatas_("bienvenida", cat, idioma, libro, cfg, enMeta, null).map(function (x) {
         return x.pagina ? abierta(x.pagina) : { imagen: og, cuerpo: function () { return waPayloadBienvenida_(persona, libro, cfg, x); } };
-      }).concat(kids && !tieneLaEdicion ? deLosLunes("lunes") : []);
+      }).concat(kids && !tieneLaEdicion ? deLosLunes("lunes") : []));
     let nombreHoja = "";
     try { nombreHoja = sanitizarNombre(nombre) || ""; } catch (e) {}
     const anota = function (wamid, resultado, detalle) {
@@ -1416,8 +1436,8 @@ function waEscalon_(texto) {
   return m ? Number(m[1]) * (m[2] ? 1000 : 1) : 0;
 }
 
-/** Guarda qué edición se está continuando (y desde cuándo) y programa la vuelta de mañana. */
-function waProgramarContinuacion_(slugs, yaEraContinuacion) {
+/** Guarda qué edición se está continuando (y desde cuándo) y programa la vuelta de mañana, o la de dentro de un minuto si lo que faltó fue tiempo. */
+function waProgramarContinuacion_(slugs, yaEraContinuacion, enUnMinuto) {
   try {
     const props = PropertiesService.getScriptProperties();
     let estado = null;
@@ -1429,7 +1449,7 @@ function waProgramarContinuacion_(slugs, yaEraContinuacion) {
     ScriptApp.getProjectTriggers().forEach(function (t) {
       if (t.getHandlerFunction() === "waContinuarEnvio") ScriptApp.deleteTrigger(t);
     });
-    ScriptApp.newTrigger("waContinuarEnvio").timeBased().after(24 * 60 * 60 * 1000).create();
+    ScriptApp.newTrigger("waContinuarEnvio").timeBased().after(enUnMinuto ? 60 * 1000 : 24 * 60 * 60 * 1000).create();
     return true;
   } catch (e) {
     Logger.log("No pude programar la continuación: " + e.message);

@@ -349,7 +349,7 @@ function puProbar_(cual, dia, lang, kids, sePresenta) {
  *   · Apagada mientras la propiedad WA_PAGINA no diga «si». Si Meta no ha aprobado la plantilla, si no se puede leer la lista o si ya no le queda libro, le sale lo de antes: la pregunta y, si tampoco, el
  *     libro de la semana.
  * Lo que se corre a mano: paCrearPlantillas() las manda a revisión de Meta; paProbarConmigo(), paProbarVideo(), paProbarMelodia(), paProbarEspiral(), paProbarPrimerLunes(), paProbarBienvenida(),
- * paProbarPrueba(), paProbarEnIngles(), paProbarKids() y paProbarKidsEnIngles(), solo a WA_PRUEBA_TEL; y, con el go de Badir, paPrender() y paApagar(). puEstado() dice cómo están. */
+ * paProbarPrueba(), paProbarUltimo(), paProbarSigue(), paProbarEnIngles(), paProbarKids() y paProbarKidsEnIngles(), solo a WA_PRUEBA_TEL; y, con el go de Badir, paPrender() y paApagar(). puEstado() dice cómo están. */
 const PA_LISTA = "https://app.triggui.com/lunes/paginas.json";
 const PA_FICHAS = { adultos: "https://app.triggui.com/paginas.json", kids: "https://app.triggui.com/paginas-kids.json" };
 const PA_EDICION = "pagina:";
@@ -370,26 +370,41 @@ const PA_PRUEBA = {
   kids_es: "Les abrí su primer cuento.\n\nPor WhatsApp les mando solo este. Los que siguen llegan a tu correo: dos cada semana, 28 días gratis.",
   kids_en: "I opened your first story.\n\nThis is the only one on WhatsApp. The next ones go to your email: two every week, free for 28 days." };
 
+/* El último lunes de sus 28 días gratis (go de Badir del 30 de diciembre de 2026, 22:16: «ojalá quien diga que sí pues ya le llegué a su whatsapp no y se suscriba y pague?»). Es uno solo: su libro de siempre y cómo seguir. Dice el
+ * precio y qué pasa si no sigue: nada. Antes se le acababan sin una palabra. El botón abre triggui.com/seguir, el pago del plan que trae el WhatsApp. */
+const PA_ULTIMO = {
+  es: "Te abrí un libro. Con este terminan tus 28 días gratis.\n\nPara que sigan llegando son $149 MXN al mes: uno cada lunes aquí, y dos más a la semana en tu correo. Y si no es el momento, no pasa nada: no se te cobra.",
+  en: "I opened a book for you. This one ends your 28 free days.\n\nTo keep them coming, it's $149 MXN a month (about US$8): one every Monday here, and two more a week in your email. And if it's not the moment, that's fine: you won't be charged.",
+  kids_es: "Les abrí un cuento. Con este terminan sus 28 días gratis.\n\nPara que sigan llegando son $149 MXN al mes: uno cada lunes aquí, y dos más a la semana en tu correo. Y si no es el momento, no pasa nada: no se les cobra.",
+  kids_en: "I opened a story for you. This one ends your 28 free days.\n\nTo keep them coming, it's $149 MXN a month (about US$8): one every Monday here, and two more a week in your email. And if it's not the moment, that's fine: you won't be charged." };
+/* Quien paga y ya llevaba sus lunes gratis: no es su primer libro. */
+const PA_SIGUE = {
+  es: "¡{{1}}! Sigues en Triggui. Te abrí otro libro.\n\nCada semana te abro uno por aquí, y dos más llegan a tu correo.",
+  en: "All set, {{1}}! You're staying in Triggui. I opened another book for you.\n\nEvery week I open one here, and two more go to your email.",
+  kids_es: "¡{{1}}! Siguen en Triggui Kids. Les abrí otro cuento.\n\nCada semana les abro uno por aquí, y dos más llegan a tu correo.",
+  kids_en: "All set, {{1}}! You're staying in Triggui Kids. I opened another story for you.\n\nEvery week I open one here, and two more go to your email." };
+
 /* La sorpresa de cada semana, por el lunes: el primero del mes, la historia (la plantilla de siempre); el segundo, el video; el tercero, la melodía; el cuarto, tu Espiral; si hay quinto, la historia. Es la misma cuenta
  * de la app (pieza, en triggui-app, scripts/libro/libro.js). Meta no deja poner emojis en los botones de una plantilla. */
 const PA_PIEZAS = ["pagina", "video", "melodia", "espiral", "pagina"];
-const PA_BOTON = { video: { es: "Su video", en: "Its video" }, melodia: { es: "Su melodía", en: "Its melody" }, espiral: { es: "Mi Espiral", en: "My Spiral" } };
+const PA_BOTON = { video: { es: "Su video", en: "Its video" }, melodia: { es: "Su melodía", en: "Its melody" }, espiral: { es: "Mi Espiral", en: "My Spiral" }, ultimo: { es: "Quiero seguir", en: "Keep them coming", kids_es: "Queremos seguir", kids_en: "Keep them coming" } };
 const PA_ESPIRAL = { es: "Te abrí un libro.\n\nCada libro que abres se queda en tu Espiral.", en: "I opened a book for you.\n\nEvery book you open stays in your Spiral.",
   kids_es: "Te abrí un cuento.\n\nCada cuento que abren se queda en su Espiral.", kids_en: "I opened a story for you.\n\nEvery story you open stays in your Spiral." };
 /** lunes: «2027-01-11». En Kids no hay video: esa semana va la historia. */
 function paPieza_(lunes, kids) { const p = PA_PIEZAS[Math.ceil(Number(String(lunes).slice(8, 10)) / 7) - 1] || "pagina"; return kids && p === "video" ? "pagina" : p; }
 
 /** Las plantillas: la de cada lunes («pagina») y las de su sorpresa («video», solo adultos; «melodia» y «espiral»), la de los dos primeros («hola») y las que salen al momento («bienvenida» y «prueba»), en adultos y
- *  Kids, en español y en inglés. */
+ *  Kids, en español y en inglés. Además, la del último lunes gratis («ultimo») y la de quien sigue («sigue»). */
 function paDefiniciones_() {
   const r = [];
   PU_CUALES.forEach(function (c) {
     const l = c[0], kids = c[1], v = (kids ? "kids_" : "") + l, cola = kids ? "_kids" : "";
     [["pagina", "triggui_pagina" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["hola", "triggui_pagina_hola" + cola, PA_SE_PRESENTA[v], PU_SALIDA[l]], ["pregunta", AP_PLANTILLA + cola, AP_PREGUNTA[v], PU_PIE[v]],
       ["bienvenida", "triggui_bienvenida_pagina" + cola, PA_BIENVENIDA[v], PU_SALIDA[l]], ["prueba", "triggui_prueba_pagina" + cola, PA_PRUEBA[v], PU_PIE[v]],
-      ["melodia", "triggui_pagina_melodia" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["espiral", "triggui_pagina_espiral" + cola, PA_ESPIRAL[v], PU_SALIDA[l]]]
+      ["melodia", "triggui_pagina_melodia" + cola, PA_DICE[v][0], PU_SALIDA[l]], ["espiral", "triggui_pagina_espiral" + cola, PA_ESPIRAL[v], PU_SALIDA[l]],
+      ["ultimo", "triggui_ultimo_lunes" + cola, PA_ULTIMO[v], PU_SALIDA[l]], ["sigue", "triggui_sigue" + cola, PA_SIGUE[v], PU_SALIDA[l]]]
       .concat(kids ? [] : [["video", "triggui_pagina_video", PA_DICE[v][0], PU_SALIDA[l]]]).forEach(function (x) {
-      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1], boton: (PA_BOTON[x[0]] || {})[l] || "", contesta: x[0] === "pregunta" ? AP_BOTONES[l] : null });
+      r.push({ uso: x[0], cat: kids ? "kids" : "adultos", idioma: l, nombre: x[1], cuerpo: x[2], pie: x[3], toque: PA_DICE[v][1], boton: (PA_BOTON[x[0]] || {})[v] || (PA_BOTON[x[0]] || {})[l] || "", contesta: x[0] === "pregunta" ? AP_BOTONES[l] : null });
     });
   });
   return r;
@@ -408,14 +423,18 @@ function paLiga_(slug, en, kids, de, uso, marca) {
 /** El segundo botón. Su video y su melodía los manda el robot al tocarlo (triggui.com/api/wa, «tg1»); la Espiral es una liga que no cambia. */
 function paCarga_(d, slug) { return ["tg1", d.uso, d.cat === "kids" ? "k" : "a", slug, d.idioma, 0, 0].join("|"); }
 function paLigaEspiral_(kids) { return "https://app.triggui.com/espiral/?" + (kids ? "de=kids&" : "") + "utm_source=whatsapp&utm_medium=sala&utm_content=espiral"; }
+/** A dónde lleva «Quiero seguir»: el pago del plan que trae el WhatsApp, en su idioma y su perfil (triggui.com, api/pagar.js). No cambia de una persona a otra. */
+function paLigaSeguir_(kids, en) { return "https://triggui.com/" + (en ? "en/" : "") + (kids ? "kids/" : "") + "seguir"; }
+/** ¿Es su último lunes gratis? El que sigue ya no le toca. lunes: «2027-01-25». */
+function paUltimo_(p, lunes) { if (!p.hasta || p.miembro || p.fijo) return false; const d = new Date(lunes + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 7); return p.hasta < d.toISOString().slice(0, 10); }
 function paMarca_() { return Utilities.getUuid().replace(/-/g, "").slice(0, 16); }
 
-/** El mensaje de una persona con una de las plantillas. saludo: solo en la bienvenida. */
+/** El mensaje de una persona con una de las plantillas. saludo: solo en la bienvenida y en la de quien sigue. */
 function paCuerpo_(d, tel, slug, cfg, saludo, marca) {
   const en = d.idioma === "en", kids = d.cat === "kids";
   return { messaging_product: "whatsapp", recipient_type: "individual", to: tel, type: "template",
     template: { name: d.nombre, language: { code: cfg.idioma[d.idioma] }, components: [{ type: "header", parameters: [{ type: "image", image: { link: paImagen_(slug, en, kids) } }] }]
-      .concat(d.uso === "bienvenida" ? [{ type: "body", parameters: [{ type: "text", text: saludo }] }] : [])
+      .concat(d.uso === "bienvenida" || d.uso === "sigue" ? [{ type: "body", parameters: [{ type: "text", text: saludo }] }] : [])
       .concat([{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: paLiga_(slug, en, kids, "whatsapp", d.uso === "hola" || d.uso === "pregunta" ? "pagina" : d.uso, marca) }] }])
       .concat(d.uso === "video" || d.uso === "melodia" ? [{ type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: paCarga_(d, slug) }] }] : [])
       .concat(d.contesta ? [true, false].map(function (si, i) { return { type: "button", sub_type: "quick_reply", index: String(i + 1), parameters: [{ type: "payload", payload: apCarga_(si, d.cat, d.idioma) }] }; }) : []) } };
@@ -446,9 +465,9 @@ function paPreparar_(cfg, enMeta, semanal, historia) {
   if (!lista) return null;
   return function (p) {
     const cat = p.cat === "kids" ? "kids" : "adultos", h = historia[p.clave] || { tuvo: {}, lunes: 0 }, nuevo = !h.saludado && !h.toco && h.lunes < PU_LUNES_CON_PRESENTACION;
-    // Si está por un «sí» a mano, se le pregunta si quiere uno cada lunes («Triggui Apuntados»). Si no, la de su presentación, si apenas empieza; si no, la sorpresa de esta semana; y si Meta no la ha aprobado o ya no le queda libro que la traiga, la de siempre.
+    // Si está por un «sí» a mano, se le pregunta si quiere uno cada lunes («Triggui Apuntados»); si es su último lunes gratis, se le dice cómo seguir. Si no, la de su presentación, si apenas empieza; si no, la sorpresa de esta semana; y si Meta no la ha aprobado o ya no le queda libro que la traiga, la de siempre.
     let d = null, slug = "";
-    [apPregunta_(p, h) ? "pregunta" : "", nuevo ? "hola" : paPieza_(lunes, cat === "kids"), "pagina"].filter(String).some(function (uso) { d = paDef_(uso, cat, p.lang); slug = paAprobada_(d, enMeta, cfg) ? paLibroPara_(paDeCuales_(lista, uso, cat), p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : [], lista.formas, h.anterior) : ""; return !!slug; });
+    [apPregunta_(p, h) ? "pregunta" : "", paUltimo_(p, lunes) ? "ultimo" : "", nuevo ? "hola" : paPieza_(lunes, cat === "kids"), "pagina"].filter(String).some(function (uso) { d = paDef_(uso, cat, p.lang); slug = paAprobada_(d, enMeta, cfg) ? paLibroPara_(paDeCuales_(lista, uso, cat), p.clave, lunes, h.tuvo, (semanal || {})[cat] ? [semanal[cat]] : [], lista.formas, h.anterior) : ""; return !!slug; });
     if (!slug) return null;
     const marca = paMarca_();
     return { edicion: PA_EDICION + lunes, nombre: d.nombre, imagen: paImagen_(slug, d.idioma === "en", cat === "kids"), detalle: slug + " · " + marca, cuerpo: paCuerpo_(d, p.tel, slug, cfg, "", marca) };
@@ -505,7 +524,7 @@ function paDefinicion_(d, cfg, handle, liga) {
     Object.assign({ type: "BODY", text: d.cuerpo }, /\{\{1\}\}/.test(d.cuerpo) ? { example: { body_text: [[d.idioma === "en" ? "Ana" : "Listo, Ana"]] } } : {}),
     { type: "FOOTER", text: d.pie },
     { type: "BUTTONS", buttons: [{ type: "URL", text: d.toque, url: "https://app.triggui.com/{{1}}", example: ["https://app.triggui.com/" + liga] }]
-      .concat(d.uso === "espiral" ? [{ type: "URL", text: d.boton, url: paLigaEspiral_(d.cat === "kids") }] : d.boton ? [{ type: "QUICK_REPLY", text: d.boton }] : (d.contesta || []).map(function (t) { return { type: "QUICK_REPLY", text: t }; })) }
+      .concat(d.uso === "espiral" || d.uso === "ultimo" ? [{ type: "URL", text: d.boton, url: d.uso === "ultimo" ? paLigaSeguir_(d.cat === "kids", d.idioma === "en") : paLigaEspiral_(d.cat === "kids") }] : d.boton ? [{ type: "QUICK_REPLY", text: d.boton }] : (d.contesta || []).map(function (t) { return { type: "QUICK_REPLY", text: t }; })) }
   ] };
 }
 
@@ -529,6 +548,9 @@ function paProbarEspiral() { return paProbar_("espiral", "adultos", "es"); }
 function paProbarPrimerLunes() { return paProbar_("hola", "adultos", "es"); }
 function paProbarPregunta() { return paProbar_("pregunta", "adultos", "es"); }
 function paProbarPreguntaKids() { return paProbar_("pregunta", "kids", "es"); }
+function paProbarUltimo() { return paProbar_("ultimo", "adultos", "es"); }
+function paProbarUltimoKids() { return paProbar_("ultimo", "kids", "es"); }
+function paProbarSigue() { return paProbar_("sigue", "adultos", "es"); }
 function paProbarBienvenida() { return paProbar_("bienvenida", "adultos", "es"); }
 function paProbarPrueba() { return paProbar_("prueba", "adultos", "es"); }
 function paProbarEnIngles() { return paProbar_("pagina", "adultos", "en"); }

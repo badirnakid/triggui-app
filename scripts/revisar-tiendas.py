@@ -22,7 +22,7 @@ lista = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lista)
 
 ICONO = {"si": "✅ se consigue", "no": "❌ no se consigue", "?": "❔ sin respuesta"}
-TOPE = 40
+TOPE = 160   # las listas de 2027 se revisaron por tandas de más de cien (30 de diciembre de 2026)
 
 
 def partir(libros):
