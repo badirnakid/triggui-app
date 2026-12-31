@@ -1,1 +1,7 @@
 # Las páginas de los libros nuevos: las escribe scripts/hojas/nuevas.mjs y se corrigen aquí a mano.
+# IA, 2026-12-30
+@the-end-of-everything 🚶🌊🎒🤲 ~final
+es Phillip Tennent acaba cargando tierra adentro algo que no deja de cambiar. | Antes recogía cosas en la orilla del Canal de la Mancha, cada vez que subía la marea. | Las limpiaba, las metía en un saco y seguía caminando. | Un día encontró una que no cabía en el saco, y *tuvo que llevarla en las manos*.
+en Phillip Tennent ends up carrying something that never stops changing inland. | Before that, he picked things up along the English Channel shore whenever the tide came in. | He cleaned them, put them in a sack and kept walking. | One day he found something that did not fit in the sack, and *he had to carry it in his hands*.
+=es Hay cosas que no puedes guardar: *solo decides hasta dónde llevarlas*.
+=en Some things you cannot keep: *you only decide how far to carry them*.

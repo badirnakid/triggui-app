@@ -7,7 +7,8 @@
   "el-prozac-de-seneca": {"animo":0,"en":false,"deja":"nombra un medicamento","por":"a mano"},
   "la-dieta-del-alma": {"animo":0,"en":false,"deja":"nombra una dieta","por":"a mano"},
   "la-inflamacion-de-la-mente": {"animo":0,"en":false,"deja":"nombra una enfermedad","por":"a mano"},
-  "think-big-and-kick-ass-in-business-and-life": {"animo":0,"en":false,"deja":"es de un político","por":"a mano"}
+  "think-big-and-kick-ass-in-business-and-life": {"animo":0,"en":false,"deja":"es de un político","por":"a mano"},
+  "the-end-of-everything": {"animo":0,"en":true,"deja":"Una calma melancólica y contemplativa: aceptar que todo cambia y seguir recogiendo lo que trae la marea.","por":"IA, 2026-12-30"}
  },
  "kids": {
   "el-principe-feliz": {"animo":0,"en":false,"deja":"acaba triste","por":"a mano"},
