@@ -468,7 +468,7 @@ window.TrigguiLibro = (function () {
   /* ---------- 📱 la app de las tiendas, de la 1.1 en adelante (C1141) ---------- */
   /* Esa app pone window.__trigguiApp = { v, so, permiso } antes de que empiece la página, y contesta con TrigguiApp.llega({…}). `permiso` es lo que dice el teléfono: «falta», no se ha preguntado; «si»; «no». Las de antes no lo traen, y ahí
      nada de esto existe. Lo que la persona decidió vive en su aparato (triggui_avisos, «si» o «no»). Su código: rama tiendas-1.1, mobile/App.js. */
-  var APP = window.__trigguiApp || null;
+  var APP = null;
   function dile(x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} }
   /** La primera pantalla ya está dibujada: la presentación de la app se quita. */
   function yaSeVe() { if (APP) requestAnimationFrame(function () { requestAnimationFrame(function () { dile({ t: 'lista' }); }); }); }
@@ -491,8 +491,6 @@ window.TrigguiLibro = (function () {
     if (x.permiso === 'si') { decidio('si'); avisa(di('avisoListo')); mide('aviso_prendido', { total: mios().length }); } if (raiz && E.vista === 'librero') librero([]);
   }
   function callaAvisos() { decidio('no'); dile({ t: 'calla' }); avisa(di('sinAvisos')); mide('aviso_apagado'); librero([]); }
-  /** Cada vez que se abre, los ocho lunes se ponen otra vez: sin los que ya leyó, en el idioma en que está y de adultos o de Kids, según lo que abrió. */
-  if (APP && APP.permiso === 'si' && decidio() === 'si' && EN.busca === undefined) setTimeout(function () { losLunes().then(function (l) { dile({ t: 'lunes', l: l }); }).catch(function () {}); }, 6000);
   /** Cerró su quinto libro y guardó alguno: buen momento para la pregunta de la tienda. Se pide una vez, y la tienda decide si la enseña. */
   function resena() { try { if (!APP || mios().length < 5 || !mios().some(function (x) { return x.g; }) || localStorage.getItem('triggui_resena')) return; localStorage.setItem('triggui_resena', '1'); setTimeout(function () { dile({ t: 'resena' }); }, 2600); } catch (e) {} }
   /** El botón de regresar de Android cierra lo que esté abierto, de arriba a abajo. Si no hay nada que cerrar, contesta que no, y la app hace lo suyo. */
@@ -500,7 +498,14 @@ window.TrigguiLibro = (function () {
     var o = $id('barraMagicaOverlay'); if (!raiz || raiz.hidden || (o && o.classList.contains('visible') && !raiz.classList.contains('lt-encima'))) return false;
     if ($.cine && !$.cine.hidden) cierraCine(); else if (!$.sobre.hidden) cierraSobre(); else if (conTarjeta() && window.closeCard) window.closeCard(); else if (E.nuevos.length) cierra(); else aLaPregunta(); return true;
   }
-  if (APP) window.TrigguiApp = { llega: cuida(contesta), atras: function () { try { return regresa(); } catch (e) { return false; } } };
+  /** Vive en la app. Casi siempre se sabe antes de empezar; en un teléfono sin actualizar la app lo dice tantito después, y entonces llama aquí.
+   *  Cada vez que se abre, los ocho lunes se ponen otra vez: sin los que ya leyó, en el idioma en que está y de adultos o de Kids, según lo que abrió. */
+  function esLaApp() {
+    if (APP || !window.__trigguiApp) return; APP = window.__trigguiApp; window.TrigguiApp = { llega: cuida(contesta), atras: function () { try { return regresa(); } catch (e) { return false; } } };
+    if (APP.permiso === 'si' && decidio() === 'si' && EN.busca === undefined) setTimeout(function () { losLunes().then(function (l) { dile({ t: 'lunes', l: l }); }).catch(function () {}); }, 6000);
+    if (raiz && E.vista === 'librero') librero([]);
+  }
+  window.__trigguiEsLaApp = cuida(esLaApp); esLaApp();
   /** Quien llega de un video, del sitio o de un amigo todavía no recibe nada: al cerrar el libro, una línea y un botón, en el lugar de los que había. Si no lo toca en tres veces, no se le vuelve a decir (E1).
    *  En la app de las tiendas de antes de la 1.1, nunca; en las de ahora, lo que se ofrece es el aviso del lunes. Ni a quien llegó de su correo o su WhatsApp del lunes, ni a quien ya tiene su clave. A quien le escribió al robot por primera vez (utm_content=quiero), sí: todavía no recibe nada. */
   function ofrece(cierra) {
@@ -510,7 +515,7 @@ window.TrigguiLibro = (function () {
   /** A quien llegó por un mensaje (de LinkedIn, o la respuesta de Instagram y Facebook: utm_medium=mensaje) ya se le dijo que es por WhatsApp: se le abre ahí, sin pedirle nombre ni correo (C1124). */
   function queMeLlegue() { if (APP) { pideAvisos(); return; } try { localStorage.setItem('triggui_ya_pidio', '1'); } catch (e) {} var mensaje = !kids() && ir.get('utm_medium') === 'mensaje'; mide('quiere_el_lunes', { total: mios().length, por: mensaje ? 'whatsapp' : 'sitio' }); location.href = 'https://triggui.com/' + (ingles() ? 'en/' : '') + (kids() ? 'kids/' : '') + (mensaje ? 'whatsapp' : '?utm_source=app&utm_medium=librero&utm_campaign=lunes#form'); }
   function librero(cae) {
-    var n = mios().length, g = null, o = ofrece(cae.length > 0); try { g = deTodos(getLocal('global_total_cached', null)); } catch (e) {} $.titLibrero.textContent = di('librero'); $.cuantos.textContent = n ? (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di(o ? 'lunesOtro' : /^(whatsapp|correo|aviso)$/.test(E.de) ? 'lunes' : 'manana') : di('ninguno'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.espiral.textContent = o ? di('llegue') : '🌀 ' + di('espiral'); $.espiral._va = o ? 'lunes' : '';
+    var n = mios().length, g = null, o = ofrece(cae.length > 0); try { g = deTodos(getLocal('global_total_cached', null)); } catch (e) {} $.titLibrero.textContent = di('librero'); $.cuantos.textContent = n ? (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di(o || (APP && decidio() === 'si') ? 'lunesOtro' : /^(whatsapp|correo|aviso)$/.test(E.de) ? 'lunes' : 'manana') : di('ninguno'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.espiral.textContent = o ? di('llegue') : '🌀 ' + di('espiral'); $.espiral._va = o ? 'lunes' : '';
     $.juntos.textContent = typeof g === 'number' && g > 0 ? di('juntos', { n: g.toLocaleString(ingles() ? 'en-US' : 'es-MX') }) : ''; $.atras.setAttribute('aria-label', di('volver')); $.otro.hidden = !E.libro || raiz.classList.contains('lt-encima'); var suya = o || $.otro.hidden || pieza() === 'espiral'; $.espiral.classList.toggle('lt-si', suya); $.otro.classList.toggle('lt-si', !suya); repisas(cae);   // en la semana de tu Espiral, ella va primero
     var f = !kids() && !window.ReactNativeWebView && ir.get('utm_source') === 'firma', q = !!APP && E.de === 'aviso' && decidio() === 'si'; $.firma.hidden = !f && !q; $.firma._calla = q; if (q) { $.firma.textContent = di('yaNoAvises'); $.firma.href = '#'; } if (f) { $.firma.textContent = di('firma'); $.firma.href = 'https://triggui.com/' + (ingles() ? 'en/signature/' : 'firma/') + '?utm_source=app&utm_medium=librero&utm_campaign=firma'; }   // a quien llegó por el libro de una firma de correo: también es para la suya (C1123)
   }
