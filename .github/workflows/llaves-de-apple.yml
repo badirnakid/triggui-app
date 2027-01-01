@@ -1,0 +1,17 @@
+name: ¿Están vigentes las llaves de Apple?
+# Solo pregunta, no construye ni sube nada. Corre cuando cambia su guion, en la rama de la app.
+on:
+  push:
+    branches: [tiendas-1.1]
+    paths: ['.github/llaves-de-apple.mjs', '.github/workflows/llaves-de-apple.yml']
+permissions: { contents: read }
+jobs:
+  llaves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/llaves-de-apple.mjs
+        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
