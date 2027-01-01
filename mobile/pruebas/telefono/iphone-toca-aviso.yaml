@@ -1,6 +1,0 @@
-appId: com.triggui.app
----
-- tapOn: { text: ".*Te abrí un libro.*", optional: true }
-- extendedWaitUntil: { visible: ".*ven(ció|ce).*|.*tenista.*|.*cancha.*", timeout: 30000 }
-- waitForAnimationToEnd: { timeout: 2500 }
-- takeScreenshot: i4b-su-libro

@@ -1,6 +1,0 @@
-appId: com.triggui.app
----
-- extendedWaitUntil: { visible: ".*(Cómo llegas|brelo donde quieras|pasa).*", timeout: 20000 }
-- tapOn: { point: "50%, 45%" }
-- waitForAnimationToEnd: { timeout: 4000 }
-- takeScreenshot: i5b-un-libro-sin-internet

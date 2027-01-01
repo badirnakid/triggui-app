@@ -68,13 +68,14 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
-          script: node pruebas/telefono/android.mjs ${{ matrix.tanda }}
+          script: bash pruebas/telefono/android.sh ${{ matrix.tanda }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "android-${{ matrix.api }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
 
   construye-iphone:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }   # un iPhone con iOS 18 y uno con iOS 26
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults: { run: { working-directory: mobile } }
     outputs: { huella: "${{ steps.ya.outputs.huella }}" }
@@ -88,31 +89,32 @@ jobs:
           H=$(cat App.js puente.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: app
-        with: { path: mobile/app-prueba, key: "ios-${{ steps.ya.outputs.huella }}" }
+        with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ steps.ya.outputs.huella }}" }
       - name: Construir
         if: steps.app.outputs.cache-hit != 'true'
         env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1" }
         run: |
           npx expo prebuild -p ios --no-install
-          cd ios && pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
+          cd ios; for p in */Info.plist; do /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' "$p" 2>/dev/null || /usr/libexec/PlistBuddy -c 'Set :NSAppTransportSecurity:NSAllowsLocalNetworking true' "$p"; done   # solo la de prueba: le habla a la mesa
+          pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
           set -o pipefail; xcodebuild -workspace $W -scheme $E -configuration Release -sdk iphonesimulator -derivedDataPath /tmp/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build -quiet 2>&1 | tail -40
           mkdir -p ../app-prueba && cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app ../app-prueba/ && ls -la ../app-prueba
 
   iphone:
     needs: construye-iphone
-    runs-on: macos-26
-    timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { tanda: [uno, dos, tres] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres], include: [{ os: macos-26, tanda: uno }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: actions/cache/restore@v4
-        with: { path: mobile/app-prueba, key: "ios-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
+        with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> $GITHUB_PATH
       - run: bash pruebas/telefono/iphone.sh ${{ matrix.tanda }}
-        timeout-minutes: 45
+        timeout-minutes: 75
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "iphone-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+        with: { name: "iphone-${{ matrix.os }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }

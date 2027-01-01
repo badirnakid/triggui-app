@@ -27,6 +27,8 @@ import { version } from './package.json';
 const NOCHE = '#050507', ANDROID = Platform.OS === 'android', HORAS_FUERA = 6;
 const nada = () => {};
 
+// Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
+NetInfo.configure({ reachabilityShouldRun: () => false });
 SplashScreen.preventAutoHideAsync().catch(nada);
 SplashScreen.setOptions({ fade: true, duration: 260 });
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
@@ -61,10 +63,14 @@ const antesDeCargar = (suPermiso, orillas) => `(function () {
     ve(); new MutationObserver(ve).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content'] });
     var s = document.createElement('style'); s.textContent = '*{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}'; document.head.appendChild(s);
   });
+  if (window.__trigguiEsLaApp) window.__trigguiEsLaApp();   // en un teléfono sin actualizar, la página empezó antes que esto
 })(); true;`;
 // La que se construye para probarla en un teléfono por dentro (.github/workflows/probar-en-telefono.yml) no cuenta en las estadísticas ni en el contador de todos. En la que baja la gente, esto no existe.
 const PRUEBA = process.env.EXPO_PUBLIC_PRUEBA === '1';
 const SIN_CONTAR = PRUEBA ? `window['ga-disable-G-CLK554FCNM'] = true; (function () { var f = window.fetch; window.fetch = function (u) { return /\\/api\\/increment/.test(String((u && u.url) || u)) ? Promise.reject(new Error('es una prueba')) : f.apply(this, arguments); }; })();` : '';
+// Solo en la de prueba: lo que va pasando, al registro del teléfono; y el iPhone se deja preguntar por la computadora que lo prueba (pruebas/telefono/iphone.py). En Android eso ya lo hace el navegador por dentro.
+const anota = PRUEBA ? (...a) => console.error('[triggui] ' + a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')) : nada, MESA = 'http://localhost:8123';
+const pregunta = ({ id, js }) => `(function () { var d = function (v) { window.ReactNativeWebView.postMessage(JSON.stringify({ t: 'dice', id: ${Number(id)}, v: v === undefined ? null : v })); }; try { Promise.resolve((function () { return (${js}); })()).then(d, function (e) { d('ERROR ' + e); }); } catch (e) { d('ERROR ' + e); } })(); true;`;
 // La señal de siempre, por si la página no alcanzó a dar la suya.
 const YA_CARGO = `(function () { requestAnimationFrame(function () { try { window.ReactNativeWebView.postMessage('FIRST_PAINT'); } catch (e) {} }); })(); true;`;
 
@@ -73,9 +79,9 @@ export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaPr
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
-  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
+  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
-  const abre = useCallback((url) => { const u = adentro(url); if (u) { ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
+  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
   const otraVez = useCallback(() => { ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
@@ -93,10 +99,11 @@ function Triggui() {
   useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio, vuelta]);
   useEffect(() => { if (lista || sinPagina) SplashScreen.hideAsync().catch(nada); }, [lista, sinPagina]);
 
-  // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó.
-  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, []);
-  // Volvió el internet y no había página: se carga sola.
-  useEffect(() => NetInfo.addEventListener((r) => { if (r.isConnected && sinPagina) otraVez(); }), [sinPagina, otraVez]);
+  // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si no había página, se pide.
+  const falta = useRef(false); falta.current = sinPagina;
+  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez]);
+  // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
+  useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
   useEffect(() => { if (!ANDROID) return undefined; const a = Keyboard.addListener('keyboardDidShow', (e) => ponTeclado(e.endCoordinates.height)), b = Keyboard.addListener('keyboardDidHide', () => ponTeclado(0)); return () => { a.remove(); b.remove(); }; }, []);
   const tapa = teclado ? Math.max(0, teclado + margen.bottom - Math.max(0, entero.current - alto)) : 0;
@@ -104,11 +111,12 @@ function Triggui() {
   useEffect(() => { if (orillas) web.current?.injectJavaScript(`window.__trigguiOrillas && __trigguiOrillas(${JSON.stringify(orillas)}); true;`); }, [orillas, lista]);
   // El botón de regresar de Android: primero la página cierra lo que tenga abierto (la tarjeta, el libro, tu librero); si no hay nada que cerrar, la página de antes; si tampoco, se sale.
   useEffect(() => { if (!ANDROID) return undefined; const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!web.current || sinPagina) return false; web.current.injectJavaScript(`(function () { var ya = false; try { ya = !!(window.TrigguiApp && TrigguiApp.atras && TrigguiApp.atras()); } catch (e) {} if (!ya) window.ReactNativeWebView.postMessage('{"t":"sal"}'); })(); true;`); return true; }); return () => s.remove(); }, [sinPagina]);
+  useEffect(() => { if (!PRUEBA || ANDROID) return undefined; let vivo = true; (async () => { while (vivo) { try { const o = await (await fetch(MESA + '/orden')).json(); if (o && o.js) web.current?.injectJavaScript(pregunta(o)); } catch { await new Promise((ok) => setTimeout(ok, 900)); } } })(); return () => { vivo = false; }; }, []);
   useEffect(() => { if (ANDROID) NavigationBar.setButtonStyleAsync(borde.letra === 'light' ? 'light' : 'dark').catch(nada); }, [borde.letra]);
 
   const oye = useCallback(async (e) => {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
-    const x = mensaje(e.nativeEvent.data); if (!x) return;
+    const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     if (x.t === 'lista') ponLista(true);
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }
@@ -122,12 +130,14 @@ function Triggui() {
   }, [dile]);
 
   const sale = useCallback((r) => {
-    const va = adonde(r.url, r.isTopFrame !== false); if (va === 'aqui') return true;
+    const va = adonde(r.url, r.isTopFrame !== false); anota('va a', va, String(r.url).slice(0, 160)); if (va === 'aqui') return true;
     if (va === 'navegador') WebBrowser.openBrowserAsync(r.url, { toolbarColor: '#0B0F1A', controlsColor: ANDROID ? '#0B0F1A' : '#FFFFFF', dismissButtonStyle: 'close', enableBarCollapsing: true, createTask: false }).catch(() => Linking.openURL(r.url).catch(nada));
     else if (va === 'telefono') Linking.openURL(r.url).catch(nada);
     return false;
   }, []);
 
+  // Lo que el componente enseña mientras carga o si falla: de fábrica es una pantalla blanca con una ruedita. Aquí, el color de la página; lo demás lo dicen la presentación y el letrero.
+  const vacio = useCallback(() => <View style={[StyleSheet.absoluteFill, { backgroundColor: borde.color }]} />, [borde.color]);
   const antes = useMemo(() => (inicio ? SIN_CONTAR + antesDeCargar(inicio.permiso, orillas) : ''), [inicio, orillas]);
   return (
     <View testID="todo" style={[s.todo, { backgroundColor: borde.color }]} onLayout={(e) => { const h = e.nativeEvent.layout.height; if (!teclado) entero.current = h; ponAlto(h); }}>
@@ -137,15 +147,15 @@ function Triggui() {
           <WebView
             ref={web} source={{ uri: inicio.url }} style={[s.todo, { backgroundColor: borde.color }]} containerStyle={{ backgroundColor: borde.color }}
             originWhitelist={['*']} onShouldStartLoadWithRequest={sale} setSupportMultipleWindows={false} limitsNavigationsToAppBoundDomains
-            injectedJavaScriptBeforeContentLoaded={antes} injectedJavaScript={YA_CARGO} onMessage={oye}
+            renderLoading={vacio} renderError={vacio} injectedJavaScriptBeforeContentLoaded={antes} injectedJavaScript={YA_CARGO} onMessage={oye}
             onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); ponLlena(deOrillaAOrilla(n.url)); }}
-            onError={(e) => { if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={otraVez} onRenderProcessGone={otraVez}
+            onError={(e) => { anota('no abrió', e.nativeEvent.code, String(e.nativeEvent.description)); if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={otraVez} onRenderProcessGone={otraVez}
             javaScriptEnabled domStorageEnabled cacheEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo
             contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
           />
         </View>
       ) : null}
-      {sinPagina ? <SinInternet otraVez={otraVez} /> : null}
+      {sinPagina ? <SinInternet otraVez={otraVez} hayRed={hayRed} /> : null}
       <Presentacion key={vuelta} lista={lista || sinPagina} />
     </View>
   );
@@ -166,13 +176,13 @@ function Presentacion({ lista }) {
   );
 }
 
-/** Solo la primera vez, si no hay internet: después, la página abre de lo guardado. */
-function SinInternet({ otraVez }) {
-  const en = ingles();
+/** Solo la primera vez, si no hay internet: después, la página abre de lo guardado. Si sí hay y no contestó, se dice así. */
+function SinInternet({ otraVez, hayRed }) {
+  const en = ingles(), dice = hayRed ? (en ? 'It did not open this time. Try again in a moment.' : 'Esta vez no abrió. Inténtalo otra vez en un momento.') : en ? 'To open it the first time, Triggui needs internet. After that, it opens without it.' : 'Para abrirla la primera vez, Triggui necesita internet. Después, abre también sin él.';
   return (
     <View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE }]}>
       <Image source={require('./assets/presentacion.png')} style={s.nombre} fadeDuration={0} accessibilityLabel="Triggui" />
-      <Text style={s.dice}>{en ? 'To open it the first time, Triggui needs internet. After that, it opens without it.' : 'Para abrirla la primera vez, Triggui necesita internet. Después, abre también sin él.'}</Text>
+      <Text style={s.dice}>{dice}</Text>
       <Pressable onPress={otraVez} accessibilityRole="button" style={({ pressed }) => [s.boton, pressed && { transform: [{ scale: 0.98 }] }]}><Text style={s.deBoton}>{en ? 'Try again' : 'Intentar otra vez'}</Text></Pressable>
     </View>
   );

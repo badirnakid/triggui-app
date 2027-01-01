@@ -1,9 +1,0 @@
-appId: com.triggui.app
----
-- tapOn: "Que me llegue"
-- extendedWaitUntil: { visible: "Permitir|Allow", timeout: 12000 }
-- takeScreenshot: i3a-pregunta-del-telefono
-- tapOn: "Permitir|Allow"
-- waitForAnimationToEnd: { timeout: 1500 }
-- takeScreenshot: i3b-listo
-- assertNotVisible: "Que me llegue"
