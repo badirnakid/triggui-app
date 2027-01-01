@@ -1,6 +1,6 @@
 // Las cuentas del puente, sin teléfono: npm run prueba*.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-const fuente = fs.readFileSync(new URL('../puente.js', import.meta.url), 'utf8'), { CASA, adentro, adonde, esDeCasa, fuerza, losQueValen, mensaje, orilla } = await import('data:text/javascript;base64,' + Buffer.from(fuente).toString('base64'));
+const fuente = fs.readFileSync(new URL('../puente.js', import.meta.url), 'utf8'), { CASA, adentro, adonde, deOrillaAOrilla, esDeCasa, fuerza, losQueValen, mensaje, orilla } = await import('data:text/javascript;base64,' + Buffer.from(fuente).toString('base64'));
 test('a dónde va cada liga', () => {
   for (const u of [CASA, CASA + '/', CASA + '/kids/?libro=matilda', 'https://triggui.com/privacy', 'about:blank', 'blob:https://app.triggui.com/x']) assert.equal(adonde(u), 'aqui', u);
   for (const u of ['https://www.buscalibre.com.mx/libro', 'http://www.gandhi.com.mx/x', 'https://app.triggui.com.otro.com/', 'https://otro.com/?u=https://app.triggui.com', 'https://app.triggui.com@otro.com/', 'http://app.triggui.com/']) assert.equal(adonde(u), 'navegador', u);
@@ -14,6 +14,8 @@ test('la liga que abre la app', () => {
 });
 test('lo que dice la página', () => { assert.deepEqual(mensaje('FIRST_PAINT'), { t: 'lista' }); assert.deepEqual(mensaje('{"t":"toque","ms":6}'), { t: 'toque', ms: 6 }); for (const x of ['hola', '{"a":1}', '[]', 'null', '5', undefined]) assert.equal(mensaje(x), null, String(x)); });
 test('qué tan fuerte se siente', () => { assert.deepEqual([6, 9, 12, 15, 21, 22, 40, [30, 10], 0, 'x', undefined].map(fuerza), ['hoja', 'hoja', 'suave', 'suave', 'suave', 'firme', 'firme', 'firme', '', '', '']); });
+test('qué va de orilla a orilla', () => { for (const u of [CASA, CASA + '/', CASA + '/?libro=rafa&hoja=1', CASA + '/kids/', CASA + '/kids/?lang=en', CASA + '/kids', CASA + '/espiral/', CASA + '/mi/?x=1', CASA + '/#a', '', undefined, 'about:blank']) assert.equal(deOrillaAOrilla(u), true, String(u));
+  for (const u of ['https://triggui.com/', 'https://www.triggui.com/planes', CASA + '/t/rafa/', CASA + '/kids/t/matilda/', CASA + '/caja', 'https://app.triggui.com.otro.com/', 'https://otro.com/']) assert.equal(deOrillaAOrilla(u), false, u); });
 test('el color de la orilla', () => { assert.deepEqual(orilla('#050507'), { color: '#050507', letra: 'light' }); assert.deepEqual(orilla('#FFFFFF'), { color: '#ffffff', letra: 'dark' }); assert.deepEqual(orilla('#cdb'), { color: '#ccddbb', letra: 'dark' }); assert.equal(orilla('#1F12B0').letra, 'light'); for (const x of ['red', 'rgb(0,0,0)', '', null, '#12']) assert.equal(orilla(x), null, String(x)); });
 test('los avisos del lunes', () => {
   const ya = new Date(2027, 0, 1, 10).getTime(), lunes = (n, h = 8) => new Date(2027, 0, 4 + 7 * n, h).getTime(), x = (d, o = {}) => ({ t: 'Te abrí un libro.', x: 'Un rey mandó poner una roca enorme a la mitad de la calle.', u: '/?libro=rafa&hoja=1&de=aviso', d, ...o });

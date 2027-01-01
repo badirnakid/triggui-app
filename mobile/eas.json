@@ -31,6 +31,9 @@
     "base": {
       "android": {
         "serviceAccountKeyPath": "./play.json"
+      },
+      "ios": {
+        "ascAppId": "6752839016"
       }
     },
     "internal": {

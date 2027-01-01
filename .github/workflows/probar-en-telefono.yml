@@ -1,6 +1,6 @@
 name: Probar la app 1.1 en un teléfono
 
-# Construye la app como la baja la gente y la corre en un Android y en un iPhone de verdad por dentro (emulador y simulador), contra app.triggui.com.
+# Construye la app como la baja la gente y la corre en un Android y en un iPhone por dentro (emulador y simulador), contra app.triggui.com.
 # No lleva llaves, no firma para las tiendas y no publica nada: deja fotos y videos. Corre al subir a esta rama.
 on:
   push:
@@ -14,10 +14,11 @@ permissions:
   actions: read
 
 jobs:
-  android:
+  construye-android:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     defaults: { run: { working-directory: mobile } }
+    outputs: { huella: "${{ steps.ya.outputs.huella }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,8 +26,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci && node --test pruebas/*.test.mjs
-      - name: ¿Ya hay una construida igual?
-        id: ya
+      - id: ya
         run: |
           H=$(cat App.js puente.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
@@ -41,36 +41,49 @@ jobs:
           npx expo prebuild -p android --no-install
           cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
           cp app/build/outputs/apk/release/app-release.apk ../app-prueba.apk; ls -la ../app-prueba.apk
-      - name: Prender la aceleración
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: npm install --no-save --prefix /tmp/pw playwright-core@1.56
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 4096M
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          working-directory: mobile
-          script: NODE_PATH=/tmp/pw/node_modules node pruebas/telefono/android.mjs
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: android, path: mobile/salida, retention-days: 7, if-no-files-found: warn }
 
-  iphone:
-    runs-on: macos-26
-    timeout-minutes: 120
+  android:
+    needs: construye-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: [35], tanda: [uno, dos, tres], include: [{ api: 36, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: mobile/app-prueba.apk, key: "apk-${{ needs.construye-android.outputs.huella }}", fail-on-cache-miss: true }
+      - name: Prender la aceleración
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 30
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          working-directory: mobile
+          script: node pruebas/telefono/android.mjs ${{ matrix.tanda }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "android-${{ matrix.api }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+
+  construye-iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    outputs: { huella: "${{ steps.ya.outputs.huella }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
       - run: npm ci && xcodebuild -version && xcrun simctl list runtimes | tail -5
       - id: ya
         run: |
@@ -86,8 +99,22 @@ jobs:
           cd ios && pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
           set -o pipefail; xcodebuild -workspace $W -scheme $E -configuration Release -sdk iphonesimulator -derivedDataPath /tmp/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build -quiet 2>&1 | tail -40
           mkdir -p ../app-prueba && cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app ../app-prueba/ && ls -la ../app-prueba
+
+  iphone:
+    needs: construye-iphone
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { tanda: [uno, dos, tres] } }
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache/restore@v4
+        with: { path: mobile/app-prueba, key: "ios-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-      - run: bash pruebas/telefono/iphone.sh
+      - run: bash pruebas/telefono/iphone.sh ${{ matrix.tanda }}
+        timeout-minutes: 45
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: iphone, path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+        with: { name: "iphone-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }

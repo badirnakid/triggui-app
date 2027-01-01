@@ -1,0 +1,24 @@
+appId: com.triggui.app
+---
+- extendedWaitUntil: { visible: ".*brelo donde quieras.*", timeout: 60000 }
+- swipe: { start: "42%, 62%", end: "58%, 62%", duration: 900 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: p1-pagina
+- repeat:
+    times: 6
+    while: { notVisible: "Cerrar el libro" }
+    commands:
+      - swipe: { start: "50%, 80%", end: "50%, 20%", duration: 220 }
+      - waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: p2-portada
+- tapOn: "Cerrar el libro"
+- extendedWaitUntil: { visible: ".*lunes.*", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: p3-librero
+- tapOn: { point: "7%, 9%" }
+- extendedWaitUntil: { visible: ".*palabras.*", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: p4-pregunta
+- tapOn: ".*con tus palabras.*"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: p6-teclado

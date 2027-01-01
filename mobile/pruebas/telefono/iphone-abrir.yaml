@@ -8,7 +8,7 @@ appId: com.triggui.app
     times: 6
     while: { notVisible: "Cerrar el libro" }
     commands:
-      - swipe: { start: "50%, 74%", end: "50%, 26%", duration: 200 }
+      - swipe: { start: "50%, 80%", end: "50%, 20%", duration: 220 }
       - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: i2b-portada
 - tapOn: { text: "😍.*|Guardar.*", optional: true }

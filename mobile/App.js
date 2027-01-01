@@ -4,12 +4,12 @@
 //   · Abre de inmediato. La presentación es el nombre en blanco sobre negro y se quita en cuanto la página está lista; antes duraba dos segundos siempre. Si la red tarda, pasa una línea de luz.
 //   · Abre sin internet, también en iPhone (WKAppBoundDomains prende ahí el mismo guardián de la web, public/sw.js).
 //   · Se siente: pasar una hoja, abrir un libro y guardarlo.
-//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato.
+//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. No suena ni vibra: se queda ahí, y se ve cuando la persona toma su teléfono. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato.
 //   · Una librería se abre en el navegador que sale encima, con su botón para regresar: Triggui se queda donde estaba.
-//   · La orilla de arriba y la de abajo toman el color de la página: en Kids ya no quedan dos franjas negras.
+//   · Va de orilla a orilla: el cuarto, el color y las hojas siguen detrás de la hora y de la raya de abajo, y nada de lo que se toca queda ahí. La hora se lee clara u oscura según lo que haya atrás.
 // Las cuentas viven en puente.js y se prueban con node --test. Lo que se ve y lo que se dice vive en la web: cambiarlo no pide otra versión.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Easing, Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
@@ -21,7 +21,7 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
-import { CASA, adentro, adonde, fuerza, losQueValen, mensaje, orilla } from './puente';
+import { CASA, adentro, adonde, deOrillaAOrilla, fuerza, losQueValen, mensaje, orilla } from './puente';
 import { version } from './package.json';
 
 const NOCHE = '#050507', ANDROID = Platform.OS === 'android', HORAS_FUERA = 6;
@@ -37,20 +37,23 @@ const permiso = async () => { const p = await Notifications.getPermissionsAsync(
 const deUnAviso = (r) => adentro(r?.notification?.request?.content?.data?.u);
 const aTiempo = (promesa, ms, si) => Promise.race([promesa.catch(() => si), new Promise((ok) => setTimeout(ok, ms, si))]);
 
-/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. */
-const canal = async () => { if (ANDROID) await Notifications.setNotificationChannelAsync('lunes', { name: ingles() ? 'Your Monday book' : 'Tu libro del lunes', importance: Notifications.AndroidImportance.DEFAULT, lightColor: '#FFFFFF' }); };
+/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. Ni suena ni vibra: está ahí, como un libro en el buró. En iPhone lo mismo se llama «passive». */
+const canal = async () => { if (ANDROID) await Notifications.setNotificationChannelAsync('lunes', { name: ingles() ? 'Your Monday book' : 'Tu libro del lunes', importance: Notifications.AndroidImportance.DEFAULT, sound: null, enableVibrate: false, lightColor: '#FFFFFF' }); };
 /** Deja programados estos avisos, y ninguno más. */
 async function programa(lista) {
   const van = losQueValen(lista); await canal(); await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: true }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
+  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'passive' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
   return van.length;
 }
 
 /** Lo que la página encuentra puesto antes de empezar: qué app es, el toque que se siente, mandar y el color de la orilla. */
-const antesDeCargar = (suPermiso) => `(function () {
+const antesDeCargar = (suPermiso, orillas) => `(function () {
   if (!/(^|\\.)triggui\\.com$/.test(location.hostname) || window.top !== window) return;
   var di = function (x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} };
   window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso })};
+  // Cuánto mide la orilla. El iPhone se lo dice solo a la página; en Android se lo dice la app, porque no todos los teléfonos saben.
+  var suyas = ${JSON.stringify(orillas)}, pon = window.__trigguiOrillas = function (o) { var e = document.documentElement; if (!e) return false; for (var k in o) e.style.setProperty('--o-' + k, o[k] + 'px'); return true; };
+  if (suyas && !pon(suyas)) new MutationObserver(function (_, m) { if (pon(suyas)) m.disconnect(); }).observe(document, { childList: true });
   try { Object.defineProperty(navigator, 'vibrate', { configurable: true, value: function (ms) { di({ t: 'toque', ms: ms }); return true; } }); } catch (e) {}
   if (!navigator.share) try { Object.defineProperty(navigator, 'share', { configurable: true, value: function (d) { d = d || {}; di({ t: 'manda', texto: [d.text || d.title || '', d.url || ''].join(' ').trim() }); return Promise.resolve(); } }); } catch (e) {}
   var era = '', ve = function () { var m = document.querySelector('meta[name="theme-color"]'), c = m && m.content; if (c && c !== era) { era = c; di({ t: 'orilla', c: c }); } };
@@ -70,7 +73,7 @@ export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaPr
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
-  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' });
+  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   const abre = useCallback((url) => { const u = adentro(url); if (u) { ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
@@ -91,6 +94,11 @@ function Triggui() {
   useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, []);
   // Volvió el internet y no había página: se carga sola.
   useEffect(() => NetInfo.addEventListener((r) => { if (r.isConnected && sinPagina) { ponSinPagina(false); web.current?.reload(); } }), [sinPagina]);
+  // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
+  useEffect(() => { if (!ANDROID) return undefined; const a = Keyboard.addListener('keyboardDidShow', (e) => ponTeclado(e.endCoordinates.height)), b = Keyboard.addListener('keyboardDidHide', () => ponTeclado(0)); return () => { a.remove(); b.remove(); }; }, []);
+  const tapa = teclado ? Math.max(0, teclado + margen.bottom - Math.max(0, entero.current - alto)) : 0;
+  const orillas = useMemo(() => (ANDROID ? { top: margen.top, right: margen.right, bottom: teclado ? 0 : margen.bottom, left: margen.left } : null), [margen.top, margen.right, margen.bottom, margen.left, teclado]);
+  useEffect(() => { if (orillas) web.current?.injectJavaScript(`window.__trigguiOrillas && __trigguiOrillas(${JSON.stringify(orillas)}); true;`); }, [orillas, lista]);
   // El botón de regresar de Android: primero la página cierra lo que tenga abierto (la tarjeta, el libro, tu librero); si no hay nada que cerrar, la página de antes; si tampoco, se sale.
   useEffect(() => { if (!ANDROID) return undefined; const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!web.current || sinPagina) return false; web.current.injectJavaScript(`(function () { var ya = false; try { ya = !!(window.TrigguiApp && TrigguiApp.atras && TrigguiApp.atras()); } catch (e) {} if (!ya) window.ReactNativeWebView.postMessage('{"t":"sal"}'); })(); true;`); return true; }); return () => s.remove(); }, [sinPagina]);
   useEffect(() => { if (ANDROID) NavigationBar.setButtonStyleAsync(borde.letra === 'light' ? 'light' : 'dark').catch(nada); }, [borde.letra]);
@@ -106,7 +114,7 @@ function Triggui() {
     else if (x.t === 'resena') { if (await StoreReview.hasAction().catch(() => false)) StoreReview.requestReview().catch(nada); }
     else if (x.t === 'calla') Notifications.cancelAllScheduledNotificationsAsync().catch(nada);
     else if (x.t === 'lunes' || x.t === 'avisame') {
-      try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } }); const p = await permiso(); if (p === 'si') await programa(x.l); if (x.t === 'avisame') dile({ permiso: p }); } catch { if (x.t === 'avisame') dile({ permiso: 'falta' }); }
+      try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: false, allowBadge: false } }); const p = await permiso(); if (p === 'si') await programa(x.l); if (x.t === 'avisame') dile({ permiso: p }); } catch { if (x.t === 'avisame') dile({ permiso: 'falta' }); }
     }
   }, [dile]);
 
@@ -117,20 +125,20 @@ function Triggui() {
     return false;
   }, []);
 
-  const antes = useMemo(() => (inicio ? SIN_CONTAR + antesDeCargar(inicio.permiso) : ''), [inicio]);
+  const antes = useMemo(() => (inicio ? SIN_CONTAR + antesDeCargar(inicio.permiso, orillas) : ''), [inicio, orillas]);
   return (
-    <View style={[s.todo, { backgroundColor: borde.color }]}>
+    <View testID="todo" style={[s.todo, { backgroundColor: borde.color }]} onLayout={(e) => { const h = e.nativeEvent.layout.height; if (!teclado) entero.current = h; ponAlto(h); }}>
       <StatusBar style={borde.letra} animated />
       {inicio ? (
-        <View style={[s.todo, { paddingTop: margen.top, paddingBottom: margen.bottom, paddingLeft: margen.left, paddingRight: margen.right }]}>
+        <View testID="caja" style={[s.todo, llena ? { paddingBottom: tapa } : { paddingTop: margen.top, paddingBottom: tapa || margen.bottom, paddingLeft: margen.left, paddingRight: margen.right }]}>
           <WebView
             ref={web} source={{ uri: inicio.url }} style={[s.todo, { backgroundColor: borde.color }]} containerStyle={{ backgroundColor: borde.color }}
             originWhitelist={['*']} onShouldStartLoadWithRequest={sale} setSupportMultipleWindows={false} limitsNavigationsToAppBoundDomains
             injectedJavaScriptBeforeContentLoaded={antes} injectedJavaScript={YA_CARGO} onMessage={oye}
-            onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); }}
+            onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); ponLlena(deOrillaAOrilla(n.url)); }}
             onError={(e) => { if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={() => web.current?.reload()} onRenderProcessGone={() => web.current?.reload()}
             javaScriptEnabled domStorageEnabled cacheEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo
-            allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
+            contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
           />
         </View>
       ) : null}

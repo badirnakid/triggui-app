@@ -41,6 +41,9 @@ export function mensaje(crudo) {
 /** Qué tan fuerte se siente un toque, según lo que pidió la página en milisegundos: pasar una hoja es casi nada; guardar un libro, algo. */
 export function fuerza(ms) { const n = Number(Array.isArray(ms) ? ms[0] : ms) || 0; return n <= 0 ? '' : n < 10 ? 'hoja' : n < 22 ? 'suave' : 'firme'; }
 
+/** Las pantallas de la app van de orilla a orilla y saben no poner nada que se toque detrás de la hora. Una página de otro lado (los planes, el aviso de privacidad) no: esa va adentro, con su margen. Mientras no se sabe cuál es, de orilla a orilla. */
+export function deOrillaAOrilla(url) { const u = String(url || ''); return !/^https?:/i.test(u) || /^https:\/\/app\.triggui\.com\/?((kids|espiral|mi)\/?)?([?#]|$)/i.test(u); }
+
 /** El color de la orilla (donde van la hora y la raya de abajo) y si ahí arriba la letra va clara u oscura. */
 export function orilla(color) {
   const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(color || '').trim()); if (!m) return null;
