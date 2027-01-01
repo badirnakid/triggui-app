@@ -17,7 +17,7 @@ async def render(libro, out_path):
         br = await p.chromium.launch(); pg = await br.new_page(viewport={"width": 1200, "height": 630})
         for i, c in enumerate(cands):
             art = (c.get("art") or "").replace("100x100bb", "600x600bb")
-            art_tag = f'<img class="art" src="{esc(art)}" alt="">' if art else '<div class="art-fallback">🎧</div>'
+            art_tag = f'<img class="art" src="{esc(art)}" alt="">' if art else '<div class="art-fallback"></div>'
             t = (base.replace("{{ACCENT}}", esc(a)).replace("{{ACCENT2}}", esc(b)).replace("{{ART_TAG}}", art_tag)
                   .replace("{{CLASE}}", " larga" if len(c.get("cancion", "")) > 40 else "").replace("{{CANCION}}", esc(c.get("cancion", "")[:110])).replace("{{ARTISTA}}", esc(c.get("artista", "")[:80]))
                   .replace("{{PIE}}", esc(c.get("pie", "")[:220])).replace("{{LOGO}}", LOGO).replace("{{LIBRO}}", esc(libro.get("titulo", ""))))

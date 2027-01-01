@@ -3,7 +3,8 @@
 # paginas_medios.py — las dos páginas de medios de una edición, con la identidad de la hélice
 #   /t/<slug>/pieza/   → la melodía (30 s): vinilo grande con aro de progreso, justificación, badge Apple
 #   /t/<slug>/video/   → el video, dentro de Triggui: fachada con ▶, al tocar se inyecta el reproductor
-# Tokens (calco de /espiral): --bg #0B0F1A · tinta #F5F0E8 · faint #77716a · line #232838 · Manrope · acento = colores[0]
+# El estilo es el de la casa (C1142, 1 de enero de 2027; scripts/casa/letra.css): blanco y negro, y el color lo pone el libro, en la luz de atrás y en el aro de la melodía. Tres letras: Fraunces el título
+# (en Kids, Fredoka), Plus Jakarta Sans lo que se lee y se toca, Playfair lo que dice el libro. Sin emojis, sin letreros en mayúsculas y con un solo botón lleno. Las letras salen de /letra/: nada se le pide a Google.
 # Reglas: bilingüe en runtime (triggui_lang / navigator), ?w=s|c → utm antes de GA, primer toque = play, sin autoplay fingido.
 # ═══════════════════════════════════════════════════════════════════════════════
 import colorsys, html, json, re
@@ -42,26 +43,39 @@ def legible(hexa, fondo="#0B0F1A", minimo=4.5):
         hexa = "#%02X%02X%02X" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
     return hexa
 
-def _base_css(acc):
+def _libro(kids):
+    return "cuento" if kids else "libro"
+
+def _minutos(dur):
+    n = max(1, int(dur / 60 + .5))   # la misma cuenta que pintaV
+    return f"{n} minuto" + ("s" if n > 1 else "")
+
+def _base_css(acc, kids=False):
     acc = legible(acc)
+    cara = lambda n, p, a: f"@font-face{{font-family:'{n}';font-weight:{p};font-display:swap;src:url(/letra/{a}.woff2) format('woff2')}}"
+    titular = "'Fredoka','Plus Jakarta Sans',sans-serif" if kids else "'Fraunces',Georgia,serif"
     return f"""
-:root{{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:{_E(acc)}}}
+{cara("Plus Jakarta Sans", "200 800", "jakarta")}{cara("Fredoka", "300 700", "fredoka") if kids else cara("Fraunces", "100 900", "fraunces")}{cara("Playfair Display", "400 900", "playfair")}
+:root{{--bg:#0B0F1A;--ink:#F5F0E8;--faint:rgba(245,240,232,.68);--line:rgba(245,240,232,.16);--acc:{_E(acc)};--casa:'Plus Jakarta Sans',system-ui,sans-serif;--titular:{titular};--libro:'Playfair Display',Georgia,serif}}
 *{{box-sizing:border-box}}html,body{{margin:0;min-height:100%;background:var(--bg)}}
-body{{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}}
-.hud{{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}}.hud img{{height:16px;display:block;opacity:.95}}
-.sem{{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);font-weight:700}}
-.sem.acc{{color:var(--acc)}}
+body{{position:relative;isolation:isolate;font-family:var(--casa);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden}}
+body::before{{content:"";position:absolute;inset:0 0 auto;height:min(760px,100%);z-index:-1;pointer-events:none;opacity:.34;background:radial-gradient(70% 62% at 50% 26%,var(--acc),transparent 72%)}}
+.hud{{display:flex;justify-content:center;margin-bottom:10px}}.hud img{{height:22px;width:auto;display:block}}
 main{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}}
-.tit{{font-size:20px;line-height:1.35;letter-spacing:.01em;margin:14px 0 4px;color:var(--ink);font-weight:700}}
-.sub{{font-size:13px;color:var(--faint);font-weight:600;margin:0}}
-.hoja{{width:100%;max-width:440px;margin:22px auto 0;border-top:1px solid var(--line);padding-top:16px;text-align:left}}
-.hoja p{{margin:8px 0 16px;font-size:15px;line-height:1.55;color:rgba(245,240,232,.9);font-weight:500}}
-.acts{{display:flex;gap:10px;align-items:center;flex-wrap:wrap}}
-.pill{{flex:1;display:flex;align-items:center;justify-content:center;font:800 10.5px/1.2 'Manrope',sans-serif;letter-spacing:.06em;color:var(--acc);text-decoration:none;padding:12px 10px;border-radius:999px;border:2px solid var(--line);text-align:center;text-transform:uppercase;transition:border-color .2s}}
-.pill:hover{{border-color:var(--acc)}}.pill.g{{color:var(--faint)}}
-.badge img{{height:36px;display:block}}
-.foot{{margin-top:18px;text-align:center}}.foot .sem b{{color:var(--ink)}}
-.hint{{font-size:12px;color:var(--faint);font-weight:600;min-height:16px;margin-top:10px}}
+.kick{{margin:16px 0 0;font:500 15px/1.4 var(--casa);color:var(--faint)}}.kick.acc{{color:var(--ink)}}
+.tit{{max-width:17em;margin:18px 0 6px;font:500 26px/1.18 var(--titular);letter-spacing:-.018em;color:var(--ink);text-wrap:balance}}
+.sub{{max-width:30em;margin:0;font:500 15px/1.4 var(--casa);color:var(--faint);text-wrap:balance}}
+.hint{{min-height:20px;margin-top:8px;font:500 15px/1.35 var(--casa);color:var(--ink)}}
+.hoja{{width:100%;max-width:440px;margin:14px auto 0}}
+.porque{{display:block;font:500 14px/1.4 var(--casa);color:var(--faint)}}
+.hoja p{{margin:5px auto 24px;max-width:19em;font:500 21px/1.32 var(--libro);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}}
+.acts{{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}}
+.pill{{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;padding:12px 20px;border-radius:999px;background:#fff;color:#0b0b0d;font:600 15.5px/1.2 var(--casa);text-align:center;text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1)}}
+.pill.g{{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}}
+.pill:active{{transform:scale(.98)}}a:focus-visible,.vin:focus-visible,button:focus-visible{{outline:3px solid #fff;outline-offset:4px}}
+.badge{{flex:0 0 auto;margin:6px auto 0}}.badge img{{height:42px;width:auto;display:block}}
+.foot{{margin-top:22px;font:500 14px/1.4 var(--casa);color:var(--faint);text-align:center;text-wrap:balance}}
+.dots{{display:flex;justify-content:center;margin-top:14px}}.dots button{{display:grid;place-items:center;width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}}.dots button::before{{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28);transition:background .2s}}.dots button.on::before{{background:#fff}}
 """
 
 # ─────────────────────────────── 🎧 PIEZA ───────────────────────────────
@@ -114,73 +128,71 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0F1A">
 <link rel="icon" href="{base_url}/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>{_base_css(acc)}
-.vin{{position:relative;width:min(240px,64vw);height:min(240px,64vw);border-radius:50%;margin:10px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}}
-.aro{{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--acc) var(--vh-p,0%),rgba(255,255,255,.14) 0);transition:opacity .3s}}
-.aro:after{{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--bg)}}
+<style>{_base_css(acc, kids)}
+.vin{{position:relative;width:min(250px,64vw);height:min(250px,64vw);border-radius:50%;margin:10px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}}
+.aro{{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#fff var(--vh-p,0%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px))}}
 .art{{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 26px 70px rgba(0,0,0,.6);animation:giro 16s linear infinite;animation-play-state:paused}}
 .tocando .art{{animation-play-state:running}}
 @keyframes giro{{to{{transform:rotate(360deg)}}}}
-.cometa{{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 16px var(--acc),0 0 3px #fff;transform:rotate(var(--ang,0deg)) translateY(calc(min(240px,64vw) / -2 - 7px));opacity:0;transition:opacity .3s}}
+.cometa{{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;transform:rotate(var(--ang,0deg)) translateY(calc(min(250px,64vw) / -2 - 4px));opacity:0;transition:opacity .3s}}
 .tocando .cometa{{opacity:1}}
-.nuc{{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;height:24%;border-radius:22%/34%;background:var(--acc);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14);animation:latido 3.2s ease-in-out .9s infinite}}
-@keyframes latido{{0%,100%{{transform:translate(-50%,-50%) scale(1)}}50%{{transform:translate(-50%,-50%) scale(1.06)}}}}
+.nuc{{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:#fff;color:#0b0b0d;display:grid;place-items:center;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.42);animation:latido 3.2s ease-in-out .9s infinite}}
+@keyframes latido{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.06)}}}}
 .tocando .nuc{{animation:none}}
-.nuc svg{{width:46%;height:70%;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}}.nuc .ir{{transform:translateX(6%)}}.nuc .pausa{{display:none}}
-.dots{{display:flex;gap:8px;justify-content:center;margin-top:14px}}.dots button{{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.22);cursor:pointer}}.dots button.on{{background:var(--acc);box-shadow:0 0 10px var(--acc)}}
+.nuc svg{{width:32px;height:32px;fill:currentColor}}.nuc .ir{{transform:translateX(2px)}}.nuc .pausa{{display:none}}
 .tocando .nuc .pausa{{display:block}}.tocando .nuc .ir{{display:none}}
 .nada .art{{filter:grayscale(.4) brightness(.8)}}
+@media(prefers-reduced-motion:reduce){{.art,.nuc{{animation:none}}}}
 </style>
 </head>
 <body>
-<div class="hud"><img src="{LOGO}" alt="Triggui"><span class="sem" id="hudSem">{("EDICIÓN · #" + str(numero)) if numero else "TRIGGUI"}</span></div>
+<div class="hud"><img src="{LOGO}" alt="Triggui"></div>
 <main id="card">
-  <div class="vin" id="vin" role="button" aria-label="Reproducir">
+  <div class="vin" id="vin" role="button" tabindex="0" aria-label="Oírla">
     <div class="aro" id="aro"></div>
-    {"<img class='art' id='art' src='" + _E(art) + "' alt=''>" if art else "<div class='art' style='display:flex;align-items:center;justify-content:center;font-size:72px;background:#151b2c'>🎧</div>"}
+    {"<img class='art' id='art' src='" + _E(art) + "' alt=''>" if art else "<div class='art' style='background:#151b2c'></div>"}
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
   <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
+  <p class="kick" id="kicker">Toca para oírla. Son treinta segundos.</p>
   <h1 class="tit">{_E(cancion)}</h1>
   <p class="sub">{_E(artista)}</p>
   <div class="hint" id="hint"></div>
   <div class="hoja">
-    <div class="sem" id="porque">Por qué esta melodía</div>
+    <span class="porque" id="porque">Por qué esta melodía</span>
     <p id="pie">{_E(pie)}</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el libro →</a>
-      {"<a class='pill g' id='video' href='" + ruta + "/video/?w=s'>🎬 Su video</a>" if hay_video else ""}
+      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el {_libro(kids)}</a>
+      {"<a class='pill g' id='video' href='" + ruta + "/video/?w=s'>Su video</a>" if hay_video else ""}
       <a class="badge" id="badge" href="{_E(c.get('link', ''))}" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
-  <div class="foot"><span class="sem">Triggui · <b id="footLibro">{_E(titulo)}</b></span></div>
+  <div class="foot" id="footLibro">{_E(titulo)}</div>
 </main>
 <script>
 (function(){{
   var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);}})();
-  var T=en?{{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}}:{{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'}};
+  var T=en?{{k:'Tap to listen. It lasts thirty seconds.',s:'Playing',c:'Loading…',p:'Paused',a:'Again? Tap the vinyl.',e:'This melody is not available right now.',pq:'Why this melody',v:{_J("Open the " + ("story" if kids else "book"))},vd:'Its video'}}:{{k:'Toca para oírla. Son treinta segundos.',s:'Sonando',c:'Cargando…',p:'En pausa',a:'¿Otra vez? Toca el vinilo.',e:'Esta melodía no está disponible ahora.',pq:'Por qué esta melodía',v:{_J("Abrir el " + _libro(kids))},vd:'Su video'}};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA={_J(i)},C={_J(CANDS)},idx=FIJA;try{{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+{_J(slug)};if(!isNaN(qm)&&qm>=0&&qm<C.length){{idx=qm;}}else if(FIJA>0){{idx=FIJA;}}else{{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}}localStorage.setItem(kk,String(idx));}}catch(e){{idx=FIJA;}}
   var $=function(i){{return document.getElementById(i);}};
-  if(en){{document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href={_J(ruta + "/en/?w=s")};if($('video')){{$('video').textContent=T.vd;}}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent=T.ed+" + _J(str(numero)) + ";") if numero else ""}}}
+  if(en){{document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href={_J(ruta + "/en/?w=s")};if($('video')){{$('video').textContent=T.vd;}}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent={_J(tit_en)};}}
   var cur=C[idx]||C[0];
   function pintaCand(){{var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.setAttribute('aria-label',en?'Other melodies for this book':'Otras melodías de este libro');d.innerHTML='';C.forEach(function(x,i){{var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){{ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{{localStorage.setItem('tg_rot_p_'+{_J(slug)},String(idx));}}catch(e){{}}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);}});d.appendChild(b);}});}}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();
   var sono=false,pausado=false,fade=null;
-  function ui(p){{card.classList.toggle('tocando',p);kick.textContent=p?T.s:T.k;kick.classList.toggle('acc',p);$('vin').setAttribute('aria-label',p?(en?'Pause':'Pausa'):(en?'Play':'Reproducir'));}}
+  function ui(p){{card.classList.toggle('tocando',p);kick.textContent=p?T.s:T.k;kick.classList.toggle('acc',p);$('vin').setAttribute('aria-label',p?(en?'Pause':'Pausa'):(en?'Listen':'Oírla'));}}
   var arrancando=false;
-  function play(){{if(fade){{clearInterval(fade);fade=null;}}au.volume=1;arrancando=true;kick.textContent=en?'🎧 Loading…':'🎧 Cargando…';
+  function play(){{if(fade){{clearInterval(fade);fade=null;}}au.volume=1;arrancando=true;kick.textContent=T.c;
     return au.play().then(function(){{arrancando=false;ui(true);hint.textContent='';if(!sono){{sono=true;try{{gtag('event','musica_play',{{contexto:'pieza',slug:{_J(slug)},cancion:cur.cancion,artista:cur.artista,indice:idx}});}}catch(e){{}}}}
     try{{if('mediaSession' in navigator){{navigator.mediaSession.metadata=new MediaMetadata({{title:cur.cancion,artist:cur.artista,album:{_J(titulo)},artwork:cur.art?[{{src:cur.art,sizes:'600x600',type:'image/jpeg'}}]:[]}});}}}}catch(e){{}}}}).catch(function(){{arrancando=false;ui(false);}});}}
   au.addEventListener('playing',function(){{arrancando=false;ui(true);}});
   function toggle(){{if(arrancando)return;if(au.paused){{pausado=false;play();}}else{{pausado=true;au.pause();ui(false);hint.textContent=T.p;}}}}
   $('vin').addEventListener('click',function(ev){{ev.stopPropagation();toggle();}});
+  $('vin').addEventListener('keydown',function(ev){{if(ev.key==='Enter'||ev.key===' '){{ev.preventDefault();toggle();}}}});
   /* iOS entrega click solo en zonas con cursor:pointer/manejador: el escenario entero (main) es el manejador; el primer toque en cualquier parte arranca */
   var arranque=function(ev){{if(ev.target&&ev.target.closest&&ev.target.closest('a,#vin'))return;if(au.paused&&!pausado&&!arrancando){{play();}}}};
   card.addEventListener('click',arranque);
@@ -234,6 +246,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
     pie = v.get("pie") or ""; pie_en = v.get("pie_en") or pie
     mins = f"{max(1, int(dur / 60 + .5))} min" if dur else ""   # la misma cuenta que pintaV
     hay_pieza = bool((libro.get("_musica") or {}).get("candidatos"))
+    en_pantalla = re.sub(r" ([|·–-]) ", "\u00a0\\1 ", vtit)   # la barra de un título nunca abre renglón
     desc = pie or " · ".join(x for x in (canal, mins) if x) or "Su video, dentro de Triggui"
     page = f"""<!doctype html>
 <html lang="es">
@@ -257,48 +270,44 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0F1A">
 <link rel="icon" href="{base_url}/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>{_base_css(acc)}
-.fac{{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--acc),0 26px 70px rgba(0,0,0,.6)}}
+.fac{{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 26px 70px rgba(0,0,0,.6)}}
 .fac iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}
-.dots{{display:flex;gap:8px;justify-content:center;margin-top:14px}}.dots button{{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.22);cursor:pointer}}.dots button.on{{background:var(--acc);box-shadow:0 0 10px var(--acc)}}
 </style>
 </head>
 <body>
-<div class="hud"><img src="{LOGO}" alt="Triggui"><span class="sem" id="hudSem">{("EDICIÓN · #" + str(numero)) if numero else "TRIGGUI"}</span></div>
+<div class="hud"><img src="{LOGO}" alt="Triggui"></div>
 <main id="card">
   <div class="fac" id="fac">
     <iframe id="yt" src="https://www.youtube-nocookie.com/embed/{_E(vid)}?playsinline=1&rel=0&modestbranding=1&enablejsapi=1" title="{_E(vtit)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
   <div class="dots" id="dots" aria-label="Otros videos de este libro"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎬 Su video{(" · " + mins) if mins else ""}</div>
-  <h1 class="tit">{_E(vtit)}</h1>
+  <p class="kick" id="kicker">Toca para verlo.{(" Dura " + _minutos(dur) + ".") if dur else ""}</p>
+  <h1 class="tit">{_E(en_pantalla)}</h1>
   <p class="sub">{_E(canal)}</p>
-  <div class="hint" id="hint">Toca ▶ para verlo aquí mismo</div>
   <div class="hoja">
-    <div class="sem" id="porque">Por qué este video</div>
+    <span class="porque" id="porque">Por qué este video</span>
     <p id="pie">{_E(pie)}</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el libro →</a>
-      {"<a class='pill g' id='pieza' href='" + ruta + "/pieza/?w=s'>🎧 Su melodía</a>" if hay_pieza else ""}
+      <a class="pill" id="abrir" href="{ruta}/?w=s">Abrir el libro</a>
+      {"<a class='pill g' id='pieza' href='" + ruta + "/pieza/?w=s'>Su melodía</a>" if hay_pieza else ""}
     </div>
   </div>
-  <div class="foot"><span class="sem">Triggui · <b id="footLibro">{_E(titulo)}</b></span></div>
+  <div class="foot" id="footLibro">{_E(titulo)}</div>
 </main>
 <script>
 (function(){{
   var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);}})();
   var $=function(i){{return document.getElementById(i);}};
-  if(en){{document.documentElement.lang='en';$('kicker').textContent='🎬 Its video'+{_J((" · " + mins) if mins else "")};$('hint').textContent='Tap ▶ to watch it right here';$('porque').textContent='Why this video';$('pie').textContent={_J(pie_en)};$('abrir').textContent='Open the book →';$('abrir').href={_J(ruta + "/en/?w=s")};if($('pieza'))$('pieza').textContent='🎧 Its melody';$('footLibro').textContent={_J(tit_en)};{("$('hudSem').textContent='EDITION · #'+" + _J(str(numero)) + ";") if numero else ""}}}
+  if(en){{document.documentElement.lang='en';$('porque').textContent='Why this video';$('pie').textContent={_J(pie_en)};$('abrir').textContent='Open the book';$('abrir').href={_J(ruta + "/en/?w=s")};if($('pieza'))$('pieza').textContent='Its melody';$('footLibro').textContent={_J(tit_en)};}}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */
   var FIJA={_J(i)},V={_J(VCANDS)},vi=FIJA;try{{var qv=parseInt(new URLSearchParams(location.search).get('v')||'',10);var vk='tg_rot_v_'+{_J(slug)};if(!isNaN(qv)&&qv>=0&&qv<V.length){{vi=qv;}}else if(FIJA>0){{vi=FIJA;}}else{{var pv=parseInt(localStorage.getItem(vk)||'-1',10);vi=((isNaN(pv)?-1:pv)+1)%V.length;}}localStorage.setItem(vk,String(vi));}}catch(e){{vi=FIJA;}}
   var vcur=V[vi]||V[0];
-  function pintaV(){{var m=vcur.dur?Math.max(1,Math.round(vcur.dur/60))+' min':'';$('kicker').textContent=(en?'🎬 Its video':'🎬 Su video')+(m?' · '+m:'');document.querySelector('.tit').textContent=vcur.titulo;document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
+  function pintaV(){{var m=vcur.dur?Math.max(1,Math.round(vcur.dur/60)):0;$('kicker').textContent=(en?'Tap to watch it.':'Toca para verlo.')+(m?(en?' It runs '+m+(m>1?' minutes.':' minute.'):' Dura '+m+(m>1?' minutos.':' minuto.')):'');document.querySelector('.tit').textContent=vcur.titulo.replace(/ ([|·–-]) /g,'\\u00a0$1 ');document.querySelector('.sub').textContent=vcur.canal||'';$('pie').textContent=en?(vcur.pie_en||''):(vcur.pie||'');document.title=vcur.titulo+' · Triggui';
     var f=$('yt');var src='https://www.youtube-nocookie.com/embed/'+vcur.id+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1';if(f.getAttribute('src')!==src){{f.setAttribute('src',src);f.setAttribute('title',vcur.titulo);}}
     var d=$('dots');d.setAttribute('aria-label',en?'Other videos about this book':'Otros videos de este libro');d.innerHTML='';V.forEach(function(x,i){{var b=document.createElement('button');b.className=i===vi?'on':'';b.setAttribute('aria-label',x.titulo);b.addEventListener('click',function(){{if(i===vi)return;vi=i;vcur=V[vi];visto=false;try{{localStorage.setItem('tg_rot_v_'+{_J(slug)},String(vi));}}catch(e){{}}pintaV();engancha();}});d.appendChild(b);}});}}
   var visto=false;
-  var player=null;function engancha(){{try{{if(!window.YT||!YT.Player)return;player=new YT.Player('yt',{{events:{{onStateChange:function(e){{if(e.data===1&&!visto){{visto=true;$('hint').textContent='';try{{gtag('event','video_play',{{contexto:'video',slug:{_J(slug)},video:vcur.id,titulo:vcur.titulo,indice:vi}});}}catch(x){{}}}}}}}}}});}}catch(e){{}}}}
+  var player=null;function engancha(){{try{{if(!window.YT||!YT.Player)return;player=new YT.Player('yt',{{events:{{onStateChange:function(e){{if(e.data===1&&!visto){{visto=true;try{{gtag('event','video_play',{{contexto:'video',slug:{_J(slug)},video:vcur.id,titulo:vcur.titulo,indice:vi}});}}catch(x){{}}}}}}}}}});}}catch(e){{}}}}
   window.onYouTubeIframeAPIReady=engancha;
   pintaV();
   var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.async=true;document.head.appendChild(sc);
@@ -310,3 +319,21 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(page, encoding="utf-8")
     return True
+
+# ─────────────────────────────── Todas otra vez ───────────────────────────────
+# Cuando cambia el estilo: python3 scripts/paginas_medios.py --todas <contenido.json> <contenido_kids.json>   vuelve a escribir las de los libros que ya la tienen, con lo que dice el catálogo. No crea páginas nuevas.
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 4 or sys.argv[1] != "--todas":
+        raise SystemExit("Uso: python3 scripts/paginas_medios.py --todas <contenido.json> <contenido_kids.json>")
+    raiz = Path(__file__).resolve().parent.parent; cuenta = [0, 0]; fuera = []
+    for catalogo, base in ((sys.argv[2], "public/t"), (sys.argv[3], "public/kids/t")):
+        libros = {b.get("_slug"): b for b in json.load(open(catalogo, encoding="utf-8"))["libros"]}
+        for d in sorted((raiz / base).iterdir()):
+            for k, (parte, escribe) in enumerate((("pieza", escribir_pieza), ("video", escribir_video))):
+                if not (d / parte / "index.html").exists():
+                    continue
+                if d.name not in libros:
+                    fuera.append(f"{base}/{d.name}/{parte}"); continue
+                cuenta[k] += bool(escribe(libros[d.name], d, d.name, "https://app.triggui.com"))
+    print(f"Melodías: {cuenta[0]} libros. Videos: {cuenta[1]} libros. Ya no están en el catálogo (se quedan como estaban): {', '.join(fuera) or 'ninguno'}")

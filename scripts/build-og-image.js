@@ -652,7 +652,7 @@ if (__OGSUF === "og") {
       for (let i = 0; i < cands.length; i++) {
         const cand = cands[i];
         const art = String(cand.art || "").replace("100x100bb", "600x600bb");
-        const artTag = art ? `<img class="art" src="${escapeHTML(art)}" alt="">` : `<div class="art-fallback">🎧</div>`;
+        const artTag = art ? `<img class="art" src="${escapeHTML(art)}" alt="">` : `<div class="art-fallback"></div>`;
         const nombre = String(cand.cancion || "");
         const htmlP = tpl.replace("{{ACCENT}}", escapeHTML(A)).replace("{{ACCENT2}}", escapeHTML(B2)).replace("{{ART_TAG}}", artTag)
           .replace("{{CLASE}}", nombre.length > 40 ? " larga" : "").replace("{{CANCION}}", escapeHTML(nombre.slice(0, 110)))

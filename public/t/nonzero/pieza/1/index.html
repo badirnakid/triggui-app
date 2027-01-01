@@ -20,91 +20,93 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0F1A">
 <link rel="icon" href="https://app.triggui.com/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:#9A948B;--line:#232838;--acc:#F1E07E}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/letra/jakarta.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-weight:100 900;font-display:swap;src:url(/letra/fraunces.woff2) format('woff2')}@font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/letra/playfair.woff2) format('woff2')}
+:root{--bg:#0B0F1A;--ink:#F5F0E8;--faint:rgba(245,240,232,.68);--line:rgba(245,240,232,.16);--acc:#F1E07E;--casa:'Plus Jakarta Sans',system-ui,sans-serif;--titular:'Fraunces',Georgia,serif;--libro:'Playfair Display',Georgia,serif}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
-body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 21px calc(22px + env(safe-area-inset-bottom))}
-.hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hud img{height:16px;display:block;opacity:.95}
-.sem{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);font-weight:700}
-.sem.acc{color:var(--acc)}
+body{position:relative;isolation:isolate;font-family:var(--casa);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden}
+body::before{content:"";position:absolute;inset:0 0 auto;height:min(760px,100%);z-index:-1;pointer-events:none;opacity:.34;background:radial-gradient(70% 62% at 50% 26%,var(--acc),transparent 72%)}
+.hud{display:flex;justify-content:center;margin-bottom:10px}.hud img{height:22px;width:auto;display:block}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tit{font-size:20px;line-height:1.35;letter-spacing:.01em;margin:14px 0 4px;color:var(--ink);font-weight:700}
-.sub{font-size:13px;color:var(--faint);font-weight:600;margin:0}
-.hoja{width:100%;max-width:440px;margin:22px auto 0;border-top:1px solid var(--line);padding-top:16px;text-align:left}
-.hoja p{margin:8px 0 16px;font-size:15px;line-height:1.55;color:rgba(245,240,232,.9);font-weight:500}
-.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pill{flex:1;display:flex;align-items:center;justify-content:center;font:800 10.5px/1.2 'Manrope',sans-serif;letter-spacing:.06em;color:var(--acc);text-decoration:none;padding:12px 10px;border-radius:999px;border:2px solid var(--line);text-align:center;text-transform:uppercase;transition:border-color .2s}
-.pill:hover{border-color:var(--acc)}.pill.g{color:var(--faint)}
-.badge img{height:36px;display:block}
-.foot{margin-top:18px;text-align:center}.foot .sem b{color:var(--ink)}
-.hint{font-size:12px;color:var(--faint);font-weight:600;min-height:16px;margin-top:10px}
+.kick{margin:16px 0 0;font:500 15px/1.4 var(--casa);color:var(--faint)}.kick.acc{color:var(--ink)}
+.tit{max-width:17em;margin:18px 0 6px;font:500 26px/1.18 var(--titular);letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
+.sub{max-width:30em;margin:0;font:500 15px/1.4 var(--casa);color:var(--faint);text-wrap:balance}
+.hint{min-height:20px;margin-top:8px;font:500 15px/1.35 var(--casa);color:var(--ink)}
+.hoja{width:100%;max-width:440px;margin:14px auto 0}
+.porque{display:block;font:500 14px/1.4 var(--casa);color:var(--faint)}
+.hoja p{margin:5px auto 24px;max-width:19em;font:500 21px/1.32 var(--libro);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.acts{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pill{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:50px;padding:12px 20px;border-radius:999px;background:#fff;color:#0b0b0d;font:600 15.5px/1.2 var(--casa);text-align:center;text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.pill.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pill:active{transform:scale(.98)}a:focus-visible,.vin:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.badge{flex:0 0 auto;margin:6px auto 0}.badge img{height:42px;width:auto;display:block}
+.foot{margin-top:22px;font:500 14px/1.4 var(--casa);color:var(--faint);text-align:center;text-wrap:balance}
+.dots{display:flex;justify-content:center;margin-top:14px}.dots button{display:grid;place-items:center;width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}.dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28);transition:background .2s}.dots button.on::before{background:#fff}
 
-.vin{position:relative;width:min(240px,64vw);height:min(240px,64vw);border-radius:50%;margin:10px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.aro{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--acc) var(--vh-p,0%),rgba(255,255,255,.14) 0);transition:opacity .3s}
-.aro:after{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--bg)}
+.vin{position:relative;width:min(250px,64vw);height:min(250px,64vw);border-radius:50%;margin:10px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aro{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#fff var(--vh-p,0%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px))}
 .art{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 26px 70px rgba(0,0,0,.6);animation:giro 16s linear infinite;animation-play-state:paused}
 .tocando .art{animation-play-state:running}
 @keyframes giro{to{transform:rotate(360deg)}}
-.cometa{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 16px var(--acc),0 0 3px #fff;transform:rotate(var(--ang,0deg)) translateY(calc(min(240px,64vw) / -2 - 7px));opacity:0;transition:opacity .3s}
+.cometa{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;transform:rotate(var(--ang,0deg)) translateY(calc(min(250px,64vw) / -2 - 4px));opacity:0;transition:opacity .3s}
 .tocando .cometa{opacity:1}
-.nuc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;height:24%;border-radius:22%/34%;background:var(--acc);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14);animation:latido 3.2s ease-in-out .9s infinite}
-@keyframes latido{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+.nuc{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:#fff;color:#0b0b0d;display:grid;place-items:center;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.42);animation:latido 3.2s ease-in-out .9s infinite}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .tocando .nuc{animation:none}
-.nuc svg{width:46%;height:70%;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.nuc .ir{transform:translateX(6%)}.nuc .pausa{display:none}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:14px}.dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.22);cursor:pointer}.dots button.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.nuc svg{width:32px;height:32px;fill:currentColor}.nuc .ir{transform:translateX(2px)}.nuc .pausa{display:none}
 .tocando .nuc .pausa{display:block}.tocando .nuc .ir{display:none}
 .nada .art{filter:grayscale(.4) brightness(.8)}
+@media(prefers-reduced-motion:reduce){.art,.nuc{animation:none}}
 </style>
 </head>
 <body>
-<div class="hud"><img src="/trigguiletrasblanco2.png" alt="Triggui"><span class="sem" id="hudSem">EDICIÓN · #73</span></div>
+<div class="hud"><img src="/trigguiletrasblanco2.png" alt="Triggui"></div>
 <main id="card">
-  <div class="vin" id="vin" role="button" aria-label="Reproducir">
+  <div class="vin" id="vin" role="button" tabindex="0" aria-label="Oírla">
     <div class="aro" id="aro"></div>
     <img class='art' id='art' src='https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/20/f3/18/20f318ef-89d6-73a7-7c66-d0cd8b4d003c/18UMGIM83169.rgb.jpg/600x600bb.jpg' alt=''>
     <div class="cometa" id="cometa"></div>
     <div class="nuc"><svg class="ir" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pausa" viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></div>
   </div>
   <div class="dots" id="dots" aria-label="Otras melodías de este libro"></div>
-  <div class="sem" id="kicker" style="margin-top:16px">🎧 Toca para oírla · 30 segundos</div>
+  <p class="kick" id="kicker">Toca para oírla. Son treinta segundos.</p>
   <h1 class="tit">Six Pieces for Piano, Volume 2: IV. La Valse d&#x27;Amélie</h1>
   <p class="sub">Lang Lang</p>
   <div class="hint" id="hint"></div>
   <div class="hoja">
-    <div class="sem" id="porque">Por qué esta melodía</div>
+    <span class="porque" id="porque">Por qué esta melodía</span>
     <p id="pie">De «Amélie», la que hacía favores a escondidas.</p>
     <div class="acts">
-      <a class="pill" id="abrir" href="https://app.triggui.com/t/nonzero/?w=s">Abrir el libro →</a>
-      <a class='pill g' id='video' href='https://app.triggui.com/t/nonzero/video/?w=s'>🎬 Su video</a>
+      <a class="pill" id="abrir" href="https://app.triggui.com/t/nonzero/?w=s">Abrir el libro</a>
+      <a class='pill g' id='video' href='https://app.triggui.com/t/nonzero/video/?w=s'>Su video</a>
       <a class="badge" id="badge" href="https://music.apple.com/mx/album/six-pieces-for-piano-volume-2-iv-la-valse-dam%C3%A9lie/1448483849?i=1448484533&amp;uo=4" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img id="badgeImg" src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music"></a>
     </div>
   </div>
-  <div class="foot"><span class="sem">Triggui · <b id="footLibro">Nonzero</b></span></div>
+  <div class="foot" id="footLibro">Nonzero</div>
 </main>
 <script>
 (function(){
   var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);})();
-  var T=en?{k:'🎧 Tap to listen · 30 seconds',s:'🎧 Playing · 30 seconds',p:'Paused',a:'Again? Tap the vinyl',e:'This melody is not available right now',pq:'Why this melody',v:'Open the book →',vd:'🎬 Its video',ed:'EDITION · #'}:{k:'🎧 Toca para oírla · 30 segundos',s:'🎧 Sonando · 30 segundos',p:'En pausa',a:'¿Otra vez? Toca el vinilo',e:'Esta melodía no está disponible ahora',pq:'Por qué esta melodía',v:'Abrir el libro →',vd:'🎬 Su video',ed:'EDICIÓN · #'};
+  var T=en?{k:'Tap to listen. It lasts thirty seconds.',s:'Playing',c:'Loading…',p:'Paused',a:'Again? Tap the vinyl.',e:'This melody is not available right now.',pq:'Why this melody',v:"Open the book",vd:'Its video'}:{k:'Toca para oírla. Son treinta segundos.',s:'Sonando',c:'Cargando…',p:'En pausa',a:'¿Otra vez? Toca el vinilo.',e:'Esta melodía no está disponible ahora.',pq:'Por qué esta melodía',v:"Abrir el libro",vd:'Su video'};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA=1,C=[{"cancion": "What a Wonderful World", "artista": "Joshua Golden", "pie": "Dos minutos, y la mañana ya se ve distinta.", "pie_en": "Two minutes, and the morning already looks different.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/89/38/72/893872ea-d6a9-0e46-523f-47ffd8c7f304/mzaf_11511054293349568721.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e2/f3/32/e2f33227-add9-7216-ded4-33b07223523d/193436358156_IMG.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/what-a-wonderful-world/1709493146?i=1709493147&uo=4"}, {"cancion": "Six Pieces for Piano, Volume 2: IV. La Valse d'Amélie", "artista": "Lang Lang", "pie": "De «Amélie», la que hacía favores a escondidas.", "pie_en": "From Amélie, who did favors in secret.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/89/6b/be896b50-2f4f-7a4d-8bb4-8ccf84764ce6/mzaf_14191119822822477145.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/20/f3/18/20f318ef-89d6-73a7-7c66-d0cd8b4d003c/18UMGIM83169.rgb.jpg/600x600bb.jpg", "link": "https://music.apple.com/mx/album/six-pieces-for-piano-volume-2-iv-la-valse-dam%C3%A9lie/1448483849?i=1448484533&uo=4"}, {"cancion": "Spring", "artista": "The Vivaldi Philharmonic Orchestra", "pie": "Te la sabes. Espera tantito y verás.", "pie_en": "You know this one. Wait and see.", "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/45/3f/dd453fc7-98ba-b1e9-924f-b24d48d14dad/mzaf_2667280841573254986.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/67/26/73/mzi.pcybuyrg.tif/600x600bb.jpg", "link": "https://music.apple.com/mx/album/spring/438892478?i=438892635&uo=4"}],idx=FIJA;try{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+"nonzero";if(!isNaN(qm)&&qm>=0&&qm<C.length){idx=qm;}else if(FIJA>0){idx=FIJA;}else{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}localStorage.setItem(kk,String(idx));}catch(e){idx=FIJA;}
   var $=function(i){return document.getElementById(i);};
-  if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/nonzero/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Nonzero: The Logic of Human Destiny";$('hudSem').textContent=T.ed+"73";}
+  if(en){document.documentElement.lang='en';$('kicker').textContent=T.k;$('porque').textContent=T.pq;$('abrir').textContent=T.v;$('abrir').href="https://app.triggui.com/t/nonzero/en/?w=s";if($('video')){$('video').textContent=T.vd;}$('badgeImg').src='https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/en-us';$('footLibro').textContent="Nonzero: The Logic of Human Destiny";}
   var cur=C[idx]||C[0];
   function pintaCand(){var art=$('art');if(art&&cur.art)art.src=cur.art;document.querySelector('.tit').textContent=cur.cancion;document.querySelector('.sub').textContent=cur.artista;$('pie').textContent=(en&&cur.pie_en)?cur.pie_en:(cur.pie||'');$('badge').href=cur.link||'#';document.title=cur.cancion+(en?', by ':', de ')+cur.artista+' · Triggui';
     var d=$('dots');d.setAttribute('aria-label',en?'Other melodies for this book':'Otras melodías de este libro');d.innerHTML='';C.forEach(function(x,i){var b=document.createElement('button');b.className=i===idx?'on':'';b.setAttribute('aria-label',x.cancion);b.addEventListener('click',function(ev){ev.stopPropagation();if(i===idx)return;idx=i;cur=C[idx];try{localStorage.setItem('tg_rot_p_'+"nonzero",String(idx));}catch(e){}var estaba=!au.paused;au.pause();au.src=cur.preview;sono=false;pausado=false;aro.style.setProperty('--vh-p','0%');pintaCand();if(estaba)play();else ui(false);});d.appendChild(b);});}
   var au=new Audio(cur.preview);au.preload='auto';var card=$('card'),aro=$('aro'),cometa=$('cometa'),kick=$('kicker'),hint=$('hint');
   pintaCand();
   var sono=false,pausado=false,fade=null;
-  function ui(p){card.classList.toggle('tocando',p);kick.textContent=p?T.s:T.k;kick.classList.toggle('acc',p);$('vin').setAttribute('aria-label',p?(en?'Pause':'Pausa'):(en?'Play':'Reproducir'));}
+  function ui(p){card.classList.toggle('tocando',p);kick.textContent=p?T.s:T.k;kick.classList.toggle('acc',p);$('vin').setAttribute('aria-label',p?(en?'Pause':'Pausa'):(en?'Listen':'Oírla'));}
   var arrancando=false;
-  function play(){if(fade){clearInterval(fade);fade=null;}au.volume=1;arrancando=true;kick.textContent=en?'🎧 Loading…':'🎧 Cargando…';
+  function play(){if(fade){clearInterval(fade);fade=null;}au.volume=1;arrancando=true;kick.textContent=T.c;
     return au.play().then(function(){arrancando=false;ui(true);hint.textContent='';if(!sono){sono=true;try{gtag('event','musica_play',{contexto:'pieza',slug:"nonzero",cancion:cur.cancion,artista:cur.artista,indice:idx});}catch(e){}}
     try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:cur.cancion,artist:cur.artista,album:"Nonzero",artwork:cur.art?[{src:cur.art,sizes:'600x600',type:'image/jpeg'}]:[]});}}catch(e){}}).catch(function(){arrancando=false;ui(false);});}
   au.addEventListener('playing',function(){arrancando=false;ui(true);});
   function toggle(){if(arrancando)return;if(au.paused){pausado=false;play();}else{pausado=true;au.pause();ui(false);hint.textContent=T.p;}}
   $('vin').addEventListener('click',function(ev){ev.stopPropagation();toggle();});
+  $('vin').addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}});
   /* iOS entrega click solo en zonas con cursor:pointer/manejador: el escenario entero (main) es el manejador; el primer toque en cualquier parte arranca */
   var arranque=function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('a,#vin'))return;if(au.paused&&!pausado&&!arrancando){play();}};
   card.addEventListener('click',arranque);
