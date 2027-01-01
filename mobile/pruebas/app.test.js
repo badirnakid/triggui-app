@@ -1,7 +1,7 @@
 // La app completa, con el teléfono imitado. Sus piezas no viven en el proyecto (pesan y no van en la app); para correrla, en una copia de esta carpeta:
 //   npm install --save-dev jest@29 jest-expo@~54.0.0 react-test-renderer@19.1.0 @testing-library/react-native@13 && npx jest --preset jest-expo/ios && npx jest --preset jest-expo/android
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AppState, BackHandler, Keyboard, Linking, Platform, Share, StyleSheet } from 'react-native';
+import { AppState, BackHandler, Keyboard, Linking, Platform, Share, StatusBar, StyleSheet } from 'react-native';
 
 const mockWeb = { props: null, injectJavaScript: jest.fn(), reload: jest.fn(), goBack: jest.fn() };
 jest.mock('react-native-webview', () => { const React = require('react'), { View } = require('react-native'); return { WebView: React.forwardRef((p, r) => { mockWeb.props = p; React.useImperativeHandle(r, () => mockWeb); return React.createElement(View, { testID: 'web' }); }) }; });
@@ -54,6 +54,11 @@ test('con red pero sin respuesta no insiste sola: lo dice, y espera', async () =
   for (const que of ['renderLoading', 'renderError']) expect(StyleSheet.flatten(mockWeb.props[que]().props.style).backgroundColor).toBe('#050507');   // nunca la pantalla blanca de fábrica
 });
 test('regresa después de muchas horas: empieza de nuevo; de pocas, sigue donde estaba', async () => { await abre(); const ya = Date.now(), reloj = jest.spyOn(Date, 'now'); reloj.mockReturnValue(ya); estado('background'); reloj.mockReturnValue(ya + 2 * 36e5); estado('active'); expect(mockWeb.injectJavaScript).not.toHaveBeenCalled(); estado('background'); reloj.mockReturnValue(ya + 10 * 36e5); estado('active'); reloj.mockRestore(); expect(mockWeb.injectJavaScript.mock.calls.at(-1)[0]).toContain("'/kids/' : '/'"); const js = mockWeb.injectJavaScript.mock.calls.at(-1)[0]; expect(() => new Function(js)).not.toThrow(); });
+test('la hora se lee: sobre lo claro se repite la letra oscura después de cada color y de cada dedo; sobre lo oscuro, no hace falta', async () => {
+  const pon = jest.spyOn(StatusBar, 'setBarStyle').mockImplementation(() => {}), suyas = () => pon.mock.calls.filter((c) => c[1] === false).map((c) => c[0]), espera = (ms) => act(async () => { await new Promise((ok) => setTimeout(ok, ms)); }); await abre();
+  await dice({ t: 'orilla', c: '#ffffff' }); await espera(260); expect(suyas()).toEqual(Platform.OS === 'ios' ? ['light-content', 'dark-content'] : []); await espera(2600); pon.mockClear(); await dice({ t: 'dedo' }); await espera(260); expect(suyas().at(-1)).toBe(Platform.OS === 'ios' ? 'dark-content' : undefined); await espera(2600);
+  await dice({ t: 'orilla', c: '#050507' }); pon.mockClear(); await dice({ t: 'dedo' }); await espera(2800); expect(suyas()).toEqual([]); expect(mockWeb.props.injectedJavaScriptBeforeContentLoaded).toContain("'touchend'"); pon.mockRestore();
+});
 test('el color de la orilla', async () => { await abre(); await dice({ t: 'orilla', c: '#1F12B0' }); expect(mockWeb.props.style.at(-1).backgroundColor).toBe('#1f12b0'); await dice({ t: 'orilla', c: 'rojo' }); expect(mockWeb.props.style.at(-1).backgroundColor).toBe('#1f12b0'); });
 (Platform.OS === 'android' ? test : test.skip)('el botón de regresar: primero la página, luego la de antes, luego se sale', async () => { await abre(); expect(atras()).toBe(true); expect(mockWeb.injectJavaScript.mock.calls.at(-1)[0]).toContain('TrigguiApp.atras()'); await dice({ t: 'sal' }); expect(BackHandler.exitApp).toHaveBeenCalledTimes(1); await act(async () => mockWeb.props.onNavigationStateChange({ canGoBack: true, url: 'https://app.triggui.com/espiral/' })); await dice({ t: 'sal' }); expect(mockWeb.goBack).toHaveBeenCalledTimes(1); await act(async () => mockWeb.props.onNavigationStateChange({ canGoBack: true, url: 'https://app.triggui.com/?v=3' })); await dice({ t: 'sal' }); expect(BackHandler.exitApp).toHaveBeenCalledTimes(2); });
 test('de orilla a orilla: la página ocupa la pantalla entera, y una de otro lado va adentro, con su margen', async () => {

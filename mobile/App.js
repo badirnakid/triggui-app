@@ -59,6 +59,7 @@ const antesDeCargar = (suPermiso, orillas) => `(function () {
   try { Object.defineProperty(navigator, 'vibrate', { configurable: true, value: function (ms) { di({ t: 'toque', ms: ms }); return true; } }); } catch (e) {}
   if (!navigator.share) try { Object.defineProperty(navigator, 'share', { configurable: true, value: function (d) { d = d || {}; di({ t: 'manda', texto: [d.text || d.title || '', d.url || ''].join(' ').trim() }); return Promise.resolve(); } }); } catch (e) {}
   var era = '', ve = function () { var m = document.querySelector('meta[name="theme-color"]'), c = m && m.content; if (c && c !== era) { era = c; di({ t: 'orilla', c: c }); } };
+  if (window.__trigguiApp.so === 'ios') document.addEventListener('touchend', function () { di({ t: 'dedo' }); }, { capture: true, passive: true });   // para que la hora se siga leyendo (afirma)
   document.addEventListener('DOMContentLoaded', function () {
     ve(); new MutationObserver(ve).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content'] });
     var s = document.createElement('style'); s.textContent = '*{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}'; document.head.appendChild(s);
@@ -99,9 +100,9 @@ function Triggui() {
   useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio, vuelta]);
   useEffect(() => { if (lista || sinPagina) SplashScreen.hideAsync().catch(nada); }, [lista, sinPagina]);
 
-  // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre una portada clara no se lee (visto en el simulador, después de tocar 😍). Después de cada toque, y al volver a la app, se le dice otra vez. En Android no pasa.
+  // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre algo claro no se lee (visto en el simulador: una portada, después de tocar 😍; Kids, después de tocar un color). Después de cada dedo, de cada cambio de color y al volver a la app, se le dice otra vez. Sobre lo oscuro, la de fábrica ya es la buena. En Android no pasa.
   const letra = useRef('light'), repite = useRef([]); letra.current = borde.letra;
-  const afirma = useCallback(() => { if (ANDROID) return; repite.current.forEach(clearTimeout); repite.current = [180, 900, 2600].map((ms) => setTimeout(() => { const clara = letra.current === 'light'; Hora.setBarStyle(clara ? 'dark-content' : 'light-content', false); Hora.setBarStyle(clara ? 'light-content' : 'dark-content', false); }, ms)); }, []);
+  const afirma = useCallback(() => { if (ANDROID) return; repite.current.forEach(clearTimeout); repite.current = [180, 900, 2600].map((ms) => setTimeout(() => { if (letra.current === 'light') return; Hora.setBarStyle('light-content', false); Hora.setBarStyle('dark-content', false); }, ms)); }, []);
   useEffect(() => () => repite.current.forEach(clearTimeout), []);
 
   // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si no había página, se pide.
@@ -122,7 +123,7 @@ function Triggui() {
   const oye = useCallback(async (e) => {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
     const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
-    if (x.t !== 'orilla') afirma();
+    afirma();
     if (x.t === 'lista') ponLista(true);
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }

@@ -9,7 +9,7 @@
     "backgroundColor": "#050507",
     "android": {
       "package": "com.triggui.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-1024.png",
         "backgroundColor": "#000000",
