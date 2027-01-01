@@ -56,7 +56,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.triggui.app",
-      "buildNumber": "1.1.0",
+      "buildNumber": "1.1.1",
       "supportsTablet": true,
       "userInterfaceStyle": "light",
       "backgroundColor": "#050507",
