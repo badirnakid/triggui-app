@@ -479,8 +479,8 @@ window.TrigguiLibro = (function () {
   function losLunes() {
     var k = kids(), en = ingles(), mia = 0; try { mia = Number(localStorage.getItem('triggui_semilla')) || 0; if (!mia) localStorage.setItem('triggui_semilla', String(mia = 1 + Math.floor(Math.random() * 1e6))); } catch (e) {}
     return Promise.all([fetch('/lunes/paginas.json').then(function (r) { return r.json(); }), fichas()]).then(function (r) {
-      var ya = {}, d = new Date(), texto = function (c) { var f = r[1][c], p = f && (en ? f.P : f.p); return p && p[0] ? p[0].replace(/\*/g, '').replace(/\s+/g, ' ').trim() : ''; }; mios().forEach(function (x) { ya[x.c] = 1; }); d.setHours(8, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
-      return (r[0][k ? 'kids' : 'adultos'] || []).filter(function (c) { return !ya[c] && texto(c); }).map(function (c) { return [alto(mia + c), c]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8).map(function (x, i) {
+      var ya = {}, hoy = {}, n = ((window.__TRIGGUI_DATA__ || {}).libros || []).map(function (b) { hoy[clave(b)] = 1; }).length, d = new Date(), texto = function (c) { var f = r[1][c], p = f && (en ? f.P : f.p); return p && p[0] ? p[0].replace(/\*/g, '').replace(/\s+/g, ' ').trim() : ''; }; mios().forEach(function (x) { ya[x.c] = 1; }); d.setHours(8, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+      return (r[0][k ? 'kids' : 'adultos'] || []).filter(function (c) { return !ya[c] && texto(c) && (n < 30 || hoy[c]); }).map(function (c) { return [alto(mia + c), c]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8).map(function (x, i) {
         var q = new Date(d); q.setDate(q.getDate() + 7 * i); return { t: di('mensaje'), x: texto(x[1]), u: '/' + (k ? 'kids/' : '') + '?libro=' + x[1] + '&hoja=1&de=aviso&lang=' + (en ? 'en' : 'es') + '&utm_source=app&utm_medium=aviso&utm_campaign=lunes', d: q.getTime() }; });
     });
   }
@@ -600,6 +600,7 @@ window.TrigguiLibro = (function () {
   /** Al ir a la tienda o a la Espiral dentro de la app de las tiendas, la página se recarga: con esto regresa a la misma pantalla. */
   function foto() { if (!vivo || !E.vista || !raiz || raiz.hidden) return null; var l = (R.P[R.antes] || {})._l; return { v: E.vista === 'hojas' ? 'pagina' : E.vista, k: l && E.vista !== 'mesa' ? l.k : E.k, o: l ? l.linea : null, a: E.abiertas.slice(), de: E.de }; }
   function repone(x) {
+    pide = '';   // regresó a donde estaba: la liga con la que llegó ya se abrió
     if (!vivo || !x || !/^(mesa|pagina|librero)$/.test(x.v)) return; try { crea(); if (!sirve(libro)) return; E.libro = libro; E.k = x.k || 0; E.abiertas = (x.a || []).slice(); E.de = x.de || 'app'; raiz.hidden = false; html.classList.add('con-libro'); viste(); letrero();
       if (x.v === 'librero') { librero([]); va('librero'); } else if (x.v === 'mesa') mesa(); else fichas().then(cuida(function () { vacia(); var l = agrega(E.libro, E.k, { linea: x.o, contado: true }); l.enApp = true; R.movio = true; ponRollo(l.fin); sigue(); })); } catch (e) { falla(e); }
   }

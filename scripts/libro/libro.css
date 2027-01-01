@@ -99,7 +99,8 @@ html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic
 .lt-portada img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 #libroT .lt-portada.lt-sin{display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:13% 11%;background:linear-gradient(90deg,#0000003d,#0000 6%),var(--lt-lleno);color:var(--lt-sobre);text-align:left;overflow:hidden}
 .lt-sin span{font:500 21px/1.2 var(--s);text-wrap:balance}.lt-sin small{font-size:13px;line-height:1.3}
-.lt-mandos{display:flex;justify-content:center;gap:13px;margin-bottom:21px}
+/* El espacio entre botones va con margen y no con gap: en un teléfono sin actualizar, el gap de un renglón no existe y quedan pegados */
+.lt-mandos{display:flex;justify-content:center;margin-bottom:21px}#libroT .lt-mandos>*+*{margin-left:13px}
 #libroT .lt-me,#libroT .lt-lee,.lt-disco{flex:none;width:48px;height:48px;border-radius:50%}
 .lt-disco[hidden]{display:none}
 #libroT .lt-me,#libroT .lt-lee{display:grid;place-items:center;background:var(--lt-velo);color:var(--lt-tinta);line-height:1;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .25s,box-shadow .25s}
@@ -169,9 +170,9 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-librero::before{content:'';flex:.382 1 0}.lt-librero::after{content:'';flex:.618 1 0}
 .lt-librero>*{flex:none}
 .lt-cuantos{max-width:20em;margin-top:8px!important;font-size:15px;color:rgba(255,255,255,.77);text-wrap:balance}
-.lt-repisas{width:100%;max-width:680px;margin:21px 0 34px;display:flex;flex-direction:column;gap:21px}
-.lt-repisa{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:clamp(144px,27vh,233px);padding:0 8px;border-bottom:3px solid rgba(255,255,255,.22);box-shadow:0 14px 22px -14px rgba(255,255,255,.17)}
-.lt-repisa+.lt-repisa{height:clamp(110px,19vh,178px)}
+.lt-repisas{width:100%;max-width:680px;margin:21px 0 34px;display:flex;flex-direction:column}#libroT .lt-repisas>*+*{margin-top:21px}
+.lt-repisa{display:flex;align-items:flex-end;justify-content:center;height:clamp(144px,27vh,233px);padding:0 8px;border-bottom:3px solid rgba(255,255,255,.22);box-shadow:0 14px 22px -14px rgba(255,255,255,.17)}
+.lt-repisa+.lt-repisa{height:clamp(110px,19vh,178px)}#libroT .lt-repisa>*+*{margin-left:5px}
 #libroT .lt-lomo{position:relative;flex:none;width:42px;height:var(--alto);display:grid;place-items:center;overflow:hidden;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(0,0,0,.27),transparent 22%,rgba(255,255,255,.2) 38%,transparent 60%,rgba(0,0,0,.33)),linear-gradient(var(--u) 0 7%,var(--v) 7% 9%,var(--c) 9% 90%,var(--v) 90% 92%,var(--u) 92%);color:var(--k);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #libroT button.lt-lomo:hover{transform:translateY(-8px)}
 #libroT .lt-lomo:focus-visible{outline-color:#fff;outline-offset:2px}
@@ -181,7 +182,7 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-lomo.lt-suyo::before{content:'😍';position:absolute;left:0;right:0;top:calc(9% + 5px);font-size:15px;line-height:1;text-align:center}.lt-lomo.lt-suyo span{position:absolute;left:50%;top:calc(9% + 26px);height:calc(80% - 27px);max-height:none;transform:translateX(-50%);text-align:center;font-size:calc(var(--z)*.9)}   /* los guardados llevan su marca, y el título empieza debajo de ella */
 .lt-hueco{flex:none;width:38px;height:var(--alto);border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.1) 38%,rgba(255,255,255,.04))}
 .lt-papel{max-width:17em;font:500 19px/1.4 var(--s);text-wrap:balance}
-.lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
+.lt-chips{display:flex;flex-wrap:wrap;justify-content:center;margin:17px -4px -4px}#libroT .lt-chips button{margin:4px}
 /* Triggui se hace a un lado: cerró su libro, se quedó quieto, y lo único que sigue prendido es «Ahora hazlo con uno de papel» */
 .lt-librero>*{transition:opacity .34s ease}
 #libroT::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;opacity:0;transition:opacity .34s ease;pointer-events:none}
@@ -238,7 +239,7 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
 /* Pantallas bajas: menos aire arriba y letra un poco menor */
 @media (max-height:700px){.lt-resto{margin-top:26px}.lt-acciones{margin-top:16px}.lt-fin{padding-bottom:max(8px,var(--o-bottom,env(safe-area-inset-bottom,0px)))}}
 @media (max-height:620px) and (orientation:portrait){.lt-p-in{padding-bottom:56px}.lt-p-e{margin-bottom:13px!important;font-size:54px}.lt-p-l.corta{font-size:clamp(36px,12vw,48px)}.lt-p-l.media{font-size:clamp(31px,9.8vw,38px)}.lt-p-l{font-size:clamp(27px,8.4vw,32px)}.lt-p-l.larga{font-size:clamp(24px,7.4vw,28px)}
-  .lt-frase{font-size:19px}#libroT .lt-acciones .lt-boton{min-height:46px;font-size:15px}#libroT .lt-cerrar{min-height:38px}.lt-nota{font-size:11.5px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
+  .lt-frase{font-size:19px}#libroT .lt-acciones .lt-boton{min-height:46px;font-size:15px}#libroT .lt-cerrar{min-height:38px}.lt-nota{font-size:11.5px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:9px}.lt-juntos{margin-top:8px!important}}
 /* Con espacio de sobra: el libro está abierto en el centro del cuarto, y su hoja gira hacia afuera */
 @media (min-width:700px) and (min-height:560px){
   .lt-tomo{top:auto;right:auto;bottom:auto;left:auto;left:50%;top:50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);transform:translate(-50%,-50%);transform-style:preserve-3d}
@@ -258,7 +259,7 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:13px}.lt-p-n{bottom:16px}
   .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
   .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}
-  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;gap:8px;transform:translateY(-50%)}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding-top:calc(var(--arriba) + 30px);flex:0 1 340px}
+  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*{margin:8px 0 0}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding-top:calc(var(--arriba) + 30px);flex:0 1 340px}
   .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
   .lt-repisas{margin:13px 0 21px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}
   .lt-sobre>div{display:grid;grid-template-columns:1fr 1fr;gap:0 21px;align-items:center;max-width:760px}.lt-sobre h3{grid-column:1/-1}.lt-vias{margin:0}
