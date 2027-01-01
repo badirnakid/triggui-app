@@ -29,7 +29,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.jso
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port, b = sinLibro(await pw[motor].launch());
 async function abre({ w = 390, h = 844, url = '/', lang = 'es' } = {}) {
-  const c = await conocida(b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX', timezoneId: 'America/Mexico_City' })), p = await c.newPage(); p.errores = []; p.on('pageerror', (e) => p.errores.push(e.message));
+  const c = await conocida(b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX', timezoneId: 'America/Mexico_City' })), p = await c.newPage(); p.errores = []; p.on('pageerror', (e) => p.errores.push(e.message));
   await c.route((u) => u.origin !== base || /^\/catalogo(-kids)?\.json$/.test(u.pathname), (r) => { const u = r.request().url(); return /contenido[a-z_]*\.json|\/catalogo(-kids)?\.json/.test(u) ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ libros: LIBROS[/kids/.test(u) ? 'kids' : 'adultos'] }) }) : r.abort(); });
   await p.goto(base + url, { waitUntil: 'domcontentloaded' }); return p;
 }

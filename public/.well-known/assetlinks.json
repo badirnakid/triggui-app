@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.triggui.app",
+      "sha256_cert_fingerprints": ["23:35:87:96:E9:E9:56:5B:5B:A6:DF:19:80:EA:EC:9E:2D:CD:23:6B:F4:30:B3:A1:EF:DE:93:72:50:06:E7:53"]
+    }
+  }
+]

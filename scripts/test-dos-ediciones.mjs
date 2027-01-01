@@ -25,7 +25,7 @@ const disco = (u) => { let p = decodeURIComponent(u); if (p.endsWith('/')) p += 
 const srv = http.createServer((q, r) => { const x = disco(q.url.split('?')[0]); if (!x) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': x[0] }); r.end(x[1]); }); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port;
 const limpio = (t) => t.replace(/\s+/g, ' ').trim();
 for (const motor of (process.argv[2] || 'chromium').split(',')) { const nav = sinLibro(await pw[motor].launch());
-  const abre = async (ruta, idioma) => { const c = await conocida(nav.newContext({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
+  const abre = async (ruta, idioma) => { const c = await conocida(nav.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     await c.route((u) => u.origin !== base, (r) => { const u = new URL(r.request().url()), x = u.hostname === 'app.triggui.com' && disco(u.pathname); return x ? r.fulfill({ status: 200, contentType: x[0], headers: { 'access-control-allow-origin': '*' }, body: x[1] }) : r.abort(); });
     await p.goto(base + ruta, { waitUntil: 'load' }); return { c, p, errores }; };
   for (const ruta of ['/', '/kids/']) for (const b of [dos[ruta][0], dos[ruta][dos[ruta].length - 1]]) { const e = b.edicion_en, q = `${motor} · ${b.titulo}`, { c, p, errores } = await abre(ruta, 'es');

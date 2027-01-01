@@ -17,7 +17,7 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
   const b = sinLibro(await pw[motor].launch());
   for (const dentro of [true, false]) for (const lang of ['es', 'en']) for (const [w, h] of [[390, 844], [320, 568], [820, 1180]]) {
     const que = `${motor} · ${dentro ? 'en la app' : 'en el navegador'} · ${lang} · ${w}`, abre = async (miembro) => {
-      const c = await conocida(b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = [], tubo = []; p.on('pageerror', (e) => errores.push(e.message));
+      const c = await conocida(b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = [], tubo = []; p.on('pageerror', (e) => errores.push(e.message));
       if (dentro) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });
       if (miembro) await c.addInitScript(() => { try { localStorage.setItem('triggui_espiral_v1', '{"c":"PRUEBA123"}'); } catch (e) {} });
       await c.route((u) => u.origin !== base, (r) => { const u = r.request().url(), si = (t, x) => r.fulfill({ status: 200, contentType: t, headers: { 'access-control-allow-origin': '*' }, body: x });

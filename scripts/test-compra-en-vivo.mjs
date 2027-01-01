@@ -11,7 +11,7 @@ await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://
 const GANDHI = 'https://www.gandhi.com.mx/libro-nuevo-9786070000001/p', CASA = 'https://casadelibro.com.mx/productos/libro-nuevo/';
 /** contesta: lo que dice la función en vivo, null si no contesta. */
 async function abre(url, contesta, { zona = 'America/Mexico_City', espera = 60, lang = 'es' } = {}) {
-  const c = await conocida(b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: zona, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(); p.errores = []; p.preguntas = []; p.salio = ''; p.on('pageerror', (e) => p.errores.push(e.message));
+  const c = await conocida(b.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: zona, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(); p.errores = []; p.preguntas = []; p.salio = ''; p.on('pageerror', (e) => p.errores.push(e.message));
   await c.route((u) => u.origin !== base, async (r) => { const u = r.request().url();
     if (u.startsWith('https://triggui.com/api/tienda')) { p.preguntas.push(new URL(u).searchParams.get('b')); if (!contesta) return r.abort(); await new Promise((x) => setTimeout(x, espera)); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(contesta) }).catch(() => {}); }
     if (r.request().isNavigationRequest()) { p.salio = u; return r.fulfill({ status: 200, contentType: 'text/html', body: 'tienda' }); } return r.abort(); });
