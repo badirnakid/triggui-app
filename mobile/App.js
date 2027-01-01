@@ -78,11 +78,12 @@ const YA_CARGO = `(function () { requestAnimationFrame(function () { try { windo
 export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaProvider>; }
 
 function Triggui() {
-  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0);
+  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
   const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
-  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
+  // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
+  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
   const otraVez = useCallback(() => { ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
@@ -106,8 +107,8 @@ function Triggui() {
   useEffect(() => () => repite.current.forEach(clearTimeout), []);
 
   // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si no había página, se pide.
-  const falta = useRef(false); falta.current = sinPagina;
-  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez, afirma]);
+  falta.current = sinPagina;
+  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5 + hace.current; fueraDesde.current = 0; hace.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez, afirma]);
   // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
   useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
@@ -122,7 +123,7 @@ function Triggui() {
 
   const oye = useCallback(async (e) => {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
-    const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
+    const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     afirma();
     if (x.t === 'lista') ponLista(true);
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }

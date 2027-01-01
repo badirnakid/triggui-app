@@ -89,7 +89,7 @@ class M(http.server.BaseHTTPRequestHandler):
                     di('  (no abrió a la primera: ' + r[:160].replace('\n', ' ') + ')'); time.sleep(5)
                 return self.manda({})
             if ruta == '/aviso':
-                open(S + '/aviso.apns', 'w').write(json.dumps({'Simulator Target Bundle': P, 'aps': {'alert': {'title': 'Te abrí un libro.', 'body': 'De niño, un tenista tenía que barrer la cancha después de entrenar.'}, 'interruption-level': 'active'}, 'body': {'u': 'https://app.triggui.com/?libro=rafa&hoja=1&de=aviso&lang=es'}}, ensure_ascii=False)); di(corre('xcrun', 'simctl', 'push', aparato(), P, S + '/aviso.apns')); return self.manda({})
+                open(S + '/aviso.apns', 'w').write(json.dumps({'Simulator Target Bundle': P, 'aps': {'alert': {'title': 'Te abrí un libro.', 'body': 'De niño, un tenista tenía que barrer la cancha después de entrenar.'}, 'interruption-level': 'active'}, 'body': {'u': 'https://app.triggui.com/?libro=%s&hoja=1&de=aviso&lang=es' % q.get('l', 'rafa')}}, ensure_ascii=False)); di(corre('xcrun', 'simctl', 'push', aparato(), P, S + '/aviso.apns')); return self.manda({})
             if ruta == '/espera': time.sleep(float(q['s'])); return self.manda({})
             if ruta == '/di': di(q['q']); return self.manda({})
             if ruta == '/cuenta': return self.manda({'n': MAL[0], 'mal': MAL[1]})
