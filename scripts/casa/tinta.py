@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Los dibujitos de las páginas, impresos con la tinta del libro (C1139): una letra de una sola tinta en lugar de los emojis de cada teléfono, que en cada marca se ven distintos.
+"""Los dibujitos de las páginas, impresos con la tinta del libro (C1140): una letra de una sola tinta en lugar de los emojis de cada teléfono, que en cada marca se ven distintos.
 Sale de Noto Emoji (licencia abierta SIL OFL 1.1; scripts/casa/tinta/noto-emoji.woff2, la completa). Escribe dos archivos en public/letra/:
   tinta.woff2        los que usan hoy las páginas de los libros (public/paginas.json y paginas-kids.json) y la app
   tinta-resto.woff2  todos los demás: el teléfono solo lo baja si un libro nuevo trae uno que no está en el primero, así que un libro nuevo nunca sale con un emoji del teléfono

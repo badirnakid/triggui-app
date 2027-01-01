@@ -1,4 +1,4 @@
-/* 📴 TRIGGUI SIN INTERNET (C1139, 31 de diciembre de 2026). Antes, sin conexión, salía una pantalla blanca. Ahora abre igual: la app, sus páginas y las portadas que ya se vieron viven en el teléfono.
+/* 📴 TRIGGUI SIN INTERNET (C1140, 31 de diciembre de 2026). Antes, sin conexión, salía una pantalla blanca. Ahora abre igual: la app, sus páginas y las portadas que ya se vieron viven en el teléfono.
    · Con internet no cambia nada: la app y los libros se piden siempre a la red, y lo guardado solo entra si la red no contesta (o tarda más de cuatro segundos). Nadie se queda con una versión vieja.
    · Lo que nunca cambia de contenido (las portadas, que llevan su huella en el nombre) sale de lo guardado, sin esperar.
    · No guarda nada de otro dominio ni nada de nadie: ni claves, ni correos, ni lo que se escribe.

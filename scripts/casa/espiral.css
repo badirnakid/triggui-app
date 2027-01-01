@@ -1,4 +1,4 @@
-/* 🏠 Tu Espiral, con la casa puesta (C1139). La escribe scripts/casa/pon.mjs al final de public/espiral/index.html, con letra.css: manda sobre lo de antes. La Espiral de adentro (la hélice, los gestos y la hoja) no cambia. */
+/* 🏠 Tu Espiral, con la casa puesta (C1140). La escribe scripts/casa/pon.mjs al final de public/espiral/index.html, con letra.css: manda sobre lo de antes. La Espiral de adentro (la hélice, los gestos y la hoja) no cambia. */
 :root{--bg:#050507;--ink:#fff}
 body,#puerta,.puerta-card,.puerta-card p.sub,.puerta-card input,.puente-pie::after,#tgLangPill,#hud-pcap,#hoja,#hoja button,.n-num{font-family:var(--casa)!important}
 #app{background:radial-gradient(90% 46% at 8% 0,color-mix(in srgb,var(--gold) 34%,transparent),transparent),radial-gradient(110% 44% at 76% 104%,color-mix(in srgb,var(--gold) 24%,transparent),transparent),#050507}

@@ -515,7 +515,7 @@ window.TrigguiLibro = (function () {
       R.espera = true; E.de = viene || 'liga'; viste(); letrero(); porLiga(); }));
   }
   function adopta(b) { var l = R.L[0]; l.b = b; E.libro = b; raiz.inert = false; fichas().then(cuida(function () { if (R.L[0] !== l) return; R.espera = false; sigue(); if (E.vista === 'pagina') alFin(l); else ligaDeCompra(R.P[l.fin]); })); }
-  /* ---------- la primera vez: Triggui se presenta abriéndote un libro (C1139) ---------- */
+  /* ---------- la primera vez: Triggui se presenta abriéndote un libro (C1140) ---------- */
   /* Sin láminas y sin botones de «siguiente». La línea de luz con que abre la app de las tiendas se vuelve el canto de un libro, y tres renglones dicen todo: «Treinta segundos. Un libro. Ábrelo donde quieras.» Lo que sigue ya es la
      app de verdad: se abre donde toques, y al final sale la portada. Solo a quien nunca la ha abierto y llegó sin la liga de un libro. Su libro viene aquí adentro (TrigguiPrimero, que escribe pon.mjs con public/paginas.json), así que
      no espera a la red. ?bienvenida=si la enseña otra vez; ?bienvenida=no, nunca. Quien la ve y se va sin abrir el libro la ve otra vez, hasta dos más. */

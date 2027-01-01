@@ -1,4 +1,4 @@
-// Triggui sin internet (C1139): quien ya la abrió una vez la abre igual sin conexión, lee un libro completo y ve su librero. Con internet, la app siempre es la de la red: nadie se queda con una versión vieja.
+// Triggui sin internet (C1140): quien ya la abrió una vez la abre igual sin conexión, lee un libro completo y ve su librero. Con internet, la app siempre es la de la red: nadie se queda con una versión vieja.
 //   . ~/trabajo/kids/env.sh; node scripts/test-sin-internet.mjs
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { conocida } from './casa/conocida.mjs';
 const RAIZ = new URL('../public', import.meta.url).pathname, pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url)('playwright'), T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };

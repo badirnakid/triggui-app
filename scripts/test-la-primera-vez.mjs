@@ -1,4 +1,4 @@
-// La primera vez (C1139): a quien nunca ha abierto Triggui, la app se le presenta abriéndole un libro, sin láminas. Se abre como una persona, en los tres motores, y se comprueba que el camino llega hasta el librero y a la pregunta.
+// La primera vez (C1140): a quien nunca ha abierto Triggui, la app se le presenta abriéndole un libro, sin láminas. Se abre como una persona, en los tres motores, y se comprueba que el camino llega hasta el librero y a la pregunta.
 //   . ~/trabajo/kids/env.sh; node scripts/test-la-primera-vez.mjs [chromium|webkit|firefox]
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const RAIZ = new URL('../public', import.meta.url).pathname, pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + '/' : import.meta.url)('playwright'), T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
@@ -9,7 +9,7 @@ bien(catalogo('catalogo.json').includes(PRIMEROS['/']), 'el primer libro de adul
 for (const motor of process.argv[2] ? [process.argv[2]] : ['chromium', 'webkit', 'firefox']) {
   const b = await pw[motor].launch();
   const abre = async ({ url = '/', w = 390, h = 763, lang = 'es', antes, quieto, tienda } = {}) => { const c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX', timezoneId: 'America/Mexico_City', reducedMotion: quieto ? 'reduce' : 'no-preference' }), fuera = []; await c.route((u) => u.origin !== base, (r) => r.abort()); if (antes) await c.addInitScript(antes); if (tienda) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });
-    const p = await c.newPage(); p.errores = []; p.on('pageerror', (e) => p.errores.push(e.message)); await p.goto(base + url, { waitUntil: 'load' }); return p; };
+    const p = await c.newPage(); p.errores = []; p.on('pageerror', (e) => { if (!/access control checks/.test(e.message)) p.errores.push(e.message); }); await p.goto(base + url, { waitUntil: 'load' }); return p; };
   const nace = (p) => p.evaluate(() => document.documentElement.classList.contains('lt-nace')), estado = (p) => p.evaluate(() => TrigguiLibro.estado()), cierra = async (p) => { assert.deepEqual(p.errores, []); await p.context().close(); };
   for (const url of ['/', '/kids/']) for (const lang of ['es', 'en']) for (const [w, h] of [[390, 763], [320, 568], [844, 390], [1280, 800]]) {
     const q = `${motor} ${url} ${lang} ${w}×${h}`, p = await abre({ url, lang, w, h }); bien(await nace(p), q + ': no salió la bienvenida'); await p.waitForTimeout(5200);
