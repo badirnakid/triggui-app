@@ -34,11 +34,20 @@ def red(si):
     if si: corre('sudo', 'sed', '-i', '', '/app.triggui.com/d', '/etc/hosts')
     else: corre('bash', '-c', 'grep -q app.triggui.com /etc/hosts || echo "127.0.0.1 app.triggui.com" | sudo tee -a /etc/hosts >/dev/null')
     corre('sudo', 'dscacheutil', '-flushcache'); corre('sudo', 'killall', '-HUP', 'mDNSResponder'); time.sleep(2.5)
+def se_lee(f):
+    """¿Se lee la hora en esta foto? Arriba a la izquierda tiene que haber letra que contraste con su fondo, 3 a 1 cuando menos."""
+    try: from PIL import Image
+    except ImportError: return None
+    im = Image.open(f).convert('RGB'); w, h = im.size; lin = lambda c: c / 3294.6 if c <= 10 else ((c / 255 + .055) / 1.055) ** 2.4; luz = lambda p: .2126 * lin(p[0]) + .7152 * lin(p[1]) + .0722 * lin(p[2])
+    x0, y0, x1, y1 = (.10, .012, .30, .062) if h / w > 2 else (.42, .004, .58, .028) if h / w > 1.6 else (.008, .004, .10, .022)      # con isla, a la izquierda; el iPhone SE, en medio; el iPad, en la esquina
+    l = sorted(luz(p) for p in im.crop((int(w * x0), int(h * y0), int(w * x1), int(h * y1))).getdata()); fondo = l[len(l) // 2]; return sum((max(v, fondo) + .05) / (min(v, fondo) + .05) >= 3 for v in l) / len(l) > .012
 class M(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
     def manda(self, x):
-        b = json.dumps(x, ensure_ascii=False).encode(); self.send_response(200); self.send_header('content-type', 'application/json; charset=utf-8'); self.send_header('content-length', str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(x, ensure_ascii=False).encode(); self.send_response(200); self.send_header('content-type', 'application/json; charset=utf-8'); self.send_header('content-length', str(len(b)))
+        try: self.end_headers(); self.wfile.write(b)
+        except OSError: self.close_connection = True                                  # la app se cerró mientras preguntaba
     def do_POST(self):
         x = json.loads(self.rfile.read(int(self.headers.get('content-length') or 0)) or '{}')
         with COND: DICHO[x.get('id')] = x.get('v'); COND.notify_all()
@@ -59,13 +68,17 @@ class M(http.server.BaseHTTPRequestHandler):
                 v = espera(CENTRO % json.dumps(q['q']), int(q.get('ms', 12000)))
                 if not isinstance(v, list): ve(False, 'no se encontró ' + q['q'], dime(EST, 6)); v = [2, 2, '']
                 return self.manda({'x': v[0], 'y': v[1], 't': v[2]})
+            if ruta == '/cerrado': v = espera("window.TrigguiLibro && TrigguiLibro.estado().hoja >= 0", int(q.get('ms', 9000))); return self.manda({'v': v is not True})
             if ruta == '/sigue':                                                      # ¿falta alguna página? Espera a que la hoja se acomode
                 espera(QUIETA, 6000); e = dime(EST, 8) or {}; h, f = e.get('hoja'), e.get('fin'); ultima['veces'] = ultima['veces'] + 1 if h == ultima['hoja'] else 0; ultima['hoja'] = h
                 if ultima['veces']: di('  (se fue un dedo en la %s)' % h)
                 sigue = isinstance(h, int) and isinstance(f, int) and h < f and ultima['veces'] < 6
                 if not sigue: ve(h == f, 'pasó sus páginas hasta la portada', e); ultima.update(hoja=None, veces=0)
                 return self.manda({'v': sigue})
-            if ruta == '/foto': corre('xcrun', 'simctl', 'io', aparato(), 'screenshot', '--type=png', f"{S}/{q['n']}.png"); return self.manda({})
+            if ruta == '/foto':
+                f = f"{S}/{q['n']}.png"; corre('xcrun', 'simctl', 'io', aparato(), 'screenshot', '--type=png', f); v = se_lee(f) if os.path.exists(f) else None
+                if v is False and q['n'] not in ('i4a-aviso', 'i4c-la-lista-de-avisos'): ve(False, 'la hora se lee en ' + q['n'])
+                return self.manda({'hora': v})
             if ruta == '/red': red(q['v'] == 'si'); di('── ' + ('con' if q['v'] == 'si' else 'sin') + ' internet'); return self.manda({})
             if ruta == '/letra': corre('xcrun', 'simctl', 'ui', aparato(), 'content_size', q['v']); return self.manda({})
             if ruta == '/cierra': corre('xcrun', 'simctl', 'terminate', aparato(), P); time.sleep(1.2); return self.manda({})

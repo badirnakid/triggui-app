@@ -113,6 +113,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - run: pip3 install --break-system-packages -q pillow || true
       - run: bash pruebas/telefono/iphone.sh ${{ matrix.tanda }}
         timeout-minutes: 75
       - if: always()

@@ -9,7 +9,7 @@
 //   · Va de orilla a orilla: el cuarto, el color y las hojas siguen detrás de la hora y de la raya de abajo, y nada de lo que se toca queda ahí. La hora se lee clara u oscura según lo que haya atrás.
 // Las cuentas viven en puente.js y se prueban con node --test. Lo que se ve y lo que se dice vive en la web: cambiarlo no pide otra versión.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Linking, Platform, Pressable, Share, StatusBar as Hora, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
@@ -99,9 +99,14 @@ function Triggui() {
   useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio, vuelta]);
   useEffect(() => { if (lista || sinPagina) SplashScreen.hideAsync().catch(nada); }, [lista, sinPagina]);
 
+  // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre una portada clara no se lee (visto en el simulador, después de tocar 😍). Después de cada toque, y al volver a la app, se le dice otra vez. En Android no pasa.
+  const letra = useRef('light'), repite = useRef([]); letra.current = borde.letra;
+  const afirma = useCallback(() => { if (ANDROID) return; repite.current.forEach(clearTimeout); repite.current = [180, 900, 2600].map((ms) => setTimeout(() => { const clara = letra.current === 'light'; Hora.setBarStyle(clara ? 'dark-content' : 'light-content', false); Hora.setBarStyle(clara ? 'light-content' : 'dark-content', false); }, ms)); }, []);
+  useEffect(() => () => repite.current.forEach(clearTimeout), []);
+
   // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si no había página, se pide.
   const falta = useRef(false); falta.current = sinPagina;
-  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez]);
+  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez, afirma]);
   // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
   useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
@@ -117,6 +122,7 @@ function Triggui() {
   const oye = useCallback(async (e) => {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
     const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
+    if (x.t !== 'orilla') afirma();
     if (x.t === 'lista') ponLista(true);
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }
@@ -127,7 +133,7 @@ function Triggui() {
     else if (x.t === 'lunes' || x.t === 'avisame') {
       try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: false, allowBadge: false } }); const p = await permiso(); if (p === 'si') await programa(x.l); if (x.t === 'avisame') dile({ permiso: p }); } catch { if (x.t === 'avisame') dile({ permiso: 'falta' }); }
     }
-  }, [dile]);
+  }, [dile, afirma]);
 
   const sale = useCallback((r) => {
     const va = adonde(r.url, r.isTopFrame !== false); anota('va a', va, String(r.url).slice(0, 160)); if (va === 'aqui') return true;
