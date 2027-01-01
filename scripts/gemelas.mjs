@@ -18,6 +18,7 @@ export function gemela(html, cual) {
   h = pone(h, /<title>[^<]*<\/title>/, `<title>${v.titulo}</title>`);
   for (const [re, tag, texto] of [['meta name="description"', 'name="description"', v.descripcion], ['meta property="og:title"', 'property="og:title"', v.titulo], ['meta property="og:description"', 'property="og:description"', v.corta], ['meta property="og:image"', 'property="og:image"', imagen(cual)]])
     h = pone(h, new RegExp(`<${re} content="[^"]*">`), `<meta ${tag} content="${texto}">`);
+  h = pone(h, /<meta name="theme-color" content="[^"]*">/, `<meta name="theme-color" content="${cual === 'kids-es' ? '#ffffff' : '#050507'}">`);   // la barra del teléfono, del color del cuarto: en Kids es blanco
   return pone(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="https://app.triggui.com/${v.archivo.replace('index.html', '')}">`);   // la app también contesta en triggui-app.vercel.app: para Google, la buena es esta
 }
 /** Las que no van al día con public/index.html: []. */

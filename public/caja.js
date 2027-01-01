@@ -70,7 +70,7 @@
     anota('nav', motivo + ' ' + location.href + ' ref=' + (document.referrer || '-') + ' app=' + (window.__trigguiVersion || '?'));
     var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
     anota('nav', 'tipo=' + (nv ? nv.type : '?') + ' ua=' + navigator.userAgent);
-    var inset = '-'; try { var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none;'; document.body.appendChild(pr); inset = getComputedStyle(pr).paddingTop; pr.remove(); } catch (e) {}
+    var inset = '-'; try { var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:var(--o-top,env(safe-area-inset-top));visibility:hidden;pointer-events:none;'; document.body.appendChild(pr); inset = getComputedStyle(pr).paddingTop; pr.remove(); } catch (e) {}
     anota('nav', 'vp ' + window.innerWidth + 'x' + window.innerHeight + ' dpr ' + window.devicePixelRatio + ' escala ' + (window.visualViewport ? Math.round(window.visualViewport.scale * 100) / 100 : '-') + ' inset-top=' + inset + ' online=' + navigator.onLine + ' html=' + corto(document.documentElement.className, 80) + ' body=' + corto(document.body ? document.body.className : '', 80));
     anota('estado', estado());
   }
@@ -79,7 +79,7 @@
   function mostrar() {
     if (!panel) {
       panel = document.createElement('div'); panel.id = 'caja';
-      panel.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(56px + env(safe-area-inset-bottom));height:42vh;background:rgba(0,0,0,.88);color:#9fe8d8;font:11px/1.35 ui-monospace,Menlo,monospace;border:1px solid #2d4a44;border-radius:10px;z-index:2147483647;display:flex;flex-direction:column;pointer-events:none;';
+      panel.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(56px + var(--o-bottom,env(safe-area-inset-bottom)));height:42vh;background:rgba(0,0,0,.88);color:#9fe8d8;font:11px/1.35 ui-monospace,Menlo,monospace;border:1px solid #2d4a44;border-radius:10px;z-index:2147483647;display:flex;flex-direction:column;pointer-events:none;';
       pre = document.createElement('pre'); pre.style.cssText = 'flex:1;overflow:auto;padding:8px;white-space:pre-wrap;word-break:break-word;margin:0;';
       var pie = document.createElement('div'); pie.style.cssText = 'flex:none;display:flex;gap:6px;justify-content:flex-end;padding:6px 8px;border-top:1px solid #2d4a44;';
       function btn(t, fn, sec) { var b = document.createElement('button'); b.textContent = t; b.style.cssText = 'pointer-events:auto;font:700 11px/1 Manrope,sans-serif;letter-spacing:.12em;color:#fff;background:' + (sec ? '#3a3f4a' : '#1f6f5f') + ';border:0;border-radius:8px;padding:9px 11px;'; b.onclick = fn; return b; }

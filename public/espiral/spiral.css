@@ -47,12 +47,12 @@ body{
 .hud{position:absolute; z-index:5; pointer-events:none; user-select:none}
 .hud a, .hud button{pointer-events:auto}
 
-#hud-marca{top:calc(16px + env(safe-area-inset-top)); left:20px}
+#hud-marca{top:calc(16px + var(--o-top,env(safe-area-inset-top))); left:20px}
 #hud-marca .casa{font-size:10px; letter-spacing:.32em; color:var(--faint)}
 #hud-marca .cliente{font-size:16px; letter-spacing:.16em; margin-top:5px; color:var(--ink)}
 #hud-marca .cliente-url{font-size:9px; letter-spacing:.22em; color:var(--faint); margin-top:3px}
 
-#hud-datos{top:calc(16px + env(safe-area-inset-top)); right:20px; text-align:right}
+#hud-datos{top:calc(16px + var(--o-top,env(safe-area-inset-top))); right:20px; text-align:right}
 #hud-datos .vuelta{font-size:12px; letter-spacing:.22em; color:var(--gold-2)}
 #hud-datos .cifras{font-size:11px; letter-spacing:.14em; color:var(--dim); margin-top:6px}
 #hud-datos .racha{font-size:11px; letter-spacing:.1em; color:var(--gold-2); margin-top:4px}
@@ -60,7 +60,7 @@ body{
 
 #hud-hint{
   display:none;
-  left:0; right:0; bottom:calc(18px + env(safe-area-inset-bottom)); text-align:center;
+  left:0; right:0; bottom:calc(18px + var(--o-bottom,env(safe-area-inset-bottom))); text-align:center;
   font-size:11px; letter-spacing:.2em; color:var(--faint);
   transition:opacity .8s; 
 }
@@ -81,7 +81,7 @@ body{
   position:absolute; z-index:4; left:0; right:0; bottom:0;
   text-align:center; pointer-events:none;
   transition:opacity .25s; opacity:1;
-  padding:46px 18px calc(14px + env(safe-area-inset-bottom));
+  padding:46px 18px calc(14px + var(--o-bottom,env(safe-area-inset-bottom)));
   background:linear-gradient(to top, rgba(5,5,5,.97) 46%, rgba(5,5,5,.82) 70%, rgba(5,5,5,0) 100%);
 }
 #foco.oculto{opacity:0}
@@ -154,7 +154,7 @@ body{
   #hoja{
     left:0; right:0; bottom:0; max-height:78vh;
     border-radius:20px 20px 0 0; border-bottom:none;
-    padding:10px 22px calc(26px + env(safe-area-inset-bottom));
+    padding:10px 22px calc(26px + var(--o-bottom,env(safe-area-inset-bottom)));
     transform:translateY(102%);
   }
   #hoja.ver{transform:translateY(0)}
@@ -192,7 +192,7 @@ body{
 
 /* ---------- Toast ---------- */
 #toast{
-  position:fixed; left:50%; bottom:calc(206px + env(safe-area-inset-bottom)); z-index:10;
+  position:fixed; left:50%; bottom:calc(206px + var(--o-bottom,env(safe-area-inset-bottom))); z-index:10;
   transform:translate(-50%, 24px); opacity:0;
   background:var(--panel); border:1px solid rgba(128,106,217,.35);
   border-radius:14px; padding:12px 20px; text-align:center;
@@ -205,12 +205,12 @@ body{
 
 /* ---------- Vista previa ---------- */
 #previa-badge{
-  position:fixed; top:calc(16px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  position:fixed; top:calc(16px + var(--o-top,env(safe-area-inset-top))); left:50%; transform:translateX(-50%);
   z-index:6; font-size:9px; letter-spacing:.3em; color:var(--faint);
   border:1px solid var(--line); border-radius:99px; padding:5px 12px;
 }
 #previa-replay{
-  position:fixed; left:20px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:6;
+  position:fixed; left:20px; bottom:calc(18px + var(--o-bottom,env(safe-area-inset-bottom))); z-index:6;
   border:1px solid var(--line); background:rgba(14,14,21,.7); color:var(--dim);
   border-radius:99px; padding:9px 16px; font-size:11px; letter-spacing:.18em; cursor:pointer;
 }

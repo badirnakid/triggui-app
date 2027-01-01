@@ -624,7 +624,7 @@ const BarraMagica = {
 @font-face{font-family:'Tinta';font-display:block;src:url(/letra/tinta-resto.woff2) format('woff2');unicode-range:U+203C,U+2049,U+20E3,U+2122,U+2139,U+2194-2199,U+21AA,U+231B,U+2328,U+23CF,U+23E9-23EF,U+23F8-23FA,U+24C2,U+25AA-25AB,U+25B6,U+25C0,U+25FB-25FE,U+2602-2604,U+2611,U+2618,U+261D,U+2620,U+2622-2623,U+2626,U+262A,U+262E-262F,U+2638-263A,U+2642,U+2648-2653,U+2660,U+2663,U+2665-2666,U+2668,U+267B,U+267E-267F,U+2692-2693,U+2695,U+2697,U+2699,U+269B-269C,U+26A1,U+26A7,U+26AB,U+26B0-26B1,U+26BE,U+26C4,U+26CE,U+26D1,U+26D3-26D4,U+26E9-26EA,U+26F1-26F4,U+26F7-26FA,U+26FD,U+270A,U+270C,U+2712,U+2714,U+2716,U+271D,U+2721,U+2733-2734,U+2747,U+274C,U+274E,U+2754-2755,U+2757,U+2763,U+2795-2797,U+27A1,U+27B0,U+27BF,U+2934-2935,U+2B05-2B07,U+2B1B-2B1C,U+2B55,U+3030,U+303D,U+3297,U+3299,U+FE0E,U+1F004,U+1F0CF,U+1F170-1F171,U+1F17E-1F17F,U+1F18E,U+1F191-1F19A,U+1F1E6-1F1FF,U+1F201-1F202,U+1F21A,U+1F22F,U+1F232-1F23A,U+1F250-1F251,U+1F301-1F304,U+1F306-1F307,U+1F309,U+1F30B,U+1F30E,U+1F310-1F314,U+1F316-1F318,U+1F31A-1F321,U+1F324-1F326,U+1F328-1F329,U+1F32B,U+1F32D-1F330,U+1F335-1F336,U+1F338,U+1F33B,U+1F341-1F346,U+1F348,U+1F34B-1F34D,U+1F34F-1F350,U+1F352-1F356,U+1F358-1F35C,U+1F35F-1F362,U+1F364-1F369,U+1F36C-1F36F,U+1F371,U+1F374,U+1F376,U+1F378-1F37C,U+1F382,U+1F384-1F385,U+1F387,U+1F38A-1F391,U+1F397,U+1F39A,U+1F39E-1F3A6,U+1F3AA,U+1F3AD-1F3AE,U+1F3B0-1F3B1,U+1F3B3-1F3B4,U+1F3BA-1F3BD,U+1F3BF-1F3C2,U+1F3C7,U+1F3C9,U+1F3CB-1F3CD,U+1F3CF-1F3D3,U+1F3D5,U+1F3D7,U+1F3D9,U+1F3DD-1F3DF,U+1F3E3-1F3E4,U+1F3E6-1F3EA,U+1F3EC,U+1F3EF,U+1F3F3-1F3F5,U+1F3F8-1F3F9,U+1F3FB-1F3FF,U+1F401-1F406,U+1F409,U+1F40B-1F410,U+1F413-1F414,U+1F416-1F417,U+1F419-1F41A,U+1F420-1F421,U+1F423-1F425,U+1F427-1F42C,U+1F42F,U+1F432-1F433,U+1F435-1F436,U+1F439,U+1F43C-1F43D,U+1F443-1F44A,U+1F44C,U+1F44E-1F450,U+1F452,U+1F455-1F456,U+1F458-1F45B,U+1F45D-1F45E,U+1F461,U+1F46A-1F46D,U+1F46F-1F473,U+1F477-1F481,U+1F484-1F48B,U+1F48D,U+1F48F,U+1F491,U+1F493-1F499,U+1F49C-1F49D,U+1F49F-1F4A0,U+1F4A2-1F4A3,U+1F4A9,U+1F4AB,U+1F4AE-1F4AF,U+1F4B1-1F4B4,U+1F4B6-1F4B7,U+1F4B9-1F4BA,U+1F4BD-1F4C3,U+1F4C6-1F4C7,U+1F4CC-1F4CE,U+1F4D0-1F4D2,U+1F4D4-1F4D5,U+1F4D7-1F4D9,U+1F4DB,U+1F4E0-1F4E2,U+1F4E4-1F4E5,U+1F4E7,U+1F4E9-1F4EF,U+1F4F2-1F4F4,U+1F4F6-1F4F7,U+1F4F9,U+1F4FB-1F4FD,U+1F4FF-1F500,U+1F502-1F503,U+1F505-1F50B,U+1F50F-1F510,U+1F513,U+1F515-1F517,U+1F519-1F524,U+1F526,U+1F528,U+1F52A-1F52B,U+1F52D-1F531,U+1F533,U+1F535-1F53D,U+1F549,U+1F54B-1F54E,U+1F550-1F55A,U+1F55C-1F567,U+1F574,U+1F576-1F57A,U+1F587,U+1F58A,U+1F595-1F596,U+1F5A4,U+1F5B1-1F5B2,U+1F5C2-1F5C4,U+1F5D2-1F5D3,U+1F5DC-1F5DE,U+1F5E1,U+1F5E8,U+1F5EF,U+1F5F3,U+1F5FB-1F5FD,U+1F5FF-1F601,U+1F605-1F609,U+1F60B,U+1F60F,U+1F611-1F613,U+1F615,U+1F617-1F61E,U+1F621,U+1F625-1F627,U+1F62A-1F62B,U+1F62F,U+1F632,U+1F635,U+1F637-1F641,U+1F647,U+1F649-1F64A,U+1F64D-1F64F,U+1F683-1F68B,U+1F68D-1F694,U+1F696,U+1F698,U+1F69A-1F69B,U+1F69D-1F6A1,U+1F6A3-1F6A5,U+1F6A7-1F6A9,U+1F6AB,U+1F6AD-1F6B5,U+1F6B7-1F6BA,U+1F6BC-1F6BE,U+1F6C0-1F6C5,U+1F6CC,U+1F6CE,U+1F6D0-1F6D1,U+1F6D5-1F6D7,U+1F6DC-1F6DE,U+1F6E1-1F6E5,U+1F6E9,U+1F6EC,U+1F6F0,U+1F6F3-1F6F5,U+1F6F8,U+1F6FA-1F6FC,U+1F7E2-1F7EB,U+1F7F0,U+1F90C-1F90F,U+1F911,U+1F913,U+1F915,U+1F917-1F91C,U+1F91E-1F925,U+1F92A,U+1F92C-1F92E,U+1F930-1F931,U+1F933,U+1F935-1F936,U+1F938-1F93A,U+1F93C-1F943,U+1F945,U+1F948-1F94A,U+1F94C-1F94F,U+1F951-1F955,U+1F957-1F959,U+1F95C-1F95D,U+1F95F-1F962,U+1F965-1F969,U+1F96C-1F970,U+1F972,U+1F974-1F979,U+1F97B-1F97F,U+1F982-1F985,U+1F987-1F988,U+1F98C-1F991,U+1F993-1F995,U+1F997-1F99D,U+1F99F-1F9A1,U+1F9A3-1F9B5,U+1F9B8-1F9BF,U+1F9C1-1F9C9,U+1F9CB-1F9CC,U+1F9CE-1F9D0,U+1F9D2-1F9D7,U+1F9D9-1F9DF,U+1F9E1-1F9E4,U+1F9E7-1F9E8,U+1F9EA-1F9EC,U+1F9EF,U+1F9F2-1F9F4,U+1F9F6-1F9F7,U+1F9FB-1F9FF,U+1FA70-1FA78,U+1FA7B-1FA7C,U+1FA80-1FA83,U+1FA85-1FA88,U+1FA92-1FA98,U+1FA9A,U+1FA9C-1FA9D,U+1FAA0,U+1FAA2-1FAA3,U+1FAA6-1FAA7,U+1FAA9-1FAAF,U+1FAB1,U+1FAB3-1FAB4,U+1FAB6-1FABD,U+1FABF,U+1FAC1,U+1FAC3-1FAC5,U+1FACE-1FAD8,U+1FADA-1FADB,U+1FAE0-1FAE8,U+1FAF0-1FAF8,U+E0030-E0039,U+E0061-E007A,U+E007F,U+FE4E5-FE4EE,U+FE82C,U+FE82E-FE837}
 /*/TINTA*/
 /* --arriba, a qué altura va el renglón de arriba (el regreso, tu librero y el idioma): el mismo en todas las pantallas. */
-:root{--casa:'Plus Jakarta Sans','Tinta',system-ui,sans-serif;--titular:'Fraunces',Georgia,serif;--libro:'Playfair Display','Tinta',Georgia,serif;--tinta:'Tinta','Noto Emoji',sans-serif;--arriba:max(16px,calc(env(safe-area-inset-top,0px) + 10px))}
+:root{--casa:'Plus Jakarta Sans','Tinta',system-ui,sans-serif;--titular:'Fraunces',Georgia,serif;--libro:'Playfair Display','Tinta',Georgia,serif;--tinta:'Tinta','Noto Emoji',sans-serif;--ot:var(--o-top,env(safe-area-inset-top,0px));--ob:var(--o-bottom,env(safe-area-inset-bottom,0px));--arriba:max(16px,calc(var(--ot) + 10px));--arriba0:calc(var(--arriba) - var(--ot))}
 html[data-mode="kids"]{--titular:'Fredoka','Plus Jakarta Sans',sans-serif}
 </style><!--/CASA:LETRA-->
 
@@ -692,8 +692,8 @@ html[data-mode="kids"]{--titular:'Fredoka','Plus Jakarta Sans',sans-serif}
    #barraSkip ya escala matemáticamente, esto es defense in depth final. */
 @media (max-height: 480px) {
   #barraMagicaOverlay {
-    padding-top: env(safe-area-inset-top, 0);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-top: var(--o-top,env(safe-area-inset-top, 0));
+    padding-bottom: var(--o-bottom,env(safe-area-inset-bottom, 0));
   }
   #barraEyebrow {
     margin-bottom: 12px !important;
@@ -1172,7 +1172,7 @@ html.keyboard-open #barraFooterLogo {
 <style id="cta-buttons">
 .cta{ 
   position:fixed; 
-  bottom: max(3vh, env(safe-area-inset-bottom, 3vh)); 
+  bottom: max(3vh, var(--o-bottom,env(safe-area-inset-bottom, 3vh))); 
   left:50%; 
   transform:translateX(-50%); 
   z-index:100; 
@@ -1231,7 +1231,7 @@ html.keyboard-open #barraFooterLogo {
   opacity: 0; 
   transition: opacity 0.3s ease; 
   cursor: pointer;
-  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  padding: var(--o-top,env(safe-area-inset-top, 0)) 0 var(--o-bottom,env(safe-area-inset-bottom, 0));
 }
 
 #tarjetaOverlay.visible { opacity: 1; }
@@ -1290,7 +1290,7 @@ html.keyboard-open #barraFooterLogo {
 
 body.webview #tarjetaCard { 
   max-height: 90vh; 
-  padding-bottom: max(25px, env(safe-area-inset-bottom, 25px)); 
+  padding-bottom: max(25px, var(--o-bottom,env(safe-area-inset-bottom, 25px))); 
 }
 </style>
 
@@ -1611,7 +1611,7 @@ body.webview #tarjetaCard {
 <style id="progress-badge">
 #progressBadge {
   position: fixed; 
-  top: max(15px, env(safe-area-inset-top, 15px)); 
+  top: max(15px, var(--o-top,env(safe-area-inset-top, 15px))); 
   left: 0; 
   right: 0; 
   margin: 0 auto; 
@@ -1951,7 +1951,7 @@ body.webview #tarjetaCard {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top, 0) 20px env(safe-area-inset-bottom, 0) 20px;
+  padding: var(--o-top,env(safe-area-inset-top, 0)) 20px var(--o-bottom,env(safe-area-inset-bottom, 0)) 20px;
   opacity: 0;
   transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
@@ -2060,7 +2060,7 @@ body.webview #tarjetaCard {
 
 #barraSparkIndicator {
   position: absolute;
-  top: max(44px, calc(env(safe-area-inset-top, 0px) + 14px));
+  top: max(44px, calc(var(--o-top,env(safe-area-inset-top, 0px)) + 14px));
   left: 50%;
   transform: translateX(-50%);
   width: 5px;
@@ -2255,7 +2255,7 @@ body.webview #tarjetaCard {
      Cualquier orientation/tamaño = posición correcta sin choques. */
   bottom: max(
     clamp(60px, 14vh, 120px),
-    calc(env(safe-area-inset-bottom, 0px) + clamp(50px, 12vh, 110px))
+    calc(var(--o-bottom,env(safe-area-inset-bottom, 0px)) + clamp(50px, 12vh, 110px))
   );
   left: 0;
   right: 0;
@@ -2374,7 +2374,7 @@ html[data-mode] #barraMagicaOverlay.bm-corte *:not(.bm-skip-indicator) {
 
 #barraLangToggle {
   position: fixed;
-  top: max(54px, calc(env(safe-area-inset-top, 0px) + 14px));
+  top: max(54px, calc(var(--o-top,env(safe-area-inset-top, 0px)) + 14px));
   right: 16px;
   z-index: 9999;
   display: flex;
@@ -2440,7 +2440,7 @@ html.kids-mode #tarjetaCard {
 
 #barraStreak {
   position: fixed;
-  top: max(54px, calc(env(safe-area-inset-top, 0px) + 14px));
+  top: max(54px, calc(var(--o-top,env(safe-area-inset-top, 0px)) + 14px));
   left: 16px;
   z-index: 9999;
   display: none;
@@ -2487,7 +2487,7 @@ html.kids-mode #tarjetaCard {
   /* 🌒 v3.8.11 — Bottom proporcional (escala con viewport). */
   bottom: max(
     clamp(14px, 3vh, 26px),
-    calc(env(safe-area-inset-bottom, 0px) + clamp(10px, 2.5vh, 22px))
+    calc(var(--o-bottom,env(safe-area-inset-bottom, 0px)) + clamp(10px, 2.5vh, 22px))
   );
   z-index: 3;
   display: flex;
@@ -2535,8 +2535,8 @@ html.kids-mode #tarjetaCard {
 
 #barraLupaBtn {
   position: fixed;
-  top: max(18px, calc(env(safe-area-inset-top, 0px) + 14px));
-  right: max(16px, calc(env(safe-area-inset-right, 0px) + 14px));
+  top: max(18px, calc(var(--o-top,env(safe-area-inset-top, 0px)) + 14px));
+  right: max(16px, calc(var(--o-right,env(safe-area-inset-right, 0px)) + 14px));
   z-index: 180;
   width: 40px;
   height: 40px;
@@ -2675,7 +2675,7 @@ html.kids-mode #tarjetaCard {
   }
   #barraFooterLogo {
     height: 24px;
-    bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px));
+    bottom: max(28px, calc(var(--o-bottom,env(safe-area-inset-bottom, 0px)) + 22px));
   }
 }
 </style>
@@ -2771,7 +2771,7 @@ html.kids-mode #tarjetaCard {
 #barraMagicaOverlay.con-pregunta #barraSparkIndicator{background:var(--tp-c)!important;box-shadow:0 0 10px 3px var(--tp-3),0 0 20px 6px var(--tp-3)!important}
 #barraMagicaOverlay.con-pregunta #barraSkip .bm-skip-seg-all{color:var(--tp-t)}
 #barraMagicaOverlay.con-pregunta #barraInputWrap,#barraMagicaOverlay.con-pregunta #barraMicro{display:none}
-#barraMagicaOverlay.con-pregunta .barra-magica-inner{position:absolute;left:16px;right:16px;width:auto;max-width:600px;margin:0 auto;top:calc(var(--arriba) + 50px);bottom:calc(max(clamp(60px,14vh,120px),env(safe-area-inset-bottom,0px) + clamp(50px,12vh,110px)) + 44px)}
+#barraMagicaOverlay.con-pregunta .barra-magica-inner{position:absolute;left:16px;right:16px;width:auto;max-width:600px;margin:0 auto;top:calc(var(--arriba) + 50px);bottom:calc(max(clamp(60px,14vh,120px),var(--o-bottom,env(safe-area-inset-bottom,0px)) + clamp(50px,12vh,110px)) + 44px)}
 /* Lo que sobra de alto se reparte en la sección áurea: menos arriba, más abajo. */
 #barraMagicaOverlay.con-pregunta .barra-magica-inner::before{content:'';flex:0.381966 1 0}#barraMagicaOverlay.con-pregunta .barra-magica-inner::after{content:'';flex:0.618034 1 0}
 #barraMagicaOverlay.con-pregunta #barraEyebrow{margin-bottom:16px;flex:none}
@@ -2867,7 +2867,7 @@ html.con-libro #barraLangToggle{top:var(--arriba)!important;right:16px!important
 .lt-dibujito{font:400 34px/1 var(--tinta)}
 .lt-dedo{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.24);box-shadow:0 0 0 1.5px rgba(255,255,255,.56)}
 /* Hasta aquí llega el libro: abajo va el vinilo, en su lugar de siempre */
-.lt-pie{position:absolute;left:0;right:0;bottom:max(3vh,env(safe-area-inset-bottom,3vh));height:clamp(3.5rem,min(8vw,8vh),4.5rem);visibility:hidden;pointer-events:none}
+.lt-pie{position:absolute;left:0;right:0;bottom:max(3vh,var(--o-bottom,env(safe-area-inset-bottom,3vh)));height:clamp(3.5rem,min(8vw,8vh),4.5rem);visibility:hidden;pointer-events:none}
 
 /* La primera vez (bienvenida, en libro.js): negro, la línea de luz, y los tres renglones que entran con ella. El color del libro amanece cuando la línea se abre. */
 .lt-logo{display:none}
@@ -2903,14 +2903,14 @@ html.lt-nace .lt-mesa::before{content:'';position:absolute;inset:0;background:#0
 .lt-p-l{font:500 clamp(31px,9.3vw,40px)/1.2 var(--s);letter-spacing:-.012em;text-wrap:balance}
 .lt-p-l.corta{font-size:clamp(43px,13vw,58px);line-height:1.1}.lt-p-l.media{font-size:clamp(36px,10.9vw,48px);line-height:1.15}.lt-p-l.larga{font-size:clamp(27px,8vw,35px);line-height:1.25}
 .lt-p-l mark{color:inherit;padding-bottom:.05em;background:linear-gradient(currentColor,currentColor) 0 100%/0 .055em no-repeat;transition:background-size .8s cubic-bezier(.5,0,.2,1) .2s}.lt-llego .lt-p-l mark{background-size:100% .055em}
-.lt-p-voz{position:absolute;left:44px;right:34px;top:calc(max(21px,env(safe-area-inset-top,0px)) + 13px);font:500 17px/1.2 var(--s)}
-.lt-p-n{position:absolute;right:26px;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px));font:500 17px/1 var(--s)}
+.lt-p-voz{position:absolute;left:44px;right:34px;top:calc(max(21px,var(--o-top,env(safe-area-inset-top,0px))) + 13px);font:500 17px/1.2 var(--s)}
+.lt-p-n{position:absolute;right:26px;bottom:max(24px,calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 8px));font:500 17px/1 var(--s)}
 /* Mientras se cuenta no hay nada más que la página: el regreso y el idioma vuelven con la portada */
 html[data-libro="hojas"] #libroT .lt-atras,html.lt-pasando #libroT .lt-atras{opacity:0;pointer-events:none}
 html.con-libro[data-libro="hojas"] #barraLangToggle,html.con-libro.lt-pasando #barraLangToggle{opacity:0!important;pointer-events:none!important}
 
 /* 📐 La puntita doblada: hay otra página. Se asoma el color de la que sigue. En el cuento solo se dobla; en la portada, además, respira, hasta que ya sabes que sigue otro libro. */
-.lt-punta{display:none;position:absolute;z-index:3;top:0;right:0;width:var(--pu,42px);height:var(--pu,42px);--pu:max(42px,calc(env(safe-area-inset-top,0px) + 11px));pointer-events:none}
+.lt-punta{display:none;position:absolute;z-index:3;top:var(--ot,0px);right:0;width:42px;height:42px;pointer-events:none}
 .lt-hay>.lt-punta{display:block}
 #libroT button.lt-punta{pointer-events:auto}
 #libroT button.lt-punta::after{content:'';position:absolute;inset:0 0 -7px -7px}
@@ -2923,7 +2923,7 @@ html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic
 
 /* 3 · Y al final, la portada, en su página de papel */
 .lt-pagina{color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);cursor:default}
-.lt-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 47px) 28px max(13px,env(safe-area-inset-bottom,0px));text-align:center}
+.lt-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 47px) 28px max(13px,var(--o-bottom,env(safe-area-inset-bottom,0px)));text-align:center}
 .lt-fin::before{content:'';flex:.618 1 0}.lt-fin::after{content:'';flex:.382 1 0}
 .lt-tapa{position:relative;flex:none}
 #libroT .lt-portada{display:block;width:180px;height:270px;border-radius:3px 5px 5px 3px;box-shadow:0 0 0 .5px #00000026,0 1px 2px #0003,0 21px 44px -10px #00000070}
@@ -2961,7 +2961,7 @@ html[data-libro="pagina"] #vinilo:not(.abierta){box-shadow:none}
 html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease .5s both}
 html[data-libro="pagina"] #vinilo.abierta{left:var(--lt-vl,21px);right:var(--lt-vl,21px);width:auto;height:auto;min-height:55px}
 @keyframes lt-entra{from{opacity:0}}
-html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,env(safe-area-inset-top,0px));left:auto;right:55px;width:44px;height:44px;transform:none}
+html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,var(--o-top,env(safe-area-inset-top,0px)));left:auto;right:55px;width:44px;height:44px;transform:none}
 html.con-libro[data-libro="hojas"] #vinilo.on:not(.sonando){display:none!important}   /* callado, no estorba */
 html.lt-pasando[data-libro="pagina"] #vinilo{visibility:hidden}
 html[data-libro="librero"] #vinilo,html.con-libro.lt-sobrepuesto #vinilo,html.con-libro.lt-sobrepuesto #barraLangToggle{display:none!important}
@@ -2983,7 +2983,7 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-pieza[aria-pressed="true"] .lt-z-i{animation:lt-late 1.6s ease-in-out infinite}
 @keyframes lt-late{50%{transform:scale(1.16)}}
 /* Su video, aquí mismo: la sala se apaga y se regresa a la misma página */
-#libroCine{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(21px,env(safe-area-inset-top,0px)) 13px max(21px,env(safe-area-inset-bottom,0px));background:#070709;color:#fff;text-align:center;font-family:var(--casa);animation:lt-entra .3s ease both}
+#libroCine{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(21px,var(--o-top,env(safe-area-inset-top,0px))) 13px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));background:#070709;color:#fff;text-align:center;font-family:var(--casa);animation:lt-entra .3s ease both}
 #libroCine[hidden]{display:none}
 #libroCine .lt-cuadro{--w:min(calc(100vw - 26px),960px,calc((100vh - 220px)*16/9));position:relative;flex:none;width:var(--w);height:calc(var(--w)*.5625);margin-bottom:13px;border-radius:13px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--f),0 26px 70px rgba(0,0,0,.6)}
 #libroCine iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -2996,7 +2996,7 @@ html.lt-en-cine #vinilo{display:none!important}
 @media (max-height:500px) and (orientation:landscape){#libroCine{flex-flow:row wrap;gap:5px 21px}#libroCine .lt-cuadro{--w:min(62vw,calc((100vh - 42px)*16/9));margin:0}#libroCine p{max-width:30vw}#libroCine .lt-cine-d{display:none}#libroCine .lt-cine-x{margin:0}}
 
 /* 4 · Tu librero */
-.lt-librero{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 21px max(21px,env(safe-area-inset-bottom,0px));text-align:center}
+.lt-librero{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 21px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));text-align:center}
 .lt-librero::before{content:'';flex:.382 1 0}.lt-librero::after{content:'';flex:.618 1 0}
 .lt-librero>*{flex:none}
 .lt-cuantos{max-width:20em;margin-top:8px!important;font-size:15px;color:rgba(255,255,255,.77);text-wrap:balance}
@@ -3013,6 +3013,10 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-hueco{flex:none;width:38px;height:var(--alto);border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.1) 38%,rgba(255,255,255,.04))}
 .lt-papel{max-width:17em;font:500 19px/1.4 var(--s);text-wrap:balance}
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
+/* Triggui se hace a un lado: cerró su libro, se quedó quieto, y lo único que sigue prendido es «Ahora hazlo con uno de papel» */
+.lt-librero>*{transition:opacity .34s ease}
+#libroT::before{content:'';position:absolute;inset:0;background:#050507;opacity:0;transition:opacity .34s ease;pointer-events:none}
+html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{opacity:.2;transition:opacity 3.4s ease}html.con-libro.lt-sin-luz #barraLangToggle{opacity:.2!important;transition:opacity 3.4s ease!important}html.lt-sin-luz #libroT::before{opacity:.7;transition:opacity 3.4s ease}html[data-mode="kids"] #libroT::before{display:none}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d;order:-1}
 .lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
@@ -3020,7 +3024,7 @@ html.lt-en-cine #vinilo{display:none!important}
 
 /* Si el teléfono no trae su propia hoja para compartir: así le llega, y por dónde mandarla */
 .lt-sobre{z-index:8;display:grid;align-items:end;background:rgba(5,5,7,.85)}
-.lt-sobre>div{width:100%;max-width:480px;max-height:100%;overflow-y:auto;margin:0 auto;padding:21px 21px max(21px,env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:#15151a;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.lt-sobre>div{width:100%;max-width:480px;max-height:100%;overflow-y:auto;margin:0 auto;padding:21px 21px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));border-radius:26px 26px 0 0;background:#15151a;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .lt-sobre.lt-fuera>div{transform:translateY(60px)}
 .lt-sobre h3{margin:0 0 13px;font-weight:600;font-size:17px;line-height:1.3}
 .lt-globo{border-radius:16px;overflow:hidden;background:#fff;color:#111;font-size:15px;line-height:1.38}
@@ -3063,7 +3067,7 @@ html.lt-en-cine #vinilo{display:none!important}
 #barraLibrero:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* Pantallas bajas: menos aire arriba y letra un poco menor */
-@media (max-height:700px){.lt-resto{margin-top:26px}.lt-acciones{margin-top:16px}.lt-fin{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}}
+@media (max-height:700px){.lt-resto{margin-top:26px}.lt-acciones{margin-top:16px}.lt-fin{padding-bottom:max(8px,var(--o-bottom,env(safe-area-inset-bottom,0px)))}}
 @media (max-height:620px) and (orientation:portrait){.lt-p-in{padding-bottom:56px}.lt-p-e{margin-bottom:13px!important;font-size:54px}.lt-p-l.corta{font-size:clamp(36px,12vw,48px)}.lt-p-l.media{font-size:clamp(31px,9.8vw,38px)}.lt-p-l{font-size:clamp(27px,8.4vw,32px)}.lt-p-l.larga{font-size:clamp(24px,7.4vw,28px)}
   .lt-frase{font-size:19px}#libroT .lt-acciones .lt-boton{min-height:46px;font-size:15px}#libroT .lt-cerrar{min-height:38px}.lt-nota{font-size:11.5px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
 /* Con espacio de sobra: el libro está abierto en el centro del cuarto, y su hoja gira hacia afuera */
@@ -3079,12 +3083,12 @@ html.lt-en-cine #vinilo{display:none!important}
 @media (min-width:700px) and (min-height:900px){.lt-cabeza h2,.lt-librero h2{font-size:42px}.lt-cuantos{font-size:17px}.lt-palabra{font-size:55px}.lt-dibujito{font-size:44px}.lt-papel{font-size:24px}}
 /* Teléfono acostado: la portada, a la izquierda; lo que se lee y se toca, a la derecha */
 @media (max-height:500px) and (orientation:landscape){
-  .lt-cabeza{left:max(21px,env(safe-area-inset-left,0px));right:61.8%;top:calc(var(--arriba) + 34px);text-align:left}.lt-cabeza h2{font-size:24px}
+  .lt-cabeza{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));right:61.8%;top:calc(var(--arriba) + 34px);text-align:left}.lt-cabeza h2{font-size:24px}
   .lt-pie{height:0}
-  html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,env(safe-area-inset-left,0px));transform:none;animation:vinVivo 9s ease-in-out infinite}
-  .lt-p-in{padding:21px max(44px,env(safe-area-inset-right,0px)) 40px max(55px,env(safe-area-inset-left,0px))}.lt-p-voz{left:max(55px,env(safe-area-inset-left,0px));top:13px}.lt-p-n{bottom:16px}
+  html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));transform:none;animation:vinVivo 9s ease-in-out infinite}
+  .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:13px}.lt-p-n{bottom:16px}
   .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
-  .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,env(safe-area-inset-right,0px)) 13px max(55px,env(safe-area-inset-left,0px))}
+  .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}
   .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;gap:8px;transform:translateY(-50%)}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding-top:calc(var(--arriba) + 30px);flex:0 1 340px}
   .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
   .lt-repisas{margin:13px 0 21px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}
@@ -3103,6 +3107,8 @@ html[data-mode="kids"] .lt-palabra{font-family:var(--titular);font-weight:600;pa
 html[data-mode="kids"] .lt-dedo{background:rgba(0,0,0,.14);box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] .lt-pagina{background:var(--lt-papel)}
 html[data-mode="kids"] .lt-cuento::before{display:none}
+/* En Kids la hoja trae su raya negra: va completa, debajo de la hora y arriba de la raya del teléfono, sobre el cuarto blanco. */
+html[data-mode="kids"] .lt-rollo{top:var(--ot);bottom:var(--ob);left:var(--o-left,env(safe-area-inset-left,0px));right:var(--o-right,env(safe-area-inset-right,0px));--arriba:var(--arriba0)}html[data-mode="kids"] .lt-rollo>*{--o-top:0px;--o-bottom:0px;--o-left:0px;--o-right:0px;--ot:0px;--ob:0px}
 html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(--o,0 0 #0000)}html[data-mode="kids"] .lt-p.lt-arriba{box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] .lt-p.lt-cuarto{box-shadow:none}
 html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}
 html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
@@ -3421,11 +3427,11 @@ window.TrigguiPregunta = (function () {
 <!-- 🤍 25 de diciembre de 2026 · El renglón de abajo cuando alguien escribe que ya no quiere vivir: su libro sale como siempre, y aquí, quién sí sabe escuchar.
      Dentro de la app de las tiendas el número va como texto (el WebView no abre tel:). Lo cuida scripts/test-libro-correcto.mjs -->
 <style>
-#renglonTriggui{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:140;box-sizing:border-box;width:fit-content;max-width:min(92vw,336px);margin:0 auto;padding:9px 18px 10px;border-radius:22px;background:rgba(20,24,38,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font:500 14px/1.4 var(--casa);text-align:center;text-wrap:balance;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+#renglonTriggui{position:fixed;left:0;right:0;bottom:calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 92px);z-index:140;box-sizing:border-box;width:fit-content;max-width:min(92vw,336px);margin:0 auto;padding:9px 18px 10px;border-radius:22px;background:rgba(20,24,38,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font:500 14px/1.4 var(--casa);text-align:center;text-wrap:balance;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #renglonTriggui.visible{opacity:1;visibility:visible;transition:opacity .8s ease}
 #renglonTriggui b{font-weight:700;white-space:nowrap;-webkit-user-select:all;user-select:all}
 #renglonTriggui:focus-visible{outline:3px solid #8ab4ff;outline-offset:2px}
-@media (max-height:640px){#renglonTriggui{bottom:auto;top:max(8px,env(safe-area-inset-top,8px));z-index:151;padding:6px 16px 7px;font-size:13px}body:has(#renglonTriggui.visible) #progressBadge{visibility:hidden}}
+@media (max-height:640px){#renglonTriggui{bottom:auto;top:max(8px,var(--o-top,env(safe-area-inset-top,8px)));z-index:151;padding:6px 16px 7px;font-size:13px}body:has(#renglonTriggui.visible) #progressBadge{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#renglonTriggui,#renglonTriggui.visible{transition:none}}
 </style>
 <a id="renglonTriggui" aria-live="polite"></a>
@@ -3737,22 +3743,30 @@ window.TrigguiLibro = (function () {
     amarra();
   }
   /** Cambia de pantalla: la nueva entra y la otra se va. Son cuatro: la mesa (el libro cerrado), las hojas y la página de papel (las dos, en el rollo) y el librero. */
-  /** La barra del teléfono se pinta del color de la página que se lee. En el librero y con el libro cerrado, negra, como el fondo. */
-  function barra(c) { var m = barra.m || (barra.m = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(el('meta'))); m.name = 'theme-color'; m.content = c; html.style.setProperty('background-color', c, 'important'); }
+  /** De qué color se ve la orilla de arriba: manda lo que está hasta encima. Con él, el navegador del teléfono pinta su barra, y la app de las tiendas, que va de orilla a orilla, escoge si la hora se lee clara u oscura. */
+  function deArriba() {
+    var l = $id('preguntaLienzo'), k = kids(), cuarto = k ? '#ffffff' : '#050507', c; if (l && l.classList.contains('va') && !l.classList.contains('fuera')) return l.style.getPropertyValue('--a').trim() || cuarto;
+    if (!raiz || raiz.hidden || $id('barraMagicaOverlay') && $id('barraMagicaOverlay').classList.contains('visible') && !raiz.classList.contains('lt-encima')) return conTarjeta() ? '#141413' : EN.busca === undefined ? cuarto : barra.era;
+    if (conTarjeta() || html.classList.contains('lt-en-cine')) return '#141413'; c = /^(hojas|pagina)$/.test(E.vista) && !(k && $.rollo.offsetTop > 0) ? (R.P[Math.max(0, R.antes)] || {})._color || cuarto : cuarto;   // en Kids, de orilla a orilla, arriba de la hoja se ve el cuarto
+    return html.classList.contains('lt-sobrepuesto') ? velado(c, k ? .5 : .85) : c;
+  }
+  /** Un color con un velo negro encima. */
+  function velado(c, cuanto) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - cuanto)).toString(16)).slice(-2); }).join(''); }
+  function barra(tarda) { clearTimeout(barra.t); if (tarda) { barra.t = setTimeout(barra, tarda); return; } var m = barra.m || (barra.m = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(el('meta'))), c; if (barra.era === undefined) barra.era = m.content || '#050507'; c = deArriba(); m.name = 'theme-color'; if (m.content !== c) m.content = c; html.style.setProperty('background-color', c, 'important'); }
   function va(v, foco) {
-    var capa = v === 'hojas' || v === 'pagina' ? 'rollo' : v; E.vista = v; html.setAttribute('data-libro', v); html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); if (v !== 'pagina') html.classList.remove('lt-con-video', 'lt-hay-mas'); if (capa !== 'rollo') barra('#000000'); if (capa !== 'rollo') { clearTimeout(R.asoma); html.classList.remove('lt-pasando'); }
+    var capa = v === 'hojas' || v === 'pagina' ? 'rollo' : v; E.vista = v; html.setAttribute('data-libro', v); if (capa !== 'rollo') barra(); html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); if (v !== 'pagina') html.classList.remove('lt-con-video', 'lt-hay-mas'); if (capa !== 'rollo') { clearTimeout(R.asoma); html.classList.remove('lt-pasando'); } luz(false);
     ['mesa', 'rollo', 'librero'].forEach(function (c) { $[c].classList.toggle('lt-fuera', c !== capa); }); ponRenglon();
     if (foco) setTimeout(function () { try { if (E.vista === v) foco.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   /** El renglón de quien necesita que lo escuchen (TrigguiAyuda) se ve en la pantalla en la que está; mientras pasan las páginas, espera. */
   function ponRenglon() { var r = $id('renglonTriggui'), d = E.vista === 'pagina' ? (R.P[R.antes] || {})._renglon : E.vista === 'mesa' ? $.renglon1 : null; if (r && d && r.parentNode !== d) d.appendChild(r); }
   function sueltaRenglon() { var r = $id('renglonTriggui'); if (r && raiz && raiz.contains(r)) document.body.appendChild(r); }
-  var tAviso = 0; function avisa(t) { $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
+  var tAviso = 0; function avisa(t) { $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); if (luz.va) luz(true); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
   function sinAviso() { $.aviso.classList.add('lt-fuera'); html.classList.remove('lt-avisando'); }
   /** Si algo falla, esta capa se quita y quedan los cuatro bloques. */
   function falla(e) {
     vivo = false; try { console.error('[Triggui] libro:', e); track('libro_error', { message: String(e && e.message || e).slice(0, 80) }); } catch (x) {}
-    try { sueltaRenglon(); cierraCine(); html.classList.remove('con-libro', 'libro-vivo', 'lt-avisando', 'lt-ancho', 'lt-sobrepuesto', 'lt-pasando', 'lt-con-video', 'lt-hay-mas'); html.removeAttribute('data-libro'); if (raiz) raiz.hidden = true; M.corre = false; puerta(); } catch (x) {}
+    try { sueltaRenglon(); cierraCine(); html.classList.remove('con-libro', 'libro-vivo', 'lt-avisando', 'lt-ancho', 'lt-sobrepuesto', 'lt-pasando', 'lt-con-video', 'lt-hay-mas', 'lt-sin-luz'); html.removeAttribute('data-libro'); if (raiz) raiz.hidden = true; M.corre = false; puerta(); } catch (x) {}
   }
   function cuida(f) { return function () { if (!vivo) return; try { return f.apply(this, arguments); } catch (e) { falla(e); } }; }
 
@@ -3947,7 +3961,7 @@ window.TrigguiLibro = (function () {
   }
   /** Ya se asentó una hoja. */
   function llega(n, callada) {
-    var q = R.P[n], de = R.antes; R.antes = n; R.P.forEach(function (x, k) { x.inert = k !== n; }); q.classList.add('lt-llego'); $.dicho.textContent = q._dice || ''; if (q._tipo === 'cuarto') { cierra(); return; } var l = q._l; barra(q._color); if (E.vista !== q._tipo) va(q._tipo);
+    var q = R.P[n], de = R.antes; R.antes = n; R.P.forEach(function (x, k) { x.inert = k !== n; }); q.classList.add('lt-llego'); $.dicho.textContent = q._dice || ''; if (q._tipo === 'cuarto') { cierra(); return; } var l = q._l; barra(R.abriendo ? 300 : 0); if (E.vista !== q._tipo) va(q._tipo);
     if (!callada && de >= 0) { papel(.13, .3, 900, 3000); vibra(q._tipo === 'pagina' ? [8, 30, 12] : 6); } if (n === l.de && l !== R.L[0] && !l.visto) { l.visto = true; mide('libro_siguiente', { book: l.b.titulo, n: R.L.indexOf(l) + 1 }); }
     if (q._tipo === 'pagina') { sigue(); hayMas(); alFin(l); laSorpresa(l, q); } if (de >= 0 && n === de + 1 && R.P[de]._tipo === 'pagina' && R.movio) yaSabe(true); avisaQueSigue();
   }
@@ -3983,9 +3997,9 @@ window.TrigguiLibro = (function () {
     var v = suVideo(b), i = 0, k = 'tg_rot_v_' + clave(b), x, f, en = ingles(); if (!v) return; try { i = parseInt(localStorage.getItem(k) || '-1', 10); i = ((isNaN(i) ? -1 : i) + 1) % v.length; localStorage.setItem(k, String(i)); } catch (e) { i = 0; } x = v[i]; try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {}
     if (!$.cine) { $.cine = el('section'); $.cine.id = 'libroCine'; $.cine.setAttribute('role', 'dialog'); $.cine.setAttribute('aria-modal', 'true'); $.cine.append(el('div', 'lt-cuadro'), el('p', 'lt-cine-t'), el('p', 'lt-cine-d'), boton('lt-cine-x', 'x')); document.body.appendChild($.cine); $.cine.addEventListener('click', function (e) { if (e.target === $.cine || e.target === $.cine.lastChild) cierraCine(); }); }
     var c = $.cine.children, r = acomoda(b.colores[2]); $.cine.style.setProperty('--f', r[0]); $.cine.style.setProperty('--t', r[1]); $.cine.setAttribute('aria-label', di('suVideo')); f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(x[0]) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1'; f.title = x[3] || di('suVideo'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    c[0].textContent = ''; c[0].append(f); c[1].textContent = x[en ? 2 : 1] || x[3] || ''; c[2].textContent = [x[4], x[5] ? di('minutos', { n: x[5] }) : ''].filter(Boolean).join(' · '); c[3].textContent = di('alLibro'); $.cine.hidden = false; html.classList.add('lt-en-cine'); $.foco = document.activeElement; c[3].focus({ preventScroll: true }); mide('video_play', { contexto: 'app', slug: clave(b), video: x[0], indice: i });
+    c[0].textContent = ''; c[0].append(f); c[1].textContent = x[en ? 2 : 1] || x[3] || ''; c[2].textContent = [x[4], x[5] ? di('minutos', { n: x[5] }) : ''].filter(Boolean).join(' · '); c[3].textContent = di('alLibro'); $.cine.hidden = false; html.classList.add('lt-en-cine'); barra(); $.foco = document.activeElement; c[3].focus({ preventScroll: true }); mide('video_play', { contexto: 'app', slug: clave(b), video: x[0], indice: i });
   }
-  function cierraCine() { if (!$.cine || $.cine.hidden) return; $.cine.hidden = true; $.cine.firstChild.textContent = ''; html.classList.remove('lt-en-cine'); try { if ($.foco && $.foco.isConnected) $.foco.focus({ preventScroll: true }); } catch (e) {} }
+  function cierraCine() { if (!$.cine || $.cine.hidden) return; $.cine.hidden = true; $.cine.firstChild.textContent = ''; html.classList.remove('lt-en-cine'); barra(); try { if ($.foco && $.foco.isConnected) $.foco.focus({ preventScroll: true }); } catch (e) {} }
   /** Salió la portada: este es ahora el libro de la app (su tarjeta, su música, su tienda y su 😍), y hasta aquí se apunta y se cuenta. */
   function alFin(l) {
     var q = R.P[l.fin]; E.libro = l.b; E.k = l.linea === null ? l.k : l.linea; viste(); ponRenglon(); if (q._disco && !R.espera) q._disco.hidden = !conMusica(l.b); if (R.espera) { lugarDelVinilo(); return; }   // el catálogo viene en camino: cuando llegue, adopta() termina
@@ -4004,7 +4018,7 @@ window.TrigguiLibro = (function () {
   function movio() { R.movio = true; clearTimeout(R.asoma); }
   /** Pone el rollo en la pantalla, en la hoja n. Con x, y: se abre desde ahí. */
   function ponRollo(n, x, y, rx, ry) {
-    var r = $.rollo, viene = x !== undefined && !QUIETO; r.classList.remove('lt-abre'); r.style.scrollBehavior = 'auto'; va(R.P[n]._tipo, r); mideRollo(n); if (R.antes !== n) llega(n, true); r.style.scrollBehavior = '';
+    var r = $.rollo, viene = x !== undefined && !QUIETO; r.classList.remove('lt-abre'); r.style.scrollBehavior = 'auto'; va(R.P[n]._tipo, r); mideRollo(n); R.abriendo = viene; if (R.antes !== n) llega(n, true); R.abriendo = false; r.style.scrollBehavior = '';
     if (viene) { r.style.setProperty('--x', x + 'px'); r.style.setProperty('--y', y + 'px'); r.style.setProperty('--rx', rx + 'px'); r.style.setProperty('--ry', ry + 'px'); void r.offsetWidth; r.classList.add('lt-abre'); setTimeout(function () { r.classList.remove('lt-abre'); }, 700); }
     $.mesa.classList.toggle('lt-fuera', !viene); if (viene) setTimeout(function () { if (E.vista !== 'mesa') $.mesa.classList.add('lt-fuera'); }, 640);
   }
@@ -4034,9 +4048,9 @@ window.TrigguiLibro = (function () {
     // En la app de las tiendas, WhatsApp no se puede abrir desde aquí: su contenedor contestaría «Sin conexión». Ahí se copia la liga y se pega donde sea.
     var instalada = !!window.ReactNativeWebView; $.whatsapp.hidden = instalada; $.copiar.classList.toggle('lt-si', instalada); $.copiar.parentNode.classList.toggle('lt-solo', instalada);
     x = encodeURIComponent(t + ' ' + u); $.whatsapp.href = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 'https://wa.me/?text=' + x : 'https://web.whatsapp.com/send?text=' + x; $.copiar.setAttribute('data-liga', t + ' ' + u);
-    $.sobre.hidden = false; void $.sobre.offsetWidth; corta($.estampa.lastChild.querySelector('.lt-p-l')); $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
+    $.sobre.hidden = false; void $.sobre.offsetWidth; corta($.estampa.lastChild.querySelector('.lt-p-l')); $.sobre.classList.remove('lt-fuera'); html.classList.add('lt-sobrepuesto'); barra(); (instalada ? $.copiar : $.whatsapp).focus({ preventScroll: true });
   }
-  function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); setTimeout(function () { $.sobre.hidden = true; }, 420); $.rollo.focus({ preventScroll: true }); }
+  function cierraSobre() { $.sobre.classList.add('lt-fuera'); html.classList.remove('lt-sobrepuesto'); barra(); setTimeout(function () { $.sobre.hidden = true; }, 420); $.rollo.focus({ preventScroll: true }); }
   function copia(t) {
     var bien = function () { cierraSobre(); avisa(di('copiado')); mide('hoja_mandada', { medio: 'copiar' }); }, viejo = function () { var a = document.createElement('textarea'), ok = false; a.value = t; a.style.cssText = 'position:fixed;opacity:0'; raiz.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); if (ok) bien(); else { $.alTocar.textContent = t; $.alTocar.style.userSelect = 'all'; avisa(di('noCopio')); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(bien, viejo); else viejo();
@@ -4120,7 +4134,10 @@ window.TrigguiLibro = (function () {
     var f = !kids() && !window.ReactNativeWebView && ir.get('utm_source') === 'firma', q = !!APP && E.de === 'aviso' && decidio() === 'si'; $.firma.hidden = !f && !q; $.firma._calla = q; if (q) { $.firma.textContent = di('yaNoAvises'); $.firma.href = '#'; } if (f) { $.firma.textContent = di('firma'); $.firma.href = 'https://triggui.com/' + (ingles() ? 'en/signature/' : 'firma/') + '?utm_source=app&utm_medium=librero&utm_campaign=firma'; }   // a quien llegó por el libro de una firma de correo: también es para la suya (C1123)
   }
   /** Se cierra el libro: los que salieron en esta sentada caen en su lugar, uno por uno. */
-  function cierra() { var cae = E.nuevos; E.nuevos = []; sinAviso(); try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {} librero(cae); $.librero.scrollTop = 0; va('librero', $.titLibrero); cae.forEach(function (c, i) { setTimeout(function () { papel(.16, .12, 260, 180); vibra(12); }, QUIETO ? 0 : 490 + i * 180); }); resena(); mide('libro_cerrado', { total: mios().length, n: R.L.filter(function (l) { return l.contado; }).length }); }
+  function cierra() { var cae = E.nuevos; E.nuevos = []; sinAviso(); try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {} librero(cae); $.librero.scrollTop = 0; va('librero', $.titLibrero); luz(true); cae.forEach(function (c, i) { setTimeout(function () { papel(.16, .12, 260, 180); vibra(12); }, QUIETO ? 0 : 490 + i * 180); }); resena(); mide('libro_cerrado', { total: mios().length, n: R.L.filter(function (l) { return l.contado; }).length }); }
+  /** Triggui se hace a un lado. Cerró su libro y se quedó quieto: la luz baja, y lo único que sigue prendido es «Ahora hazlo con uno de papel». Cualquier toque la sube. Solo al cerrar un libro; quien abre su librero para verlo lo ve completo.
+   *  La app no se queda con nadie: trae el libro y se quita de en medio. */
+  function luz(espera) { clearTimeout(luz.t); luz.va = !!espera; html.classList.remove('lt-sin-luz'); if (espera) luz.t = setTimeout(function () { if (vivo && E.vista === 'librero' && !document.hidden) html.classList.add('lt-sin-luz'); }, 11000); }
   /** Desde la primera pantalla: el librero encima, y de regreso a la pregunta. */
   function verLibrero(desde) { if (!vivo) return; crea(); raiz.hidden = false; raiz.inert = false; raiz.classList.toggle('lt-encima', !!desde); if (!E.libro) try { E.libro = libro; } catch (e) {} if (E.libro) viste(); html.classList.add('con-libro'); librero([]); $.librero.scrollTop = 0; va('librero', $.titLibrero); mide('librero_visto', { total: mios().length }); }
   /** Un libro de tu librero, otra vez: cerrado, con las partes que ya leíste descoloridas. Lo abres donde quieras, y sale la línea de esa parte. */
@@ -4189,7 +4206,7 @@ window.TrigguiLibro = (function () {
   function yaNacio() { if (!nace) return; nace = false; apuntaNuevo('si'); setTimeout(function () { html.classList.remove('lt-nace'); ponTitulo(); M.m = null; }, 900); }
   function deLaPregunta() { try { return (window.TrigguiPregunta && TrigguiPregunta.medida().de) || 'app'; } catch (e) { return 'app'; } }
   /** Quita la capa y deja lo de abajo. */
-  function fuera() { if (!raiz) return; sueltaRenglon(); raiz.hidden = true; raiz.classList.remove('lt-encima'); html.classList.remove('con-libro', 'lt-avisando', 'lt-ancho', 'lt-sobrepuesto', 'lt-pasando', 'lt-con-video', 'lt-hay-mas'); html.removeAttribute('data-libro'); E.vista = ''; M.corre = false; clearTimeout(R.asoma); barra('#000000'); }
+  function fuera() { if (!raiz) return; sueltaRenglon(); raiz.hidden = true; raiz.classList.remove('lt-encima'); html.classList.remove('con-libro', 'lt-avisando', 'lt-ancho', 'lt-sobrepuesto', 'lt-pasando', 'lt-con-video', 'lt-hay-mas'); html.removeAttribute('data-libro'); E.vista = ''; M.corre = false; clearTimeout(R.asoma); barra(); luz(false); }
   function aLaPregunta() {
     if (raiz.classList.contains('lt-encima')) { fuera(); var b = $id('barraLibrero'); if (b) b.focus({ preventScroll: true }); return; }
     track('lupa_reinvoke_clicked'); BarraMagica.openOverlay(true);
@@ -4232,12 +4249,13 @@ window.TrigguiLibro = (function () {
     $.repisas.addEventListener('click', suave(function (e) { var b = e.target.closest('[data-libro]'); if (b) reabre(b.getAttribute('data-libro')); }));
     addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !raiz || raiz.hidden) return; if ($.cine && !$.cine.hidden) cierraCine(); else if (!$.sobre.hidden) cierraSobre(); else if (conTarjeta() && window.closeCard) window.closeCard(); });
     addEventListener('resize', suave(function () { if (!raiz || raiz.hidden) return; html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); M.m = null; M.k = -1; if (E.vista === 'mesa') anima(); else if (E.vista === 'librero') repisas([]); else mideRollo(Math.max(0, R.antes)); }));
+    ['pointerdown', 'pointermove', 'wheel', 'touchmove', 'keydown', 'focusin'].forEach(function (k) { addEventListener(k, function () { if (luz.va) luz(true); }, { capture: true, passive: true }); }); document.addEventListener('visibilitychange', function () { if (luz.va) luz(true); });
     addEventListener('trigguitiendas', function () { try { ligaDeCompra(); } catch (e) {} });
     new MutationObserver(function () { setTimeout(suave(traduce), 0); }).observe(html, { attributes: true, attributeFilter: ['lang'] });
-    new MutationObserver(function () { puerta(); fichas(); }).observe(html, { attributes: true, attributeFilter: ['data-mode'] });
+    new MutationObserver(function () { puerta(); fichas(); barra(); }).observe(html, { attributes: true, attributeFilter: ['data-mode'] });
     // Con la pregunta o la tarjeta encima, el libro espera: ni se toca ni oye el teclado
     var o = $id('barraMagicaOverlay'), t = laTarjeta(), tapado = function () { if (raiz.hidden || raiz.classList.contains('lt-encima')) return; var tapa = (!!o && o.classList.contains('visible')) || conTarjeta(); if (tapa) ponPiezas(); if (raiz.inert === tapa) return; raiz.inert = tapa; if (tapa) M.corre = false; else anima(); };
-    if (o) new MutationObserver(tapado).observe(o, { attributes: true, attributeFilter: ['class'] }); if (t) new MutationObserver(tapado).observe(t, { attributes: true, attributeFilter: ['class', 'style'] });
+    [[o, ['class']], [t, ['class', 'style']], [$id('preguntaLienzo'), ['class']]].forEach(function (x, i) { if (x[0]) new MutationObserver(function () { barra(x[0] === $id('preguntaLienzo') && x[0].classList.contains('crece') ? 200 : 0); if (i < 2) tapado(); }).observe(x[0], { attributes: true, attributeFilter: x[1] }); });
     var r = $id('renglonTriggui'); if (r) new MutationObserver(suave(function () { if (raiz.hidden) return; M.m = null; if (E.vista === 'mesa') anima(); else if (E.vista === 'pagina') { ponRenglon(); mideRollo(R.antes); } })).observe(r, { attributes: true, attributeFilter: ['class'], childList: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { M.m = null; if (raiz && !raiz.hidden && R.P.length && E.vista !== 'librero' && E.vista !== 'mesa') mideRollo(Math.max(0, R.antes)); });
     // La letra de las páginas se pide la primera vez que se usa: cuando llega, los renglones se escogen otra vez con ella, sin mover el rollo.
@@ -4269,7 +4287,7 @@ window.TrigguiLibro = (function () {
     }));
   }
 
-  if (vivo) try { html.classList.add('libro-vivo'); crea(); puerta(); yaSabe(); if (pieza() === 'video') videos(); if (directo && !EN.busca) { dejaHuella(); temprano(); } else if (esNuevo()) bienvenida(); else fichas(); } catch (e) { falla(e); }
+  if (vivo) try { html.classList.add('libro-vivo'); crea(); puerta(); barra(); yaSabe(); if (pieza() === 'video') videos(); if (directo && !EN.busca) { dejaHuella(); temprano(); } else if (esNuevo()) bienvenida(); else fichas(); } catch (e) { falla(e); }
   return { vivo: function () { return vivo; }, pieza: pieza, abre: cuida(abre), fuera: function () { try { fuera(); } catch (e) {} }, foto: foto, repone: repone, listo: cuida(listo), es: es, elegir: elegir, clave: clave, forma: function (b) { var f = b && ficha(clave(b)); return (f && f.f) || ''; }, tintes: tintes, pagina: pagina, cuenta: cuenta, orden: orden, acomoda: acomoda, junta: junta, deTodos: deTodos, deHoy: deHoy, pasa: function (d) { movio(); pasa(d); },
     /* Pone un libro en el rollo sin contarlo ni apuntarlo: lo usa scripts/test-te-abri-un-libro.mjs para medir todos. */
     monta: function (b, k, linea) { R.movio = true; E.libro = b; viste(); vacia(); agrega(b, k, { contado: true, linea: linea, palabra: pagina(b, k).palabra }).enApp = true; ponCuarto(); ponRollo(0); R.P.forEach(function (q) { q.style.display = 'block'; q.style.transform = 'none'; if (q._tipo === 'pagina') cabe(q); else if (q._tipo === 'hojas') cabeLinea(q); }); },
@@ -11641,7 +11659,7 @@ bootTriggui();
     var venia=limpiaFundido();
     document.body.appendChild(bt);
     bt.style.position='fixed'; bt.style.zIndex='940'; bt.style.left='auto'; bt.style.bottom='auto'; bt.style.opacity='1';
-    bt.style.top='calc(env(safe-area-inset-top, 0px) + 60px)'; bt.style.right='16px';
+    bt.style.top='calc(var(--o-top,env(safe-area-inset-top, 0px)) + 60px)'; bt.style.right='16px';
     clearTimeout(_finT); _finT=0; clearTimeout(_tocaT); _tocaT=0; _tocaDesde=0;
     if(venia){ bt.style.transition='none'; bt.style.opacity='0'; bt.style.pointerEvents='none'; void bt.offsetWidth;   // mientras no se ve, tampoco se toca
       bt.style.transition='opacity 500ms cubic-bezier(0.19, 1, 0.22, 1) 550ms'; bt.style.opacity='1'; _tocaDesde=Date.now()+600;
@@ -11712,7 +11730,7 @@ bootTriggui();
 </script>
 <!-- 🎵 M3 · El vinilo en los 4 bloques de la app — calco del de las ediciones. Candado de datos: sin _musica no existe. -->
 <style id="vinilo-css">
-#vinilo{position:fixed;bottom:max(3vh,env(safe-area-inset-bottom,3vh));left:50%;transform:translateX(-50%);z-index:105;display:none;align-items:center;gap:12px;width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);padding:0;border-radius:50%;background-size:200% 200%;box-shadow:0 0 0 1.5px rgba(255,255,255,.34),0 10px 26px rgba(0,0,0,.5);overflow:visible;isolation:isolate;transition:width .5s cubic-bezier(.19,1,.22,1),left .5s cubic-bezier(.19,1,.22,1),right .5s cubic-bezier(.19,1,.22,1),border-radius .5s cubic-bezier(.19,1,.22,1),padding .5s cubic-bezier(.19,1,.22,1);cursor:pointer;touch-action:manipulation}
+#vinilo{position:fixed;bottom:max(3vh,var(--o-bottom,env(safe-area-inset-bottom,3vh)));left:50%;transform:translateX(-50%);z-index:105;display:none;align-items:center;gap:12px;width:clamp(3.5rem,min(8vw,8vh),4.5rem);height:clamp(3.5rem,min(8vw,8vh),4.5rem);padding:0;border-radius:50%;background-size:200% 200%;box-shadow:0 0 0 1.5px rgba(255,255,255,.34),0 10px 26px rgba(0,0,0,.5);overflow:visible;isolation:isolate;transition:width .5s cubic-bezier(.19,1,.22,1),left .5s cubic-bezier(.19,1,.22,1),right .5s cubic-bezier(.19,1,.22,1),border-radius .5s cubic-bezier(.19,1,.22,1),padding .5s cubic-bezier(.19,1,.22,1);cursor:pointer;touch-action:manipulation}
 #vinilo.on{display:flex;animation:vinVivo 9s ease-in-out infinite}
 @keyframes vinVivo{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 #vinilo.fuera,#vinilo.tapado{display:none !important}

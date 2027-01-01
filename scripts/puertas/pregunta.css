@@ -11,7 +11,7 @@
 #barraMagicaOverlay.con-pregunta #barraSparkIndicator{background:var(--tp-c)!important;box-shadow:0 0 10px 3px var(--tp-3),0 0 20px 6px var(--tp-3)!important}
 #barraMagicaOverlay.con-pregunta #barraSkip .bm-skip-seg-all{color:var(--tp-t)}
 #barraMagicaOverlay.con-pregunta #barraInputWrap,#barraMagicaOverlay.con-pregunta #barraMicro{display:none}
-#barraMagicaOverlay.con-pregunta .barra-magica-inner{position:absolute;left:16px;right:16px;width:auto;max-width:600px;margin:0 auto;top:calc(var(--arriba) + 50px);bottom:calc(max(clamp(60px,14vh,120px),env(safe-area-inset-bottom,0px) + clamp(50px,12vh,110px)) + 44px)}
+#barraMagicaOverlay.con-pregunta .barra-magica-inner{position:absolute;left:16px;right:16px;width:auto;max-width:600px;margin:0 auto;top:calc(var(--arriba) + 50px);bottom:calc(max(clamp(60px,14vh,120px),var(--o-bottom,env(safe-area-inset-bottom,0px)) + clamp(50px,12vh,110px)) + 44px)}
 /* Lo que sobra de alto se reparte en la sección áurea: menos arriba, más abajo. */
 #barraMagicaOverlay.con-pregunta .barra-magica-inner::before{content:'';flex:{arriba} 1 0}#barraMagicaOverlay.con-pregunta .barra-magica-inner::after{content:'';flex:{abajo} 1 0}
 #barraMagicaOverlay.con-pregunta #barraEyebrow{margin-bottom:16px;flex:none}

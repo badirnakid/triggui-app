@@ -20,12 +20,12 @@ body.mia #hud-pcap{margin:0!important;font-size:15px;font-weight:600;color:#fff!
 body.mia .n-hueco{fill:#fff;fill-opacity:.06;stroke:none}
 body.mia .n-hueco.n-sigue{fill:#fff;fill-opacity:.16;stroke:none}
 /* La portada no trae nada encima: el corazón va a su lado */
-#foco{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:none}
+#foco{padding-bottom:calc(76px + var(--o-bottom,env(safe-area-inset-bottom,0px)));background:none}
 body.mia #foco .f-check,body.mia #foco .f-check.ya{top:50%;right:-62px;width:44px;height:44px;margin-top:-22px;border:0;background:rgba(255,255,255,.1)}
 body.mia #foco .f-check::after{font-size:23px;opacity:.72}
 body.mia #foco .f-check.ya{box-shadow:0 0 0 2px #fff}
 /* Abajo, dos puertas iguales: tus guardados y la clave de los miembros */
-.puente-pie,#hud-salir{bottom:calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:auto;height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font:600 13px/1 var(--casa);text-decoration:none}
+.puente-pie,#hud-salir{bottom:calc(18px + var(--o-bottom,env(safe-area-inset-bottom,0px)));box-sizing:border-box;width:auto;height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font:600 13px/1 var(--casa);text-decoration:none}
 .puente-pie::after{content:attr(data-nombre);position:static;transform:none;font:inherit;color:inherit;text-shadow:none}
 #puenteGuardados{left:16px;font-size:16px}#puenteGuardados::after{left:auto;font-size:13px}
 #hud-salir{right:16px}
@@ -41,7 +41,7 @@ body.mia #puenteGuardados[aria-pressed="true"]{background:#fff;color:#0b0b0d;box
 .puerta-card button.puerta-soy{font:500 15px/1.3 var(--casa)}
 .puerta-card input{border-radius:99px}
 .puerta-cierra{width:44px;height:44px;top:calc(var(--arriba) - 4px);right:12px;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 15px/1 var(--casa)}
-@media (max-height:700px){#app>svg{margin-top:1vh!important}#foco .f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:700px){#app>svg{margin-top:1vh!important}#foco .f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(64px + var(--o-bottom,env(safe-area-inset-bottom,0px)))}}
 /* En la computadora, las flechas */
 #flechas button{width:44px;height:44px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.1);color:#fff;font-family:var(--casa)}
 #flechas svg{pointer-events:none}
