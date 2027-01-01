@@ -9,6 +9,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 RAIZ = pathlib.Path(__file__).resolve().parents[2]; FUENTE = RAIZ / 'scripts/casa/tinta/noto-emoji.woff2'; SALE = RAIZ / 'public/letra'; PESO = 400
+A_COLOR = 0x1F60D   # 😍, el botón que guarda: el único que se queda a color. Como no está en la letra, un texto de la casa que lo traiga lo pinta el teléfono
 LA_APP = '📖🎧🎬🌀🔍🎲💌'   # los que pone la app, además de los de los libros
 def usados():
     e = set(LA_APP)
@@ -28,7 +29,7 @@ def corta(unicodes, nombre):
     i = instancer.instantiateVariableFont(TTFont(FUENTE), {'wght': PESO}); o = subset.Options(); o.layout_features = ['*']; o.hinting = False; o.notdef_outline = False
     s = subset.Subsetter(o); s.populate(unicodes=sorted(unicodes | {0x200d, 0x2640, 0x2642})); s.subset(i); i.flavor = 'woff2'; i.save(SALE / nombre); return (SALE / nombre).stat().st_size
 if __name__ == '__main__':
-    todo = {c for c in TTFont(FUENTE).getBestCmap() if c > 0xff and c not in (0xfe0f, 0x200d)}; si = usados(); falta = si - todo
+    todo = {c for c in TTFont(FUENTE).getBestCmap() if c > 0xff and c not in (0xfe0f, 0x200d, A_COLOR)}; si = usados() - {A_COLOR}; falta = si - todo
     if falta: raise SystemExit('La letra completa no trae: ' + ' '.join(hex(c) for c in sorted(falta)))
     a, b = corta(si, 'tinta.woff2'), corta(todo - si, 'tinta-resto.woff2')
     cara = lambda f, u: f"@font-face{{font-family:'Tinta';font-display:block;src:url(/letra/{f}) format('woff2');unicode-range:{rangos(u)}}}"

@@ -269,7 +269,7 @@ var LibroDibujo = (function () {
 window.TrigguiLibro = (function () {
   'use strict';
   var L = LibroDibujo, F = L.F, MARCA = '§libro:', CUANTOS = 3, QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var EN = window.TrigguiLibroEn || {}, ir = new URLSearchParams('busca' in EN ? EN.busca : location.search), pide = ir.get('libro') || '', pideHoja = Math.max(0, Math.min(4, Number(ir.get('hoja')) || 0)), viene = /^(amigo|whatsapp|correo|sitio|redes)$/.test(ir.get('de')) ? ir.get('de') : '';
+  var EN = window.TrigguiLibroEn || {}, ir = new URLSearchParams('busca' in EN ? EN.busca : location.search), pide = ir.get('libro') || '', pideHoja = Math.max(0, Math.min(4, Number(ir.get('hoja')) || 0)), viene = /^(amigo|whatsapp|correo|sitio|redes|aviso)$/.test(ir.get('de')) ? ir.get('de') : '';
   try { if (!pide) pide = sessionStorage.getItem('libro_ver') === 'no' ? 'no' : ''; else if (pide === 'no') sessionStorage.setItem('libro_ver', 'no'); } catch (e) {}
   var vivo = pide !== 'no'; if (!vivo) pide = ''; var directo = !!pide && !!(viene || pideHoja);
   var HOJA = 'https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';   // el Apps Script de los correos y el WhatsApp (el CARTERO de la Espiral), no el que cuida las claves
@@ -285,12 +285,12 @@ window.TrigguiLibro = (function () {
       librero: 'Tu librero', uno: 'Ya tienes uno.', varios: 'Ya tienes {n}.', manana: 'Mañana te toca otro.', lunes: 'Hasta el lunes.', papel: 'Ahora hazlo con uno de papel: el que tengas más cerca, ábrelo donde caiga y lee una línea.', otro: 'Otro libro', espiral: 'Mi Espiral', juntos: 'Entre todos ya van {n} libros abiertos.',
       volver: 'Volver a la pregunta', mensaje: 'Te abrí un libro.', asi: 'Así le llega', alTocar: 'No le dice qué libro es: lo descubre al final.', whatsapp: 'Mandar por WhatsApp', copiar: 'Copiar la liga', copiado: 'Liga copiada. Pégala donde quieras.', noCopio: 'Mantén el dedo sobre la liga para copiarla.', luego: 'Ahora no',
       lienzo: 'El canto de un libro cerrado. Con las flechas pasas las hojas y con Entrar se abre ahí.', rollo: 'Las páginas del libro. Con las flechas las pasas.', puerta: 'Tu librero, {n}', libro1: '1 libro', libros: '{n} libros', abrirlo: 'Volver a abrir «{t}»', suyo: 'Guardado', portada: 'Portada de «{t}», de {a}. Abre su tarjeta',
-      punta: 'Hay otro libro. Pasa la página', ninguno: 'Aquí se quedan los libros que abras.', suMelodia: 'Su melodía', suVideo: 'Su video', oye: 'Escuchar', calla: 'Pausa', mira: 'Ver', alLibro: 'Volver al libro', minutos: '{n} min', lunesOtro: 'El lunes te abro otro.', llegue: 'Que me llegue', firma: 'Ponlo en tu firma de correo' },
+      punta: 'Hay otro libro. Pasa la página', ninguno: 'Aquí se quedan los libros que abras.', suMelodia: 'Su melodía', suVideo: 'Su video', oye: 'Escuchar', calla: 'Pausa', mira: 'Ver', alLibro: 'Volver al libro', minutos: '{n} min', lunesOtro: 'El lunes te abro otro.', llegue: 'Que me llegue', firma: 'Ponlo en tu firma de correo', avisoListo: 'Listo. El lunes, a las ocho.', yaNoAvises: 'Ya no me avises los lunes', sinAvisos: 'Listo, sin avisos.' },
     en: { primera: 'Thirty seconds.|One book.|Open it anywhere.', abre: 'Open it anywhere', mandar: 'Send it to someone', quiero: 'I want it', abriendo: 'Opening…', cerrar: 'Close the book', nota: 'Triggui tells it in its own words.', rotulo: '{t}, by {a}', encanto: 'Loved it', guardado: 'Saved on your bookshelf.', yaNo: 'No longer saved.',
       librero: 'Your bookshelf', uno: 'You have one.', varios: 'You have {n}.', manana: 'Another one is waiting tomorrow.', lunes: 'See you Monday.', papel: 'Now do it with a paper one: grab the closest book, open it anywhere and read one line.', otro: 'Another book', espiral: 'My Spiral', juntos: '{n} books opened by all of us so far.',
       volver: 'Back to the question', mensaje: 'I opened a book for you.', asi: 'This is what they get', alTocar: 'It doesn\'t say which book it is. They find out at the end.', whatsapp: 'Send on WhatsApp', copiar: 'Copy the link', copiado: 'Link copied. Paste it anywhere.', noCopio: 'Press and hold the link to copy it.', luego: 'Not now',
       lienzo: 'The edge of a closed book. Use the arrow keys to move through the pages and Enter to open it there.', rollo: 'The pages of the book. Use the arrow keys to turn them.', puerta: 'Your bookshelf, {n}', libro1: '1 book', libros: '{n} books', abrirlo: 'Open «{t}» again', suyo: 'Saved', portada: 'Cover of «{t}», by {a}. Opens its card',
-      punta: 'There is another book. Turn the page', ninguno: 'The books you open stay here.', suMelodia: 'Its melody', suVideo: 'Its video', oye: 'Listen', calla: 'Pause', mira: 'Watch', alLibro: 'Back to the book', minutos: '{n} min', lunesOtro: 'Another one opens on Monday.', llegue: 'Send it to me', firma: 'Put it in your email signature' }
+      punta: 'There is another book. Turn the page', ninguno: 'The books you open stay here.', suMelodia: 'Its melody', suVideo: 'Its video', oye: 'Listen', calla: 'Pause', mira: 'Watch', alLibro: 'Back to the book', minutos: '{n} min', lunesOtro: 'Another one opens on Monday.', llegue: 'Send it to me', firma: 'Put it in your email signature', avisoListo: 'Done. Monday, at eight.', yaNoAvises: 'Stop the Monday notices', sinAvisos: 'Done. No more notices.' }
   };
   var KIDS = {
     es: { primera: 'Treinta segundos.|Un cuento.|Ábrelo donde quieras.', cerrar: 'Cerrar el cuento', papel: 'Ahora háganlo con uno de papel: el que tengan más cerca, ábranlo donde caiga y lean una línea en voz alta.', otro: 'Otro cuento', mensaje: 'Te abrí un cuento.', alTocar: 'No le dice cuál es: lo descubre al final.', rollo: 'Las páginas del cuento. Con las flechas las pasas.', punta: 'Hay otro cuento. Pasa la página', lunesOtro: 'El lunes les abro otro.', llegue: 'Que nos llegue' },
@@ -695,6 +695,9 @@ window.TrigguiLibro = (function () {
       h += '</div>';
     });
     $.repisas.innerHTML = h;
+    // Un título largo se hace más chico para caber en su lomo; si ni así cabe, se corta
+    var s = [].slice.call($.repisas.querySelectorAll('.lt-lomo span')), m = s.map(function (x) { var g = document.createRange(), l = x.parentNode; g.selectNodeContents(x); return [g.getBoundingClientRect().height, l.classList.contains('lt-suyo') ? x.clientHeight : l.clientHeight * .8, parseFloat(getComputedStyle(x).fontSize)]; });
+    s.forEach(function (x, i) { if (m[i][1] && m[i][0] > m[i][1] - .5) x.style.fontSize = Math.max(9.5, Math.floor(m[i][2] * (m[i][1] - 1) / m[i][0] * 10) / 10) + 'px'; });
   }
   /* 🌍 El contador de todos (C1086, la regla de Badir del 28 de diciembre de 2026, 19:13): cuenta cada toque que abre un libro, aquí, en el WhatsApp, en el correo o en la página de un libro; uno por persona y por día
      aunque le toque tres veces. Empieza en 661, los que contó Analytics hasta ese día. El total de la API ya iba en 16,810 porque hasta el 22 de diciembre sumaba uno cada vez que alguien abría la app: no se borra, se le resta. */
@@ -708,21 +711,57 @@ window.TrigguiLibro = (function () {
     if (navigator.webdriver || !deHoy(b)) return;
     try { fetch('https://triggui-api.vercel.app/api/increment', { cache: 'no-store', keepalive: true }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (!d || typeof d.total !== 'number') return; localStorage.setItem('triggui_global_total_cached', JSON.stringify(d.total)); updateBadge(); }).catch(function () {}); } catch (e) {}
   }
+  /* ---------- 📱 la app de las tiendas, de la 1.1 en adelante (C1141) ---------- */
+  /* Esa app pone window.__trigguiApp = { v, so, permiso } antes de que empiece la página, y contesta con TrigguiApp.llega({…}). `permiso` es lo que dice el teléfono: «falta», no se ha preguntado; «si»; «no». Las de antes no lo traen, y ahí
+     nada de esto existe. Lo que la persona decidió vive en su aparato (triggui_avisos, «si» o «no»). Su código: rama tiendas-1.1, mobile/App.js. */
+  var APP = window.__trigguiApp || null;
+  function dile(x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} }
+  /** La primera pantalla ya está dibujada: la presentación de la app se quita. */
+  function yaSeVe() { if (APP) requestAnimationFrame(function () { requestAnimationFrame(function () { dile({ t: 'lista' }); }); }); }
+  function decidio(v) { try { if (v) localStorage.setItem('triggui_avisos', v); return localStorage.getItem('triggui_avisos') || ''; } catch (e) { return ''; } }
+  function puedeAvisar() { return !!APP && APP.permiso !== 'no' && !decidio(); }
+  /** Los ocho lunes que siguen, a las ocho de la mañana de donde esté quien lee. Cada aviso es la primera página de un libro que no ha abierto, de los que mejor empiezan (los mismos del WhatsApp del lunes), en un orden que es suyo: nadie lo
+   *  adivina, y ponerlos otra vez no cambia el que sigue. */
+  function losLunes() {
+    var k = kids(), en = ingles(), mia = 0; try { mia = Number(localStorage.getItem('triggui_semilla')) || 0; if (!mia) localStorage.setItem('triggui_semilla', String(mia = 1 + Math.floor(Math.random() * 1e6))); } catch (e) {}
+    return Promise.all([fetch('/lunes/paginas.json').then(function (r) { return r.json(); }), fichas()]).then(function (r) {
+      var ya = {}, d = new Date(), texto = function (c) { var f = r[1][c], p = f && (en ? f.P : f.p); return p && p[0] ? p[0].replace(/\*/g, '').replace(/\s+/g, ' ').trim() : ''; }; mios().forEach(function (x) { ya[x.c] = 1; }); d.setHours(8, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+      return (r[0][k ? 'kids' : 'adultos'] || []).filter(function (c) { return !ya[c] && texto(c); }).map(function (c) { return [alto(mia + c), c]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8).map(function (x, i) {
+        var q = new Date(d); q.setDate(q.getDate() + 7 * i); return { t: di('mensaje'), x: texto(x[1]), u: '/' + (k ? 'kids/' : '') + '?libro=' + x[1] + '&hoja=1&de=aviso&lang=' + (en ? 'en' : 'es') + '&utm_source=app&utm_medium=aviso&utm_campaign=lunes', d: q.getTime() }; });
+    });
+  }
+  /** «Que me llegue», en la app: el teléfono pregunta, y contesta en contesta(). */
+  function pideAvisos() { if (APP.pidio) return; APP.pidio = true; mide('quiere_el_lunes', { total: mios().length, por: 'aviso' }); losLunes().then(function (l) { dile({ t: 'avisame', l: l }); }).catch(function () { APP.pidio = false; }); }
+  function contesta(x) {
+    if (!x || !x.permiso) return; var pidio = APP.pidio; APP.pidio = false; APP.permiso = x.permiso; if (!pidio) return;
+    if (x.permiso === 'si') { decidio('si'); avisa(di('avisoListo')); mide('aviso_prendido', { total: mios().length }); } if (raiz && E.vista === 'librero') librero([]);
+  }
+  function callaAvisos() { decidio('no'); dile({ t: 'calla' }); avisa(di('sinAvisos')); mide('aviso_apagado'); librero([]); }
+  /** Cada vez que se abre, los ocho lunes se ponen otra vez: sin los que ya leyó, en el idioma en que está y de adultos o de Kids, según lo que abrió. */
+  if (APP && APP.permiso === 'si' && decidio() === 'si' && EN.busca === undefined) setTimeout(function () { losLunes().then(function (l) { dile({ t: 'lunes', l: l }); }).catch(function () {}); }, 6000);
+  /** Cerró su quinto libro y guardó alguno: buen momento para la pregunta de la tienda. Se pide una vez, y la tienda decide si la enseña. */
+  function resena() { try { if (!APP || mios().length < 5 || !mios().some(function (x) { return x.g; }) || localStorage.getItem('triggui_resena')) return; localStorage.setItem('triggui_resena', '1'); setTimeout(function () { dile({ t: 'resena' }); }, 2600); } catch (e) {} }
+  /** El botón de regresar de Android cierra lo que esté abierto, de arriba a abajo. Si no hay nada que cerrar, contesta que no, y la app hace lo suyo. */
+  function regresa() {
+    var o = $id('barraMagicaOverlay'); if (!raiz || raiz.hidden || (o && o.classList.contains('visible') && !raiz.classList.contains('lt-encima'))) return false;
+    if ($.cine && !$.cine.hidden) cierraCine(); else if (!$.sobre.hidden) cierraSobre(); else if (conTarjeta() && window.closeCard) window.closeCard(); else if (E.nuevos.length) cierra(); else aLaPregunta(); return true;
+  }
+  if (APP) window.TrigguiApp = { llega: cuida(contesta), atras: function () { try { return regresa(); } catch (e) { return false; } } };
   /** Quien llega de un video, del sitio o de un amigo todavía no recibe nada: al cerrar el libro, una línea y un botón, en el lugar de los que había. Si no lo toca en tres veces, no se le vuelve a decir (E1).
-   *  Nunca en la app de las tiendas, ni a quien llegó de su correo o su WhatsApp del lunes, ni a quien ya tiene su clave. A quien le escribió al robot por primera vez (utm_content=quiero), sí: todavía no recibe nada. */
+   *  En la app de las tiendas de antes de la 1.1, nunca; en las de ahora, lo que se ofrece es el aviso del lunes. Ni a quien llegó de su correo o su WhatsApp del lunes, ni a quien ya tiene su clave. A quien le escribió al robot por primera vez (utm_content=quiero), sí: todavía no recibe nada. */
   function ofrece(cierra) {
-    if (window.ReactNativeWebView || EN.busca !== undefined || (/^(whatsapp|correo)$/.test(E.de) && ir.get('utm_content') !== 'quiero') || raiz.classList.contains('lt-encima') || !mios().length) return false;
+    if ((window.ReactNativeWebView && !puedeAvisar()) || EN.busca !== undefined || (/^(whatsapp|correo|aviso)$/.test(E.de) && ir.get('utm_content') !== 'quiero') || raiz.classList.contains('lt-encima') || !mios().length) return false;
     try { if (localStorage.getItem('triggui_ya_pidio') || (JSON.parse(localStorage.getItem('triggui_espiral_v1') || 'null') || {}).c) return false; var v = Number(localStorage.getItem('triggui_le_ofreci')) || 0; if (cierra) localStorage.setItem('triggui_le_ofreci', String(++v)); return v > 0 && v <= 3; } catch (e) { return false; }
   }
   /** A quien llegó por un mensaje (de LinkedIn, o la respuesta de Instagram y Facebook: utm_medium=mensaje) ya se le dijo que es por WhatsApp: se le abre ahí, sin pedirle nombre ni correo (C1124). */
-  function queMeLlegue() { try { localStorage.setItem('triggui_ya_pidio', '1'); } catch (e) {} var mensaje = !kids() && ir.get('utm_medium') === 'mensaje'; mide('quiere_el_lunes', { total: mios().length, por: mensaje ? 'whatsapp' : 'sitio' }); location.href = 'https://triggui.com/' + (ingles() ? 'en/' : '') + (kids() ? 'kids/' : '') + (mensaje ? 'whatsapp' : '?utm_source=app&utm_medium=librero&utm_campaign=lunes#form'); }
+  function queMeLlegue() { if (APP) { pideAvisos(); return; } try { localStorage.setItem('triggui_ya_pidio', '1'); } catch (e) {} var mensaje = !kids() && ir.get('utm_medium') === 'mensaje'; mide('quiere_el_lunes', { total: mios().length, por: mensaje ? 'whatsapp' : 'sitio' }); location.href = 'https://triggui.com/' + (ingles() ? 'en/' : '') + (kids() ? 'kids/' : '') + (mensaje ? 'whatsapp' : '?utm_source=app&utm_medium=librero&utm_campaign=lunes#form'); }
   function librero(cae) {
-    var n = mios().length, g = null, o = ofrece(cae.length > 0); try { g = deTodos(getLocal('global_total_cached', null)); } catch (e) {} $.titLibrero.textContent = di('librero'); $.cuantos.textContent = n ? (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di(o ? 'lunesOtro' : /^(whatsapp|correo)$/.test(E.de) ? 'lunes' : 'manana') : di('ninguno'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.espiral.textContent = o ? di('llegue') : '🌀 ' + di('espiral'); $.espiral._va = o ? 'lunes' : '';
+    var n = mios().length, g = null, o = ofrece(cae.length > 0); try { g = deTodos(getLocal('global_total_cached', null)); } catch (e) {} $.titLibrero.textContent = di('librero'); $.cuantos.textContent = n ? (n === 1 ? di('uno') : di('varios', { n: n })) + ' ' + di(o ? 'lunesOtro' : /^(whatsapp|correo|aviso)$/.test(E.de) ? 'lunes' : 'manana') : di('ninguno'); $.papel.textContent = di('papel'); $.otro.textContent = di('otro'); $.espiral.textContent = o ? di('llegue') : '🌀 ' + di('espiral'); $.espiral._va = o ? 'lunes' : '';
     $.juntos.textContent = typeof g === 'number' && g > 0 ? di('juntos', { n: g.toLocaleString(ingles() ? 'en-US' : 'es-MX') }) : ''; $.atras.setAttribute('aria-label', di('volver')); $.otro.hidden = !E.libro || raiz.classList.contains('lt-encima'); var suya = o || $.otro.hidden || pieza() === 'espiral'; $.espiral.classList.toggle('lt-si', suya); $.otro.classList.toggle('lt-si', !suya); repisas(cae);   // en la semana de tu Espiral, ella va primero
-    var f = !kids() && !window.ReactNativeWebView && ir.get('utm_source') === 'firma'; $.firma.hidden = !f; if (f) { $.firma.textContent = di('firma'); $.firma.href = 'https://triggui.com/' + (ingles() ? 'en/signature/' : 'firma/') + '?utm_source=app&utm_medium=librero&utm_campaign=firma'; }   // a quien llegó por el libro de una firma de correo: también es para la suya (C1123)
+    var f = !kids() && !window.ReactNativeWebView && ir.get('utm_source') === 'firma', q = !!APP && E.de === 'aviso' && decidio() === 'si'; $.firma.hidden = !f && !q; $.firma._calla = q; if (q) { $.firma.textContent = di('yaNoAvises'); $.firma.href = '#'; } if (f) { $.firma.textContent = di('firma'); $.firma.href = 'https://triggui.com/' + (ingles() ? 'en/signature/' : 'firma/') + '?utm_source=app&utm_medium=librero&utm_campaign=firma'; }   // a quien llegó por el libro de una firma de correo: también es para la suya (C1123)
   }
   /** Se cierra el libro: los que salieron en esta sentada caen en su lugar, uno por uno. */
-  function cierra() { var cae = E.nuevos; E.nuevos = []; $.aviso.classList.add('lt-fuera'); try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {} librero(cae); $.librero.scrollTop = 0; va('librero', $.titLibrero); cae.forEach(function (c, i) { setTimeout(function () { papel(.16, .12, 260, 180); vibra(12); }, QUIETO ? 0 : 490 + i * 180); }); mide('libro_cerrado', { total: mios().length, n: R.L.filter(function (l) { return l.contado; }).length }); }
+  function cierra() { var cae = E.nuevos; E.nuevos = []; $.aviso.classList.add('lt-fuera'); try { if (window.__vinilo) window.__vinilo.apaga(); } catch (e) {} librero(cae); $.librero.scrollTop = 0; va('librero', $.titLibrero); cae.forEach(function (c, i) { setTimeout(function () { papel(.16, .12, 260, 180); vibra(12); }, QUIETO ? 0 : 490 + i * 180); }); resena(); mide('libro_cerrado', { total: mios().length, n: R.L.filter(function (l) { return l.contado; }).length }); }
   /** Desde la primera pantalla: el librero encima, y de regreso a la pregunta. */
   function verLibrero(desde) { if (!vivo) return; crea(); raiz.hidden = false; raiz.inert = false; raiz.classList.toggle('lt-encima', !!desde); if (!E.libro) try { E.libro = libro; } catch (e) {} if (E.libro) viste(); html.classList.add('con-libro'); librero([]); $.librero.scrollTop = 0; va('librero', $.titLibrero); mide('librero_visto', { total: mios().length }); }
   /** Un libro de tu librero, otra vez: cerrado, con las partes que ya leíste descoloridas. Lo abres donde quieras, y sale la línea de esa parte. */
@@ -754,7 +793,7 @@ window.TrigguiLibro = (function () {
     try { fetch(HOJA, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ action: 'wa_abrio', m: m }) }).catch(function () {}); } catch (e) {}
   }
   /** Directo a su primera página. A quien le llegó en un mensaje, o la vio en una historia de las redes («Pasa la página»), ya la leyó ahí: se pasa sola. */
-  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes)$/.test(viene) && !QUIETO) setTimeout(function () { if (!R.movio && R.antes === 0 && E.vista === 'hojas' && !document.hidden) pasa(1); }, 1100); }
+  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) setTimeout(function () { if (!R.movio && R.antes === 0 && E.vista === 'hojas' && !document.hidden) pasa(1); }, 1100); }
   function PORTADAS(i) { return /^https?:/.test(i) ? i : 'https://app.triggui.com/portadas/' + i; }
   /** Un libro, con lo que trae su ficha: mientras llega el catálogo, basta. */
   function deFicha(c, f) {
@@ -767,7 +806,7 @@ window.TrigguiLibro = (function () {
     var c = pide; raiz.classList.add('lt-encima'); raiz.hidden = false; html.classList.add('con-libro'); html.setAttribute('data-libro', 'hojas');
     suFicha(c).then(cuida(function (r) { var f = r[c]; fichas(); if (!f || pide !== c || R.L.length || E.libro) return;
       E.libro = deFicha(c, f);
-      R.espera = true; E.de = viene || 'liga'; viste(); letrero(); porLiga(); }));
+      R.espera = true; E.de = viene || 'liga'; viste(); letrero(); porLiga(); yaSeVe(); }));
   }
   function adopta(b) { var l = R.L[0]; l.b = b; E.libro = b; raiz.inert = false; fichas().then(cuida(function () { if (R.L[0] !== l) return; R.espera = false; sigue(); if (E.vista === 'pagina') alFin(l); else ligaDeCompra(R.P[l.fin]); })); }
   /* ---------- la primera vez: Triggui se presenta abriéndote un libro (C1140) ---------- */
@@ -784,7 +823,7 @@ window.TrigguiLibro = (function () {
     var p = primero(), f = p.f, c = p.c; nace = true; pide = c; directo = false; E.de = 'bienvenida'; SUYA[c] = f; R.espera = true; E.libro = deFicha(c, f); E.abiertas = []; E.k = 0;
     raiz.classList.add('lt-encima'); raiz.hidden = false; html.classList.add('con-libro', 'lt-nace'); viste(); fichas(); apuntaNuevo(); mide('bienvenida');
     // En la app de las tiendas, la presentación de la app tapa los primeros segundos: se espera a que se quite, y la línea de luz es la misma que la suya
-    var ya = performance.now(), en = window.ReactNativeWebView ? Math.max(ya + 650, 2600) : ya + 150; raiz.style.setProperty('--n0', ((en - ya) / 1000).toFixed(2) + 's'); mesa(); M.pinta = 1; M.guia = 0; M.nace = QUIETO ? 0 : en; if (QUIETO) M.pinta = 0;
+    var ya = performance.now(), en = APP ? ya + 480 : window.ReactNativeWebView ? Math.max(ya + 650, 2600) : ya + 150; raiz.style.setProperty('--n0', ((en - ya) / 1000).toFixed(2) + 's'); mesa(); M.pinta = 1; M.guia = 0; M.nace = QUIETO ? 0 : en; if (QUIETO) M.pinta = 0; yaSeVe();
     try { var im = new Image(); im.src = PORTADAS(f.i); } catch (e) {}   // la portada, para que ya esté cuando llegue
   }
   /** Ya la abrió: lo que sigue es la app de siempre. */
@@ -830,7 +869,7 @@ window.TrigguiLibro = (function () {
     c.addEventListener('keydown', suave(function (e) { if (M.abre || M.soltando) return; var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (s) { e.preventDefault(); if (!M.tocado) { M.tocado = true; sinGuia(); M.uu = M.u = s > 0 ? .125 : .875; } else M.uu = (L.tope(L.parte(M.uu) + s, 0, 3) + .5) / 4; M.vv = .5; M.meta = 1; anima(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); despierta(); if (!M.tocado) { M.uu = M.u = .375; } M.tocado = true; M.meta = 1; suelta(); anima(); } }));
     $.atras.addEventListener('click', suave(aLaPregunta)); amarraRollo();
     $.whatsapp.addEventListener('click', suave(function () { mide('hoja_mandada', { medio: 'whatsapp' }); setTimeout(cierraSobre, 300); })); $.copiar.addEventListener('click', suave(function () { copia($.copiar.getAttribute('data-liga')); })); $.luego.addEventListener('click', suave(cierraSobre)); $.sobre.addEventListener('click', suave(function (e) { if (e.target === $.sobre) cierraSobre(); }));
-    $.otro.addEventListener('click', suave(function () { btnOtro.click(); })); $.firma.addEventListener('click', function () { mide('quiere_la_firma', { total: mios().length }); }); $.espiral.addEventListener('click', suave(function () { if ($.espiral._va) queMeLlegue(); else btnEspiral.onclick(); }));
+    $.otro.addEventListener('click', suave(function () { btnOtro.click(); })); $.firma.addEventListener('click', function (e) { if ($.firma._calla) { e.preventDefault(); callaAvisos(); return; } mide('quiere_la_firma', { total: mios().length }); }); $.espiral.addEventListener('click', suave(function () { if ($.espiral._va) queMeLlegue(); else btnEspiral.onclick(); }));
     $.repisas.addEventListener('click', suave(function (e) { var b = e.target.closest('[data-libro]'); if (b) reabre(b.getAttribute('data-libro')); }));
     addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !raiz || raiz.hidden) return; if ($.cine && !$.cine.hidden) cierraCine(); else if (!$.sobre.hidden) cierraSobre(); else if (conTarjeta() && window.closeCard) window.closeCard(); });
     addEventListener('resize', suave(function () { if (!raiz || raiz.hidden) return; html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); M.m = null; M.k = -1; if (E.vista === 'mesa') anima(); else if (E.vista === 'librero') repisas([]); else mideRollo(Math.max(0, R.antes)); }));
