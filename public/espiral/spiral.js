@@ -216,7 +216,7 @@ function iniciarPortal() {
     '<button id="f-check" class="f-check" aria-label="'+pvT('Ya lo le\u00ed','I read it')+'"></button></div>' +
   '</div>';
   var flechas = div('hud', 'flechas');
-  flechas.innerHTML = '<button id="fl-arriba" aria-label="'+pvT('Subir','Up')+'">\u25b2</button><button id="fl-abajo" aria-label="'+pvT('Bajar','Down')+'">\u25bc</button>';
+  flechas.innerHTML = '<button id="fl-arriba" aria-label="'+pvT('Subir','Up')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button id="fl-abajo" aria-label="'+pvT('Bajar','Down')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>';
   var cima = document.createElement('div'); cima.id = 'cima';
   cima.innerHTML = '<div class="c-senal"></div>';
   var libroFlot = document.createElement('img');
@@ -303,7 +303,7 @@ function iniciarPortal() {
     var g = mk('g', { 'class': 'nodo libro est-' + it.estado }), inner = mk('g', { 'class': 'inner' }), corte = mk('clipPath', { id: id }), foto = mk('image', { 'class': 'n-foto', x: (-w / 2).toFixed(1), y: (-ALTO / 2).toFixed(1), width: w.toFixed(1), height: ALTO, preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#' + id + ')' });
     g.style.setProperty('--c1', it.c1); g.style.setProperty('--c2', it.c2); g.appendChild(inner); corte.appendChild(rec('', w, ALTO, 3.5)); inner.appendChild(corte); var luz = rec('n-luz', w + 9, ALTO + 9, 7); inner.appendChild(luz); inner.appendChild(rec('n-base', w, ALTO, 3.5));
     foto.addEventListener('error', function () { if (it.portada && foto.getAttribute('href') !== it.portada) foto.setAttribute('href', it.portada); else foto.remove(); }); if (it.mini || it.portada) { foto.setAttribute('href', it.mini || it.portada); inner.appendChild(foto); }
-    else { var sin = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 22 }); sin.textContent = '\ud83d\udcd6'; inner.appendChild(sin); }   // sin portada: un libro de su color
+    else { var sin = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 22 }); sin.textContent = '\ud83d\udcd6'; sin.setAttribute('font-family', 'Tinta'); sin.setAttribute('fill', '#fff'); inner.appendChild(sin); }   // sin portada: un libro de su color
     var sombra = rec('n-sombra', w, ALTO, 3.5); inner.appendChild(sombra); inner.appendChild(rec('n-filo', w, ALTO, 3.5));
     if (it.estado === 'resuelto') { var badge = mk('g', { 'class': 'n-badge', transform: 'translate(' + (w / 2 - 1).toFixed(1) + ' ' + (-ALTO / 2 + 1) + ')' }), cara = mk('text', { 'text-anchor': 'middle', dy: '0.35em', 'font-size': 16 }); cara.textContent = '\ud83d\ude0d'; badge.appendChild(cara); inner.appendChild(badge); }
     return { el: g, inner: inner, depth: 0, sombra: sombra, luz: luz };

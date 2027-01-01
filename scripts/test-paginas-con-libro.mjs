@@ -4,6 +4,7 @@
 //   · Nada se encima ni se corta en 10 tamaños, con la línea, el nombre y la palabra más largos. La tarjeta, la tienda, mandarlo, 😍, el librero, el idioma, la melodía y el teclado funcionan.
 //   · Si el guion o su estilo no llegan, o si tardan, quedan los cuatro bloques. Con ?libro=no, también.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-paginas-con-libro.mjs [chromium|webkit|firefox]   (todas las páginas solo en chromium; en los otros, una de cada nueve, o UNA_DE=40. TAMANOS=320x568,… o SIN_TAMANOS=1)
+import { conocida } from './casa/conocida.mjs';
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { archivos, paginas, pon } from './libro/ediciones.mjs'; import { cajas, revisa as mira } from './libro/en-pantalla.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), motor = process.argv[2] || 'chromium', pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright'); let n = 0; const HOJAS = Object.fromEntries([['', 'paginas.json'], ['kids/', 'paginas-kids.json']].map(([k, f]) => [k, JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8')).libros])), revisa = (...x) => { mira(...x); n++; };
 for (const [f, v] of Object.entries(archivos())) { assert.equal(fs.readFileSync(path.join(RAIZ, 'libro', f), 'utf8'), v, 'public/libro/' + f + ' no va al día: node scripts/libro/ediciones.mjs'); n++; }
@@ -14,7 +15,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.jso
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port, b = await pw[motor].launch();
 async function cuarto({ w = 390, h = 844, lang = 'es', comparte = 'si', zona = 'America/Mexico_City', sin = null } = {}) {
-  const c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX', timezoneId: zona });
+  const c = await conocida(b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX', timezoneId: zona }));
   await c.route((u) => u.origin !== base, (r) => { const u = new URL(r.request().url()), f = path.join(RAIZ, decodeURIComponent(u.pathname)); return u.hostname === 'app.triggui.com' && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? r.fulfill({ status: 200, contentType: T[path.extname(f)], body: fs.readFileSync(f) }) : r.abort(); });
   if (sin) await c.route((u) => sin.test(u.pathname), (r) => (sin.tarda ? new Promise(() => {}) : r.abort()));
   await c.addInitScript((como) => { window.dataLayer = window.dataLayer || []; window.__medido = () => window.dataLayer.map((x) => [].slice.call(x)).filter((x) => x[0] === 'event').map((x) => [x[1], x[2]]);

@@ -3,6 +3,7 @@
 //   · En pantalla: sale el libro cálido (de adultos o de Kids), el renglón en su idioma y sin tapar nada; nada se guarda ni se mide; al buscar otro libro, se va.
 //   · En la app de las tiendas el número va como texto; en el navegador, como liga para llamar.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-libro-correcto.mjs [chromium,webkit,firefox]
+import { conocida } from './casa/conocida.mjs';
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url'; import { atrasadas } from './gemelas.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 assert.deepEqual(atrasadas(), [], 'las gemelas de la portada van al día: node scripts/gemelas.mjs');
@@ -24,7 +25,7 @@ let n = 0; if (process.argv[2] !== 'solo-frases') {
   const datos = JSON.stringify({ libros: ['365 Days With Self Discipline', 'Principios', 'The Gifts Of Imperfection', 'Carta desde Japón', 'Adivina cuánto te quiero', 'Las Intermitencias De La Muerte', 'Grit'].map(libro) });
   for (const motor of (process.argv[2] || 'chromium').split(',')) { const b = sinLibro(await pw[motor].launch());
     for (const ruta of ['/', '/kids/']) for (const lang of ['es', 'en']) for (const app of [false, true]) for (const [w, h] of app ? [[390, 844]] : [[320, 568], [1280, 800]]) {
-      const que = `${motor} · ${ruta} · ${lang} · ${app ? 'app' : 'web'} · ${w}`, c = await b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = [], fuera = []; p.on('pageerror', (e) => errores.push(e.message));
+      const que = `${motor} · ${ruta} · ${lang} · ${app ? 'app' : 'web'} · ${w}`, c = await conocida(b.newContext({ viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = [], fuera = []; p.on('pageerror', (e) => errores.push(e.message));
       if (app) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });
       await c.route((u) => u.origin !== base || /^\/catalogo(-kids)?\.json$/.test(u.pathname), (r) => { const u = r.request().url(); if (/contenido[a-z_]*\.json|\/catalogo(-kids)?\.json/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: datos }); fuera.push(decodeURIComponent(u + ' ' + (r.request().postData() || ''))); return r.abort(); });
       const mira = () => p.evaluate(() => { const r = document.getElementById('renglonTriggui'), c = r.getBoundingClientRect(), choca = (x) => { const e = x.getBoundingClientRect(); return e.width && e.height && c.left < e.right && e.left < c.right && c.top < e.bottom && e.top < c.bottom; };

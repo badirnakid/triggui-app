@@ -2,6 +2,7 @@
 // el botón cambia de liga y de logo en la tarjeta de la app (adultos y Kids), en la página de un libro y en /ir/, la liga del correo y de WhatsApp. Si nadie contesta, se queda la marca.
 // Si no lo tiene ninguna de las dos, Buscalibre y, al lado, Amazon México, que buscan ese libro con su autor (Badir, 27 de diciembre de 2026, 20:23).
 // Correr: NODE_PATH=<carpeta con playwright> CATALOGO=<contenido.json> node scripts/test-compra-en-vivo.mjs [chromium|webkit|firefox]
+import { conocida } from './casa/conocida.mjs';
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), motor = process.argv[2] || 'chromium', pw = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url)('playwright'); let n = 0;
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
@@ -10,7 +11,7 @@ await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://
 const GANDHI = 'https://www.gandhi.com.mx/libro-nuevo-9786070000001/p', CASA = 'https://casadelibro.com.mx/productos/libro-nuevo/';
 /** contesta: lo que dice la función en vivo, null si no contesta. */
 async function abre(url, contesta, { zona = 'America/Mexico_City', espera = 60, lang = 'es' } = {}) {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: zona, locale: lang === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(); p.errores = []; p.preguntas = []; p.salio = ''; p.on('pageerror', (e) => p.errores.push(e.message));
+  const c = await conocida(b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: zona, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(); p.errores = []; p.preguntas = []; p.salio = ''; p.on('pageerror', (e) => p.errores.push(e.message));
   await c.route((u) => u.origin !== base, async (r) => { const u = r.request().url();
     if (u.startsWith('https://triggui.com/api/tienda')) { p.preguntas.push(new URL(u).searchParams.get('b')); if (!contesta) return r.abort(); await new Promise((x) => setTimeout(x, espera)); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(contesta) }).catch(() => {}); }
     if (r.request().isNavigationRequest()) { p.salio = u; return r.fulfill({ status: 200, contentType: 'text/html', body: 'tienda' }); } return r.abort(); });

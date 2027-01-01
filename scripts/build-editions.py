@@ -1308,7 +1308,7 @@ def render_edicion(edicion, mode="lab"):
 <meta name="twitter:description" content="__META_DESCRIPTION__" />
 <meta name="twitter:image" content="__OG_IMAGE__" />
 
-__TIENDAS_HEAD__<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500;1,700&display=swap" rel="stylesheet">
+__TIENDAS_HEAD__
 
 <style>
 *, *::before, *::after { box-sizing: border-box; }

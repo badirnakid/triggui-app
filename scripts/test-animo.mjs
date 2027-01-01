@@ -2,6 +2,7 @@
 //   · A la IA solo se le pregunta por lo que no está escogido a mano. Si no contesta, o contesta mal, el libro espera y nada se detiene. Lo anotado a mano no se borra ni se vuelve a preguntar.
 //   · En la app: sale después de los escogidos a mano y antes que el resto; el que pesa, no; en inglés, solo si existe en inglés; y un libro que ya está en una lista no sale dos veces.
 // Correr: NODE_PATH=<carpeta con playwright> CATALOGO=<contenido.json> node scripts/test-animo.mjs [chromium|webkit|firefox]
+import { conocida } from './casa/conocida.mjs';
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 import { clave, deAMano, faltan, preparar, preguntar, escrito, ficha, enIngles, ARCHIVO } from './animo.mjs'; import { ligero } from './catalogo.mjs'; import { LIBROS, RESERVA, RESTO } from './puertas/listas.mjs';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public'), CAT = process.env.CATALOGO, lee = (f) => JSON.parse(fs.readFileSync(f, 'utf8')); assert.ok(CAT, 'falta CATALOGO=<contenido.json>'); let n = 0;
@@ -26,7 +27,7 @@ const motor = process.argv[2] || 'chromium', pw = createRequire(process.env.NODE
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u); if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://127.0.0.1:' + srv.address().port, b = sinLibro(await pw[motor].launch()), s = (l) => l.map((x) => (Array.isArray(x) ? x[0] : x));
 for (const [url, lang] of [['/', 'es'], ['/?lang=en', 'en']]) {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: lang === 'en' ? 'en-US' : 'es-MX' }); await c.route((u) => u.origin !== base, (r) => r.abort()); const p = await c.newPage(); await p.goto(base + url, { waitUntil: 'domcontentloaded' });
+  const c = await conocida(b.newContext({ viewport: { width: 390, height: 844 }, locale: lang === 'en' ? 'en-US' : 'es-MX' })); await c.route((u) => u.origin !== base, (r) => r.abort()); const p = await c.newPage(); await p.goto(base + url, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.TrigguiPregunta && window.__TRIGGUI_DATA__ && window.__TRIGGUI_DATA__.libros && window.__TRIGGUI_DATA__.libros.length, null, { timeout: 20000 });
   const r = await p.evaluate(({ vistos }) => {
     const L = window.__TRIGGUI_DATA__.libros.slice(), base = { autor: 'A', palabras: ['mar', 'viaje', 'mapa', 'rumbo'], tienda_compra: { tienda: 'gandhi', url: 'https://www.gandhi.com.mx/a' } }, prueba = [{ ...base, titulo: 'N1', _slug: 'n1', _animo: 3, _animo_en: 3 }, { ...base, titulo: 'N2', _slug: 'n2', _animo: 3 }, { ...base, titulo: 'N3', _slug: 'n3', _animo: 1, _animo_en: 1 }, { ...base, titulo: 'N4', _slug: 'n4' }];

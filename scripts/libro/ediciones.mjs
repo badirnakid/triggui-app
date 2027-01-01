@@ -17,13 +17,15 @@ export const CORTA = (fs.readFileSync(path.join(RAIZ, 'scripts/build-editions.py
 
 // 4 · El contador de todos (C1086): empieza en 661 y un libro es uno por persona y por día, así que «ya lo abrí» no suma otra vez el que se acaba de abrir en pantalla (deTodos y deHoy, en libro.js). La plantilla del horno ya lo trae así.
 const CUENTA = [["Number(data && data.total ? data.total : 0)", "Number(data && data.total > 16809 ? data.total - 16149 : 0)"], ["if (localStorage.getItem(pulseEditionKey) === '1') {", "if (localStorage.getItem(pulseEditionKey) === '1' || (window.TrigguiLibro && !TrigguiLibro.deHoy({ _slug: state.id }))) {"], ["if (!document.body.contains(element)) return;", "if (!document.body.contains(element) && !(element = element.id ? document.getElementById(element.id) : null)) return;"]];   // el tercero: si el idioma vuelve a pintar el renglón mientras el número sube, sigue subiendo en el nuevo; antes se quedaba en 0
+// 5 · La letra (C1139): la de la casa, servida desde aquí (viene en edicion.css). A Google ya no se le pide ninguna.
+const GOOGLE = /<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>\n?/g, ALIAS = ['Archivo', 'Poppins'].map((n) => `@font-face{font-family:'${n}';font-style:normal;font-weight:200 800;font-display:swap;src:url(/letra/jakarta.woff2) format('woff2')}`).join('\n');
 const MARCAS = { CABEZA: /<!--LIBRO:CABEZA-->[\s\S]*?<!--\/LIBRO:CABEZA-->\n?/g, PIE: /<!--LIBRO:PIE-->[\s\S]*?<!--\/LIBRO:PIE-->\n?/g };
 export const paginas = () => ['t', 'kids/t'].flatMap((d) => fs.readdirSync(path.join(PUB, d)).sort().flatMap((s) => ['index.html', 'en/index.html'].map((f) => path.join(PUB, d, s, f)))).filter((f) => fs.existsSync(f));
 /** La página con sus renglones, una sola vez. Si no es la página de un libro (sin su `state`, sin sus bloques o sin su tarjeta), null. */
 export function pon(h, apaga) {
   if (!h.includes('const state = {') || !h.includes('id="grid"') || !h.includes('function openOverlayFromBlocks')) return null;
   if (!apaga && !h.includes(CORTA)) { if (h.includes('Link corto con rastreo intacto') || !/<meta charset="UTF-8">\n/i.test(h)) return null; h = h.replace(/<meta charset="UTF-8">\n/i, (m) => m + CORTA + '\n'); }
-  for (const [a, b] of CUENTA) h = h.replaceAll(a, b); if (!apaga && !CUENTA.every((x) => h.includes(x[1]))) return null;
+  h = h.replace(GOOGLE, ''); for (const [a, b] of CUENTA) h = h.replaceAll(a, b); if (!apaga && !CUENTA.every((x) => h.includes(x[1]))) return null;
   if (!apaga && h.split(CABEZA).length === 2 && h.split(PIE).length === 2) return h;   // ya los trae: la plantilla del horno los pone en otro renglón de la cabeza, y da igual
   h = h.replace(MARCAS.CABEZA, '').replace(MARCAS.PIE, ''); if (apaga) return h;
   const c = h.indexOf('</head>'), p = h.lastIndexOf('</body>'); if (c < 0 || p < c) return null;
@@ -33,7 +35,7 @@ export function pon(h, apaga) {
 export function archivos() {
   const js = '/* Lo arma scripts/libro/ediciones.mjs con edicion.js, dibujo.js y libro.js: no se edita aquí. */\n(function () {\n' + aqui('edicion.js') + '\n\n' + aqui('../acento/acento.js') + '\nvar TrigguiAcento = window.TrigguiAcento;\n\n' + aqui('dibujo.js').replace(/\nif \(typeof module[^\n]*$/, '') + '\n\n' + aqui('libro.js') + '\n\nwindow.TrigguiLibro = TrigguiLibro; TrigguiLibro.abre(); html.classList.remove(\'libro-viene\');\n})();\n';
   // En la página, el cambio de idioma, los bloques y sus botones tienen otro nombre que en la app
-  const css = '/* Lo arma scripts/libro/ediciones.mjs con libro.css y edicion.css: no se edita aquí. */\n' + aqui('../acento/acento.css') + '\n\n' + aqui('libro.css').replaceAll('#barraLangToggle', '#tgLangPill').replace('html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{', 'html.con-libro #tgCapa,html.con-libro #tgCta,html.con-libro #pulseLine{') + '\n\n' + aqui('edicion.css') + '\n';
+  const css = '/* Lo arma scripts/libro/ediciones.mjs con letra.css (la casa), libro.css y edicion.css: no se edita aquí. */\n' + aqui('../casa/letra.css') + '\n/* El estilo de la página todavía nombra dos letras de antes: aquí son la de la casa. */\n' + ALIAS + '\n\n' + aqui('../acento/acento.css') + '\n\n' + aqui('libro.css').replaceAll('#barraLangToggle', '#tgLangPill').replace('html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{', 'html.con-libro #tgCapa,html.con-libro #tgCta,html.con-libro #pulseLine{') + '\n\n' + aqui('edicion.css') + '\n';
   return { 'edicion.js': js, 'edicion.css': css, 'cabeza.html': CABEZA, 'pie.html': PIE };
 }
 

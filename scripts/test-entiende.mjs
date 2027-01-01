@@ -1,6 +1,7 @@
 // Lo que uno escribe lleva a un libro que sí le queda (public/entiende.js): los libros del mapa existen, casi todo el catálogo tiene su puerta, y las maneras más comunes de decir cómo está uno
 // caen donde deben, en español, en inglés y en Kids. En pantalla: se escribe, sale un libro del tema o del ánimo, el dado sigue ahí, no se repite, y sin el archivo contesta el motor de siempre.
 // Correr: CATALOGO=<triggui-content/contenido_manual.json> NODE_PATH=<carpeta con playwright> node scripts/test-entiende.mjs [chromium,webkit,firefox | solo-frases | --ve]
+import { conocida } from './casa/conocida.mjs';
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.join(AQUI, '..', 'public'), CAT = [process.env.CATALOGO && path.dirname(process.env.CATALOGO), path.join(AQUI, '../../triggui-content')].filter(Boolean).find((d) => fs.existsSync(path.join(d, 'contenido_publico.json')));
 assert.ok(CAT, 'falta el catálogo: CATALOGO=<…/contenido_manual.json>'); const lee = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), A = lee(CAT + '/contenido_publico.json').libros, K = lee(CAT + '/contenido_kids_publico.json').libros, P = lee(RAIZ + '/puertas.json');
@@ -43,7 +44,7 @@ await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = 'http://
 const empieza = (T, q, l, m) => { modo = m; idioma = l; guardado = {}; envio++; const L = m === 'kids' ? K : A; return new Set(E._candidatos(L, q).lista.map((i) => L[i].titulo)); };
 for (const motor of (process.argv[2] || 'chromium').split(',')) { const b = sinLibro(await pw[motor].launch());
   for (const [ruta, l, frases] of [['/', 'es', ['estoy triste', 'sin dinero', 'enojado']], ['/', 'en', ['stressed', 'my boss']], ['/kids/', 'es', ['no quiere dormir', 'contentos']], ['/kids/', 'en', ['scared of the dark']]]) for (const corta of [false, true]) {
-    if (corta && ruta !== '/') continue; const que = `${motor} · ${ruta} · ${l}${corta ? ' · sin el archivo' : ''}`, c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: l === 'en' ? 'en-US' : 'es-MX' }), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
+    if (corta && ruta !== '/') continue; const que = `${motor} · ${ruta} · ${l}${corta ? ' · sin el archivo' : ''}`, c = await conocida(b.newContext({ viewport: { width: 390, height: 844 }, locale: l === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     await c.route((u) => u.origin !== base, (r) => { const m = r.request().url().match(/triggui-content\/main\/([a-z_]+\.json)/); return m && fs.existsSync(path.join(CAT, m[1])) ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(CAT, m[1])) }) : r.abort(); });
     if (corta) await c.route('**/entiende.js', (r) => r.abort());
     await p.goto(base + ruta, { waitUntil: 'load' }); await p.waitForFunction(() => window.__TRIGGUI_DATA__ && window.__TRIGGUI_DATA__.libros && document.querySelector('#barraMagicaOverlay.visible'), null, { timeout: 30000 });

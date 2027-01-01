@@ -30,7 +30,7 @@ html,body{height:100%}
 body{
   margin:0; position:fixed; inset:0; width:100%; height:100%;
   background:var(--bg); color:var(--ink);
-  font:15px/1.6 'Manrope',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font:15px/1.6 var(--casa),var(--casa);
   overflow:hidden; overscroll-behavior:none;
 }
 #app{position:fixed; inset:0}
@@ -116,7 +116,7 @@ body{
 
 .est-resuelto .n-base{fill:#101018; stroke:rgba(177,166,238,.34)}
 .est-resuelto .n-fill{fill:url(#gradOro); opacity:var(--p,0); filter:drop-shadow(0 0 8px rgba(128,106,217,.55))}
-.n-num{fill:rgba(255,255,255,calc(.55 + .45*var(--p,0))); font-family:'Manrope',system-ui,sans-serif; font-weight:700; pointer-events:none}
+.n-num{fill:rgba(255,255,255,calc(.55 + .45*var(--p,0))); font-family:var(--casa); font-weight:700; pointer-events:none}
 .est-pospuesto .n-num{fill:rgba(255,255,255,.42)}
 .n-badge circle{fill:var(--check); stroke:#050505; stroke-width:1.8}
 .n-badge path{stroke:#ffffff; stroke-width:2.1; fill:none; stroke-linecap:round; stroke-linejoin:round}

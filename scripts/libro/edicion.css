@@ -11,13 +11,15 @@ html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
 html.con-libro .bocado-eco-overlay{display:none!important}
 .card-inner>.lt-piezas{margin:13px 16px 5px}   /* su melodía y su video, al pie de la tarjeta de la página, con el mismo aire que sus botones */
-html.con-libro #tgLangPill{font-family:'Archivo',sans-serif}
+/* El cambio de idioma, la misma pieza que en la app (scripts/casa/casa.css) */
+html.con-libro #tgLangPill{box-sizing:border-box;height:36px;padding:3px;border:0;background:rgba(255,255,255,.1);box-shadow:none;letter-spacing:0;font:600 13px/1 var(--casa)}
+html.con-libro #tgLangPill span{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 14px;color:rgba(255,255,255,.66);box-shadow:none}html.con-libro #tgLangPill span.lang-active{color:#0b0b0d;background:#fff;box-shadow:none}
 /* La estampa y los botones de la app no heredan lo de la página */
-#libroT h2,#libroT h3{color:inherit;font-family:var(--d)}
+#libroT h2{color:inherit;font-family:var(--titular)}#libroT h3{color:inherit;font-family:var(--d)}
 #libroT img{max-width:100%}
 
 /* 🧸 Kids: hoja blanca, como su app, y el cambio de idioma sobre blanco. */
 html[data-mode="kids"],html[data-mode="kids"] body{background:#fff!important}
-html[data-mode="kids"] #tgLangPill{background:#fff;border-color:transparent;box-shadow:0 1px 8px rgba(0,0,0,.16)}
-html[data-mode="kids"] #tgLangPill span{color:rgba(0,0,0,.6)}
-html[data-mode="kids"] #tgLangPill span.lang-active{color:#fff;background:#000}
+html[data-mode="kids"].con-libro #tgLangPill{background:rgba(0,0,0,.07)}
+html[data-mode="kids"].con-libro #tgLangPill span{color:rgba(0,0,0,.62)}
+html[data-mode="kids"].con-libro #tgLangPill span.lang-active{color:#fff;background:#000}

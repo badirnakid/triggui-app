@@ -5,10 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0F1A">
 <title>Tu Espiral &middot; Triggui</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./spiral.triggui.css?v=20261230">
+<!--CASA:LETRA--><link rel="preload" as="font" type="font/woff2" href="/letra/jakarta.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/letra/fraunces.woff2" crossorigin>
+<style id="letra-css">
+/* 🏠 LA CASA DE TRIGGUI (C1139, 31 de diciembre de 2026; Badir, 22:29: «quiero que cada rincón se vea hecho por un equipo de primera»). Tres letras, y cada una con su papel:
+   --casa, lo que se toca y lo que se lee de corrido; --titular, cuando Triggui habla; --libro, cuando habla el libro. Las mismas del sitio y de los correos, servidas desde aquí: ninguna se le pide a otro dominio.
+   Las tres son de licencia abierta (SIL OFL 1.1). El color no es de la casa: lo pone cada libro. Este archivo lo leen la app (scripts/casa/pon.mjs), las páginas de cada libro (scripts/libro/ediciones.mjs) y tu Espiral. */
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;src:url(/letra/jakarta.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(/letra/fraunces.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(/letra/fredoka.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 900;font-display:swap;src:url(/letra/playfair.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:italic;font-weight:400 900;font-display:swap;src:url(/letra/playfair-cursiva.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* --tinta, los dibujitos de las páginas: de una sola tinta, la de la página, como los grabados de un libro. Los escribe scripts/casa/tinta.py. El único emoji a color de la app es 😍, el que guarda un libro. */
+/*TINTA*/
+@font-face{font-family:'Tinta';font-display:block;src:url(/letra/tinta.woff2) format('woff2');unicode-range:U+200D,U+21A9,U+231A,U+23F0-23F3,U+2600-2601,U+260E,U+2614-2615,U+2640,U+265F,U+2694,U+2696,U+26A0,U+26AA,U+26BD,U+26C5,U+26C8,U+26CF,U+26F0,U+26F5,U+2702,U+2705,U+2708-2709,U+270B,U+270D,U+270F,U+2728,U+2744,U+2753,U+2764,U+2B50,U+1F300,U+1F305,U+1F308,U+1F30A,U+1F30C-1F30D,U+1F30F,U+1F315,U+1F319,U+1F327,U+1F32A,U+1F32C,U+1F331-1F334,U+1F337,U+1F339-1F33A,U+1F33C-1F340,U+1F347,U+1F349-1F34A,U+1F34E,U+1F351,U+1F357,U+1F35D-1F35E,U+1F363,U+1F36A-1F36B,U+1F370,U+1F372-1F373,U+1F375,U+1F377,U+1F37D-1F381,U+1F383,U+1F386,U+1F388-1F389,U+1F392-1F393,U+1F396,U+1F399,U+1F39B,U+1F3A7-1F3A9,U+1F3AB-1F3AC,U+1F3AF,U+1F3B2,U+1F3B5-1F3B9,U+1F3BE,U+1F3C3-1F3C6,U+1F3C8,U+1F3CA,U+1F3CE,U+1F3D4,U+1F3D6,U+1F3D8,U+1F3DA-1F3DC,U+1F3E0-1F3E2,U+1F3E5,U+1F3EB,U+1F3ED-1F3EE,U+1F3F0,U+1F3F7,U+1F3FA,U+1F400,U+1F407-1F408,U+1F40A,U+1F411-1F412,U+1F415,U+1F418,U+1F41B-1F41F,U+1F422,U+1F426,U+1F42D-1F42E,U+1F430-1F431,U+1F434,U+1F437-1F438,U+1F43A-1F43B,U+1F43E-1F442,U+1F44B,U+1F44D,U+1F451,U+1F453-1F454,U+1F457,U+1F45C,U+1F45F-1F460,U+1F462-1F469,U+1F46E,U+1F474-1F476,U+1F482-1F483,U+1F48C,U+1F48E,U+1F490,U+1F492,U+1F49A-1F49B,U+1F49E,U+1F4A1,U+1F4A4-1F4A8,U+1F4AA,U+1F4AC-1F4AD,U+1F4B0,U+1F4B5,U+1F4B8,U+1F4BB-1F4BC,U+1F4C4-1F4C5,U+1F4C8-1F4CB,U+1F4CF,U+1F4D3,U+1F4D6,U+1F4DA,U+1F4DC-1F4DF,U+1F4E3,U+1F4E6,U+1F4E8,U+1F4F0-1F4F1,U+1F4F5,U+1F4F8,U+1F4FA,U+1F501,U+1F504,U+1F50C-1F50E,U+1F511-1F512,U+1F514,U+1F518,U+1F525,U+1F527,U+1F529,U+1F52C,U+1F532,U+1F534,U+1F54A,U+1F55B,U+1F56F-1F570,U+1F573,U+1F575,U+1F58B-1F58D,U+1F590,U+1F5A5,U+1F5A8,U+1F5BC,U+1F5D1,U+1F5E3,U+1F5FA,U+1F5FE,U+1F602-1F604,U+1F60A,U+1F60C,U+1F60E,U+1F610,U+1F614,U+1F616,U+1F61F-1F620,U+1F622-1F624,U+1F628-1F629,U+1F62C-1F62E,U+1F630-1F631,U+1F633-1F634,U+1F636,U+1F642-1F646,U+1F648,U+1F64B-1F64C,U+1F680-1F682,U+1F68C,U+1F695,U+1F697,U+1F699,U+1F69C,U+1F6A2,U+1F6A6,U+1F6AA,U+1F6AC,U+1F6B6,U+1F6BB,U+1F6BF,U+1F6CB,U+1F6CD,U+1F6CF,U+1F6D2,U+1F6DF-1F6E0,U+1F6EB,U+1F6F6-1F6F7,U+1F6F9,U+1F7E0-1F7E1,U+1F910,U+1F912,U+1F914,U+1F916,U+1F91D,U+1F926-1F929,U+1F92B,U+1F92F,U+1F932,U+1F934,U+1F937,U+1F944,U+1F947,U+1F94B,U+1F950,U+1F956,U+1F95A-1F95B,U+1F95E,U+1F963-1F964,U+1F96A-1F96B,U+1F971,U+1F973,U+1F97A,U+1F980-1F981,U+1F986,U+1F989-1F98B,U+1F992,U+1F996,U+1F99E,U+1F9A2,U+1F9B6-1F9B7,U+1F9C0,U+1F9CA,U+1F9CD,U+1F9D1,U+1F9D8,U+1F9E0,U+1F9E5-1F9E6,U+1F9E9,U+1F9ED-1F9EE,U+1F9F0-1F9F1,U+1F9F5,U+1F9F8-1F9FA,U+1FA79-1FA7A,U+1FA84,U+1FA90-1FA91,U+1FA99,U+1FA9B,U+1FA9E-1FA9F,U+1FAA1,U+1FAA4-1FAA5,U+1FAA8,U+1FAB0,U+1FAB2,U+1FAB5,U+1FAC0,U+1FAC2,U+1FAD9}
+@font-face{font-family:'Tinta';font-display:block;src:url(/letra/tinta-resto.woff2) format('woff2');unicode-range:U+203C,U+2049,U+20E3,U+2122,U+2139,U+2194-2199,U+21AA,U+231B,U+2328,U+23CF,U+23E9-23EF,U+23F8-23FA,U+24C2,U+25AA-25AB,U+25B6,U+25C0,U+25FB-25FE,U+2602-2604,U+2611,U+2618,U+261D,U+2620,U+2622-2623,U+2626,U+262A,U+262E-262F,U+2638-263A,U+2642,U+2648-2653,U+2660,U+2663,U+2665-2666,U+2668,U+267B,U+267E-267F,U+2692-2693,U+2695,U+2697,U+2699,U+269B-269C,U+26A1,U+26A7,U+26AB,U+26B0-26B1,U+26BE,U+26C4,U+26CE,U+26D1,U+26D3-26D4,U+26E9-26EA,U+26F1-26F4,U+26F7-26FA,U+26FD,U+270A,U+270C,U+2712,U+2714,U+2716,U+271D,U+2721,U+2733-2734,U+2747,U+274C,U+274E,U+2754-2755,U+2757,U+2763,U+2795-2797,U+27A1,U+27B0,U+27BF,U+2934-2935,U+2B05-2B07,U+2B1B-2B1C,U+2B55,U+3030,U+303D,U+3297,U+3299,U+FE0E,U+1F004,U+1F0CF,U+1F170-1F171,U+1F17E-1F17F,U+1F18E,U+1F191-1F19A,U+1F1E6-1F1FF,U+1F201-1F202,U+1F21A,U+1F22F,U+1F232-1F23A,U+1F250-1F251,U+1F301-1F304,U+1F306-1F307,U+1F309,U+1F30B,U+1F30E,U+1F310-1F314,U+1F316-1F318,U+1F31A-1F321,U+1F324-1F326,U+1F328-1F329,U+1F32B,U+1F32D-1F330,U+1F335-1F336,U+1F338,U+1F33B,U+1F341-1F346,U+1F348,U+1F34B-1F34D,U+1F34F-1F350,U+1F352-1F356,U+1F358-1F35C,U+1F35F-1F362,U+1F364-1F369,U+1F36C-1F36F,U+1F371,U+1F374,U+1F376,U+1F378-1F37C,U+1F382,U+1F384-1F385,U+1F387,U+1F38A-1F391,U+1F397,U+1F39A,U+1F39E-1F3A6,U+1F3AA,U+1F3AD-1F3AE,U+1F3B0-1F3B1,U+1F3B3-1F3B4,U+1F3BA-1F3BD,U+1F3BF-1F3C2,U+1F3C7,U+1F3C9,U+1F3CB-1F3CD,U+1F3CF-1F3D3,U+1F3D5,U+1F3D7,U+1F3D9,U+1F3DD-1F3DF,U+1F3E3-1F3E4,U+1F3E6-1F3EA,U+1F3EC,U+1F3EF,U+1F3F3-1F3F5,U+1F3F8-1F3F9,U+1F3FB-1F3FF,U+1F401-1F406,U+1F409,U+1F40B-1F410,U+1F413-1F414,U+1F416-1F417,U+1F419-1F41A,U+1F420-1F421,U+1F423-1F425,U+1F427-1F42C,U+1F42F,U+1F432-1F433,U+1F435-1F436,U+1F439,U+1F43C-1F43D,U+1F443-1F44A,U+1F44C,U+1F44E-1F450,U+1F452,U+1F455-1F456,U+1F458-1F45B,U+1F45D-1F45E,U+1F461,U+1F46A-1F46D,U+1F46F-1F473,U+1F477-1F481,U+1F484-1F48B,U+1F48D,U+1F48F,U+1F491,U+1F493-1F499,U+1F49C-1F49D,U+1F49F-1F4A0,U+1F4A2-1F4A3,U+1F4A9,U+1F4AB,U+1F4AE-1F4AF,U+1F4B1-1F4B4,U+1F4B6-1F4B7,U+1F4B9-1F4BA,U+1F4BD-1F4C3,U+1F4C6-1F4C7,U+1F4CC-1F4CE,U+1F4D0-1F4D2,U+1F4D4-1F4D5,U+1F4D7-1F4D9,U+1F4DB,U+1F4E0-1F4E2,U+1F4E4-1F4E5,U+1F4E7,U+1F4E9-1F4EF,U+1F4F2-1F4F4,U+1F4F6-1F4F7,U+1F4F9,U+1F4FB-1F4FD,U+1F4FF-1F500,U+1F502-1F503,U+1F505-1F50B,U+1F50F-1F510,U+1F513,U+1F515-1F517,U+1F519-1F524,U+1F526,U+1F528,U+1F52A-1F52B,U+1F52D-1F531,U+1F533,U+1F535-1F53D,U+1F549,U+1F54B-1F54E,U+1F550-1F55A,U+1F55C-1F567,U+1F574,U+1F576-1F57A,U+1F587,U+1F58A,U+1F595-1F596,U+1F5A4,U+1F5B1-1F5B2,U+1F5C2-1F5C4,U+1F5D2-1F5D3,U+1F5DC-1F5DE,U+1F5E1,U+1F5E8,U+1F5EF,U+1F5F3,U+1F5FB-1F5FD,U+1F5FF-1F601,U+1F605-1F609,U+1F60B,U+1F60D,U+1F60F,U+1F611-1F613,U+1F615,U+1F617-1F61E,U+1F621,U+1F625-1F627,U+1F62A-1F62B,U+1F62F,U+1F632,U+1F635,U+1F637-1F641,U+1F647,U+1F649-1F64A,U+1F64D-1F64F,U+1F683-1F68B,U+1F68D-1F694,U+1F696,U+1F698,U+1F69A-1F69B,U+1F69D-1F6A1,U+1F6A3-1F6A5,U+1F6A7-1F6A9,U+1F6AB,U+1F6AD-1F6B5,U+1F6B7-1F6BA,U+1F6BC-1F6BE,U+1F6C0-1F6C5,U+1F6CC,U+1F6CE,U+1F6D0-1F6D1,U+1F6D5-1F6D7,U+1F6DC-1F6DE,U+1F6E1-1F6E5,U+1F6E9,U+1F6EC,U+1F6F0,U+1F6F3-1F6F5,U+1F6F8,U+1F6FA-1F6FC,U+1F7E2-1F7EB,U+1F7F0,U+1F90C-1F90F,U+1F911,U+1F913,U+1F915,U+1F917-1F91C,U+1F91E-1F925,U+1F92A,U+1F92C-1F92E,U+1F930-1F931,U+1F933,U+1F935-1F936,U+1F938-1F93A,U+1F93C-1F943,U+1F945,U+1F948-1F94A,U+1F94C-1F94F,U+1F951-1F955,U+1F957-1F959,U+1F95C-1F95D,U+1F95F-1F962,U+1F965-1F969,U+1F96C-1F970,U+1F972,U+1F974-1F979,U+1F97B-1F97F,U+1F982-1F985,U+1F987-1F988,U+1F98C-1F991,U+1F993-1F995,U+1F997-1F99D,U+1F99F-1F9A1,U+1F9A3-1F9B5,U+1F9B8-1F9BF,U+1F9C1-1F9C9,U+1F9CB-1F9CC,U+1F9CE-1F9D0,U+1F9D2-1F9D7,U+1F9D9-1F9DF,U+1F9E1-1F9E4,U+1F9E7-1F9E8,U+1F9EA-1F9EC,U+1F9EF,U+1F9F2-1F9F4,U+1F9F6-1F9F7,U+1F9FB-1F9FF,U+1FA70-1FA78,U+1FA7B-1FA7C,U+1FA80-1FA83,U+1FA85-1FA88,U+1FA92-1FA98,U+1FA9A,U+1FA9C-1FA9D,U+1FAA0,U+1FAA2-1FAA3,U+1FAA6-1FAA7,U+1FAA9-1FAAF,U+1FAB1,U+1FAB3-1FAB4,U+1FAB6-1FABD,U+1FABF,U+1FAC1,U+1FAC3-1FAC5,U+1FACE-1FAD8,U+1FADA-1FADB,U+1FAE0-1FAE8,U+1FAF0-1FAF8,U+E0030-E0039,U+E0061-E007A,U+E007F,U+FE4E5-FE4EE,U+FE82C,U+FE82E-FE837}
+/*/TINTA*/
+/* --arriba, a qué altura va el renglón de arriba (el regreso, tu librero y el idioma): el mismo en todas las pantallas. */
+:root{--casa:'Plus Jakarta Sans',system-ui,sans-serif;--titular:'Fraunces',Georgia,serif;--libro:'Playfair Display','Tinta',Georgia,serif;--tinta:'Tinta','Noto Emoji',sans-serif;--arriba:max(16px,calc(env(safe-area-inset-top,0px) + 10px))}
+html[data-mode="kids"]{--titular:'Fredoka','Plus Jakarta Sans',sans-serif}
+</style><!--/CASA:LETRA-->
+<link rel="stylesheet" href="./spiral.triggui.css?v=20261231">
 <script src="/caja.js" defer></script><!-- 📦 caja negra compartida: 5 toques en la esquina superior izquierda -->
 <style>
 /* v15.11 · Puerta de miembro: el lenguaje de la barra magica (auroras con los colores de la ultima edicion,
@@ -21,18 +37,18 @@
 .puerta-aurora.a2{bottom:-80px;right:-60px;background:var(--p2);animation:puerta-drift-2 26s ease-in-out infinite}
 @keyframes puerta-drift-1{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,80px)}66%{transform:translate(-30px,50px)}}
 @keyframes puerta-drift-2{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,-80px)}}
-.puerta-card{position:relative;width:100%;max-width:340px;text-align:center;font-family:'Manrope',sans-serif}
+.puerta-card{position:relative;width:100%;max-width:340px;text-align:center;font-family:var(--casa)}
 .puerta-card .glifo{font-size:52px;line-height:1;display:block;margin:0 auto 14px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
 .puerta-card .glifo span{display:inline-block;animation:puerta-giro 14s linear infinite}
 @keyframes puerta-giro{to{transform:rotate(360deg)}}
-.puerta-card h1{font:800 26px/1.1 'Manrope',sans-serif;letter-spacing:-.02em;margin:0 0 12px;color:#fff}
-.puerta-card p.sub{font:400 15px/1.6 'Manrope',sans-serif;color:rgba(255,255,255,.72);margin:0 0 24px;text-wrap:balance}
+.puerta-card h1{font:800 26px/1.1 var(--casa);letter-spacing:-.02em;margin:0 0 12px;color:#fff}
+.puerta-card p.sub{font:400 15px/1.6 var(--casa);color:rgba(255,255,255,.72);margin:0 0 24px;text-wrap:balance}
 .puerta-card p.sub b{color:var(--pa);font-weight:600}
-.puerta-card input{width:100%;padding:17px 20px;border-radius:20px;border:.5px solid rgba(255,255,255,.13);background:rgba(255,255,255,.035);color:#fff;font:400 16px/1.4 'Manrope',sans-serif;text-align:center;letter-spacing:.1em;outline:none;box-sizing:border-box;transition:all .4s cubic-bezier(.19,1,.22,1)}
+.puerta-card input{width:100%;padding:17px 20px;border-radius:20px;border:.5px solid rgba(255,255,255,.13);background:rgba(255,255,255,.035);color:#fff;font:400 16px/1.4 var(--casa);text-align:center;letter-spacing:.1em;outline:none;box-sizing:border-box;transition:all .4s cubic-bezier(.19,1,.22,1)}
 .puerta-card input::placeholder{color:rgba(255,255,255,.3);font-style:italic;letter-spacing:0}
 .puerta-card input:focus{background:rgba(255,255,255,.055);border-color:var(--pa-40);box-shadow:inset 0 .5px 0 rgba(255,255,255,.1),0 0 0 4px var(--pa-10),0 20px 50px var(--pa-18)}
 .puerta-err{min-height:18px;font-size:12.5px;color:#ff9d9d;margin:10px 0 4px}
-.puerta-card button{width:100%;padding:16px 0;border-radius:16px;border:0;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 'Manrope',sans-serif;cursor:pointer;transition:transform .15s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35)}
+.puerta-card button{width:100%;padding:16px 0;border-radius:16px;border:0;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 var(--casa);cursor:pointer;transition:transform .15s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35)}
 .puerta-card button:active{transform:scale(.98)}
 .puerta-card button[disabled]{opacity:.6;cursor:default}
 .puerta-pie{margin-top:18px;font-size:12px}
@@ -47,10 +63,10 @@
 .puerta-pie a.pide-privacidad{display:block;width:max-content;margin:12px auto 0}
 .puerta-marca{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:82px;opacity:.85;pointer-events:none;transition:opacity .3s ease}
 #puerta:focus-within .puerta-marca{opacity:0}
-.puerta-cierra{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#232838);background:transparent;color:var(--dim,#b8b2a6);font:15px/1 'Manrope',sans-serif;cursor:pointer;z-index:51}
+.puerta-cierra{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#232838);background:transparent;color:var(--dim,#b8b2a6);font:15px/1 var(--casa);cursor:pointer;z-index:51}
 .puerta-cierra:active{transform:scale(.96)}
 /* pie de la helice: ← REGRESAR a la izquierda, CERRAR SESION a la derecha; misma voz tipografica del HUD, zona del pulgar */
-#hud-volver,#hud-salir{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));font:600 13px/1 'Manrope',sans-serif;letter-spacing:0;color:rgba(245,240,232,.78);text-decoration:none;z-index:6;padding:10px 4px;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+#hud-volver,#hud-salir{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));font:600 13px/1 var(--casa);letter-spacing:0;color:rgba(245,240,232,.78);text-decoration:none;z-index:6;padding:10px 4px;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
 #hud-volver{left:12px}
 #hud-salir{right:12px}
 #hud-volver:active,#hud-salir:active{opacity:1;color:var(--dim,#b8b2a6)}
@@ -64,7 +80,7 @@ body.mia #foco .f-check.ya::after{opacity:1;filter:none}
 body.mia #hud-pcap{letter-spacing:0;font-size:13px;font-weight:600;color:rgba(245,240,232,.86)}
 #cima .c-senal{text-wrap:balance}
 /* C1106: la frase, con la letra del libro y sin caja; lo que va subrayado, con el color de ese libro */
-#cima .c-senal{font:600 25px/1.32 'Playfair Display',Georgia,serif;letter-spacing:-.005em;background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 2px 18px rgba(11,15,26,.9),0 0 2px rgba(11,15,26,.8)}
+#cima .c-senal{font:600 25px/1.32 var(--libro);letter-spacing:-.005em;background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 2px 18px rgba(11,15,26,.9),0 0 2px rgba(11,15,26,.8)}
 #cima .c-senal mark{color:inherit;background:linear-gradient(var(--raya,var(--gold)),var(--raya,var(--gold))) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:359px),(max-height:600px){#cima .c-senal{font-size:20px}}@media (min-width:900px){#cima .c-senal{font-size:31px}}
 body.mia .libro .n-base{fill:var(--c2);stroke:none}body.mia .libro .n-filo{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:.8}body.mia .libro .n-sombra{fill:#0B0F1A}
@@ -74,8 +90,8 @@ body.mia .nodo:not(.libro) .n-base{fill:var(--c2);stroke:var(--c1);stroke-width:
 body.mia #tgLangPill{top:calc(54px + env(safe-area-inset-top,0px))}
 body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #fff}
 #puerta:not(.con-clave) .de-clave,#puerta.con-clave .sin-clave{display:none}
-.puerta-card a.puerta-abre{display:block;padding:16px 0;border-radius:16px;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 'Manrope',sans-serif;text-decoration:none}
-.puerta-card button.puerta-soy{margin-top:14px;padding:13px 0;background:none;box-shadow:none;color:rgba(255,255,255,.78);font:500 14px/1.3 'Manrope',sans-serif;text-decoration:underline;text-underline-offset:4px}   /* solo en la primera pantalla, nunca sobre la Tarjeta */
+.puerta-card a.puerta-abre{display:block;padding:16px 0;border-radius:16px;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 var(--casa);text-decoration:none}
+.puerta-card button.puerta-soy{margin-top:14px;padding:13px 0;background:none;box-shadow:none;color:rgba(255,255,255,.78);font:500 14px/1.3 var(--casa);text-decoration:underline;text-underline-offset:4px}   /* solo en la primera pantalla, nunca sobre la Tarjeta */
 </style>
 <!-- GA4 base (AL) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script>
@@ -89,7 +105,7 @@ body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 
    Círculo de 44 ⇒ borde derecho izq en 56 y borde izq der en 334 @390px: la portada [138,252] queda
    a ≥82px de cada uno — amenaza geométricamente imposible. Desaparecen con la hoja abierta. */
 .puente-pie{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom));z-index:8;box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,rgba(30,34,52,.96),rgba(18,21,34,.96));border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);font-size:19px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,border-color .16s ease}
-.puente-pie::after{content:attr(data-nombre);position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:600 12px/1 'Manrope',system-ui,sans-serif;letter-spacing:0;color:rgba(255,255,255,.82);white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}.puente-pie{position:fixed}@media (max-height:520px){.puente-pie::after{display:none}}.puente-pie:active{transform:scale(.94)}
+.puente-pie::after{content:attr(data-nombre);position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:600 12px/1 var(--casa);letter-spacing:0;color:rgba(255,255,255,.82);white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}.puente-pie{position:fixed}@media (max-height:520px){.puente-pie::after{display:none}}.puente-pie:active{transform:scale(.94)}
 .puente-pie:hover{border-color:rgba(255,255,255,.3)}
 #puenteGuardados{left:12px}
 #puenteBarra{right:12px}
@@ -98,10 +114,59 @@ body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 
 #puenteBarra::after{left:auto;right:2px;transform:none}
 body.hoja-abierta .puente-pie{display:none}
 </style>
+<!--CASA:CSS--><style id="casa-css">
+/* 🏠 Tu Espiral, con la casa puesta (C1139). La escribe scripts/casa/pon.mjs al final de public/espiral/index.html, con letra.css: manda sobre lo de antes. La Espiral de adentro (la hélice, los gestos y la hoja) no cambia. */
+:root{--bg:#050507;--ink:#fff}
+body,#puerta,.puerta-card,.puerta-card p.sub,.puerta-card input,.puente-pie::after,#tgLangPill,#hud-pcap,#hoja,#hoja button,.n-num{font-family:var(--casa)!important}
+#app{background:radial-gradient(90% 46% at 8% 0,color-mix(in srgb,var(--gold) 34%,transparent),transparent),radial-gradient(110% 44% at 76% 104%,color-mix(in srgb,var(--gold) 24%,transparent),transparent),#050507}
+#lienzo{background:none}
+/* El renglón de arriba, el mismo de la app: el regreso, cuántos llevas y el idioma */
+body.mia #hud-marca{display:none}
+#hud-volver{left:8px;top:calc(var(--arriba) - 4px);bottom:auto;width:44px;height:44px;padding:0;display:grid;place-items:center;color:rgba(255,255,255,.8);z-index:7}
+#hud-volver svg{width:22px;height:22px;display:block}
+body.mia #hud-datos{left:50px!important;right:auto!important;top:var(--arriba)!important;height:36px;width:auto;flex-direction:row;align-items:center;text-align:left}
+body.mia #hud-prog{display:none}
+body.mia #hud-pcap{margin:0!important;font-size:15px;font-weight:600;color:#fff!important}
+#tgLangPill,body.mia #tgLangPill{box-sizing:border-box;top:var(--arriba)!important;right:16px!important;height:36px;padding:3px;border:0!important;background:rgba(255,255,255,.1)!important;box-shadow:none!important}
+#tgLangPill span{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 14px;font:600 13px/1 var(--casa)!important;letter-spacing:0;color:rgba(255,255,255,.66)}
+#tgLangPill span.lang-active{color:#0b0b0d;background:#fff;box-shadow:none}
+/* La frase del libro que miras, con la letra del libro */
+#cima{top:calc(var(--arriba) + 62px)}
+#cima .c-senal{font-family:var(--libro);font-weight:500;letter-spacing:-.008em;text-shadow:none}
+/* Los lugares que faltan: una sombra del tamaño de un libro, no una caja punteada */
+body.mia .n-hueco{fill:#fff;fill-opacity:.06;stroke:none}
+body.mia .n-hueco.n-sigue{fill:#fff;fill-opacity:.16;stroke:none}
+/* La portada no trae nada encima: el corazón va a su lado */
+#foco{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:none}
+body.mia #foco .f-check,body.mia #foco .f-check.ya{top:50%;right:-62px;width:44px;height:44px;margin-top:-22px;border:0;background:rgba(255,255,255,.1)}
+body.mia #foco .f-check::after{font-size:23px;opacity:.72}
+body.mia #foco .f-check.ya{box-shadow:0 0 0 2px #fff}
+/* Abajo, dos puertas iguales: tus guardados y la clave de los miembros */
+.puente-pie,#hud-salir{bottom:calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:auto;height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font:600 13px/1 var(--casa);text-decoration:none}
+.puente-pie::after{content:attr(data-nombre);position:static;transform:none;font:inherit;color:inherit;text-shadow:none}
+#puenteGuardados{left:16px;font-size:16px}#puenteGuardados::after{left:auto;font-size:13px}
+#hud-salir{right:16px}
+#puenteBarra{display:none}
+body.mia #puenteGuardados[aria-pressed="true"]{background:#fff;color:#0b0b0d;box-shadow:none}
+/* La puerta, cuando todavía no hay libros */
+#puerta{background:radial-gradient(90% 46% at 8% 0,#3A6BFF57,transparent),radial-gradient(80% 50% at 104% 34%,#FF5C7A42,transparent),radial-gradient(110% 40% at 30% 104%,#FFE14D3d,transparent),#050507}
+.puerta-aurora{display:none}
+.puerta-card .glifo{margin-bottom:21px;filter:none}.puerta-card .glifo svg{display:block;width:72px;height:72px;margin:0 auto}
+.puerta-card h1{font:500 clamp(30px,9vw,38px)/1.12 var(--titular);letter-spacing:-.022em;margin-bottom:13px}
+.puerta-card p.sub{font-size:16px;color:rgba(255,255,255,.78)}.puerta-card p.sub b{color:#fff}
+.puerta-card a.puerta-abre,.puerta-card #entrar,.puerta-card #pideBtn{padding:0;height:52px;display:grid;place-items:center;border-radius:99px;background:#fff;color:#0b0b0d;box-shadow:none;font:600 16px/1 var(--casa)}
+.puerta-card button.puerta-soy{font:500 15px/1.3 var(--casa)}
+.puerta-card input{border-radius:99px}
+.puerta-cierra{width:44px;height:44px;top:calc(var(--arriba) - 4px);right:12px;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 15px/1 var(--casa)}
+@media (max-height:700px){#app>svg{margin-top:1vh!important}#foco .f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+/* En la computadora, las flechas */
+#flechas button{width:44px;height:44px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.1);color:#fff;font-family:var(--casa)}
+#flechas svg{pointer-events:none}
+</style><!--/CASA:CSS-->
 <a id="puenteGuardados" class="puente-pie" href="/mi/" aria-label="Ir a guardados" onclick="try{gtag('event','puente_guardados',{})}catch(e){}">&#128525;</a>
 <a id="puenteBarra" class="puente-pie" href="https://app.triggui.com/?barra=1" aria-label="Buscar otro libro" onclick="try{gtag('event','puente_barra',{})}catch(e){}">&#128269;</a>
 <div id="puerta"><div class="puerta-aurora a1"></div><div class="puerta-aurora a2"></div><button class="puerta-cierra" id="puertaCierra" type="button" aria-label="Volver">&#10005;</button><div class="puerta-card">
-  <div class="glifo" aria-hidden="true"><span>&#127744;</span></div>
+  <div class="glifo" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" stroke="#fff" stroke-width="14.388" stroke-linecap="round" stroke-linejoin="round"><path d="M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 "/></svg></div>
   <h1>Tu Espiral</h1>
   <div class="sin-clave"><p class="sub">Cada libro que abras se queda aqu&iacute;. Con &#128525; lo guardas.</p>
   <a class="puerta-abre" id="puertaAbre" href="/">Abrir un libro</a>
@@ -386,10 +451,10 @@ function monta(mia){
     insights:insights
   };
   try{gtag('event','espiral_view',{ediciones:String(insights.length),de:mia?'aparato':'miembro'});}catch(e){}
-  var s=document.createElement('script'); s.src='./spiral.js?v=20261230';
+  var s=document.createElement('script'); s.src='./spiral.js?v=20261231';
   s.onload=function(){ try{ var hoja=document.getElementById('hoja'); if(hoja){ var mo=new MutationObserver(function(){ document.body.classList.toggle('hoja-abierta', hoja.classList.contains('ver')); }); mo.observe(hoja,{attributes:true,attributeFilter:['class']}); } }catch(e){} };
   document.body.appendChild(s);
-  var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.textContent='\u2190 '+((window.PV_LANG==='en')?'Back':'Regresar');
+  var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   volver.onclick=function(){try{gtag('event','espiral_volver',{});}catch(e){}volverAlOrigen();};
   document.body.appendChild(volver);
   var salir=document.createElement('a'); salir.id='hud-salir'; salir.href='#salir'; salir.textContent=mia?pvT('Soy miembro','I\'m a member'):(window.PV_LANG==='en')?'Log out':'Cerrar sesi\u00f3n'; salir.setAttribute('aria-label',mia?pvT('Entrar con mi clave de miembro','Enter with my member key'):(window.PV_LANG==='en')?'Log out':'Cerrar sesi\u00f3n');
@@ -451,7 +516,7 @@ if(claveMiembro()){if(DE_KIDS) adentro(); else __bootSync(claveMiembro(), arranc
    nunca encima. Si no cabe, no nace. */
 #tgLangPill{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:14px;z-index:60;display:flex;
   background:rgba(12,14,22,.72);border:.5px solid rgba(255,255,255,.14);border-radius:99px;padding:3px;
-  font:600 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;
+  font:600 11px/1 var(--casa);letter-spacing:.01em;cursor:pointer;
   -webkit-tap-highlight-color:transparent;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #tgLangPill span{padding:5px 11px;border-radius:99px;transition:all .35s cubic-bezier(.19,1,.22,1);color:rgba(255,255,255,.48)}
@@ -562,7 +627,7 @@ body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
       var t = (typeof window.pvT === "function") ? window.pvT
             : function (es, en) { return (window.PV_LANG === "en") ? en : es; };
       var v = document.getElementById("hud-volver");
-      if (v) { v.textContent = t("\u2190 Regresar", "\u2190 Back"); v.setAttribute("aria-label", t("Regresar", "Back")); }
+      if (v) v.setAttribute("aria-label", t("Regresar", "Back"));
       var sa = document.getElementById("hud-salir");
       if (sa) { sa.textContent = window.__MIA ? t("Soy miembro", "I'm a member") : t("Cerrar sesi\u00f3n", "Log out"); sa.setAttribute("aria-label", window.__MIA ? t("Entrar con mi clave de miembro", "Enter with my member key") : t("Cerrar sesi\u00f3n", "Log out")); }
     } catch (e) {}
@@ -619,9 +684,9 @@ body.hoja-abierta #vinBarra{display:none !important}
 #vinBarra .vhBtn{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent,#f0e6d8);color:#0b0b0d;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #vinBarra .vhBtn svg{width:14px;height:14px;display:block}
 #vinBarra .vhMeta{flex:1;min-width:0;text-align:left;cursor:pointer}
-#vinBarra .vhTit{font:600 12.5px/1.3 'Manrope',sans-serif;color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vinBarra .vhArt{font:500 10.5px/1.35 'Manrope',sans-serif;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vinBarra .vhPie{display:none;font:italic 500 10.5px/1.45 'Manrope',sans-serif;color:rgba(255,255,255,.74);white-space:normal;overflow:visible;margin-top:3px}
+#vinBarra .vhTit{font:600 12.5px/1.3 var(--casa);color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vinBarra .vhArt{font:500 10.5px/1.35 var(--casa);color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vinBarra .vhPie{display:none;font:italic 500 10.5px/1.45 var(--casa);color:rgba(255,255,255,.74);white-space:normal;overflow:visible;margin-top:3px}
 #vinBarra .vhPie:not(:empty){display:block}
 @media (min-width:600px){#vinBarra{left:auto;width:min(calc(100vw - 24px),520px)}}
 #vinBarra .vhLink img{height:20px;display:block;opacity:.9}
@@ -637,7 +702,7 @@ body.hoja-abierta #vinBarra{display:none !important}
   <img class="vhCov" alt="" />
   <button class="vhBtn" type="button" aria-label="Pausa"><svg class="vhIcoPlay" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="vhIcoPause" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></button>
   <div class="vhMeta" role="link" tabindex="0"><div class="vhTit"></div><div class="vhArt"></div><div class="vhPie"></div></div>
-  <a class="vhLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Apple Music ↗',style:'font:600 10px Manrope;color:rgba(255,255,255,.7)'}))" /></a>
+  <a class="vhLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Apple Music ↗',style:'font:600 11px Plus Jakarta Sans,sans-serif;color:rgba(255,255,255,.7)'}))" /></a>
   <div class="vhProg"></div>
 </div>
 <script src="/radio.js?v=20261222a" defer></script>
