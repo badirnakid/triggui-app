@@ -6,9 +6,7 @@ on:
   push:
     branches: [tiendas-1.1]
     paths: ["mobile/**", ".github/workflows/probar-en-telefono.yml"]
-concurrency:
-  group: probar-en-telefono
-  cancel-in-progress: true
+concurrency: { group: "probar-${{ github.sha }}" }
 permissions:
   contents: read
   actions: read
@@ -46,7 +44,7 @@ jobs:
     needs: construye-android
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [35], tanda: [uno, dos, tres], include: [{ api: 36, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
+    strategy: { fail-fast: false, matrix: { api: [36], tanda: [uno, dos, tres, cuatro, cinco, seis], include: [{ api: 35, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4

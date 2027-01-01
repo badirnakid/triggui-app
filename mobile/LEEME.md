@@ -31,9 +31,9 @@ La app contesta con `TrigguiApp.llega({ permiso })` y, en Android, pregunta `Tri
 
 La página ocupa la pantalla entera: su fondo sigue detrás de la hora y de la raya de abajo, y nada que se toque queda ahí. Cuánto mide cada orilla lo sabe la página: en iPhone se lo dice el teléfono (`env(safe-area-inset-…)`) y en Android se lo dice la app (`--o-top`, `--o-right`, `--o-bottom`, `--o-left` en `<html>`), porque no todos los teléfonos saben. Lo cuida `scripts/test-de-orilla-a-orilla.mjs`, en `main`. Una página de otro lado (los planes, el aviso de privacidad) va adentro, con su margen (`deOrillaAOrilla`, en `puente.js`).
 
-## El aviso del lunes no suena ni vibra
+## El aviso del lunes se ve, y no hace ruido
 
-Está ahí, y la persona lo ve cuando toma su teléfono. En Android, el canal `lunes` nace sin sonido y sin vibración; en iPhone, `interruptionLevel: 'passive'`, sin pedir permiso de sonido.
+Se asoma, prende la pantalla y se queda a la vista hasta que lo abran. No suena ni vibra: no interrumpe a nadie, y se entera quien lo pidió. En Android, el canal `lunes` nace con importancia alta, sin sonido y sin vibración; en iPhone, `interruptionLevel: 'active'` sin sonido, y por eso no se pide permiso de sonido.
 
 ## Probarla en un teléfono por dentro
 

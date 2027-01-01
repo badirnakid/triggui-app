@@ -4,7 +4,7 @@
 //   · Abre de inmediato. La presentación es el nombre en blanco sobre negro y se quita en cuanto la página está lista; antes duraba dos segundos siempre. Si la red tarda, pasa una línea de luz.
 //   · Abre sin internet, también en iPhone (WKAppBoundDomains prende ahí el mismo guardián de la web, public/sw.js).
 //   · Se siente: pasar una hoja, abrir un libro y guardarlo.
-//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. No suena ni vibra: se queda ahí, y se ve cuando la persona toma su teléfono. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato.
+//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. Se asoma, prende la pantalla y se queda a la vista hasta que lo abran; no hace ruido. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato.
 //   · Una librería se abre en el navegador que sale encima, con su botón para regresar: Triggui se queda donde estaba.
 //   · Va de orilla a orilla: el cuarto, el color y las hojas siguen detrás de la hora y de la raya de abajo, y nada de lo que se toca queda ahí. La hora se lee clara u oscura según lo que haya atrás.
 // Las cuentas viven en puente.js y se prueban con node --test. Lo que se ve y lo que se dice vive en la web: cambiarlo no pide otra versión.
@@ -37,12 +37,12 @@ const permiso = async () => { const p = await Notifications.getPermissionsAsync(
 const deUnAviso = (r) => adentro(r?.notification?.request?.content?.data?.u);
 const aTiempo = (promesa, ms, si) => Promise.race([promesa.catch(() => si), new Promise((ok) => setTimeout(ok, ms, si))]);
 
-/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. Ni suena ni vibra: está ahí, como un libro en el buró. En iPhone lo mismo se llama «passive». */
-const canal = async () => { if (ANDROID) await Notifications.setNotificationChannelAsync('lunes', { name: ingles() ? 'Your Monday book' : 'Tu libro del lunes', importance: Notifications.AndroidImportance.DEFAULT, sound: null, enableVibrate: false, lightColor: '#FFFFFF' }); };
+/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. Se asoma y se queda a la vista, sin ruido: HIGH con el sonido y la vibración apagados; en iPhone, «active» sin sonido. */
+const canal = async () => { if (ANDROID) await Notifications.setNotificationChannelAsync('lunes', { name: ingles() ? 'Your Monday book' : 'Tu libro del lunes', importance: Notifications.AndroidImportance.HIGH, sound: null, enableVibrate: false, lightColor: '#FFFFFF' }); };
 /** Deja programados estos avisos, y ninguno más. */
 async function programa(lista) {
   const van = losQueValen(lista); await canal(); await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'passive' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
+  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'active' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
   return van.length;
 }
 
@@ -73,9 +73,12 @@ export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaPr
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
-  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
+  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   const abre = useCallback((url) => { const u = adentro(url); if (u) { ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
+
+  /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
+  const otraVez = useCallback(() => { ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
 
   // Con qué abre: la liga o el aviso que se tocó, o la portada. Si el teléfono tarda en contestar, la portada.
   useEffect(() => {
@@ -87,13 +90,13 @@ function Triggui() {
   }, [abre]);
 
   // La presentación: la del teléfono se queda medio segundo como mucho; si la página todavía no está, sigue la línea de luz.
-  useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio]);
+  useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio, vuelta]);
   useEffect(() => { if (lista || sinPagina) SplashScreen.hideAsync().catch(nada); }, [lista, sinPagina]);
 
   // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó.
   useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5; fueraDesde.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, []);
   // Volvió el internet y no había página: se carga sola.
-  useEffect(() => NetInfo.addEventListener((r) => { if (r.isConnected && sinPagina) { ponSinPagina(false); web.current?.reload(); } }), [sinPagina]);
+  useEffect(() => NetInfo.addEventListener((r) => { if (r.isConnected && sinPagina) otraVez(); }), [sinPagina, otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
   useEffect(() => { if (!ANDROID) return undefined; const a = Keyboard.addListener('keyboardDidShow', (e) => ponTeclado(e.endCoordinates.height)), b = Keyboard.addListener('keyboardDidHide', () => ponTeclado(0)); return () => { a.remove(); b.remove(); }; }, []);
   const tapa = teclado ? Math.max(0, teclado + margen.bottom - Math.max(0, entero.current - alto)) : 0;
@@ -136,14 +139,14 @@ function Triggui() {
             originWhitelist={['*']} onShouldStartLoadWithRequest={sale} setSupportMultipleWindows={false} limitsNavigationsToAppBoundDomains
             injectedJavaScriptBeforeContentLoaded={antes} injectedJavaScript={YA_CARGO} onMessage={oye}
             onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); ponLlena(deOrillaAOrilla(n.url)); }}
-            onError={(e) => { if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={() => web.current?.reload()} onRenderProcessGone={() => web.current?.reload()}
+            onError={(e) => { if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={otraVez} onRenderProcessGone={otraVez}
             javaScriptEnabled domStorageEnabled cacheEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo
             contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
           />
         </View>
       ) : null}
-      {sinPagina ? <SinInternet otraVez={() => { ponSinPagina(false); web.current?.reload(); }} /> : null}
-      <Presentacion lista={lista || sinPagina} />
+      {sinPagina ? <SinInternet otraVez={otraVez} /> : null}
+      <Presentacion key={vuelta} lista={lista || sinPagina} />
     </View>
   );
 }
