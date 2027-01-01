@@ -237,8 +237,11 @@ html.lt-en-cine #vinilo{display:none!important}
 #libroT .lt-vias .lt-si{background:#fff;color:#0b0b0d}
 #libroT .lt-solo .lt-si{grid-column:1/-1}
 #libroT .lt-vias .lt-ya-no{grid-column:1/-1;background:none;min-height:44px;font-weight:500}
-.lt-aviso{position:absolute;z-index:9;left:21px;right:21px;top:calc(var(--arriba) + 42px);margin:0 auto!important;width:fit-content;max-width:22em;padding:13px 18px;border-radius:16px;background:#16161a;color:#fff;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:none}
+/* El aviso corto va en el renglón de arriba, donde no hay nada que tapar; en el teléfono, el idioma le deja el lugar mientras se lee */
+.lt-aviso{position:absolute;z-index:9;left:0;right:0;top:calc(var(--arriba) - 2px);margin:0 auto!important;width:fit-content;max-width:min(22em,calc(100vw - 104px));box-sizing:border-box;padding:10px 18px;border-radius:20px;background:#16161a;color:#fff;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:none}
 .lt-aviso.lt-fuera{opacity:0;transform:translateY(-13px)}
+@media (max-width:620px),(max-height:500px){html.con-libro.lt-avisando #tgLangPill,html.con-libro.lt-avisando #tgLangPill{opacity:0!important;pointer-events:none!important}}
+@media (max-height:500px){.lt-aviso{left:auto;right:16px}html.lt-hay-mas .lt-aviso{right:62px}}
 
 /* 🤍 El renglón de quien necesita que lo escuchen: aquí va dentro, debajo de lo primero que se lee y al pie de la página */
 .lt-renglon:empty{display:none}
