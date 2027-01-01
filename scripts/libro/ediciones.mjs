@@ -19,13 +19,15 @@ export const CORTA = (fs.readFileSync(path.join(RAIZ, 'scripts/build-editions.py
 const DE_TODOS = "Number((data && window.TrigguiLibro && TrigguiLibro.deTodos(data.total)) || 0)", CUENTA = [["Number(data && data.total ? data.total : 0)", DE_TODOS], ["Number(data && data.total > 16809 ? data.total - 16149 : 0)", DE_TODOS], ["if (localStorage.getItem(pulseEditionKey) === '1') {", "if (localStorage.getItem(pulseEditionKey) === '1' || (window.TrigguiLibro && !TrigguiLibro.deHoy({ _slug: state.id }))) {"], ["if (!document.body.contains(element)) return;", "if (!document.body.contains(element) && !(element = element.id ? document.getElementById(element.id) : null)) return;"]];   // el tercero: si el idioma vuelve a pintar el renglón mientras el número sube, sigue subiendo en el nuevo; antes se quedaba en 0
 // 5 · La letra (C1140): la de la casa, servida desde aquí (viene en edicion.css). A Google ya no se le pide ninguna.
 const GOOGLE = /<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>\n?/g, ALIAS = ['Archivo', 'Poppins'].map((n) => `@font-face{font-family:'${n}';font-style:normal;font-weight:200 800;font-display:swap;src:url(/letra/jakarta.woff2) format('woff2')}`).join('\n');
+// 6 · Que la página se pueda agrandar con los dedos, como la app, y que el cambio de idioma se llame como se lee. Son los dos detalles que le quitaban puntos en el examen de Google. La plantilla del horno ya los trae así.
+const DETALLES = [['<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">'], ['<button id="tgLangPill" type="button" aria-label="Toggle language">', '<button id="tgLangPill" type="button">']];
 const MARCAS = { CABEZA: /<!--LIBRO:CABEZA-->[\s\S]*?<!--\/LIBRO:CABEZA-->\n?/g, PIE: /<!--LIBRO:PIE-->[\s\S]*?<!--\/LIBRO:PIE-->\n?/g };
 export const paginas = () => ['t', 'kids/t'].flatMap((d) => fs.readdirSync(path.join(PUB, d)).sort().flatMap((s) => ['index.html', 'en/index.html'].map((f) => path.join(PUB, d, s, f)))).filter((f) => fs.existsSync(f));
 /** La página con sus renglones, una sola vez. Si no es la página de un libro (sin su `state`, sin sus bloques o sin su tarjeta), null. */
 export function pon(h, apaga) {
   if (!h.includes('const state = {') || !h.includes('id="grid"') || !h.includes('function openOverlayFromBlocks')) return null;
   if (!apaga && !h.includes(CORTA)) { if (h.includes('Link corto con rastreo intacto') || !/<meta charset="UTF-8">\n/i.test(h)) return null; h = h.replace(/<meta charset="UTF-8">\n/i, (m) => m + CORTA + '\n'); }
-  h = h.replace(GOOGLE, ''); for (const [a, b] of CUENTA) h = h.replaceAll(a, b); if (!apaga && !CUENTA.every((x) => h.includes(x[1]))) return null;
+  h = h.replace(GOOGLE, ''); for (const [a, b] of [...CUENTA, ...DETALLES]) h = h.replaceAll(a, b); if (!apaga && !CUENTA.every((x) => h.includes(x[1]))) return null;
   if (!apaga && h.split(CABEZA).length === 2 && h.split(PIE).length === 2) return h;   // ya los trae: la plantilla del horno los pone en otro renglón de la cabeza, y da igual
   h = h.replace(MARCAS.CABEZA, '').replace(MARCAS.PIE, ''); if (apaga) return h;
   const c = h.indexOf('</head>'), p = h.lastIndexOf('</body>'); if (c < 0 || p < c) return null;

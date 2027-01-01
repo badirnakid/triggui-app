@@ -1050,6 +1050,40 @@ def _titulo_pagina_en(edicion, con_tarjeta=False):
     return f"{frase} · {libro} · Triggui" if con_tarjeta and frase and not frase.startswith(libro) else f"{libro} · Triggui"
 
 
+def mapa_del_sitio(urls, antes, slug, hoy):
+    """El sitemap, y cada página con la fecha en que de verdad cambió: las de este libro y las dos portadas, hoy; las demás conservan la suya.
+    Google deja de creerle a un mapa que le pone a todas la fecha de hoy, y de aquí sale lo que se le cuenta a Bing (scripts/avisa-a-bing.mjs)."""
+    era = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", antes))
+    fecha = lambda u: hoy if u in ("https://app.triggui.com/", "https://app.triggui.com/kids/") or f"/t/{slug}/" in u else era.get(u, hoy)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url><loc>{u}</loc><lastmod>{fecha(u)}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+
+
+def ficha_para_buscadores(url, lang, titulo, otro, autor, imagen):
+    """Qué libro es, quién lo escribió y de quién es la página, como lo leen Google, Bing y los asistentes (schema.org).
+    La misma cuenta, letra por letra, está en scripts/buscadores.mjs (ficha); las compara scripts/test-buscadores.mjs."""
+    a = str(autor or "").strip()
+    if not a or re.fullmatch(r"an[oó]nimo", a, re.I):
+        quien = None
+    elif "," in a:
+        quien = a
+    else:
+        quien = [{"@type": "Person", "name": x} for x in a.split(" y ")]
+        quien = quien[0] if len(quien) == 1 else quien
+    libro = {"@type": "Book", "name": titulo}
+    if otro and otro != titulo:
+        libro["alternateName"] = otro
+    if quien:
+        libro["author"] = quien
+    ficha = {
+        "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": titulo, "inLanguage": lang, "image": imagen,
+        "isPartOf": {"@type": "WebSite", "@id": "https://app.triggui.com/#sitio", "name": "Triggui", "url": "https://app.triggui.com/"},
+        "publisher": {"@type": "Organization", "@id": "https://triggui.com/#org", "name": "Triggui", "url": "https://triggui.com/"},
+        "about": libro,
+    }
+    return '<script type="application/ld+json">' + json.dumps(ficha, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
+
+
 def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     """Escribe /en/index.html a partir del HTML español ya generado."""
     tarjeta_en = edicion.get("tarjeta_en") or {}
@@ -1077,6 +1111,9 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
                   f'<link rel="canonical" href="{esc(url_en)}" />')
     h = h.replace('content="es_MX"', 'content="en_US"')
     h = h.replace('<html lang="es"', '<html lang="en"', 1)
+    titulo_es, titulo_en = str(edicion.get("titulo") or ""), str(edicion.get("titulo_en") or "")
+    ficha_en = ficha_para_buscadores(url_en, "en", titulo_en or titulo_es, titulo_es, edicion.get("autor"), og_img_en)
+    h = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>', lambda _m: ficha_en, h, count=1)
     # (3) semilla de idioma: arranca en inglés, el toggle sigue mandando
     h = re.sub(r"let tgLang = \(function\(\)\{[\s\S]{0,400}?\}\)\(\);",
                "let tgLang = 'en';", h, count=1)
@@ -1287,11 +1324,12 @@ def render_edicion(edicion, mode="lab"):
 <!-- GA4: el vinilo de las ediciones reporta a la misma casa que la app -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 
 <title>__TITLE_PAGE__</title>
 <meta name="description" content="__META_DESCRIPTION__" />
 <link rel="canonical" href="__OG_URL__" />
+__FICHA__
 
 <meta property="og:title" content="__OG_TITLE__" />
 <meta property="og:description" content="__META_DESCRIPTION__" />
@@ -2074,7 +2112,7 @@ __LIBRO_CABEZA__
 </head>
 <body data-lab-v="live-edition-card-v3" style="__BODY_STYLE__">
 
-<button id="tgLangPill" type="button" aria-label="Toggle language"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
+<button id="tgLangPill" type="button"><span id="tgLangEs">Español</span><span id="tgLangEn">English</span></button>
 <div id="pulseLine" class="pulse-line"></div>
 <div class="bocado-eco-overlay" id="bocadoEcoOverlay">
   <div class="bocado-eco-phrase" id="bocadoEcoPhrase"></div>
@@ -3477,6 +3515,7 @@ __LIBRO_PIE__
         "__META_DESCRIPTION__": esc(og_description),
         "__OG_IMAGE__": esc(og_image),
         "__OG_URL__": esc(og_url),
+        "__FICHA__": ficha_para_buscadores(og_url, "es", titulo, state.get("titulo_en"), autor, og_image),
         "__BODY_STYLE__": esc(body_style),
         "__STATE_JSON__": js_string(state),
         "__TG_COVER_SRC__": js_string(cover_src),
@@ -3756,11 +3795,8 @@ def build_single():
                     _urls.append(f"https://app.triggui.com/{_base_sm}/{x}/")
                     if (Path("public") / _base_sm / x / "en" / "index.html").exists():
                         _urls.append(f"https://app.triggui.com/{_base_sm}/{x}/en/")
-            _hoy = _dt.date.today().isoformat()
-            _sm = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
-            _sm += "".join(f"  <url><loc>{u}</loc><lastmod>{_hoy}</lastmod></url>\n" for u in _urls)
-            _sm += "</urlset>\n"
-            (Path("public") / "sitemap.xml").write_text(_sm, encoding="utf-8")
+            _mapa = Path("public") / "sitemap.xml"
+            _mapa.write_text(mapa_del_sitio(_urls, _mapa.read_text(encoding="utf-8") if _mapa.exists() else "", slug, _dt.date.today().isoformat()), encoding="utf-8")
             print(f"🗺️ sitemap.xml: {len(_urls)} URLs")
         except Exception as _e2:
             print(f"⚠️ sitemap no actualizado: {_e2}")

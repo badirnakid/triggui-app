@@ -51,3 +51,8 @@ jobs:
           args=(--app . --momento "$MOMENTO")
           if [ "${ENSAYO:-false}" = "true" ]; then args+=(--ensayo); fi
           python3 -I -B scripts/vigia.py "${args[@]}"
+      # Las páginas nuevas de ayer y de hoy, a Bing (IndexNow): no cuesta y, si un día no contesta, mañana será.
+      - name: 🔔 Contarle a Bing lo nuevo
+        if: ${{ success() && (github.event.schedule == '43 16 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ensayo)) }}
+        continue-on-error: true
+        run: node scripts/avisa-a-bing.mjs
