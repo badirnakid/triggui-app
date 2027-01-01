@@ -29,7 +29,7 @@ html[data-mode="kids"]{--titular:'Fredoka','Plus Jakarta Sans',sans-serif}
 <style>
 /* v15.11 · Puerta de miembro: el lenguaje de la barra magica (auroras con los colores de la ultima edicion,
    vidrio, acento dinamico), el 🌀 que acaban de tocar, y el texto de para que sirve tu espiral */
-#puerta{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;z-index:50;background:var(--bg,#0B0F1A);overflow:hidden;
+#puerta{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;padding:28px;z-index:50;background:var(--bg,#0B0F1A);overflow:hidden;
   --pa:#E8A838;--pa-40:rgba(232,168,56,.4);--pa-18:rgba(232,168,56,.18);--pa-10:rgba(232,168,56,.1);--p1:rgba(40,100,220,.48);--p2:rgba(80,230,200,.42);--pc1:#7b61ff;--pc2:#30ffe4;--ptxt:#fff}
 #puerta.ver{display:flex}
 .puerta-aurora{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(60px);will-change:transform;pointer-events:none;opacity:.9}
@@ -672,7 +672,7 @@ body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
 #vinHelice.on:not(.sonando){animation:vhLatido 3.2s ease-in-out .9s infinite}
 #vinHelice.reanudar{animation:vhLatido 1.6s ease-in-out infinite !important;box-shadow:0 0 0 1px rgba(255,255,255,.34),0 0 18px rgba(255,255,255,.25)}
 @keyframes vhLatido{0%,32%,100%{transform:scale(1)}8%{transform:scale(1.07)}16%{transform:scale(1)}24%{transform:scale(1.055)}}
-#vinHelice .vhAro{position:absolute;inset:-3.5px;border-radius:50%;background:conic-gradient(var(--accent,#f0e6d8) var(--vh-p,0%),rgba(255,255,255,.14) 0);z-index:-1;opacity:0;transition:opacity .3s}
+#vinHelice .vhAro{position:absolute;top:-3.5px;right:-3.5px;bottom:-3.5px;left:-3.5px;border-radius:50%;background:conic-gradient(var(--accent,#f0e6d8) var(--vh-p,0%),rgba(255,255,255,.14) 0);z-index:-1;opacity:0;transition:opacity .3s}
 #vinHelice.sonando .vhAro{opacity:1}
 body.puerta-abierta #vinHelice{display:none !important}
 body.hoja-abierta #vinHelice{display:none !important}

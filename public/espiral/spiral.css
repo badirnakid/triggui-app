@@ -28,16 +28,16 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  margin:0; position:fixed; inset:0; width:100%; height:100%;
+  margin:0; position:fixed; top:0;right:0;bottom:0;left:0; width:100%; height:100%;
   background:var(--bg); color:var(--ink);
   font:15px/1.6 var(--casa),var(--casa);
   overflow:hidden; overscroll-behavior:none;
 }
-#app{position:fixed; inset:0}
+#app{position:fixed; top:0;right:0;bottom:0;left:0}
 
 /* Lienzo */
 #lienzo{
-  position:absolute; inset:0; width:100%; height:100%;
+  position:absolute; top:0;right:0;bottom:0;left:0; width:100%; height:100%;
   touch-action:none; cursor:grab; display:block;
   background:radial-gradient(70vmax 70vmax at 50% 42%, rgba(128,106,217,.06), transparent 62%);
 }
@@ -138,7 +138,7 @@ body{
 
 /* ---------- Hoja de detalle ---------- */
 #velo{
-  position:fixed; inset:0; background:rgba(4,4,8,.55); z-index:8;
+  position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(4,4,8,.55); z-index:8;
   opacity:0; pointer-events:none; transition:opacity .3s;
 }
 #velo.ver{opacity:1; pointer-events:auto}
@@ -218,7 +218,7 @@ body{
 
 /* Estado vacio / error */
 #vacio{
-  position:absolute; inset:0; display:grid; place-items:center; z-index:4;
+  position:absolute; top:0;right:0;bottom:0;left:0; display:grid; place-items:center; z-index:4;
   text-align:center; color:var(--dim); letter-spacing:.06em; padding:24px;
 }
 #vacio a{color:var(--gold); text-decoration:none}

@@ -27,7 +27,7 @@
 #barraBloques svg{position:absolute;left:50%;top:calc({arriba}*100%);width:calc(var(--s)*{dibujo});height:auto;transform:translate(-50%,-50%);overflow:visible}
 {trazos}
 /* El bloque se abre hasta llenar la pantalla: el dibujo viaja de su lugar en el bloque al mismo lugar de la pantalla (38.2 %) y la respuesta va donde iba la palabra (61.8 %). */
-#preguntaLienzo{position:fixed;inset:0;z-index:10002;display:none;color:var(--t);background:{pinta};transition:opacity .55s ease}
+#preguntaLienzo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10002;display:none;color:var(--t);background:{pinta};transition:opacity .55s ease}
 #preguntaLienzo.va{display:block}
 /* Al irse, primero el dibujo y la respuesta y luego el color: así nunca se enciman con la frase del libro, que ya está debajo. */
 #preguntaLienzo.fuera{opacity:0;transition-delay:.14s}#preguntaLienzo.fuera svg,#preguntaLienzo.fuera p{animation:none;opacity:0;transition:opacity .2s ease}
@@ -58,10 +58,10 @@ html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before{background-posit
 html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::after{background-position:0 0,22px calc(100% - 100px),0 0,0 0!important;background-size:0 0,56px 32px,0 0,0 0!important}
 html[data-mode="kids"] #preguntaLienzo{background:var(--a);color:#000}
 /* La orilla negra viaja con el color y se adelgaza hasta irse. */
-html[data-mode="kids"] #preguntaLienzo.va::before{content:'';position:absolute;inset:0;box-sizing:border-box;border:0 solid #000}
+html[data-mode="kids"] #preguntaLienzo.va::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;box-sizing:border-box;border:0 solid #000}
 html[data-mode="kids"] #preguntaLienzo.crece::before{animation:tp-orla .618s cubic-bezier(.2,.8,.2,1)}
 html[data-mode="kids"] #preguntaLienzo svg{width:clamp(120px,calc({arriba}*109.0909vmin),300px)}
-@keyframes tp-orla{from{inset:var(--y0) var(--x1) var(--y1) var(--x0);border-radius:var(--esq);border-width:3px}80%{border-width:3px}to{inset:0;border-radius:0;border-width:0}}
+@keyframes tp-orla{from{top:var(--y0);right:var(--x1);bottom:var(--y1);left:var(--x0);border-radius:var(--esq);border-width:3px}80%{border-width:3px}to{top:0;right:0;bottom:0;left:0;border-radius:0;border-width:0}}
 /* Al escribir, en una pantalla baja la estrella caía sobre el triángulo y el punto amarillo sobre el sol: ahí no salen. */
 @media (max-width:768px) and (max-height:650px),(min-width:769px) and (max-height:780px){html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::before{background-size:48px 48px,40px 40px,0 0,26px 12px!important}html[data-mode="kids"] #barraMagicaOverlay:not(.con-pregunta)::after{background-size:40px 36px,56px 32px,0 0,12px 12px!important}}
 @media (max-height:700px){html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::before,html[data-mode="kids"] #barraMagicaOverlay.con-pregunta::after{background-image:none!important}}

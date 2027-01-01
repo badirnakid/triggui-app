@@ -55,7 +55,7 @@ vercel-live-feedback,[data-vercel-toolbar],#__vercel_live_token,vercel-toolbar{d
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(40, 100, 220, 0.22), transparent 65%),
     radial-gradient(ellipse at 70% 80%, rgba(80, 230, 200, 0.11), transparent 65%);
@@ -154,7 +154,7 @@ body::before {
   position: fixed;
   z-index: 1;
   overscroll-behavior-y: contain;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   display: none;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -351,7 +351,7 @@ body::before {
 .pin-bloque::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   border-radius: inherit;
   background: linear-gradient(145deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.08) 40%, transparent 100%);
   z-index: 1;
@@ -360,7 +360,7 @@ body::before {
 .pin-bloque::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   border-radius: inherit;
   background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.12), transparent 60%);
   opacity: 0;
@@ -387,7 +387,7 @@ body::before {
 
 .pin-bloque .cara {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -559,7 +559,7 @@ body::before {
 /* ---------- El Santuario (ADN del bocado de la edicion) ---------- */
 #santuario {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   z-index: 300;
   display: none;
   align-items: center;
@@ -634,7 +634,7 @@ body::before {
 /* ---------- Vacío y carga ---------- */
 .centro-msg {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   display: none;
   flex-direction: column;
   align-items: center;
@@ -693,7 +693,7 @@ body::before {
 
 /* v15.11 · Puerta de miembro: el lenguaje de la barra magica (auroras con los colores de la ultima edicion,
    vidrio, acento dinamico), el 🌀 que acaban de tocar, y el texto de para que sirve tu espiral */
-#puerta{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;z-index:50;background:var(--bg,#0B0F1A);overflow:hidden;
+#puerta{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;padding:28px;z-index:50;background:var(--bg,#0B0F1A);overflow:hidden;
   --pa:#E8A838;--pa-40:rgba(232,168,56,.4);--pa-18:rgba(232,168,56,.18);--pa-10:rgba(232,168,56,.1);--p1:rgba(40,100,220,.48);--p2:rgba(80,230,200,.42);--pc1:#7b61ff;--pc2:#30ffe4;--ptxt:#fff}
 
 #puerta.ver{display:flex}
@@ -2065,7 +2065,7 @@ body:has(#puerta.ver) #vinHelice,body:has(#puerta.ver) #vinBarra{display:none !i
 #vinHelice.on:not(.sonando){animation:vhLatido 3.2s ease-in-out .9s infinite}
 #vinHelice.reanudar{animation:vhLatido 1.6s ease-in-out infinite !important;box-shadow:0 0 0 1px rgba(255,255,255,.34),0 0 18px rgba(255,255,255,.25)}
 @keyframes vhLatido{0%,32%,100%{transform:scale(1)}8%{transform:scale(1.07)}16%{transform:scale(1)}24%{transform:scale(1.055)}}
-#vinHelice .vhAro{position:absolute;inset:-3.5px;border-radius:50%;background:conic-gradient(var(--accent,#f0e6d8) var(--vh-p,0%),rgba(255,255,255,.14) 0);z-index:-1;opacity:0;transition:opacity .3s}
+#vinHelice .vhAro{position:absolute;top:-3.5px;right:-3.5px;bottom:-3.5px;left:-3.5px;border-radius:50%;background:conic-gradient(var(--accent,#f0e6d8) var(--vh-p,0%),rgba(255,255,255,.14) 0);z-index:-1;opacity:0;transition:opacity .3s}
 #vinHelice.sonando .vhAro{opacity:1}
 body.puerta-abierta #vinHelice{display:none !important}
 body.hoja-abierta #vinHelice{display:none !important}

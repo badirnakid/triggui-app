@@ -4,7 +4,7 @@
    Este bloque y el de abajo los escribe scripts/libro/pon.mjs: se editan en scripts/libro/, no aquí. Las distancias son de Fibonacci (8, 13, 21, 34, 55, 89), que se acercan al número áureo.
    --lt-…, los colores del libro y dónde va cada cosa: los pone el guion en <html>, porque también los usan el vinilo y el cambio de idioma, que viven afuera; y en cada página de papel, los de su libro. */
 #libroT{--orilla:21px;--d:var(--casa);--s:var(--libro);
-  position:fixed;inset:0;z-index:500;overflow:hidden;color:#fff;background:radial-gradient(90% 46% at 8% 0,var(--lt-1,#3A6BFF57),transparent),radial-gradient(80% 50% at 104% 34%,var(--lt-2,#FF5C7A42),transparent),radial-gradient(110% 40% at 30% 104%,var(--lt-3,#FFE14D3d),transparent),#050507;
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:500;overflow:hidden;color:#fff;background:radial-gradient(90% 46% at 8% 0,var(--lt-1,#3A6BFF57),transparent),radial-gradient(80% 50% at 104% 34%,var(--lt-2,#FF5C7A42),transparent),radial-gradient(110% 40% at 30% 104%,var(--lt-3,#FFE14D3d),transparent),#050507;
   font-family:var(--d);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #libroT[hidden],#libroT [hidden]{display:none!important}
 #libroT.lt-encima{z-index:10001}
@@ -17,7 +17,7 @@
 #libroT [tabindex="-1"]:focus-visible{outline:none}
 html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{visibility:hidden}
 html.libro-vivo #barraStreak{display:none!important}
-.lt-capa{position:absolute;inset:0;transition:opacity .4s ease,visibility 0s}
+.lt-capa{position:absolute;top:0;right:0;bottom:0;left:0;transition:opacity .4s ease,visibility 0s}
 .lt-capa.lt-fuera{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .4s}
 /* De regreso a la pregunta: en el mismo lugar en las tres pantallas, enfrente del cambio de idioma */
 #libroT .lt-atras{position:absolute;z-index:6;left:8px;top:calc(var(--arriba) - 4px);width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.8);transition:color .3s}
@@ -28,7 +28,7 @@ html.con-libro #barraLangToggle{top:var(--arriba)!important;right:16px!important
 .lt-cabeza{position:absolute;z-index:2;left:21px;right:21px;top:calc(var(--arriba) + 50px);text-align:center;pointer-events:none}
 .lt-cabeza h2,.lt-librero h2{font-family:var(--titular);font-weight:500;font-size:clamp(28px,8.4vw,36px);line-height:1.12;letter-spacing:-.022em;text-wrap:balance}
 .lt-nombre:empty{display:none}
-.lt-hojas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.lt-hojas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #libroT .lt-hojas:focus-visible{outline-offset:-6px}
 .lt-hojas:active{cursor:grabbing}
 .lt-palabra,.lt-dibujito,.lt-dedo{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity}
@@ -47,7 +47,7 @@ html.lt-nace .lt-cabeza{top:calc(var(--arriba) + 62px)}
 html.lt-nace .lt-cabeza h2{font-size:clamp(26px,8.6vw,44px);line-height:1.18}
 html.lt-nace .lt-cabeza h2 span{display:block;white-space:nowrap;animation:lt-dice 1.1s cubic-bezier(.19,1,.22,1) calc(var(--n0,0s) + .35s + var(--n)*1.12s) both}
 html.lt-nace .lt-cabeza h2 span:not(:last-child){color:rgba(255,255,255,.6)}
-html.lt-nace .lt-mesa::before{content:'';position:absolute;inset:0;background:#050507;pointer-events:none;animation:lt-amanece 1.7s ease calc(var(--n0,0s) + 1.35s) both}
+html.lt-nace .lt-mesa::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;pointer-events:none;animation:lt-amanece 1.7s ease calc(var(--n0,0s) + 1.35s) both}
 @keyframes lt-dice{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes lt-amanece{from{opacity:1}to{opacity:0}}
 
@@ -56,18 +56,18 @@ html.lt-nace .lt-mesa::before{content:'';position:absolute;inset:0;background:#0
 .lt-rollo::-webkit-scrollbar,.lt-librero::-webkit-scrollbar{display:none}
 .lt-escena{position:sticky;top:0;height:var(--lt-alto,100vh);margin-bottom:calc(var(--lt-alto,100vh)*-1);overflow:hidden;perspective:1500px;perspective-origin:60% 46%}
 .lt-paso{height:var(--lt-alto,100vh);scroll-snap-align:start;scroll-snap-stop:always}
-.lt-tomo{position:absolute;inset:0;cursor:pointer}
-.lt-p{position:absolute;inset:0 calc(var(--q,0)*4px) 0 0;overflow:hidden;display:none;border-radius:0 8px 8px 0;background:var(--f,#fff);color:var(--t,#111);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:1px 0 0 #00000024,var(--o,0 0 #0000)}
+.lt-tomo{position:absolute;top:0;right:0;bottom:0;left:0;cursor:pointer}
+.lt-p{position:absolute;top:0;right:calc(var(--q,0)*4px);bottom:0;left:0;overflow:hidden;display:none;border-radius:0 8px 8px 0;background:var(--f,#fff);color:var(--t,#111);transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:1px 0 0 #00000024,var(--o,0 0 #0000)}
 .lt-p.lt-arriba{box-shadow:1px 0 0 #00000024}
-.lt-cuento::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#00000052,#0000001f 3.2%,#00000008 7%,#ffffff1f 10%,transparent 17%);pointer-events:none}
+.lt-cuento::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,#00000052,#0000001f 3.2%,#00000008 7%,#ffffff1f 10%,transparent 17%);pointer-events:none}
 .lt-cuarto{background:none;box-shadow:none}
 /* la sombra de una hoja sobre la otra, mientras pasa */
-.lt-p>i{position:absolute;inset:0;opacity:0;pointer-events:none}
+.lt-p>i{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;pointer-events:none}
 .lt-p>i:nth-last-of-type(2){background:linear-gradient(90deg,#0000,#000 130%)}
 .lt-p>i:last-of-type{background:linear-gradient(90deg,#000,#0000 85%)}
 .lt-rollo.lt-abre{transition:none;animation:lt-abre .618s cubic-bezier(.3,.7,.2,1) both}
 @keyframes lt-abre{from{clip-path:ellipse(var(--rx) var(--ry) at var(--x) var(--y))}to{clip-path:ellipse(170% 150% at var(--x) var(--y))}}
-.lt-p-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:34px 34px 76px 44px}
+.lt-p-in{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;justify-content:center;padding:34px 34px 76px 44px}
 .lt-p-e{margin:0 0 21px -.06em!important;font:400 clamp(72px,23vw,104px)/1 var(--tinta)}
 .lt-p-l{font:500 clamp(31px,9.3vw,40px)/1.2 var(--s);letter-spacing:-.012em;text-wrap:balance}
 .lt-p-l.corta{font-size:clamp(43px,13vw,58px);line-height:1.1}.lt-p-l.media{font-size:clamp(36px,10.9vw,48px);line-height:1.15}.lt-p-l.larga{font-size:clamp(27px,8vw,35px);line-height:1.25}
@@ -82,8 +82,8 @@ html.con-libro[data-libro="hojas"] #barraLangToggle,html.con-libro.lt-pasando #b
 .lt-punta{display:none;position:absolute;z-index:3;top:var(--ot,0px);right:0;width:42px;height:42px;pointer-events:none}
 .lt-hay>.lt-punta{display:block}
 #libroT button.lt-punta{pointer-events:auto}
-#libroT button.lt-punta::after{content:'';position:absolute;inset:0 0 -7px -7px}
-.lt-punta::before{content:'';position:absolute;inset:0;border-bottom-left-radius:8px;transform-origin:100% 0;background:linear-gradient(45deg,#ffffff00 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--rev,#ddd) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--sig,#111);box-shadow:-3px 4px 10px -2px #0006}
+#libroT button.lt-punta::after{content:'';position:absolute;top:0;right:0;bottom:-7px;left:-7px}
+.lt-punta::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-bottom-left-radius:8px;transform-origin:100% 0;background:linear-gradient(45deg,#ffffff00 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--rev,#ddd) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--sig,#111);box-shadow:-3px 4px 10px -2px #0006}
 .lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
 .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both,lt-respira 4.4s ease-in-out 1.7s infinite}
 html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
@@ -92,7 +92,7 @@ html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic
 
 /* 3 · Y al final, la portada, en su página de papel */
 .lt-pagina{color:var(--lt-tinta);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 9%),linear-gradient(270deg,rgba(0,0,0,.08),transparent 5%),var(--lt-papel);cursor:default}
-.lt-fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 47px) 28px max(13px,var(--o-bottom,env(safe-area-inset-bottom,0px)));text-align:center}
+.lt-fin{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--arriba) + 47px) 28px max(13px,var(--o-bottom,env(safe-area-inset-bottom,0px)));text-align:center}
 .lt-fin::before{content:'';flex:.618 1 0}.lt-fin::after{content:'';flex:.382 1 0}
 .lt-tapa{position:relative;flex:none}
 #libroT .lt-portada{display:block;width:180px;height:270px;border-radius:3px 5px 5px 3px;box-shadow:0 0 0 .5px #00000026,0 1px 2px #0003,0 21px 44px -10px #00000070}
@@ -152,10 +152,10 @@ html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)
 .lt-pieza[aria-pressed="true"] .lt-z-i{animation:lt-late 1.6s ease-in-out infinite}
 @keyframes lt-late{50%{transform:scale(1.16)}}
 /* Su video, aquí mismo: la sala se apaga y se regresa a la misma página */
-#libroCine{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(21px,var(--o-top,env(safe-area-inset-top,0px))) 13px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));background:#070709;color:#fff;text-align:center;font-family:var(--casa);animation:lt-entra .3s ease both}
+#libroCine{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(21px,var(--o-top,env(safe-area-inset-top,0px))) 13px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));background:#070709;color:#fff;text-align:center;font-family:var(--casa);animation:lt-entra .3s ease both}
 #libroCine[hidden]{display:none}
 #libroCine .lt-cuadro{--w:min(calc(100vw - 26px),960px,calc((100vh - 220px)*16/9));position:relative;flex:none;width:var(--w);height:calc(var(--w)*.5625);margin-bottom:13px;border-radius:13px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--f),0 26px 70px rgba(0,0,0,.6)}
-#libroCine iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#libroCine iframe{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border:0}
 #libroCine p{margin:0;max-width:24em}
 .lt-cine-t{font:500 21px/1.3 var(--libro);text-wrap:balance}
 .lt-cine-d{font-size:13px;color:rgba(255,255,255,.66)}
@@ -184,7 +184,7 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:21px}
 /* Triggui se hace a un lado: cerró su libro, se quedó quieto, y lo único que sigue prendido es «Ahora hazlo con uno de papel» */
 .lt-librero>*{transition:opacity .34s ease}
-#libroT::before{content:'';position:absolute;inset:0;background:#050507;opacity:0;transition:opacity .34s ease;pointer-events:none}
+#libroT::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;opacity:0;transition:opacity .34s ease;pointer-events:none}
 html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{opacity:.2;transition:opacity 3.4s ease}html.con-libro.lt-sin-luz #barraLangToggle{opacity:.2!important;transition:opacity 3.4s ease!important}html.lt-sin-luz #libroT::before{opacity:.7;transition:opacity 3.4s ease}html[data-mode="kids"] #libroT::before{display:none}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d;order:-1}
@@ -224,7 +224,7 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
 
 /* La puerta a tu librero, en la primera pantalla: tus últimos lomos, en el lugar donde estaba la racha */
 #barraLibrero{-webkit-appearance:none;appearance:none;position:fixed;z-index:9999;left:16px;top:var(--arriba);display:none;align-items:center;gap:7px;height:36px;margin:0;padding:0 12px 0 11px;border:.5px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.05);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#barraLibrero::before{content:'';position:absolute;inset:-7px -4px}
+#barraLibrero::before{content:'';position:absolute;top:-7px;right:-4px;bottom:-7px;left:-4px}
 #barraLibrero.visible{display:flex}
 /* cuatro lomos sobre su repisa; el último, recargado */
 #barraLibrero span{display:flex;align-items:flex-end;height:18px;padding:0 1px;border-bottom:1.5px solid rgba(255,255,255,.5)}
@@ -241,9 +241,9 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   .lt-frase{font-size:19px}#libroT .lt-acciones .lt-boton{min-height:46px;font-size:15px}#libroT .lt-cerrar{min-height:38px}.lt-nota{font-size:11.5px}.lt-repisas{margin:13px 0 21px}.lt-repisa{height:121px}.lt-papel{font-size:17px}.lt-chips{margin-top:13px}.lt-juntos{margin-top:8px!important}}
 /* Con espacio de sobra: el libro está abierto en el centro del cuarto, y su hoja gira hacia afuera */
 @media (min-width:700px) and (min-height:560px){
-  .lt-tomo{inset:auto;left:50%;top:50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);transform:translate(-50%,-50%);transform-style:preserve-3d}
+  .lt-tomo{top:auto;right:auto;bottom:auto;left:auto;left:50%;top:50%;width:min(560px,80vw);height:min(calc(100% - 68px),906px);transform:translate(-50%,-50%);transform-style:preserve-3d}
   .lt-escena{perspective:2100px;perspective-origin:50% 46%}
-  .lt-tomo::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6)}
+  .lt-tomo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6)}
   .lt-p{border-radius:5px 13px 13px 5px}.lt-fin{padding:34px 55px 21px}
   .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:34px}.lt-p-n{right:34px;bottom:28px}
   .lt-p-l{font-size:42px}.lt-p-l.media{font-size:50px}.lt-p-l.corta{font-size:60px}.lt-p-l.larga{font-size:37px}.lt-frase{font-size:26px}
