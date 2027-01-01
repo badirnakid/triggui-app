@@ -125,6 +125,15 @@
       ],
       "./plugins/withNavBarContrast.js",
       [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/PlusJakartaSans-Medium.ttf",
+            "./assets/PlusJakartaSans-SemiBold.ttf"
+          ]
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/aviso.png",

@@ -59,6 +59,9 @@ const antesDeCargar = (suPermiso) => `(function () {
     var s = document.createElement('style'); s.textContent = '*{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}'; document.head.appendChild(s);
   });
 })(); true;`;
+// La que se construye para probarla en un teléfono por dentro (.github/workflows/probar-en-telefono.yml) no cuenta en las estadísticas ni en el contador de todos. En la que baja la gente, esto no existe.
+const PRUEBA = process.env.EXPO_PUBLIC_PRUEBA === '1';
+const SIN_CONTAR = PRUEBA ? `window['ga-disable-G-CLK554FCNM'] = true; (function () { var f = window.fetch; window.fetch = function (u) { return /\\/api\\/increment/.test(String((u && u.url) || u)) ? Promise.reject(new Error('es una prueba')) : f.apply(this, arguments); }; })();` : '';
 // La señal de siempre, por si la página no alcanzó a dar la suya.
 const YA_CARGO = `(function () { requestAnimationFrame(function () { try { window.ReactNativeWebView.postMessage('FIRST_PAINT'); } catch (e) {} }); })(); true;`;
 
@@ -114,7 +117,7 @@ function Triggui() {
     return false;
   }, []);
 
-  const antes = useMemo(() => (inicio ? antesDeCargar(inicio.permiso) : ''), [inicio]);
+  const antes = useMemo(() => (inicio ? SIN_CONTAR + antesDeCargar(inicio.permiso) : ''), [inicio]);
   return (
     <View style={[s.todo, { backgroundColor: borde.color }]}>
       <StatusBar style={borde.letra} animated />
@@ -127,7 +130,7 @@ function Triggui() {
             onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); }}
             onError={(e) => { if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={() => web.current?.reload()} onRenderProcessGone={() => web.current?.reload()}
             javaScriptEnabled domStorageEnabled cacheEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo
-            allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} webviewDebuggingEnabled={__DEV__} androidLayerType="hardware"
+            allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
           />
         </View>
       ) : null}
@@ -168,6 +171,6 @@ const s = StyleSheet.create({
   todo: { flex: 1 }, centro: { alignItems: 'center', justifyContent: 'center' },
   nombre: { width: 150, height: 150 * (259 / 920), resizeMode: 'contain' },
   carril: { position: 'absolute', top: '50%', marginTop: 44, width: 150, height: 2, overflow: 'hidden' }, luz: { width: 150, height: 2 },
-  dice: { marginTop: 34, maxWidth: 300, color: 'rgba(245,240,232,0.86)', fontSize: 17, lineHeight: 25, textAlign: 'center' },
-  boton: { marginTop: 28, minHeight: 50, paddingHorizontal: 28, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }, deBoton: { color: '#0B0B0D', fontSize: 16, fontWeight: '600' },
+  dice: { marginTop: 34, maxWidth: 300, color: 'rgba(245,240,232,0.86)', fontFamily: 'PlusJakartaSans-Medium', fontSize: 17, lineHeight: 25, textAlign: 'center' },
+  boton: { marginTop: 28, minHeight: 50, paddingHorizontal: 28, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }, deBoton: { color: '#0B0B0D', fontFamily: 'PlusJakartaSans-SemiBold', fontSize: 16 },
 });

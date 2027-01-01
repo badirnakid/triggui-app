@@ -1,8 +1,6 @@
 {
   "version": 2,
-  "public": true,
-  "builds": [],
-  "routes": [
-    { "src": "/(.*)", "dest": "/public/index.html" }
-  ]
+  "git": {
+    "deploymentEnabled": false
+  }
 }

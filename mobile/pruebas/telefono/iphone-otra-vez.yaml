@@ -1,0 +1,7 @@
+appId: com.triggui.app
+---
+- assertVisible: "Intentar otra vez"
+- tapOn: "Intentar otra vez"
+- extendedWaitUntil: { visible: ".*brelo donde quieras.*", timeout: 45000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: i6b-otra-vez
