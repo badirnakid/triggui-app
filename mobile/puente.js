@@ -1,0 +1,55 @@
+// El puente entre la página de Triggui y el teléfono (versión 1.1, C1141). Aquí no hay nada de React: son las cuentas, para poder probarlas sin teléfono (node --test).
+// La página le habla a la app con postMessage(JSON) y la app le contesta con window.TrigguiApp.llega({…}).
+
+export const CASA = 'https://app.triggui.com';
+const SUYAS = ['app.triggui.com', 'triggui.com', 'www.triggui.com'];
+
+/** De la dirección, su esquema y su casa. Sin URL(): en React Native está a medias. */
+function partes(url) {
+  const m = /^([a-z][a-z0-9+.-]*):(?:\/\/(?:[^/?#@]*@)?([^/?#:]*))?/i.exec(String(url || ''));
+  return m ? { esquema: m[1].toLowerCase(), casa: (m[2] || '').toLowerCase() } : { esquema: '', casa: '' };
+}
+export function esDeCasa(url) { const p = partes(url); return p.esquema === 'https' && SUYAS.includes(p.casa); }
+
+// Estas tienen su propia app en el teléfono: se abre la suya. Lo demás de fuera (una librería, una página) se abre en el navegador que sale encima, con su botón para regresar.
+const CON_APP = /(^|\.)(wa\.me|whatsapp\.com|apps\.apple\.com|itunes\.apple\.com|music\.apple\.com|play\.google\.com|instagram\.com|open\.spotify\.com|maps\.apple\.com)$/;
+
+/** A dónde va una liga que se tocó: «aqui», se queda en la app; «navegador», el que sale encima; «telefono», la app que sepa abrirla. */
+export function adonde(url, arriba = true) {
+  const p = partes(url);
+  if (!arriba) return 'aqui';                                   // algo adentro de la página, no la página
+  if (p.esquema === 'about' || p.esquema === 'data' || p.esquema === 'blob') return 'aqui';
+  if (p.esquema === 'https' || p.esquema === 'http') { if (esDeCasa(url)) return 'aqui'; return CON_APP.test(p.casa) ? 'telefono' : 'navegador'; }
+  return p.esquema === 'javascript' || p.esquema === 'file' || !p.esquema ? 'nada' : 'telefono';
+}
+
+/** Una liga que abrió la app (un aviso, una liga de Triggui en WhatsApp, triggui://): la dirección que se abre adentro, o nada. */
+export function adentro(url) {
+  const u = String(url || '');
+  if (/^https:\/\/app\.triggui\.com(\/|$|\?)/i.test(u)) return u;
+  if (/^\/(?!\/)/.test(u)) return CASA + u;
+  const m = /^triggui:\/\/\/?(.*)$/i.exec(u); if (m) return CASA + '/' + m[1].replace(/^\/+/, '');
+  return '';
+}
+
+/** Lo que dijo la página. Las de antes mandan la palabra FIRST_PAINT; las de ahora, un objeto con su tipo. */
+export function mensaje(crudo) {
+  if (crudo === 'FIRST_PAINT') return { t: 'lista' };
+  try { const x = JSON.parse(crudo); return x && typeof x === 'object' && typeof x.t === 'string' ? x : null; } catch { return null; }
+}
+
+/** Qué tan fuerte se siente un toque, según lo que pidió la página en milisegundos: pasar una hoja es casi nada; guardar un libro, algo. */
+export function fuerza(ms) { const n = Number(Array.isArray(ms) ? ms[0] : ms) || 0; return n <= 0 ? '' : n < 10 ? 'hoja' : n < 22 ? 'suave' : 'firme'; }
+
+/** El color de la orilla (donde van la hora y la raya de abajo) y si ahí arriba la letra va clara u oscura. */
+export function orilla(color) {
+  const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(color || '').trim()); if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1], c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  const luz = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return { color: '#' + h.toLowerCase(), letra: 1.05 / (luz + 0.05) >= 4.5 ? 'light' : 'dark' };
+}
+
+/** Los avisos que manda la página, revisados: solo los que están por venir, con texto, con liga de Triggui y a una hora decente. Ocho como mucho. */
+export function losQueValen(lista, ahora = Date.now()) {
+  return (Array.isArray(lista) ? lista : []).filter((x) => x && typeof x.t === 'string' && x.t && typeof x.x === 'string' && x.x && Number.isFinite(x.d) && x.d > ahora + 60000 && x.d < ahora + 120 * 864e5 && adentro(x.u))
+    .map((x) => ({ t: x.t.slice(0, 80), x: x.x.slice(0, 220), u: adentro(x.u), d: x.d })).filter((x) => { const h = new Date(x.d).getHours(); return h >= 7 && h <= 21; }).sort((a, b) => a.d - b.d).slice(0, 8);
+}

@@ -2,56 +2,107 @@
   "expo": {
     "name": "Triggui",
     "slug": "trigguiapp",
-    "version": "1.0.7",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/adaptive-icon-1024.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#000000",
-    "splash": {
-      "image": "./assets/splash-black.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#000000"
-    },
+    "backgroundColor": "#050507",
     "android": {
       "package": "com.triggui.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-1024.png",
-        "backgroundColor": "#000000"
+        "backgroundColor": "#000000",
+        "monochromeImage": "./assets/icono-un-color.png"
       },
       "userInterfaceStyle": "light",
-      "backgroundColor": "#000000",
+      "backgroundColor": "#050507",
       "jsEngine": "hermes",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "app.triggui.com",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "app.triggui.com",
+              "path": "/kids"
+            },
+            {
+              "scheme": "https",
+              "host": "app.triggui.com",
+              "path": "/kids/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "ios": {
       "bundleIdentifier": "com.triggui.app",
-      "buildNumber": "1.0.7",
+      "buildNumber": "1.1.0",
       "supportsTablet": true,
       "userInterfaceStyle": "light",
-      "backgroundColor": "#000000",
+      "backgroundColor": "#050507",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false
         },
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "es",
+        "CFBundleLocalizations": [
+          "es",
+          "en"
+        ],
+        "CFBundleAllowMixedLocalizations": true,
+        "WKAppBoundDomains": [
+          "app.triggui.com",
+          "triggui.com"
+        ],
+        "LSApplicationQueriesSchemes": [
+          "whatsapp",
+          "instagram",
+          "spotify"
+        ]
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "./plugins/sinAvisosDeServidor.js",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/presentacion.png",
+          "imageWidth": 150,
+          "resizeMode": "contain",
+          "backgroundColor": "#050507"
+        }
+      ],
       [
         "expo-navigation-bar",
         {
           "position": "absolute",
           "visibility": "visible",
           "behavior": "inset-swipe",
-          "backgroundColor": "#000000"
+          "backgroundColor": "#050507"
         }
       ],
       [
@@ -62,14 +113,26 @@
             "targetSdkVersion": 36,
             "buildToolsVersion": "36.0.0",
             "ndkVersion": "27.1.12297006",
-            "newArchEnabled": false
+            "newArchEnabled": false,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keep class expo.modules.notifications.** { *; }\n-keep class com.reactnativecommunity.webview.** { *; }\n-keepattributes *Annotation*,Signature"
           },
           "ios": {
             "useFrameworks": "static"
           }
         }
       ],
-      "./plugins/withNavBarContrast.js"
+      "./plugins/withNavBarContrast.js",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/aviso.png",
+          "color": "#111111",
+          "defaultChannel": "lunes"
+        }
+      ],
+      "expo-web-browser"
     ],
     "extra": {
       "eas": {
@@ -78,6 +141,12 @@
     },
     "androidNavigationBar": {
       "enforceContrast": false
+    },
+    "scheme": "triggui",
+    "primaryColor": "#050507",
+    "locales": {
+      "es": "./idiomas/es.json",
+      "en": "./idiomas/en.json"
     }
   }
 }
