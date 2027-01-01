@@ -79,6 +79,8 @@ html.lt-nace .lt-cabeza{top:calc(var(--arriba) + 62px)}
 html.lt-nace .lt-cabeza h2{font-size:clamp(26px,8.6vw,44px);line-height:1.18}
 html.lt-nace .lt-cabeza h2 span{display:block;white-space:nowrap;animation:lt-dice 1.1s cubic-bezier(.19,1,.22,1) calc(var(--n0,0s) + .35s + var(--n)*1.12s) both}
 html.lt-nace .lt-cabeza h2 span:not(:last-child){color:rgba(255,255,255,.6)}
+/* En la web, la primera frase ya está ahí desde el primer instante: es lo primero que se lee. En la app de las tiendas entra cuando se quita su presentación. */
+html.lt-nace .lt-ya .lt-cabeza h2 span:first-child{animation:none}html.lt-nace .lt-ya .lt-mesa{transition:none}
 html.lt-nace .lt-mesa::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;pointer-events:none;animation:lt-amanece 1.7s ease calc(var(--n0,0s) + 1.35s) both}
 @keyframes lt-dice{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes lt-amanece{from{opacity:1}to{opacity:0}}

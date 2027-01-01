@@ -811,7 +811,9 @@ window.TrigguiLibro = (function () {
     try { fetch(HOJA, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ action: 'wa_abrio', m: m }) }).catch(function () {}); } catch (e) {}
   }
   /** Directo a su primera página. A quien le llegó en un mensaje, o la vio en una historia de las redes («Pasa la página»), ya la leyó ahí: se pasa sola. */
-  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) setTimeout(function () { if (!R.movio && R.antes === 0 && E.vista === 'hojas' && !document.hidden) pasa(1); }, 1100); }
+  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) sePasa(); }
+  /** Si la app todavía no está a la vista (en el teléfono, al tocar el aviso, la página carga antes de que se vea), espera a que lo esté. */
+  function sePasa() { setTimeout(function () { if (R.movio || R.antes !== 0 || E.vista !== 'hojas') return; if (document.hidden) { document.addEventListener('visibilitychange', sePasa, { once: true }); return; } pasa(1); }, 1100); }
   function PORTADAS(i) { return /^https?:/.test(i) ? i : 'https://app.triggui.com/portadas/' + i; }
   /** Un libro, con lo que trae su ficha: mientras llega el catálogo, basta. */
   function deFicha(c, f) {
@@ -839,7 +841,7 @@ window.TrigguiLibro = (function () {
   function apuntaNuevo(v) { try { localStorage.setItem('triggui_bienvenida', v || 'vista' + (Number(String(localStorage.getItem('triggui_bienvenida')).slice(5)) + 1 || 1)); } catch (e) {} }
   function bienvenida() {
     var p = primero(), f = p.f, c = p.c; nace = true; pide = c; directo = false; E.de = 'bienvenida'; SUYA[c] = f; R.espera = true; E.libro = deFicha(c, f); E.abiertas = []; E.k = 0;
-    raiz.classList.add('lt-encima'); raiz.hidden = false; html.classList.add('con-libro', 'lt-nace'); viste(); fichas(); apuntaNuevo(); mide('bienvenida');
+    raiz.classList.add('lt-encima'); raiz.classList.toggle('lt-ya', !APP && !window.ReactNativeWebView); raiz.hidden = false; html.classList.add('con-libro', 'lt-nace'); viste(); setTimeout(fichas, 900); apuntaNuevo(); mide('bienvenida');   // las páginas de los demás libros, cuando la bienvenida ya se ve: la suya viene aquí
     // En la app de las tiendas, la presentación de la app tapa los primeros segundos: se espera a que se quite, y la línea de luz es la misma que la suya
     var ya = performance.now(), en = APP ? ya + 480 : window.ReactNativeWebView ? Math.max(ya + 650, 2600) : ya + 150; raiz.style.setProperty('--n0', ((en - ya) / 1000).toFixed(2) + 's'); mesa(); M.pinta = 1; M.guia = 0; M.nace = QUIETO ? 0 : en; if (QUIETO) M.pinta = 0; yaSeVe();
     try { var im = new Image(); im.src = PORTADAS(f.i); } catch (e) {}   // la portada, para que ya esté cuando llegue

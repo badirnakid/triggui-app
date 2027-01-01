@@ -1,4 +1,4 @@
-// Le cuenta a Bing (y a los buscadores que usan IndexNow) qué páginas son nuevas o cambiaron, el mismo día, para que no tengan que venir a buscarlas. Nació el 1 de enero de 2027.
+// Le cuenta a Bing (y a los buscadores que usan IndexNow) qué páginas son nuevas o cambiaron, a la mañana siguiente, para que no tengan que venir a buscarlas. Nació el 1 de enero de 2027.
 //   node scripts/avisa-a-bing.mjs           las que el mapa del sitio, en vivo, marca con fecha de ayer o de hoy (UTC)
 //   node scripts/avisa-a-bing.mjs --todo    todas
 //   node scripts/avisa-a-bing.mjs --ensayo  solo dice cuántas; no manda nada

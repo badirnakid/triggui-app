@@ -16,7 +16,7 @@ try{(function(){var h=document.documentElement,q=location.search,b=(/[?&]bienven
 </script>
 <script>/* 📖 Vino por la liga de un libro: el archivo de ese libro, que pesa mil letras, se pide antes que todo lo demás, y con él se empieza a contar. El de todos se pide después (scripts/hojas/arma.mjs) */
 (function(){var q=location.search,c=(/[?&]libro=([a-z0-9-]+)(?=&|$)/.exec(q)||[])[1];if(!window.fetch||!c||c==='no'||!/[?&](de|hoja)=/.test(q))return;var m=/^\/kids(\/|$)/.test(location.pathname)?'-kids':'';window.__paginas={m:m,c:c,p:fetch('/paginas'+m+'/'+c+'.json')}})()</script>
-<style id="regreso-css">html.primera #barraMagicaOverlay,html.primera #barraQuestion{visibility:hidden!important}html.primera #barraLangToggle{visibility:visible!important}html.regresando.mood-active #barraMagicaOverlay,html.regresando #barraMagicaOverlay{display:none !important;opacity:0 !important;pointer-events:none !important}
+<style id="regreso-css">html.primera #barraMagicaOverlay,html.primera #barraQuestion{visibility:hidden!important}html.primera:not(.lt-nace) #barraLangToggle{visibility:hidden!important}html.primera.lt-nace #barraLangToggle{visibility:visible!important}html.regresando.mood-active #barraMagicaOverlay,html.regresando #barraMagicaOverlay{display:none !important;opacity:0 !important;pointer-events:none !important}
 /* 🌒 v4.9: regreso con la Tarjeta abierta: primer cuadro pintado = la Tarjeta, sin fundidos ni flash de los bloques */
 html.regresando-tarjeta #tarjetaOverlay{opacity:1 !important;transition:none !important}
 html.regresando-tarjeta #tarjetaCard{opacity:1 !important;transform:none !important;transition:none !important}
@@ -2882,6 +2882,8 @@ html.lt-nace .lt-cabeza{top:calc(var(--arriba) + 62px)}
 html.lt-nace .lt-cabeza h2{font-size:clamp(26px,8.6vw,44px);line-height:1.18}
 html.lt-nace .lt-cabeza h2 span{display:block;white-space:nowrap;animation:lt-dice 1.1s cubic-bezier(.19,1,.22,1) calc(var(--n0,0s) + .35s + var(--n)*1.12s) both}
 html.lt-nace .lt-cabeza h2 span:not(:last-child){color:rgba(255,255,255,.6)}
+/* En la web, la primera frase ya está ahí desde el primer instante: es lo primero que se lee. En la app de las tiendas entra cuando se quita su presentación. */
+html.lt-nace .lt-ya .lt-cabeza h2 span:first-child{animation:none}html.lt-nace .lt-ya .lt-mesa{transition:none}
 html.lt-nace .lt-mesa::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;pointer-events:none;animation:lt-amanece 1.7s ease calc(var(--n0,0s) + 1.35s) both}
 @keyframes lt-dice{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes lt-amanece{from{opacity:1}to{opacity:0}}
@@ -4180,7 +4182,9 @@ window.TrigguiLibro = (function () {
     try { fetch(HOJA, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ action: 'wa_abrio', m: m }) }).catch(function () {}); } catch (e) {}
   }
   /** Directo a su primera página. A quien le llegó en un mensaje, o la vio en una historia de las redes («Pasa la página»), ya la leyó ahí: se pasa sola. */
-  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) setTimeout(function () { if (!R.movio && R.antes === 0 && E.vista === 'hojas' && !document.hidden) pasa(1); }, 1100); }
+  function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) sePasa(); }
+  /** Si la app todavía no está a la vista (en el teléfono, al tocar el aviso, la página carga antes de que se vea), espera a que lo esté. */
+  function sePasa() { setTimeout(function () { if (R.movio || R.antes !== 0 || E.vista !== 'hojas') return; if (document.hidden) { document.addEventListener('visibilitychange', sePasa, { once: true }); return; } pasa(1); }, 1100); }
   function PORTADAS(i) { return /^https?:/.test(i) ? i : 'https://app.triggui.com/portadas/' + i; }
   /** Un libro, con lo que trae su ficha: mientras llega el catálogo, basta. */
   function deFicha(c, f) {
@@ -4208,7 +4212,7 @@ window.TrigguiLibro = (function () {
   function apuntaNuevo(v) { try { localStorage.setItem('triggui_bienvenida', v || 'vista' + (Number(String(localStorage.getItem('triggui_bienvenida')).slice(5)) + 1 || 1)); } catch (e) {} }
   function bienvenida() {
     var p = primero(), f = p.f, c = p.c; nace = true; pide = c; directo = false; E.de = 'bienvenida'; SUYA[c] = f; R.espera = true; E.libro = deFicha(c, f); E.abiertas = []; E.k = 0;
-    raiz.classList.add('lt-encima'); raiz.hidden = false; html.classList.add('con-libro', 'lt-nace'); viste(); fichas(); apuntaNuevo(); mide('bienvenida');
+    raiz.classList.add('lt-encima'); raiz.classList.toggle('lt-ya', !APP && !window.ReactNativeWebView); raiz.hidden = false; html.classList.add('con-libro', 'lt-nace'); viste(); setTimeout(fichas, 900); apuntaNuevo(); mide('bienvenida');   // las páginas de los demás libros, cuando la bienvenida ya se ve: la suya viene aquí
     // En la app de las tiendas, la presentación de la app tapa los primeros segundos: se espera a que se quite, y la línea de luz es la misma que la suya
     var ya = performance.now(), en = APP ? ya + 480 : window.ReactNativeWebView ? Math.max(ya + 650, 2600) : ya + 150; raiz.style.setProperty('--n0', ((en - ya) / 1000).toFixed(2) + 's'); mesa(); M.pinta = 1; M.guia = 0; M.nace = QUIETO ? 0 : en; if (QUIETO) M.pinta = 0; yaSeVe();
     try { var im = new Image(); im.src = PORTADAS(f.i); } catch (e) {}   // la portada, para que ya esté cuando llegue
@@ -8940,6 +8944,9 @@ async function bootTriggui() {
   }
 
   try { BarraMagica.applyStrings(); } catch(_) {}   // 🌒 v4.4: pregunta y colores del dia fijos ANTES de descargar el catalogo
+
+  // 🌱 La primera vez, su libro ya viene en la página: el catálogo (medio mega) espera a que la bienvenida esté en pantalla, o al primer dedo. En un teléfono con mala señal, lo que se ve llega antes.
+  if (document.documentElement.classList.contains('primera')) await new Promise(function (r) { const ya = function () { removeEventListener('pointerdown', ya, true); r(); }; addEventListener('pointerdown', ya, true); setTimeout(ya, 900); });
 
   try {
     const dataRaw = await loadCatalogWithRetry(3);
