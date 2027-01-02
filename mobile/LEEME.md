@@ -8,7 +8,7 @@ La app es `app.triggui.com` con lo que una página sola no puede. Lo que se ve y
 | `puente.js` | Las cuentas, sin nada de React: a dónde va cada liga, qué dijo la página, cómo se siente cada cosa, el color de la orilla, qué avisos valen |
 | `memoria.js` | Lo único que la app recuerda por su cuenta: los colores del último libro |
 | `plugins/conAtajos.js` y `nativo/` | Un toque y se abre un libro, desde afuera: el ícono, el panel de Android y Siri |
-| `modules/atajos/` | El iPhone oye los atajos del ícono |
+| `modules/atajos/` | El iPhone oye los atajos del ícono, y deja puesto el nombre con que abre |
 | `plugins/sinAvisosDeServidor.js` | Quita el permiso de Apple para avisos de servidor: los de Triggui los programa el teléfono |
 | `pruebas/` | `npm run prueba` corre las cuentas y la configuración. `pruebas/app.test.js` corre la app completa con el teléfono imitado; arriba dice cómo |
 
@@ -33,7 +33,10 @@ La app contesta con `TrigguiApp.llega({ permiso })`, avisa que el subrayado ya s
 
 ## La presentación dura un segundo justo
 
-El nombre, y su subrayado dibujándose desde el centro: 618 milésimas en dibujarse y 382 quieto, mientras la página carga. Luego no se borra: viaja hasta la palabra que la pregunta subraya; la primera vez, se abre y es el canto de un libro. Trae los colores del último libro abierto. Si la página tarda, una luz va pasando por la raya; a los siete segundos se quita pase lo que pase. Con «Reducir movimiento» prendido, no viaja.
+El nombre, y su subrayado dibujándose desde el centro: 618 milésimas en dibujarse y 382 quieto, mientras la página carga. Luego no se borra: viaja hasta la palabra que la pregunta subraya; la primera vez, se abre y es el canto de un libro. Trae los colores del último libro abierto. Con «Reducir movimiento» prendido, no viaja.
+
+- **Nunca un destello.** En el iPhone, el nombre es uno solo: el de su pantalla de arranque, que se queda puesto hasta que la página está (`modules/atajos/ios/AtajosModule.swift`); cambiarlo por otro igual lo apagaba un instante, lo hiciéramos como lo hiciéramos. Detrás de todo está el mismo negro, no el blanco de fábrica. En Android se cambia por el nuestro cuando ya está pintado, y lo avisa su imagen. Lo cuida `pruebas/telefono/destello.swift`, cuadro por cuadro.
+- **Nunca una pantalla negra.** Si la página tarda, la presentación la espera y una luz va pasando por la raya. Si terminó de llegar y no avisa, a los tres segundos se quita. Si a los treinta no ha llegado, sale el letrero con su botón; y si llega después, el letrero se quita solo.
 
 ## Lo propio de cada teléfono
 
