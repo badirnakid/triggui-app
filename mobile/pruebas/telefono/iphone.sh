@@ -6,7 +6,7 @@ ve() { if [ "$1" = 0 ]; then echo "✔ $2"; else echo "✘ $2"; MAL=$((MAL+1)); 
 hora() { echo "[$(date +%H:%M:%S)] $*"; }
 mesa() { curl -s -m "${2:-60}" "http://127.0.0.1:8123/$1"; }
 foto() { xcrun simctl io "$U" screenshot --type=png "$S/$1.png" >/dev/null 2>&1; }
-graba() { xcrun simctl io "$U" recordVideo --codec h264 --force "$S/$1.mp4" >/dev/null 2>&1 & GR=$!; sleep 1.2; }; corta() { kill -INT $GR 2>/dev/null; wait $GR 2>/dev/null; }
+graba() { xcrun simctl io "$U" recordVideo --codec h264 --force "$S/$1.mp4" >"$S/graba.log" 2>&1 & GR=$!; for _ in $(seq 1 60); do grep -qi 'recording started' "$S/graba.log" && break; sleep .25; done; sleep .6; }; corta() { kill -INT $GR 2>/dev/null; wait $GR 2>/dev/null; }
 # Los pasos, con tope de tiempo: si algo no sale, se sigue con lo demás y se dice en cuál se quedó
 pasos() { hora "pasos: $1"; perl -e 'alarm shift; exec @ARGV' "${2:-1500}" maestro --device "$U" test "$S/pasos/$1.yaml" > "$S/maestro-$1.log" 2>&1; local r=$?; ve $r "llegó al final de sus pasos ($1)"; [ $r = 0 ] || { foto "x-$1"; grep -E "FAILED|❌|Assertion|not found|Error|Exception" "$S/maestro-$1.log" | head -6; tail -3 "$S/maestro-$1.log"; }; hora "fin: $1"; }
 RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS']; print(r[-1]['identifier'])"); echo "sistema: $RT"; xcodebuild -version | head -1

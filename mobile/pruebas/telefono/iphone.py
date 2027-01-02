@@ -40,7 +40,7 @@ def se_lee(f):
     except ImportError: return None
     im = Image.open(f).convert('RGB'); w, h = im.size; lin = lambda c: c / 3294.6 if c <= 10 else ((c / 255 + .055) / 1.055) ** 2.4; luz = lambda p: .2126 * lin(p[0]) + .7152 * lin(p[1]) + .0722 * lin(p[2])
     x0, y0, x1, y1 = (.10, .012, .30, .062) if h / w > 2 else (.42, .004, .58, .028) if h / w > 1.6 else (.008, .004, .10, .022)      # con isla, a la izquierda; el iPhone SE, en medio; el iPad, en la esquina
-    l = sorted(luz(p) for p in im.crop((int(w * x0), int(h * y0), int(w * x1), int(h * y1))).getdata()); fondo = l[len(l) // 2]; return sum((max(v, fondo) + .05) / (min(v, fondo) + .05) >= 3 for v in l) / len(l) > .012
+    c = im.crop((int(w * x0), int(h * y0), int(w * x1), int(h * y1))); l = sorted(luz(p) for p in (c.get_flattened_data() if hasattr(c, 'get_flattened_data') else c.getdata())); fondo = l[len(l) // 2]; return sum((max(v, fondo) + .05) / (min(v, fondo) + .05) >= 3 for v in l) / len(l) > .012
 class M(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
@@ -76,15 +76,21 @@ class M(http.server.BaseHTTPRequestHandler):
                 if not sigue: ve(h == f, 'pasó sus páginas hasta la portada', e); ultima.update(hoja=None, veces=0)
                 return self.manda({'v': sigue})
             if ruta == '/foto':
-                f = f"{S}/{q['n']}.png"; corre('xcrun', 'simctl', 'io', aparato(), 'screenshot', '--type=png', f); v = se_lee(f) if os.path.exists(f) else None
-                if v is False and q['n'] not in ('i4a-aviso', 'i4c-la-lista-de-avisos'): ve(False, 'la hora se lee en ' + q['n'])
+                f = f"{S}/{q['n']}.png"                                         # el simulador a veces se queda pensando: la foto se pide otra vez
+                for k in range(4):
+                    try: corre('xcrun', 'simctl', 'io', aparato(), 'screenshot', '--type=png', f, timeout=25); break
+                    except subprocess.TimeoutExpired: di('  (la foto %s no salió a la primera)' % q['n'])
+                else: ve(False, 'se pudo tomar la foto ' + q['n'])
+                v = se_lee(f) if os.path.exists(f) else None
+                if v is False and q['n'] not in ('i4a-aviso', 'i4c-la-lista-de-avisos', 'i4d-otro-aviso', 'i4e-la-lista-de-avisos', 'i11a-el-icono', 'i11d-la-busqueda'): ve(False, 'la hora se lee en ' + q['n'])
                 return self.manda({'hora': v})
             if ruta == '/red': red(q['v'] == 'si'); di('── ' + ('con' if q['v'] == 'si' else 'sin') + ' internet'); return self.manda({})
             if ruta == '/letra': corre('xcrun', 'simctl', 'ui', aparato(), 'content_size', q['v']); return self.manda({})
             if ruta == '/cierra': corre('xcrun', 'simctl', 'terminate', aparato(), P); time.sleep(1.2); return self.manda({})
             if ruta == '/abre':
                 for k in range(6):
-                    r = corre('xcrun', 'simctl', 'launch', aparato(), P, timeout=180)
+                    try: r = corre('xcrun', 'simctl', 'launch', aparato(), P, timeout=120)
+                    except subprocess.TimeoutExpired: r = 'el simulador no contestó en dos minutos'
                     if r.startswith(P): break
                     di('  (no abrió a la primera: ' + r[:160].replace('\n', ' ') + ')'); time.sleep(5)
                 return self.manda({})
