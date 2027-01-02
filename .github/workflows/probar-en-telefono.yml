@@ -4,34 +4,39 @@ permissions: { contents: read, actions: read }
 jobs:
   construye:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { v: [0, 1, 2, 3] } }
     timeout-minutes: 40
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: 94f0475a, fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1", EXPO_PUBLIC_VARIANTE: "${{ matrix.v }}" }
+      - env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1" }
         run: |
           npm ci && npx expo prebuild -p android --no-install
           cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../app-prueba.apk
       - uses: actions/upload-artifact@v4
-        with: { name: "apk-${{ matrix.v }}", path: mobile/app-prueba.apk, retention-days: 2 }
-  arranca:
+        with: { name: apk-antes, path: mobile/app-prueba.apk, retention-days: 2 }
+  antes:
     needs: construye
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { v: [0, 1, 2, 3], copia: [1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { copia: [1, 2, 3, 4] } }
+    env: { GPU: swiftshader_indirect }
     defaults: { run: { working-directory: mobile } }
-    steps:
+    steps: &pasos
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { name: "apk-${{ matrix.v }}", path: mobile }
+      - if: github.job == 'antes'
+        uses: actions/download-artifact@v4
+        with: { name: apk-antes, path: mobile }
+      - if: github.job == 'ahora'
+        uses: actions/download-artifact@v4
+        with: { name: apk-0, path: mobile, run-id: 53238864899, github-token: "${{ github.token }}" }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -45,6 +50,13 @@ jobs:
           cores: 4
           ram-size: 6144M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ env.GPU }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: bash pruebas/telefono/android.sh arranque
+  ahora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { gpu: [swangle_indirect, lavapipe, software], copia: [1, 2, 3] } }
+    env: { GPU: "${{ matrix.gpu }}" }
+    defaults: { run: { working-directory: mobile } }
+    steps: *pasos
