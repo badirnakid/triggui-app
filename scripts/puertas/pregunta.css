@@ -50,6 +50,7 @@ html[data-mode="kids"] #barraBloques button:focus-visible,html[data-mode="kids"]
 html[data-mode="kids"] #barraBloques svg{width:calc(var(--s)*var(--dk,{dibujok}))}
 {trazosk}
 html[data-mode="kids"] #barraMagicaOverlay.pregunta-viva #barraPuerta{color:rgba(0,0,0,.72)!important;text-decoration-color:rgba(0,0,0,.3)}
+#barraMagicaOverlay.pregunta-viva #barraPuerta.es-guia{text-decoration:none;cursor:default;pointer-events:none;color:rgba(255,255,255,.9)}html[data-mode="kids"] #barraMagicaOverlay.pregunta-viva #barraPuerta.es-guia{color:#000!important}   /* la primera vez, una línea que se lee: no es un botón */
 html[data-mode="kids"] #barraMagicaOverlay .tr-a{padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:slice;box-decoration-break:slice;border-radius:.1em;background:linear-gradient(transparent 56%,#FFD60A 56%,#FFD60A 92%,transparent 92%) 0 0/0 100% no-repeat;animation-name:tp-marca}
 @keyframes tp-marca{to{background-size:100% 100%}}
 html[data-mode="kids"] #barraMagicaOverlay.con-pregunta #barraSkip .bm-skip-seg-all{color:#000}

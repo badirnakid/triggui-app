@@ -22,6 +22,8 @@ html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!import
 /* La frase del libro que miras, con la letra del libro y su color debajo de lo que subraya */
 #cima{position:absolute;z-index:4;left:0;right:0;top:calc(var(--arriba) + 62px);padding:0 21px;text-align:center;pointer-events:none}
 .c-senal{display:inline-block;max-width:min(88vw,560px);font:500 25px/1.32 var(--libro);letter-spacing:-.008em;text-wrap:balance}
+/* Mientras la hélice corre, la frase y la portada esperan; en cuanto frena, salen (spiral.js, deprisa) */
+.c-senal,.f-in{transition:opacity .28s ease}#app.corre .c-senal,#app.corre .f-in{opacity:0;transition-duration:.1s}
 .c-senal mark{color:inherit;background:linear-gradient(var(--raya),var(--raya)) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:359px),(max-height:600px){.c-senal{font-size:20px}}@media (min-width:900px){.c-senal{font-size:31px}}
 

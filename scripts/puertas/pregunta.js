@@ -67,7 +67,10 @@ window.TrigguiPregunta = (function () {
       b.setAttribute('data-clave', llave); b.textContent = '';
       dice(clave).t.forEach(function (t, i) { var n = document.createElement('button'); n.type = 'button'; tonos(n, x.c[i]); if (x.c[i][2] === '#FFFFFF') n.setAttribute('data-claro', ''); n.innerHTML = dibujo(x.c[i]) + '<span>' + esc(t) + '</span>'; n.addEventListener('click', function () { toca(clave, i + 1, n); }); b.appendChild(n); });
     }
-    p.textContent = escribe ? (en ? 'or tap this week\'s question' : 'o toca la pregunta de la semana') : (en ? 'or write it in your own words' : 'o escríbelo con tus palabras');
+    // La primera vez que la ve, esa línea dice qué pasa al tocar un color, y el dedo de luz lo enseña (libro.js, «la primera vuelta»). Después, la de siempre
+    var T = window.TrigguiLibro, guia = con && !!(T && T.vivo && T.vivo() && T.sabe && !T.sabe('escoge'));
+    p.textContent = guia ? (kids() ? (en ? 'Tap one and I open a story for you.' : 'Toquen uno y les abro un cuento.') : en ? 'Tap one and I open a book for you.' : 'Toca uno y te abro un libro.') : escribe ? (en ? 'or tap this week\'s question' : 'o toca la pregunta de la semana') : (en ? 'or write it in your own words' : 'o escríbelo con tus palabras');
+    p.classList.toggle('es-guia', guia); p.disabled = guia; if (guia) try { T.ensenaAEscoger(); } catch (e) {}
     [['c', x.c[2][0]], ['t', x.c[2][2]], ['1', x.c[0][0] + '57'], ['2', x.c[1][0] + '42'], ['3', x.c[2][0] + '3d']].forEach(function (v) { o.style.setProperty('--tp-' + v[0], v[1]); });   // el acento y el fondo de su pantalla
     if (con) mide();
   }
@@ -83,7 +86,7 @@ window.TrigguiPregunta = (function () {
 
   /** Tocó un bloque: su color llena la pantalla con lo primero que contesta Triggui y, debajo, empieza la entrega de siempre. */
   function toca(c, k, desde) {
-    if (ocupado) return; ocupado = true; cual = nombre(c); if (window.__siente) __siente(0, 'escoge');
+    if (ocupado) return; ocupado = true; try { TrigguiLibro.sabe('escoge', true); } catch (e) {} cual = nombre(c); if (window.__siente) __siente(0, 'escoge');
     var x = mia(c), l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
     tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(eco(c, k)) + '</p>';
     if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); s.setProperty('--esq', getComputedStyle(desde).borderTopLeftRadius); }

@@ -1,2 +1,2 @@
-// Para las pruebas: un navegador de alguien que ya abrió Triggui. Sin esto, la app le enseña la bienvenida (la primera vez), que tiene su propia prueba: scripts/test-la-primera-vez.mjs.
-export async function conocida(contexto) { const c = await contexto; await c.addInitScript(() => { try { localStorage.setItem('triggui_bienvenida', 'si'); } catch (e) {} }); return c; }
+// Para las pruebas: un navegador de alguien que ya abrió Triggui. Sin esto, la app le enseña la bienvenida y la primera vuelta (el dedo de luz y sus líneas), que tienen su propia prueba: scripts/test-la-primera-vez.mjs.
+export async function conocida(contexto) { const c = await contexto; await c.addInitScript(() => { try { localStorage.setItem('triggui_bienvenida', 'si'); localStorage.setItem('triggui_guia', 'pasa portada escoge'); } catch (e) {} }); return c; }

@@ -86,6 +86,10 @@ export const textos = (kids, aqui = AQUI) => fs.readdirSync(aqui).filter((f) => 
 export const SALIDAS = [[false, 'catalogo.json', 'paginas.json'], [true, 'catalogo-kids.json', 'paginas-kids.json']];
 /** Los del lunes por WhatsApp (lunes.txt): { adultos: […], kids: […] }, en su orden. */
 export function delLunes(de = path.join(AQUI, 'lunes.txt')) { const r = { adultos: [], kids: [] }; let q = ''; for (const l of fs.readFileSync(de, 'utf8').split('\n').map((x) => x.trim())) { if (!l || l[0] === '#') continue; if (l[0] === '@') { q = l.slice(1); if (!r[q]) throw new Error('lunes.txt: no conozco @' + q); } else r[q].push(l); } return r; }
+/** El de cada jueves (jueves.txt): { '2027-01-07': 'tiende-tu-cama', … }. */
+export function delJueves(de = path.join(AQUI, 'jueves.txt')) {
+  const r = {}; for (const l of fs.readFileSync(de, 'utf8').split('\n').map((x) => x.trim())) { if (!l || l[0] === '#') continue; const m = /^(\d{4}-\d\d-\d\d) ([a-z0-9-]+)$/.exec(l); if (!m || new Date(m[1] + 'T12:00:00Z').getUTCDay() !== 4) throw new Error('jueves.txt: no es un jueves con su libro: ' + l); if (r[m[1]]) throw new Error('jueves.txt: dos veces ' + m[1]); r[m[1]] = m[2]; } return r;
+}
 /** Arma los tres, y uno por libro. { archivos: {nombre: texto}, sueltas: {nombre: texto}, mal: […], sin: […], formas: { adultos: { caso: 77, … }, kids: {…} } } */
 export function arma() {
   const archivos = {}, sueltas = {}, mal = [], sin = [], sobran = [], lunes = delLunes(), salen = { v: 1 }, formas = {}, deQue = {};
@@ -98,6 +102,8 @@ export function arma() {
   // Los que tienen su propia página de melodía o de video: el robot del WhatsApp solo puede mandar las de esos (C1094). De aquí salen el libro de la semana del video, el de la melodía y «Otro libro».
   const vigentes = (kids) => new Set(JSON.parse(fs.readFileSync(path.join(PUB, SALIDAS[+kids][1]), 'utf8')).libros.map((b) => b._slug).filter(Boolean)), con = (kids, que) => { const s = vigentes(kids); return salen[kids ? 'kids' : 'adultos'].filter((k) => s.has(k) && fs.existsSync(path.join(PUB, kids ? 'kids/t' : 't', k, que, 'index.html'))); };
   salen.video = con(false, 'video'); salen.melodia = con(false, 'pieza'); salen.melodia_kids = con(true, 'pieza');
+  const adultos = JSON.parse(archivos['paginas.json']).libros, J = Object.entries(delJueves()); sobran.push(...J.filter(([, k]) => !adultos[k]).map(([d, k]) => `${k} (jueves.txt, ${d})`)); for (const [d, k] of J) if (adultos[k] && adultos[k].x) mal.push(`jueves.txt: ${d}, ${k} no tiene sus páginas escritas`);
+  salen.jueves = Object.fromEntries(J.filter(([, k]) => adultos[k]));   // el aviso del jueves en la app de las tiendas
   salen.formas = deQue; archivos['lunes/paginas.json'] = JSON.stringify(salen) + '\n';   // con las formas, el robot no manda dos parecidos seguidos a la misma persona
   return { archivos, sueltas, mal, sin, sobran, formas };
 }

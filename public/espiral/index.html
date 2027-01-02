@@ -49,6 +49,8 @@ html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!import
 /* La frase del libro que miras, con la letra del libro y su color debajo de lo que subraya */
 #cima{position:absolute;z-index:4;left:0;right:0;top:calc(var(--arriba) + 62px);padding:0 21px;text-align:center;pointer-events:none}
 .c-senal{display:inline-block;max-width:min(88vw,560px);font:500 25px/1.32 var(--libro);letter-spacing:-.008em;text-wrap:balance}
+/* Mientras la hélice corre, la frase y la portada esperan; en cuanto frena, salen (spiral.js, deprisa) */
+.c-senal,.f-in{transition:opacity .28s ease}#app.corre .c-senal,#app.corre .f-in{opacity:0;transition-duration:.1s}
 .c-senal mark{color:inherit;background:linear-gradient(var(--raya),var(--raya)) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:359px),(max-height:600px){.c-senal{font-size:20px}}@media (min-width:900px){.c-senal{font-size:31px}}
 
@@ -256,7 +258,7 @@ function arranca(){
     if(!misLibros().length&&K) return pideCuenta(K).catch(function(){}); }).then(function(){
     if(!misLibros().length){ puertaAbrir(false); return; } $('puerta').classList.remove('ver'); document.body.classList.add('adentro'); pies();
     window.__PREVIEW_DATA__={cliente:{mia:true},insights:window.__construyeInsights()}; try{gtag('event','espiral_view',{ediciones:String(window.__PREVIEW_DATA__.insights.length),de:K?'miembro':'aparato'});}catch(e){}
-    return (window.__espiral?Promise.resolve(window.__pvRepinta()):guion('./spiral.js?v=20270101')).then(function(){ if(conSemanas&&!window.__conRadio){ window.__conRadio=true; guion('/radio.js?v=20270101'); }
+    return (window.__espiral?Promise.resolve(window.__pvRepinta()):guion('./spiral.js?v=20270102')).then(function(){ if(conSemanas&&!window.__conRadio){ window.__conRadio=true; guion('/radio.js?v=20270101'); }
       if(conSemanas) semanas.then(function(){ if(JSON.stringify(SEMANAS)!==era&&hay.length) window.__pvRepinta(); }); if(K) pideCuenta(K).then(function(cambio){ if(cambio) window.__pvRepinta(); }).catch(function(){}); }); });
 }
 $('puenteGuardados').onclick=function(){ var g=this; if(!window.__soloSuyos&&!misLibros().some(function(y){return y.g;})){ window.__avisa(DE_KIDS?pvT('Toca \ud83d\ude0d en un cuento y se queda aqu\u00ed.','Tap \ud83d\ude0d on a story and it stays here.'):pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),2800); return; }

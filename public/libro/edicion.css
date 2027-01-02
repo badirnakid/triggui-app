@@ -72,6 +72,7 @@ html[data-mode="kids"] #libroT .lt-idioma{background:rgba(0,0,0,.07)}html[data-m
 .lt-palabra{font-family:var(--s);font-size:clamp(30px,9.4vw,40px);font-weight:500;letter-spacing:-.012em;line-height:1;white-space:nowrap}
 .lt-dibujito{font:400 34px/1 var(--tinta)}
 .lt-dedo{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.24);box-shadow:0 0 0 1.5px rgba(255,255,255,.56)}
+#dedoDeLuz{position:fixed;z-index:9999;box-sizing:border-box}   /* el mismo, en lo demás de la primera vuelta: pasar la página, la portada y la pregunta (libro.js, dedoVa) */
 /* Hasta aquí llega el libro: abajo va el vinilo, en su lugar de siempre */
 .lt-pie{position:absolute;left:0;right:0;bottom:max(3vh,var(--o-bottom,env(safe-area-inset-bottom,3vh)));height:clamp(3.5rem,min(8vw,8vh),4.5rem);visibility:hidden;pointer-events:none}
 
@@ -114,6 +115,7 @@ html.lt-nace .lt-mesa::before{content:'';position:absolute;top:0;right:0;bottom:
 .lt-p-l mark{color:inherit;padding-bottom:.05em;background:linear-gradient(currentColor,currentColor) 0 100%/0 .055em no-repeat;transition:background-size .8s cubic-bezier(.5,0,.2,1) .2s}.lt-llego .lt-p-l mark{background-size:100% .055em}
 .lt-p-voz{position:absolute;left:44px;right:34px;top:var(--arriba);font:500 17px/36px var(--s)}   /* en la misma línea que lo de arriba de las demás pantallas */
 .lt-p-n{position:absolute;right:26px;bottom:max(24px,calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 8px));font:500 17px/1 var(--s)}
+.lt-p-pista{position:absolute;left:44px;bottom:max(24px,calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 8px));margin:0;font:500 17px/1 var(--s);opacity:0;transition:opacity .5s;pointer-events:none}.lt-p-pista.lt-si{opacity:.82}   /* la línea al pie, a la altura del número de la página: solo la primera vez */
 /* Mientras se cuenta no hay nada más que la página: el regreso y el idioma vuelven con la portada */
 html[data-libro="hojas"] #libroT .lt-atras,html.lt-pasando #libroT .lt-atras{opacity:0;pointer-events:none}
 html[data-libro="hojas"] #libroT .lt-idioma,html.lt-pasando #libroT .lt-idioma{opacity:0;pointer-events:none}
@@ -142,6 +144,9 @@ html.lt-sabe .lt-pagina.lt-llego>.lt-punta>i::before{animation:none}
 .lt-sin span{font:500 21px/1.2 var(--s);text-wrap:balance}.lt-sin small{font-size:13px;line-height:1.3}
 /* El espacio entre botones va con margen y no con gap: en un teléfono sin actualizar, el gap de un renglón no existe y quedan pegados */
 .lt-mandos{display:flex;justify-content:center;margin-bottom:21px}#libroT .lt-mandos>*+*{margin-left:13px}
+/* En su primer libro, qué hace cada botón, debajo de cada uno. Ocupan su lugar: la portada se hace tantito más chica */
+#libroT .lt-primera .lt-mandos>*+*{margin-left:30px}.lt-dichos{display:flex;justify-content:center;margin:-15px 0 14px;font:500 12px/15px var(--casa);color:var(--lt-tinta)}.lt-dichos span{display:flex;justify-content:center;width:48px;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .5s,transform .5s cubic-bezier(.19,1,.22,1)}.lt-dichos span+span{margin-left:30px}
+.lt-llego .lt-dichos span{opacity:.78;transform:none;transition-delay:.65s}.lt-llego .lt-dichos span:nth-child(2){transition-delay:.75s}.lt-llego .lt-dichos span:nth-child(3){transition-delay:.85s}.lt-dichos [hidden]{display:none}
 #libroT .lt-me,#libroT .lt-lee,.lt-disco{flex:none;width:48px;height:48px;border-radius:50%}
 .lt-disco[hidden]{display:none}
 #libroT .lt-me,#libroT .lt-lee{display:grid;place-items:center;background:var(--lt-velo);color:var(--lt-tinta);line-height:1;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .25s,box-shadow .25s}
@@ -221,7 +226,7 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-librero{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--arriba) + 42px) 21px max(21px,var(--o-bottom,env(safe-area-inset-bottom,0px)));text-align:center}
 .lt-librero::before{content:'';flex:.382 1 0}.lt-librero::after{content:'';flex:.618 1 0}
 .lt-librero>*{flex:none}
-.lt-cuantos{max-width:20em;margin-top:8px!important;font-size:15px;color:rgba(255,255,255,.77);text-wrap:balance}
+.lt-cuantos{max-width:20em;white-space:pre-line;margin-top:8px!important;font-size:15px;color:rgba(255,255,255,.77);text-wrap:balance}
 .lt-repisas{width:100%;max-width:680px;margin:21px 0 34px;display:flex;flex-direction:column}#libroT .lt-repisas>*+*{margin-top:21px}
 .lt-repisa{display:flex;align-items:flex-end;justify-content:center;height:clamp(144px,27vh,233px);padding:0 8px;border-bottom:3px solid rgba(255,255,255,.22);box-shadow:0 14px 22px -14px rgba(255,255,255,.17)}
 .lt-repisa+.lt-repisa{height:clamp(110px,19vh,178px)}#libroT .lt-repisa>*+*{margin-left:5px}
@@ -230,7 +235,7 @@ html.lt-en-cine #vinilo{display:none!important}
 #libroT button.lt-lomo[aria-busy]{transform:translateY(-14px);animation:none}   /* ya lo sacó de la repisa: viene en camino */
 #libroT .lt-lomo:focus-visible{outline-color:#fff;outline-offset:2px}
 .lt-lomo.lt-cae{animation:lt-cae .7s cubic-bezier(.3,1.45,.5,1) calc(.16s + var(--tras,0ms)) both}
-@keyframes lt-cae{from{transform:translateY(-150px) rotate(-5deg);opacity:0}}
+@keyframes lt-cae{from{transform:translateY(-30px) rotate(-4deg);opacity:0}}   /* cae de cerca: desde más arriba pasaba encima de «Ya tienes…» y de los lomos de la otra repisa */
 .lt-lomo span{writing-mode:vertical-rl;max-height:80%;overflow:hidden;font-size:var(--z);font-weight:600;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
 .lt-lomo.lt-suyo::before{content:'😍';position:absolute;left:0;right:0;top:calc(9% + 5px);font-size:15px;line-height:1;text-align:center}.lt-lomo.lt-suyo span{position:absolute;left:50%;top:calc(9% + 26px);height:calc(80% - 27px);max-height:none;transform:translateX(-50%);text-align:center;font-size:calc(var(--z)*.9)}   /* los guardados llevan su marca, y el título empieza debajo de ella */
 .lt-hueco{flex:none;width:38px;height:var(--alto);border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.1) 38%,rgba(255,255,255,.04))}
@@ -301,7 +306,7 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   .lt-escena{perspective:2100px;perspective-origin:50% 46%}
   .lt-tomo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6)}
   .lt-p{border-radius:5px 13px 13px 5px}.lt-fin{padding:34px 55px 21px}
-  .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:26px}.lt-p-n{right:34px;bottom:28px}
+  .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:26px}.lt-p-n{right:34px;bottom:28px}.lt-p-pista{left:68px;bottom:28px}
   .lt-p-l{font-size:42px}.lt-p-l.media{font-size:50px}.lt-p-l.corta{font-size:60px}.lt-p-l.larga{font-size:37px}.lt-frase{font-size:26px}
 }
 @media (min-width:700px) and (max-width:899px) and (min-height:560px){.lt-tomo{top:auto;bottom:34px;height:min(calc(100% - var(--arriba) - 76px),906px);transform:translateX(-50%)}}
@@ -317,10 +322,10 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   html[data-libro="pagina"] #vinilo.abierta{top:auto;bottom:max(13px,var(--ob));left:var(--lt-cl,50%);right:var(--lt-cr,34px)}html[data-mode="kids"][data-libro="pagina"] #vinilo.abierta{bottom:calc(var(--ob) + 13px)}
   html[data-libro="hojas"] #vinilo{right:max(76px,calc(var(--o-right,env(safe-area-inset-right,0px)) + 16px))}html[data-mode="kids"][data-libro="hojas"] #vinilo{right:calc(var(--o-right,env(safe-area-inset-right,0px)) + 66px)}
   html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));transform:none;animation:none}
-  .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:var(--arriba)}.lt-p-n{bottom:16px}
+  .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:var(--arriba)}.lt-p-n{bottom:16px}.lt-p-pista{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));bottom:16px}
   .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
   .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(56px,calc(var(--o-left,env(safe-area-inset-left,0px)) + 40px))}   /* a la izquierda, el lugar del regreso: 44 px y 4 de aire */
-  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*{margin:8px 0 0}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding:calc(var(--arriba) + 30px) 0 clamp(0px,calc(100vh - 325px),50px);flex:0 1 340px}
+  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*,#libroT .lt-primera .lt-mandos>*+*{margin:8px 0 0}.lt-dichos{display:none}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding:calc(var(--arriba) + 30px) 0 clamp(0px,calc(100vh - 325px),50px);flex:0 1 340px}
   .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
   .lt-librero{padding-top:calc(var(--arriba) + 2px)}.lt-librero h2{font-size:26px}.lt-cuantos{max-width:none;margin-top:3px!important}.lt-repisas{margin:10px 0 13px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}.lt-papel{max-width:38em;font-size:17px}.lt-chips{margin-top:9px}
   .lt-sobre>div{display:grid;grid-template-columns:1fr 1fr;gap:0 21px;align-items:center;max-width:760px}.lt-sobre h3{grid-column:1/-1}.lt-vias{margin:0}
@@ -341,7 +346,7 @@ html[data-mode="kids"] .lt-cuento::before{display:none}
 /* En Kids la hoja trae su raya negra: va completa, debajo de la hora y arriba de la raya del teléfono, sobre el cuarto blanco. */
 html[data-mode="kids"] .lt-rollo{top:var(--ot);bottom:var(--ob);left:var(--o-left,env(safe-area-inset-left,0px));right:var(--o-right,env(safe-area-inset-right,0px));--arriba:var(--arriba0)}html[data-mode="kids"] .lt-rollo>*{--o-top:0px;--o-bottom:0px;--o-left:0px;--o-right:0px;--ot:0px;--ob:0px}
 html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(--o,0 0 #0000)}html[data-mode="kids"] .lt-p.lt-arriba{box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] .lt-p.lt-cuarto{box-shadow:none}
-html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}html[data-mode="kids"] .lt-p-voz{line-height:36px}
+html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}html[data-mode="kids"] .lt-p-voz{line-height:36px}html[data-mode="kids"] .lt-p-pista{font:700 17px/1 var(--d)}html[data-mode="kids"] .lt-dichos{font-weight:600;color:#000}
 html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-lee{background:#fff;box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] .lt-punta>i::before{box-shadow:-2.5px 2.5px 0 #000}
@@ -377,7 +382,7 @@ html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 /* En el más bajito de los acostados no hay lugar para decir qué suena: se queda en su botón, y lo dice la tarjeta */
 @media (max-height:350px) and (orientation:landscape){html[data-libro="pagina"] #vinilo.abierta{top:var(--lt-vt,96px);bottom:auto;left:auto;right:var(--lt-vr,34px);width:48px;height:48px;padding:5px}html[data-libro="pagina"] #vinilo.abierta .vinExt{display:none}}
 @media (prefers-reduced-motion:reduce){html.lt-nace .lt-logo,html.lt-nace #libroT .lt-idioma,html.lt-nace .lt-cabeza h2 span{animation:none!important}html.lt-nace .lt-mesa::before{display:none}}
-@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-llego>.lt-punta>i,.lt-pagina.lt-llego>.lt-punta>i::before,.lt-z-i,#libroCine{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-pista,.lt-dichos span,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-llego>.lt-punta>i,.lt-pagina.lt-llego>.lt-punta>i::before,.lt-z-i,#libroCine{animation:none!important}}
 
 /* De noche: la portada y los dibujos bajan con lo demás */
 html.lt-noche #libroT .lt-portada img{filter:brightness(.84) sepia(.13)}

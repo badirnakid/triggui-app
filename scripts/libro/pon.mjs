@@ -8,7 +8,8 @@ export const PRIMEROS = { '': 'el-obstaculo-es-el-camino', '-kids': 'a-que-sabe-
 const primeros = () => 'window.TrigguiPrimero = ' + JSON.stringify(Object.fromEntries(Object.entries(PRIMEROS).map(([m, c]) => { const f = JSON.parse(fs.readFileSync(RAIZ + 'public/paginas' + m + '.json', 'utf8')).libros[c]; if (!f || f.p.length !== 4 || f.d.length !== 4) throw new Error('El primer libro necesita su ficha con cuatro páginas: ' + c); return [m, { c, f }]; }))) + ';';
 export const piezas = () => ({ CSS: '<style id="libro-css">\n' + aqui('libro.css') + '\n</style>', JS: '<script id="libro-js">\n' + primeros() + '\n' + aqui('dibujo.js') + '\n' + aqui('libro.js') + '\n</script>' });
 if (process.argv[1] && process.argv[1].endsWith('libro/pon.mjs')) {
-  for (const x of ['dibujo.js', 'libro.js']) new vm.Script(aqui(x), { filename: x });   // que se pueda leer, antes de ponerlo
+  for (const x of ['dibujo.js', 'libro.js', 'aviso.js']) new vm.Script(aqui(x), { filename: x });   // que se pueda leer, antes de ponerlo
+  fs.writeFileSync(RAIZ + 'public/libro/aviso.js', aqui('aviso.js') + '\n');   // las láminas del aviso: se piden solo en la app de las tiendas
   const f = RAIZ + 'public/index.html', apaga = process.argv.includes('--apaga'); let h = fs.readFileSync(f, 'utf8');
   for (const [k, v] of Object.entries(apaga ? { CSS: '', JS: '' } : piezas())) { const re = new RegExp(`<!--LIBRO:${k}-->[\\s\\S]*?<!--/LIBRO:${k}-->`, 'g'); if ((h.match(re) || []).length !== 1) throw new Error('Falta la marca ' + k); h = h.replace(re, () => `<!--LIBRO:${k}-->${v}<!--/LIBRO:${k}-->`); }
   escribe(h); console.log(apaga ? 'Sin «Te abrí un libro»: quedan los cuatro bloques. La app:' : 'Te abrí un libro, en la app y sus gemelas:', Math.round(h.length / 1024), 'K');
