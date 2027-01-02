@@ -37,7 +37,13 @@ function enAndroid(config) {
   });
 }
 
+/** La miniatura del aviso es el dibujito de la página, no la página entera. Apple pide ese recorte como diccionario, la biblioteca le da un rectángulo suelto, y el teléfono tira la imagen completa sin decir nada (expo-notifications 0.32.17, visto en un iPhone por dentro el 2 de enero de 2027). Si un día lo corrigen, esto ya no hace nada; si cambian ese renglón de otra manera, la construcción se detiene aquí. */
+const RECORTE = /(options\[UNNotificationAttachmentOptionsThumbnailClippingRectKey\] =\s*CGRect\([^()]*\))(?!\.dictionaryRepresentation)/;
+function conRecorte(s) { if (/CGRect\([^()]*\)\.dictionaryRepresentation/.test(s)) return s; if (!RECORTE.test(s)) throw new Error('conAtajos: cambió cómo pone la biblioteca la miniatura del aviso; hay que volver a verlo'); return s.replace(RECORTE, '$1.dictionaryRepresentation'); }
+const SU_MINIATURA = (raiz) => path.join(path.dirname(require.resolve('expo-notifications/package.json', { paths: [raiz] })), 'ios', 'EXNotifications', 'Notifications', 'Records.swift');
+
 function enIphone(config) {
+  config = withDangerousMod(config, ['ios', (c) => { const f = SU_MINIATURA(c.modRequest.projectRoot), s = fs.readFileSync(f, 'utf8'), va = conRecorte(s); if (va !== s) fs.writeFileSync(f, va); return c; }]);
   config = withInfoPlist(config, (c) => {
     c.modResults.UIApplicationShortcutItems = [['libro', 'ATAJO_LIBRO', 'book', '?abre=uno'], ['librero', 'ATAJO_LIBRERO', 'books.vertical', '?ver=librero'], ['cuento', 'ATAJO_CUENTO', 'moon.stars', 'kids/?abre=uno']]
       .map(([tipo, nombre, dibujo, u]) => ({ UIApplicationShortcutItemType: tipo, UIApplicationShortcutItemTitle: nombre, UIApplicationShortcutItemIconSymbolName: dibujo, UIApplicationShortcutItemUserInfo: { u: liga(u, 'icono') } }));
@@ -56,3 +62,4 @@ function enIphone(config) {
 }
 
 module.exports = (config) => enIphone(enAndroid(config));
+Object.assign(module.exports, { conRecorte, SU_MINIATURA });   // para probarlo

@@ -97,6 +97,8 @@ private class Presenta(context: Context) : ExpoPresentationDelegate(context) {
       if (sello != null) setLargeIcon(sello)
       setStyle(NotificationCompat.BigPictureStyle().bigPicture(vista).bigLargeIcon(null as Bitmap?).setBigContentTitle(titulo).setSummaryText(abajo))
       setVisibility(NotificationCompat.VISIBILITY_PUBLIC); setCategory(NotificationCompat.CATEGORY_RECOMMENDATION); setOnlyAlertOnce(n > 0); setNumber(1)
+      // Desde Android 8 el sonido es del canal; antes, del aviso. Y nombrarlo aquí hace que se quede adentro: lo demás lo busca por su nombre, y al construir se tira lo que nadie usa
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) setSound(Uri.parse("android.resource://${context.packageName}/${R.raw.pagina}"))
       if (!fin && hay(g.getOrNull(n + 2))) {
         val dicho = if (n + 1 < hojas) (if (es) "Pasa la página" else "Turn the page") else if (kids) (if (es) "¿Qué cuento es?" else "Which story is it?") else (if (es) "¿Qué libro es?" else "Which book is it?")
         addAction(0, dicho, sigue(aviso, n + 1))

@@ -39,6 +39,7 @@ jobs:
           npx expo prebuild -p android --no-install
           cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
           cp app/build/outputs/apk/release/app-release.apk ../app-prueba.apk; ls -la ../app-prueba.apk
+          A=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2; $A dump resources ../app-prueba.apk > /tmp/adentro.txt; grep -q "raw/pagina" /tmp/adentro.txt || { echo "::error::El sonido del aviso no quedó adentro de la app"; exit 1; }
 
   android:
     needs: construye-android
