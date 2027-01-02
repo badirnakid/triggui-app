@@ -128,9 +128,10 @@ function Triggui() {
 
   // Con qué abre: la liga o el aviso que se tocó, o la portada. Si el teléfono tarda en contestar, la portada.
   useEffect(() => {
-    let vivo = true;
-    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null), aTiempo(Promise.resolve().then(delCajon), 500, ''), aTiempo(elQueEspera(), 500, '')])
-      .then(([p, liga, aviso, atajo, espera]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } const pidio = atajo || adentro(liga); anota('abre con', deUnAviso(aviso) ? 'su aviso' : pidio ? 'lo que pidió' : espera ? 'el que esperaba' : 'la portada'); if (deUnAviso(aviso) || (!pidio && espera)) yaLoVio(); ponInicio({ permiso: p, url: deUnAviso(aviso) || pidio || espera || CASA + '/' }); });
+    let vivo = true; const quien = elQueEspera().catch(() => '');
+    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null), aTiempo(Promise.resolve().then(delCajon), 500, ''), aTiempo(quien, 700, '')])
+      .then(([p, liga, aviso, atajo, espera]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } const pidio = atajo || adentro(liga); anota('abre con', deUnAviso(aviso) ? 'su aviso' : pidio ? 'lo que pidió' : espera ? 'el que esperaba' : 'la portada'); if (deUnAviso(aviso) || (!pidio && espera)) yaLoVio(); ponInicio({ permiso: p, url: deUnAviso(aviso) || pidio || espera || CASA + '/' });
+        if (!deUnAviso(aviso) && !pidio && !espera) quien.then((u) => { if (vivo && u && !abrio.current) { anota('el que esperaba llegó tarde'); yaLoVio(); abre(u); } }); });   // un teléfono ocupado tarda en decir qué avisos tiene: se abre en cuanto lo dice
     const a = Linking.addEventListener('url', (e) => abre(e.url)), b = Notifications.addNotificationResponseReceivedListener((r) => { yaLoVio(); abre(deUnAviso(r)); });
     let c = null; if (!ANDROID) try { c = Settings.watchKeys(CAJON, () => { const u = delCajon(); if (u) abre(u); }); } catch { /* sin cajón, la app abre igual */ }
     return () => { vivo = false; a.remove(); b.remove(); if (c !== null) Settings.clearWatch(c); };
@@ -149,7 +150,7 @@ function Triggui() {
   falta.current = sinPagina;
   useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) {
     const h = (Date.now() - fueraDesde.current) / 36e5 + hace.current, deCero = () => { if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); }; fueraDesde.current = 0; hace.current = 0;
-    if (h * 60 < MINUTOS_FUERA) return; setTimeout(() => { aTiempo(elQueEspera(), 500, '').then((u) => { if (Date.now() - abrio.current < 3000) return; if (u) { yaLoVio(); abre(u); } else deCero(); }); }, 250);   // lo que tocó, si tocó algo, llega primero
+    if (h * 60 < MINUTOS_FUERA) return; const desde = Date.now(); setTimeout(() => { aTiempo(elQueEspera(), 5000, '').then((u) => { if (abrio.current > desde - 3000) return; anota('regresó:', u ? 'el que esperaba' : 'de cero'); if (u) { yaLoVio(); abre(u); } else deCero(); }); }, 250);   // lo que tocó, si tocó algo, llega primero. Un teléfono ocupado tarda en decir qué avisos tiene
   } }); return () => s.remove(); }, [otraVez, afirma, abre]);
   // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
   useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);

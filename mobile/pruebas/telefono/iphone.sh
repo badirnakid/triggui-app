@@ -26,7 +26,10 @@ if [ "$TANDA" = uno ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 
 if [ "$TANDA" = dos ]; then T=$(tipo "iPhone 17" "iPhone 16" "iPhone 15"); echo "# $T"; nuevo Telefono "$T"; pasos dos 2100; fin; fi
 
 if [ "$TANDA" = avisos ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i12-los-avisos; pasos avisos 1500; corta
-  ls "$APP" | grep -q '^pagina.wav$'; ve $? "trae su sonido"; C=$(xcrun simctl get_app_container "$U" $P data 2>/dev/null); N=$(ls "$C"/Documents/laminas 2>/dev/null | wc -l | tr -d ' '); [ "${N:-0}" -ge 1 ]; ve $? "su imagen está en el teléfono ($N)"; cp "$C"/Documents/laminas/* "$S"/ 2>/dev/null; fin; fi
+  ls "$APP" | grep -q '^pagina.wav$'; ve $? "trae su sonido"; C=$(xcrun simctl get_app_container "$U" $P data 2>/dev/null); N=$(ls "$C"/Documents/laminas 2>/dev/null | wc -l | tr -d ' '); [ "${N:-0}" -ge 1 ]; ve $? "su imagen está en el teléfono ($N)"; cp "$C"/Documents/laminas/* "$S"/ 2>/dev/null
+  # El simulador no dibuja la imagen de un aviso (Apple, FB26198807): se busca donde el sistema guarda las que lleva cada aviso, y tiene que ser la misma, byte por byte
+  D=~/Library/Developer/CoreSimulator/Devices/$U/data/Library; find "$D" -type f -path '*ttachment*' 2>/dev/null > "$S/adjuntos.txt"; M=0; for L in "$C"/Documents/laminas/*; do H=$(shasum "$L" | cut -c1-40); while read -r A; do [ "$(shasum "$A" | cut -c1-40)" = "$H" ] && { M=$((M+1)); break; }; done < "$S/adjuntos.txt"; done; sed -i '' "s|$HOME||" "$S/adjuntos.txt"; [ "$M" -ge 1 ]; ve $? "el teléfono tiene la imagen adentro del aviso ($M de ${N:-0})"
+  xcrun simctl spawn "$U" log show --last 30m --predicate 'eventMessage CONTAINS[c] "attachment"' --style compact 2>/dev/null | cut -c1-300 | tail -60 > "$S/adjuntos.log"; fin; fi
 
 if [ "$TANDA" = tres ]; then
   for X in "chico|iPhone SE (3rd generation)|iPhone 16e|iPhone 17e" "grande|iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "ipad|iPad Pro 13-inch (M5)|iPad Pro 13-inch (M4)|iPad Pro 11-inch (M4)"; do IFS='|' read -r N A B C <<< "$X"; T=$(tipo "$A" "$B" "$C"); echo "# $T"; nuevo "$N" "$T"; mesa abre 200 >/dev/null; sleep 8; foto "p-$N-0"; pasos "pantalla-$N" 900; xcrun simctl shutdown "$U"; done; fin; fi

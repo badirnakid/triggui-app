@@ -15,7 +15,7 @@ def toca(sel): return toma('p', 'centro', q=sel) + punto('${output.p.x}', '${out
 def jala(a, b, ms): return ['- swipe:', '    start: "%s"' % a, '    end: "%s"' % b, '    duration: %d' % ms]
 def texto(t, opcional=False): return ['- tapOn:', '    text: %s' % json.dumps(t, ensure_ascii=False)] + (['    optional: true'] if opcional else [])
 def sale(t, ms, opcional=False): return ['- extendedWaitUntil:', '    visible: %s' % json.dumps(t, ensure_ascii=False), '    timeout: %d' % ms] + (['    optional: true'] if opcional else [])
-def liga(u): return ['- openLink: %s' % json.dumps(u)] + texto('Abrir|Open', True)
+def liga(u): return ['- openLink: %s' % json.dumps(u)] + sale('Abrir|Open', 12000, True) + texto('Abrir|Open', True)   # «¿Abrir en Triggui?»: en un simulador ocupado tarda en salir
 def dentro(l): return ['      ' + x for x in l]
 def abre_el_libro(): return toma('c', 'cerrado', ms=200) + ['- repeat:', '    times: 4', '    while:', '      true: ${output.c.v}', '    commands:'] + dentro(jala('38%, 64%', '62%, 64%', 900) + toma('c', 'cerrado')) + ve('se abrió', 'TrigguiLibro.estado().hoja >= 0', 12000)
 def pasa(): return toma('s', 'sigue') + ['- repeat:', '    times: 14', '    while:', '      true: ${output.s.v}', '    commands:'] + dentro(jala('50%, 82%', '50%, 18%', 240) + toma('s', 'sigue'))
@@ -56,11 +56,11 @@ dos = (di('## La primera vez, sin internet') + pide('red', v='no') + pide('abre'
 # Los avisos de verdad, los que programa el teléfono: los primeros de su lista, pero a los segundos (solo la de prueba sabe hacerlo). Con su imagen adentro, su botón y su globito
 ENSAYA = "TrigguiLibro.avisos().then(function (l) { var a = l[%d]; a.d = Date.now() + %d; window.__suyo = a.u; window.ReactNativeWebView.postMessage(JSON.stringify({ t: 'ensaya', k: false, l: [a] })); return a.t + ' ' + a.u; })"
 LLEGO = "window.TrigguiLibro && TrigguiLibro.estado().vista === 'hojas' && TrigguiLibro.estado().de === 'aviso' && !TrigguiLibro.estado().espera && "
-# El aviso se asoma unos segundos: en cuanto sale, se jala hacia abajo y se abre ahí mismo, con su imagen y su botón
+# El aviso se asoma unos segundos: en cuanto sale, se jala hacia abajo y se abre ahí mismo, con su botón (Maestro no lo lee: se toca donde está). La imagen que lleva no se ve aquí: el simulador no dibuja las de los avisos (Apple, FB26198807); que va adentro lo comprueba iphone.sh
 avisos = (di('## Los avisos') + ve('la bienvenida salió', VISTA('mesa'), 90000) + liga('triggui://?libro=rafa&hoja=1&de=sitio&lang=es') + ve('su libro', "location.pathname === '/' && " + VISTA('hojas'), 40000) + espera(3) + foto('i12a-la-linea-al-pie') + pasa() + espera(2.5) + foto('i12b-que-hace-cada-boton') + toca('.lt-arriba [data-h=cerrar]') + ve('tu librero', VISTA('librero'), 12000)
   + toca('[data-q=espiral]') + sale('Permitir|Allow', 25000) + texto('Permitir|Allow') + ve('la página lo sabe', "localStorage.getItem('triggui_avisos') === 'si'", 20000) + espera(9)
-  + di('## Llega con su imagen adentro, y su globito') + ve('uno de verdad, a los segundos', ENSAYA % (0, 26000), 20000) + espera(9) + ['- pressKey: Home'] + espera(11) + foto('i12c-llega') + jala('50%, 9%', '50%, 62%', 600) + espera(2.5) + foto('i12d-por-dentro')
-  + texto('.*Pasa la página.*') + ve('«Pasa la página» abre en la que sigue', LLEGO + "/pag=3/.test(location.search) && TrigguiLibro.estado().hoja === 2 && TrigguiLibro.estado().titulo", 40000) + espera(2) + foto('i12g-en-la-tercera')
+  + di('## Llega, con su botón y su globito') + ve('uno de verdad, a los segundos', ENSAYA % (0, 26000), 20000) + espera(9) + ['- pressKey: Home'] + espera(11) + foto('i12c-llega') + jala('50%, 9%', '50%, 62%', 600) + espera(2.5) + foto('i12d-por-dentro')
+  + punto('50%', '24%') + ve('«Pasa la página» abre en la que sigue', LLEGO + "/pag=3/.test(location.search) && TrigguiLibro.estado().hoja === 2 && TrigguiLibro.estado().titulo", 40000) + espera(2) + foto('i12g-en-la-tercera')
   + ['- pressKey: Home'] + espera(2) + A_SU_PAGINA + espera(1.5) + foto('i12h-ya-sin-globito')
   + di('## Con la app cerrada, por el ícono: se abre el que esperaba') + pide('abre') + ve('la app', "window.TrigguiLibro && !!TrigguiLibro.avisos", 40000) + espera(3) + ve('otro, a los segundos', ENSAYA % (1, 26000), 20000) + espera(9) + pide('cierra') + espera(24) + A_SU_PAGINA + foto('i12i-otra-vez-su-globito') + jala('30%, 1%', '30%, 75%', 700) + espera(1.5) + foto('i12j-en-la-lista') + jala('50%, 97%', '50%, 20%', 300) + espera(1.5) + pide('abre') + ve('abrió el libro que esperaba', LLEGO + "TrigguiLibro.estado().titulo", 60000) + espera(2.5) + foto('i12k-el-que-esperaba')
   + ['- pressKey: Home'] + espera(2) + A_SU_PAGINA + espera(1.5) + foto('i12l-y-el-globito-se-fue'))
