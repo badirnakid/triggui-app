@@ -10,6 +10,6 @@ una() { local n=$1 seg=$2; xcrun simctl io "$U" recordVideo --codec h264 --force
   R=$("$S/../destello" "$S/$n.mp4"); E=$?; echo "$n|$E|$(echo "$R" | head -1) ($(echo "$R" | wc -l | tr -d ' '))" | tee -a resumen.txt; [ $E = 0 ] && rm -f "$S/$n.mp4"; }
 una primera 40
 for f in 1 2 3 4; do xcrun simctl shutdown "$U"; sleep 3; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null; una "frio-$f" 20; for k in 1 2 3; do una "seguida-$f-$k" 7; done; done
-xcrun simctl spawn "$U" log show --last 40m --predicate 'process == "Triggui" AND eventMessage CONTAINS "[triggui]"' --style compact 2>/dev/null | grep -E "empieza|se va|va a aqui|no avis" | cut -c1-200 > voces.log
+xcrun simctl spawn "$U" log show --last 40m --predicate 'process == "Triggui" AND eventMessage CONTAINS "[triggui]"' --style compact 2>/dev/null | grep -E "empieza|se va|va a aqui|no avis|nombre del iPhone" | cut -c1-200 > voces.log
 echo "limpias: $(grep -c '|0|' resumen.txt) de $(grep -c '|' resumen.txt)" | tee -a resumen.txt
 exit 0

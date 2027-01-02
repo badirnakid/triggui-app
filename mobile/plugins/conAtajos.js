@@ -3,7 +3,7 @@
 //   · Solo Android: «Ábreme un libro» en el panel que se jala de arriba (nativo/android/Losa.kt), y cada atajo se puede sacar a la pantalla de inicio.
 //   · Solo iPhone: Siri, la búsqueda y el botón de acción (nativo/ios/Atajos.swift). Lo del ícono lo oye modules/atajos.
 // Ninguno pide permiso, y ninguno se ve si no se busca.
-const { AndroidConfig, IOSConfig, withAndroidManifest, withDangerousMod, withInfoPlist, withXcodeProject } = require('@expo/config-plugins');
+const { AndroidConfig, IOSConfig, withAndroidManifest, withDangerousMod, withInfoPlist, withMainActivity, withXcodeProject } = require('@expo/config-plugins');
 const fs = require('fs'), path = require('path');
 
 const nativo = (c, ...a) => path.join(c.modRequest.projectRoot, 'nativo', ...a);
@@ -18,6 +18,15 @@ function enAndroid(config) {
     fs.cpSync(nativo(c, 'android', 'res'), path.join(app, 'res'), { recursive: true }); fs.mkdirSync(paquete, { recursive: true }); fs.copyFileSync(nativo(c, 'android', 'Losa.kt'), path.join(paquete, 'Losa.kt'));
     return c;
   }]);
+  // La presentación del teléfono no se quita sola: se queda hasta que App.js la despida. App.js también lo pide, pero su aviso se forma detrás de los de otras bibliotecas, y a veces llegaba tarde (2 de enero de 2027)
+  config = withMainActivity(config, (c) => {
+    // La biblioteca de la presentación solo pone su import si no lo encuentra: aquí va el import y el nombre corto, y así queda bien pase quien pase primero
+    const trae = 'import expo.modules.splashscreen.SplashScreenManager', pon = 'SplashScreenManager.preventAutoHideCalled = true'; let s = c.modResults.contents;
+    if (!/^package .*$/m.test(s) || !/\n *super\.onCreate\(/.test(s)) throw new Error('conAtajos: no encontré dónde avisar que la presentación no se quite sola');
+    if (!s.includes(trae)) s = s.replace(/^package .*$/m, `$&\n${trae}`);
+    if (!s.includes(pon)) s = s.replace(/\n( *)super\.onCreate\(/, `\n$1${pon}\n$1super.onCreate(`);
+    c.modResults.contents = s; return c;
+  });
   return withAndroidManifest(config, (c) => {
     const app = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults), pantalla = AndroidConfig.Manifest.getMainActivityOrThrow(c.modResults);
     pantalla['meta-data'] = una(pantalla['meta-data'], { $: { 'android:name': 'android.app.shortcuts', 'android:resource': '@xml/atajos' } });

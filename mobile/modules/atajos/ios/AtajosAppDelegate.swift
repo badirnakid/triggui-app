@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import ExpoSplashScreen
 import UIKit
 
 /// Lo que sale al dejar el dedo en el ícono (UIApplicationShortcutItems, en app.json). Deja dicho qué abrir, en el mismo lugar que Siri (nativo/ios/Atajos.swift), y App.js lo lee.
@@ -9,6 +10,9 @@ public class AtajosAppDelegate: ExpoAppDelegateSubscriber {
   public func customizeRootView(_ rootView: UIView) {
     rootView.backgroundColor = UIColor(red: 5 / 255, green: 5 / 255, blue: 7 / 255, alpha: 1)
     Arranque.raiz = rootView
+    // El nombre del teléfono no se quita solo: se queda hasta que App.js lo despida. App.js también lo pide, pero su aviso se forma detrás de lo que otras bibliotecas le preguntan al teléfono al abrir (los avisos leen el llavero),
+    // y cuando eso tardaba, el nombre ya se había ido: de ahí el destello, y que se apagara un instante en uno de cada seis arranques (2 de enero de 2027).
+    SplashScreenManager.shared.preventAutoHideCalled = true
   }
 
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

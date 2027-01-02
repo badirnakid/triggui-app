@@ -32,7 +32,7 @@ const nada = () => {};
 
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
 NetInfo.configure({ reachabilityShouldRun: () => false });
-SplashScreen.preventAutoHideAsync().catch(nada);
+SplashScreen.preventAutoHideAsync().catch(nada);   // y lo mismo, desde antes de que esto corra, en modules/atajos y en plugins/conAtajos.js
 /** El nombre con que abre el iPhone es uno solo, el de su pantalla de arranque: se queda puesto hasta que la página está (modules/atajos/ios/AtajosModule.swift). En Android se cambia por el nuestro, idéntico, y no se nota. */
 const Arranque = ANDROID ? null : requireOptionalNativeModule('Atajos');
 export const NOMBRE = { suyo: !!Arranque };   // mientras es el del iPhone; cuando se va, las presentaciones que siguen (volver a pedir la página) traen el nuestro
@@ -113,9 +113,9 @@ function Triggui() {
     return () => { vivo = false; a.remove(); b.remove(); if (c !== null) Settings.clearWatch(c); };
   }, [abre]);
 
-  // La presentación se quita cuando la página dice que ya se ve. Si no lo dice: tres segundos después de que terminó de llegar. Y si no termina de llegar (internet lento), la presentación la espera, con su luz pasando por la raya, hasta medio minuto; entonces sale el letrero, y si la página llega después, el letrero se quita solo.
+  // La presentación se quita cuando la página dice que ya se ve. Si no lo dice: nueve segundos después de que terminó de llegar (eran tres, y un teléfono lento todavía estaba abriendo el libro). Y si no termina de llegar (internet lento), la presentación la espera, con su luz pasando por la raya, hasta medio minuto; entonces sale el letrero, y si la página llega después, el letrero se quita solo.
   // Antes se quitaba a los siete segundos aunque no hubiera nada, y dejaba la pantalla negra (2 de enero de 2027: diecisiete segundos en un iPhone de prueba).
-  useEffect(() => { if (!inicio || lista || sinPagina) return undefined; const fin = setTimeout(() => { anota('la página no avisó', llego ? 'y ya había llegado' : 'ni terminó de llegar'); if (llego) ponLista(true); else ponSinPagina(true); }, llego ? 3000 : 30000); return () => clearTimeout(fin); }, [inicio, vuelta, lista, sinPagina, llego]);
+  useEffect(() => { if (!inicio || lista || sinPagina) return undefined; const fin = setTimeout(() => { anota('la página no avisó', llego ? 'y ya había llegado' : 'ni terminó de llegar'); if (llego) ponLista(true); else ponSinPagina(true); }, llego ? 9000 : 30000); return () => clearTimeout(fin); }, [inicio, vuelta, lista, sinPagina, llego]);
 
   // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre algo claro no se lee (visto en el simulador: una portada, después de tocar 😍; Kids, después de tocar un color). Después de cada dedo, de cada cambio de color y al volver a la app, se le dice otra vez. Sobre lo oscuro, la de fábrica ya es la buena. En Android no pasa.
   const letra = useRef('light'), repite = useRef([]); letra.current = borde.letra;
