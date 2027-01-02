@@ -70,7 +70,7 @@
           "NSAllowsArbitraryLoads": false
         },
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "es",
+        "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
           "es",
           "en"

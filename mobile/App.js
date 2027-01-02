@@ -42,7 +42,7 @@ SplashScreen.setOptions(Arranque ? { fade: false } : { fade: true, duration: 120
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
-const ingles = () => { try { return !/^es/i.test(Intl.DateTimeFormat().resolvedOptions().locale || 'es'); } catch { return false; } };
+const ingles = () => { try { return !/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(Intl.DateTimeFormat().resolvedOptions().locale || 'es'); } catch { return false; } };
 const permiso = async () => { const p = await Notifications.getPermissionsAsync(); return p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL ? 'si' : p.status === 'denied' && !p.canAskAgain ? 'no' : 'falta'; };
 const deUnAviso = (r) => enSuPagina(adentro(r?.notification?.request?.content?.data?.u), r?.actionIdentifier);
 /** Lo que se pidió desde el ícono, Siri o el botón de acción del iPhone: lo dejan dicho en un cajón del teléfono, y se lee una vez. En Android llega como cualquier liga. */

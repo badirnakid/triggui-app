@@ -25,7 +25,8 @@ if [ "$TANDA" = uno ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 
 
 if [ "$TANDA" = dos ]; then T=$(tipo "iPhone 17" "iPhone 16" "iPhone 15"); echo "# $T"; nuevo Telefono "$T"; pasos dos 2100; fin; fi
 
-if [ "$TANDA" = cobro ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i15-la-compra; pasos cobro 1700; corta; fin; fi
+if [ "$TANDA" = cobro ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i15-la-compra; pasos cobro 1700; corta
+  mesa cierra 30 >/dev/null; xcrun simctl uninstall "$U" $P; xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" $P -AppleLanguages "(de-DE)" -AppleLocale de_DE >/dev/null; pasos aleman 300; fin; fi
 
 if [ "$TANDA" = avisos ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i12-los-avisos; pasos avisos 1500; corta
   ls "$APP" | grep -q '^pagina.wav$'; ve $? "trae su sonido"; C=$(xcrun simctl get_app_container "$U" $P data 2>/dev/null); N=$(ls "$C"/Documents/laminas 2>/dev/null | wc -l | tr -d ' '); [ "${N:-0}" -ge 1 ]; ve $? "su imagen está en el teléfono ($N)"; cp "$C"/Documents/laminas/* "$S"/ 2>/dev/null
