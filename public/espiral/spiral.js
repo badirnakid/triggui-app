@@ -11,7 +11,7 @@
   function el(id, html) { var e = document.createElement('div'); e.id = id; if (html) e.innerHTML = html; app.appendChild(e); return e; }
   var svg = mk('svg', { id: 'lienzo', 'aria-hidden': 'true' }), gHilo = mk('g', {}), gTinte = mk('g', {}), gAnillos = mk('g', {}), gNodos = mk('g', {}), gFiesta = mk('g', {}), hilos = [], tintes = []; app.appendChild(svg); [gHilo, gTinte, gAnillos, gNodos, gFiesta].forEach(function (g) { svg.appendChild(g); });
   var cuantos = el('hud-datos', '<p id="hud-pcap" role="status"></p>').firstChild, cima = el('cima', '<p class="c-senal"></p>'), frase = cima.firstChild;
-  var foco = el('foco', '<div class="f-in"><div class="f-lienzo"><div class="f-abre" role="button" tabindex="0"><img class="f-portada" alt=""></div><button id="f-check" class="f-check" type="button"></button></div></div>'), abreB = foco.querySelector('.f-abre'), portada = foco.querySelector('.f-portada'), corazon = foco.querySelector('#f-check');
+  var foco = el('foco', '<div class="f-in"><div class="f-lienzo"><div class="f-abre" role="button" tabindex="0"><img class="f-portada" alt="" decoding="sync"></div><button id="f-check" class="f-check" type="button"></button></div></div>'), abreB = foco.querySelector('.f-abre'), portada = foco.querySelector('.f-portada'), corazon = foco.querySelector('#f-check');
   var flecha = function (d) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }, flechas = el('flechas', '<button id="fl-arriba" type="button">' + flecha('M5 15l7-7 7 7') + '</button><button id="fl-abajo" type="button">' + flecha('M5 9l7 7 7-7') + '</button>'), aviso = el('toast'); aviso.setAttribute('role', 'status');
 
   /* ---------- dónde va cada uno ---------- */
@@ -61,9 +61,9 @@
     var i = 0; for (var t = a; t < b; t += .5) { var f = Math.min(b, t + .56), e = cuales[i], q = como((t + f) / 2); var ly = lugar((t + f) / 2).y; q.o *= seVe(ly) * bajoLaFrase(ly); if (!e) { e = mk('path', { fill: 'none', 'stroke-linecap': 'round' }); cuales.push(e); grupo.appendChild(e); } e.setAttribute('d', q.o < .004 ? '' : trazo(t, f)); e.setAttribute('stroke', q.c); e.setAttribute('stroke-width', q.w); e.setAttribute('opacity', q.o.toFixed(3)); i++; }
     for (; i < cuales.length; i++) cuales[i].setAttribute('d', '');
   }
-  var pedido = false; function pide() { if (pedido) return; pedido = true; requestAnimationFrame(function () { pedido = false; pinta(); }); }
+  var pedido = false, tPinta = 0; function pide() { if (pedido) return; pedido = true; requestAnimationFrame(function () { pedido = false; pinta(); }); }
   function pinta() {
-    if (!lista.length) return; if (Math.abs(techoVa - techo) > .5) { techo += (techoVa - techo) * .22; pide(); } else techo = techoVa; var ult = lista.length - 1, a = Math.max(-.45, camK - VENTANA - .6), b = camK + VENTANA + .6, ve = [], k, n;
+    if (!lista.length) return; var ahora = performance.now(), paso = Math.min(200, ahora - tPinta); tPinta = ahora; if (Math.abs(techoVa - techo) > .5) { techo += (techoVa - techo) * (1 - Math.exp(-paso / 67)); pide(); } else techo = techoVa; var ult = lista.length - 1, a = Math.max(-.45, camK - VENTANA - .6), b = camK + VENTANA + .6, ve = [], k, n;
     foco.style.setProperty('--dx', (cx - cxVa).toFixed(1) + 'px');
     hilo(hilos, gHilo, a, Math.min(ult + SIGUEN + .4, b), function (t) { return t > ult + .3 ? { c: '#fff', w: 1, o: .2 * loQueSigue(t - ult) } : { c: '#fff', w: 1.2, o: .03 + .17 * cerca(t - camK) }; });
     hilo(tintes, gTinte, a, Math.min(ult + .45, b), function (t) { var f = cerca(t - camK); return { c: 'var(--raya)', w: 1.4, o: .62 * f * f }; });
@@ -80,7 +80,7 @@
       var kb = v * VUELTA - .5, q = anillos[v]; if (Math.abs(kb - camK) > VENTANA) { if (q) { q.remove(); delete anillos[v]; } continue; } if (!q) { q = anillos[v] = mk('ellipse', { 'class': 'anillo' }); gAnillos.appendChild(q); }
       q.setAttribute('cx', cx); q.setAttribute('cy', cy - (kb - camK) * dz); q.setAttribute('rx', R); q.setAttribute('ry', RY); q.setAttribute('opacity', (Math.max(0, 1 - Math.abs(kb - camK) / VENTANA) * .9 * seVe(cy - (kb - camK) * dz + RY - 20) * bajoLaFrase(cy - (kb - camK) * dz - RY)).toFixed(3));
     }
-    enfrente();
+    enfrente(); alumbra();
   }
 
   /* ---------- el de enfrente: su frase arriba y su portada abajo ---------- */
@@ -97,23 +97,39 @@
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="480" viewBox="0 0 320 480"><rect width="320" height="480" fill="' + c + '"/><rect x="13" y="13" width="294" height="454" fill="none" stroke="' + k + '" stroke-opacity=".34" stroke-width="2"/><g fill="' + k + '" font-family="Georgia,\'Times New Roman\',serif" font-weight="700" font-size="' + z.toFixed(1) + '" text-anchor="middle">' + r.map(function (x, i) { return '<text x="160" y="' + (240 + z * (.35 + (i - (r.length - 1) / 2) * 1.16)).toFixed(1) + '">' + esc(x) + '</text>'; }).join('') + '</g></svg>');
   }
   function alFrente() { return Math.max(0, Math.min(lista.length - 1, Math.round(camK))); }
-  /** Mientras la hélice corre, su frase y su portada esperan: pasaban seis frases en un segundo y no se leía ninguna. En cuanto frena, salen las del que quedó enfrente. */
-  var cambio = -1e4, calma = 0; function deprisa() { var ya = performance.now(); if (ya - cambio < 150 && !QUIETO) { app.classList.add('corre'); clearTimeout(calma); calma = setTimeout(function () { app.classList.remove('corre'); }, 240); } cambio = ya; }
+  /* El librito de enfrente y su portada de abajo cambian en el mismo cuadro (2 de enero de 2027). Antes la grande se pedía al llegar: hasta que bajaba seguía la del libro anterior, y luego salía poco a poco. Ahora detrás va la chica, que la
+     hélice ya tiene, y encima la grande en cuanto está. Las de junto, y la del libro al que vas, se piden antes de que lleguen; las que solo pasan, no. */
+  var enMano = {}, tJunto = 0;
+  function alista(it) { var u = it && it.portada, i; if (!u || enMano[u]) return; i = enMano[u] = new Image(); i.src = u; if (i.decode) i.decode().catch(function () { if (enMano[u] === i) delete enMano[u]; }); }
+  function lasDeJunto() { var hay = {}, poco = (navigator.connection || {}).saveData, d, it; for (d = -4; d < 5; d++) { it = lista[focoK + d]; if (it && enMano[it.portada]) hay[it.portada] = enMano[it.portada]; } enMano = hay; (poco ? [0] : [0, 1, -1, 2, -2]).forEach(function (n) { alista(lista[focoK + n]); }); }
+  function ponPortada(it) {
+    var u = it.portada || deLetras(it), z = it.portada ? it.z || [] : [2, 3];
+    portada.style.aspectRatio = z[0] > 0 && z[1] > 0 ? z[0] + ' / ' + z[1] : ''; abreB.style.backgroundImage = it.mini ? 'url("' + it.mini + '")' : 'none'; portada.src = u; yaEsta();
+  }
+  function yaEsta() { abreB.classList.toggle('llega', !(portada.complete && portada.naturalWidth)); }
+  portada.addEventListener('load', yaEsta);
+  /* Con la hélice corriendo la frase no se alcanza a leer (pasaban seis en un segundo) y se apaga; la portada no se va: pasa con su librito, con menos luz. Sale de la velocidad, sin relojes: cuando el último queda enfrente, la hélice ya frenó y todo está encendido. */
+  var prisa = 0, kDe = 0, tDe = 0, luces = '', ritmo = 0;   // en libros por segundo. En un viaje que hace sola se sabe (ritmo); con el dedo, se mide
+  function tramo(v, de, a) { return Math.max(0, Math.min(1, (v - de) / (a - de))); }
+  function alumbra() {
+    var t = performance.now(), dt = t - tDe, v = moviendo ? ritmo : Math.abs(camK - kDe) / dt * 1000; if (moviendo && v < prisa) prisa = v; else if (dt >= 4) prisa += (v - prisa) * (1 - Math.exp(-(v < prisa ? dt : Math.min(dt, 34)) / 30)); if (moviendo || dt >= 4) { kDe = camK; tDe = t; }
+    var f = tramo(prisa, 9, 5).toFixed(2), p = (.34 + .66 * tramo(prisa, 15, 6)).toFixed(2); if (luces !== f + p) { luces = f + p; frase.style.opacity = f; foco.style.setProperty('--calma', f); foco.style.setProperty('--luz', p); } if (prisa > .5 && !moviendo) pide();
+  }
   function enfrente() {
-    var k = alFrente(), it = lista[k]; if (k === focoK || !it) return; var era = focoK; focoK = k; if (era >= 0) deprisa(); if (era >= 0 && tocado) vibra(4, 'roce');   // el clic de cada libro que pasa enfrente, como una perilla
-    ponFrase(it.frase || it.hallazgo || ''); mideTecho(); portada.src = it.portada || deLetras(it); portada.style.opacity = 1; abreB.setAttribute('aria-label', T('Abrir ', 'Open ') + it.titulo.replace(' · ', T(', de ', ', by ')));
+    var k = alFrente(), it = lista[k]; if (k === focoK || !it) return; var era = focoK; focoK = k; if (era >= 0 && tocado) vibra(4, 'roce');   // el clic de cada libro que pasa enfrente, como una perilla
+    ponFrase(it.frase || it.hallazgo || ''); mideTecho(); ponPortada(it); clearTimeout(tJunto); tJunto = setTimeout(lasDeJunto, 120); abreB.setAttribute('aria-label', T('Abrir ', 'Open ') + it.titulo.replace(' · ', T(', de ', ', by ')));
     corazon.className = 'f-check' + (it.estado === 'resuelto' ? ' ya' : ''); corazon.setAttribute('aria-label', it.estado === 'resuelto' ? T('Quitarlo de guardados', 'Remove it from saved') : T('Guardarlo', 'Save it')); corazon.setAttribute('aria-pressed', String(it.estado === 'resuelto'));
-    raiz.setProperty('--gold', it.c1 || '#fff'); raiz.setProperty('--gold-2', it.c2 || '#fff'); raiz.setProperty('--gold-t', window.lum && window.lum(it.c1) > .36 ? '#0b0b0d' : '#fff'); raiz.setProperty('--raya', window.clarito ? window.clarito(it.c1) : it.c1 || '#fff'); if (!QUIETO && foco.animate) foco.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    raiz.setProperty('--gold', it.c1 || '#fff'); raiz.setProperty('--gold-2', it.c2 || '#fff'); raiz.setProperty('--gold-t', window.lum && window.lum(it.c1) > .36 ? '#0b0b0d' : '#fff'); raiz.setProperty('--raya', window.clarito ? window.clarito(it.c1) : it.c1 || '#fff');
     try { dispatchEvent(new CustomEvent('tg:frente', { detail: it })); } catch (e) {}   // la radio se entera de quién está enfrente
   }
 
   /* ---------- cómo se mueve ---------- */
   function frena(t) { return 1 - Math.pow(1 - t, 3); }
-  var viaje = 0; function lleva(a, dura, fin) { var de = camK, cx0 = cx, t0 = performance.now(), yo = ++viaje; moviendo = true; requestAnimationFrame(function paso(t) { if (yo !== viaje) return; var p = Math.max(0, Math.min(1, (t - t0) / dura)), e = frena(p); camK = de + (a - de) * e; cx = cx0 + (cxVa - cx0) * e; pinta(); if (p < 1) requestAnimationFrame(paso); else { moviendo = false; if (fin) fin(); } }); }
+  var viaje = 0; function lleva(a, dura, fin) { var de = camK, cx0 = cx, t0 = performance.now(), yo = ++viaje, v0 = Math.abs(a - de) * 3000 / dura; moviendo = true; ritmo = v0; alista(lista[Math.round(a)]); requestAnimationFrame(function paso(t) { if (yo !== viaje) return; var p = Math.max(0, Math.min(1, (t - t0) / dura)), e = frena(p); camK = de + (a - de) * e; cx = cx0 + (cxVa - cx0) * e; ritmo = v0 * (1 - p) * (1 - p); pinta(); if (p < 1) requestAnimationFrame(paso); else { moviendo = false; if (fin) fin(); } }); }
   function tope(k) { return Math.max(0, Math.min(lista.length - 1, Math.round(k))); }
   function ve(k, dura) { lleva(tope(k), dura || Math.min(920, 260 + 140 * Math.abs(tope(k) - camK))); }
   var PX = 110, VEL = .30, ROCE = .90, dedo = null, vel = 0;   // 110 px de dedo por libro; un empujón recorre pocos
-  app.addEventListener('pointerdown', function (e) { if (e.button > 0 || e.target.closest('button,a')) return; try { app.setPointerCapture(e.pointerId); } catch (x) {} viaje++; moviendo = false; tocado = Date.now(); vel = 0; dedo = { x: e.clientX, y: e.clientY, k: camK, t: performance.now(), ly: e.clientY, lt: performance.now(), n: nodoEn(e.clientX, e.clientY) }; if (dedo.n) dedo.n.el.classList.add('pres'); svg.classList.add('arrastrando'); });
+  app.addEventListener('pointerdown', function (e) { if (e.button > 0 || e.target.closest('button,a')) return; try { app.setPointerCapture(e.pointerId); } catch (x) {} viaje++; moviendo = false; tocado = Date.now(); vel = 0; dedo = { x: e.clientX, y: e.clientY, k: camK, t: performance.now(), ly: e.clientY, lt: performance.now(), n: nodoEn(e.clientX, e.clientY) }; if (dedo.n) dedo.n.el.classList.add('pres'); svg.classList.add('arrastrando'); pide(); });
   app.addEventListener('pointermove', function (e) {
     if (!dedo) return; var ya = performance.now(), ult = lista.length - 1, q = dedo.k + (dedo.y - e.clientY) / PX, dt = ya - dedo.lt; if (dedo.n && Math.hypot(e.clientX - dedo.x, e.clientY - dedo.y) > 14) { dedo.n.el.classList.remove('pres'); dedo.n = null; }
     if ((q > ult || q < 0) && !dedo.topo) { dedo.topo = true; vibra(0, 'tope'); } else if (q < ult && q > 0) dedo.topo = false;

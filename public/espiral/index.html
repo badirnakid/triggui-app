@@ -49,8 +49,6 @@ html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!import
 /* La frase del libro que miras, con la letra del libro y su color debajo de lo que subraya */
 #cima{position:absolute;z-index:4;left:0;right:0;top:calc(var(--arriba) + 62px);padding:0 21px;text-align:center;pointer-events:none}
 .c-senal{display:inline-block;max-width:min(88vw,560px);font:500 25px/1.32 var(--libro);letter-spacing:-.008em;text-wrap:balance}
-/* Mientras la hélice corre, la frase y la portada esperan; en cuanto frena, salen (spiral.js, deprisa) */
-.c-senal,.f-in{transition:opacity .28s ease}#app.corre .c-senal,#app.corre .f-in{opacity:0;transition-duration:.1s}
 .c-senal mark{color:inherit;background:linear-gradient(var(--raya),var(--raya)) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:359px),(max-height:600px){.c-senal{font-size:20px}}@media (min-width:900px){.c-senal{font-size:31px}}
 
@@ -62,9 +60,11 @@ html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!import
 
 /* Su portada, sin nada encima: 😍 va a la derecha y, con clave, su melodía a la izquierda */
 #foco{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:13px 18px calc(76px + var(--ob));text-align:center;pointer-events:none}
-.f-in{display:flex;justify-content:center;transform:translateX(var(--dx,0px));will-change:transform}.f-lienzo{position:relative;pointer-events:auto;cursor:pointer}.f-abre{border-radius:10px}
-.f-portada{display:block;height:min(24vh,190px);width:auto;border-radius:10px;box-shadow:0 13px 34px rgba(0,0,0,.55);transition:opacity .3s;-webkit-user-drag:none}
-.f-check,#vinHelice{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;transition:transform .16s ease,background-color .25s,box-shadow .25s}.f-check:active,#vinHelice:active{transform:scale(.92)}
+.f-in{display:flex;justify-content:center;transform:translateX(var(--dx,0px));will-change:transform}.f-lienzo{position:relative;pointer-events:auto;cursor:pointer}
+/* Detrás, la portada chica, que ya está: la de abajo siempre es la del librito de enfrente. Encima, la grande en cuanto llega. --luz y --calma salen de la velocidad de la hélice (spiral.js, alumbra) */
+.f-abre{border-radius:10px;background:center/100% 100% no-repeat;box-shadow:0 13px 34px rgba(0,0,0,.55);opacity:var(--luz,1)}.f-abre.llega{background-color:var(--gold-2)}
+.f-portada{display:block;height:min(24vh,190px);width:auto;border-radius:10px;object-fit:cover;transition:opacity .18s ease;-webkit-user-drag:none}.llega .f-portada{opacity:0;transition:none}
+.f-check,#vinHelice{opacity:var(--calma,1);position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;transition:transform .16s ease,background-color .25s,box-shadow .25s}.f-check:active,#vinHelice:active{transform:scale(.92)}
 .f-check{right:-62px;background:rgba(255,255,255,.1)}.f-check::after{content:'😍';display:block;font-size:23px;line-height:44px;filter:grayscale(1);opacity:.72;transition:opacity .25s}.f-check.ya{box-shadow:0 0 0 2px #fff}.f-check.ya::after{filter:none;opacity:1}
 #vinHelice{left:-62px;display:grid;place-items:center;background:var(--gold);color:var(--gold-t)}
 .vhPlay,.vhPause{width:19px;height:19px;display:block;grid-area:1/1}#vinHelice .vhPlay{transform:translateX(1.5px)}.vhPause,body.suena .vhPlay{display:none}body.suena .vhPause{display:block}
@@ -258,7 +258,7 @@ function arranca(){
     if(!misLibros().length&&K) return pideCuenta(K).catch(function(){}); }).then(function(){
     if(!misLibros().length){ puertaAbrir(false); return; } $('puerta').classList.remove('ver'); document.body.classList.add('adentro'); pies();
     window.__PREVIEW_DATA__={cliente:{mia:true},insights:window.__construyeInsights()}; try{gtag('event','espiral_view',{ediciones:String(window.__PREVIEW_DATA__.insights.length),de:K?'miembro':'aparato'});}catch(e){}
-    return (window.__espiral?Promise.resolve(window.__pvRepinta()):guion('./spiral.js?v=20270102')).then(function(){ if(conSemanas&&!window.__conRadio){ window.__conRadio=true; guion('/radio.js?v=20270101'); }
+    return (window.__espiral?Promise.resolve(window.__pvRepinta()):guion('./spiral.js?v=20270102b')).then(function(){ if(conSemanas&&!window.__conRadio){ window.__conRadio=true; guion('/radio.js?v=20270101'); }
       if(conSemanas) semanas.then(function(){ if(JSON.stringify(SEMANAS)!==era&&hay.length) window.__pvRepinta(); }); if(K) pideCuenta(K).then(function(cambio){ if(cambio) window.__pvRepinta(); }).catch(function(){}); }); });
 }
 $('puenteGuardados').onclick=function(){ var g=this; if(!window.__soloSuyos&&!misLibros().some(function(y){return y.g;})){ window.__avisa(DE_KIDS?pvT('Toca \ud83d\ude0d en un cuento y se queda aqu\u00ed.','Tap \ud83d\ude0d on a story and it stays here.'):pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),2800); return; }

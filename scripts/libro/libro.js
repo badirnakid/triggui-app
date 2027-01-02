@@ -400,7 +400,13 @@ window.TrigguiLibro = (function () {
   function lugarDelVinilo() { var q = R.P[R.antes]; if (!q || !q._disco) return; var d = q._disco.getBoundingClientRect(), p = q.getBoundingClientRect(), s = html.style; if (!d.width) return; s.setProperty('--lt-vt', d.top + 'px'); s.setProperty('--lt-vr', (innerWidth - d.right) + 'px'); s.setProperty('--lt-vl', Math.max(8, p.left + 13) + 'px'); var c = q.querySelector('.lt-acciones').getBoundingClientRect(); s.setProperty('--lt-cl', c.left + 'px'); s.setProperty('--lt-cr', (innerWidth - c.right) + 'px'); }
   function mideRollo(n) { if (n === undefined) n = Math.round(toca()); R.alto = $.rollo.clientHeight || 1; raiz.style.setProperty('--lt-alto', R.alto + 'px'); if (!R.P.length) return; $.rollo.scrollTop = n * R.alto; R.P.forEach(function (q) { q._cabe = ''; }); pinta(); lugarDelVinilo(); }
   /** Pasa una página. Si algo la detiene a medio camino (en el iPhone, que llegue lo que sigue del libro mientras se desliza), se le pide otra vez: un toque nunca se queda sin su página. */
-  function pasa(d) { if (!R.P.length) return; var n = Math.max(0, Math.min(R.P.length - 1, Math.round(toca()) + d)), P = R.P, v = 0, ve = function () { $.rollo.scrollTo({ top: n * R.alto, behavior: QUIETO ? 'auto' : 'smooth' }); clearTimeout(R.vela); R.vela = setTimeout(function () { if (R.va === n && R.P === P && Math.abs(toca() - n) > .5 && /^(hojas|pagina)$/.test(E.vista) && !raiz.hidden && v++ < 3) ve(); }, 950); }; R.va = n; ve(); }
+  function pasa(d) {
+    if (!R.P.length) return; var n = Math.max(0, Math.min(R.P.length - 1, Math.round(toca()) + d)), P = R.P, v = 0, donde = -1;
+    function aEsa() { $.rollo.scrollTo({ top: n * R.alto, behavior: QUIETO ? 'auto' : 'smooth' }); hastaQuieta(950); }
+    /** Hasta que se quede quieta en su página. Un teléfono viejo la pasaba de largo, al libro que sigue (Android 11, 2 de enero de 2027). */
+    function hastaQuieta(ms) { clearTimeout(R.vela); R.vela = setTimeout(function () { if (R.va !== n || R.P !== P || raiz.hidden || !/^(hojas|pagina)$/.test(E.vista)) { R.aSuHoja = null; return; } var ya = $.rollo.scrollTop; if (Math.abs(toca() - n) > .5 && v++ < 4) aEsa(); else if (Math.abs(ya - donde) > 1 && v < 9) { donde = ya; v += .5; hastaQuieta(320); } else R.aSuHoja = null; }, ms); }
+    R.va = n; R.aSuHoja = aEsa; aEsa();
+  }
   /** Si nadie se mueve, la página se levanta tantito, como cuando le entra aire. A quien nunca ha pasado una se le enseña antes, con el dedo de luz y una línea al pie. */
   function avisaQueSigue() {
     clearTimeout(R.asoma); var nuevo = !sabe('pasa'); if (R.movio || (QUIETO && !nuevo) || R.veces > 3) return;
@@ -806,7 +812,7 @@ window.TrigguiLibro = (function () {
     $.otro.addEventListener('click', suave(function () { btnOtro.click(); })); $.firma.addEventListener('click', function (e) { if ($.firma._aviso) { e.preventDefault(); if ($.firma._aviso === 'yaNoAvises') callaAvisos(); else pideAvisos(); return; } mide('quiere_la_firma', { total: mios().length }); }); $.espiral.addEventListener('click', suave(function () { if ($.espiral._va) queMeLlegue(); else btnEspiral.onclick(); }));
     $.repisas.addEventListener('click', suave(function (e) { var b = e.target.closest('[data-libro]'); if (b) reabre(b.getAttribute('data-libro'), b); }));
     addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !raiz || raiz.hidden) return; if ($.cine && !$.cine.hidden) cierraCine(); else if (!$.sobre.hidden) cierraSobre(); else if (conTarjeta() && window.closeCard) window.closeCard(); });
-    addEventListener('resize', suave(function () { if (!raiz || raiz.hidden) return; html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); barra(160); M.m = null; M.k = -1; if (E.vista === 'mesa') anima(); else if (E.vista === 'librero') repisas([]); else mideRollo(Math.max(0, R.antes)); }));
+    addEventListener('resize', suave(function () { if (!raiz || raiz.hidden) return; html.classList.toggle('lt-ancho', innerWidth >= 700 && innerHeight >= 560); barra(160); M.m = null; M.k = -1; if (E.vista === 'mesa') anima(); else if (E.vista === 'librero') repisas([]); else { mideRollo(Math.max(0, R.antes)); if (R.aSuHoja && R.va >= 0) R.aSuHoja(); } }));
     ['pointerdown', 'pointermove', 'wheel', 'touchmove', 'keydown', 'focusin'].forEach(function (k) { addEventListener(k, function () { if (luz.va) luz(true); }, { capture: true, passive: true }); }); document.addEventListener('visibilitychange', function () { if (luz.va) luz(true); });
     addEventListener('trigguitiendas', function () { try { ligaDeCompra(); } catch (e) {} });
     new MutationObserver(function () { setTimeout(suave(traduce), 0); }).observe(html, { attributes: true, attributeFilter: ['lang'] });
