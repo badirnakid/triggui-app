@@ -42,6 +42,7 @@ El nombre, y su subrayado dibujándose desde el centro: 618 milésimas en dibuja
 | Lo que se siente | Su motor fino, con un carácter para cada cosa: papel, tapa, latido | Lo que cada marca afinó para el suyo, y respeta lo que la persona eligió en sus ajustes |
 | Abrir un libro desde afuera | Siri («Ábreme un libro en Triggui»), la búsqueda y el botón de acción | «Ábreme un libro» en el panel que se jala de arriba, junto al wifi; y cada atajo se saca a la pantalla de inicio |
 | Al dejar el dedo en el ícono | «Ábreme un libro», «Tu librero», «Ábreles un cuento» | Los mismos tres |
+| Quien dejó abierta una librería y toca su aviso, una liga o el ícono | La librería se cierra y se ve su libro (`cierraLibreria`) | Lo mismo: se cierra sola |
 | El ícono | Con su versión oscura y de un color | Toma el color del fondo de pantalla |
 | El aviso del lunes | Se asoma, sin ruido | Igual, y su ícono lleva el color del libro |
 
