@@ -4,7 +4,7 @@ name: Probar la app 1.1 en un teléfono
 # No lleva llaves, no firma para las tiendas y no publica nada: deja fotos y videos. Corre al subir a esta rama.
 on:
   push:
-    branches: [tiendas-1.1]
+    branches: [prueba-arranque]
     paths: ["mobile/**", ".github/workflows/probar-en-telefono.yml"]
 concurrency: { group: "probar-${{ github.sha }}" }
 permissions:
@@ -15,6 +15,7 @@ jobs:
   construye-android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { capa: [hardware, none] } }
     defaults: { run: { working-directory: mobile } }
     outputs: { huella: "${{ steps.ya.outputs.huella }}" }
     steps:
@@ -23,13 +24,13 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - run: npm ci && node --test pruebas/*.test.mjs
+      - run: npm ci && sed -i 's/androidLayerType="hardware"/androidLayerType="${{ matrix.capa }}"/' App.js && grep -o 'androidLayerType="[a-z]*"' App.js
       - id: ya
         run: |
           H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: apk
-        with: { path: mobile/app-prueba.apk, key: "apk-${{ steps.ya.outputs.huella }}" }
+        with: { path: mobile/app-prueba.apk, key: "apk-${{ matrix.capa }}-${{ github.sha }}" }
       - if: steps.apk.outputs.cache-hit != 'true'
         uses: gradle/actions/setup-gradle@v4
       - name: Construir
@@ -44,14 +45,14 @@ jobs:
     needs: construye-android
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [36], tanda: [uno, dos, tres, cuatro, cinco, seis], include: [{ api: 35, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
+    strategy: { fail-fast: false, matrix: { api: [36], tanda: [pesa], capa: [hardware, none], vez: [1, 2] } }
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/cache/restore@v4
-        with: { path: mobile/app-prueba.apk, key: "apk-${{ needs.construye-android.outputs.huella }}", fail-on-cache-miss: true }
+        with: { path: mobile/app-prueba.apk, key: "apk-${{ matrix.capa }}-${{ github.sha }}", fail-on-cache-miss: true }
       - name: Prender la aceleración
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -71,51 +72,5 @@ jobs:
           script: bash pruebas/telefono/android.sh ${{ matrix.tanda }}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "android-${{ matrix.api }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+        with: { name: "pesa-${{ matrix.capa }}-${{ matrix.vez }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
 
-  construye-iphone:
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }   # un iPhone con iOS 18 y uno con iOS 26
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    defaults: { run: { working-directory: mobile } }
-    outputs: { huella: "${{ steps.ya.outputs.huella }}" }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
-      - run: npm ci && xcodebuild -version && xcrun simctl list runtimes | tail -5
-      - id: ya
-        run: |
-          H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
-      - uses: actions/cache@v4
-        id: app
-        with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ steps.ya.outputs.huella }}" }
-      - name: Construir
-        if: steps.app.outputs.cache-hit != 'true'
-        env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1" }
-        run: |
-          npx expo prebuild -p ios --no-install
-          cd ios; for p in */Info.plist; do /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' "$p" 2>/dev/null || /usr/libexec/PlistBuddy -c 'Set :NSAppTransportSecurity:NSAllowsLocalNetworking true' "$p"; done   # solo la de prueba: le habla a la mesa
-          pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
-          set -o pipefail; xcodebuild -workspace $W -scheme $E -configuration Release -sdk iphonesimulator -derivedDataPath /tmp/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build -quiet 2>&1 | tail -40
-          mkdir -p ../app-prueba && cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app ../app-prueba/ && ls -la ../app-prueba
-
-  iphone:
-    needs: construye-iphone
-    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres], include: [{ os: macos-26, tanda: uno }] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    defaults: { run: { working-directory: mobile } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: actions/cache/restore@v4
-        with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
-      - run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-      - run: pip3 install --break-system-packages -q pillow || true
-      - run: bash pruebas/telefono/iphone.sh ${{ matrix.tanda }}
-        timeout-minutes: 75
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "iphone-${{ matrix.os }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
