@@ -9,7 +9,7 @@
     "backgroundColor": "#050507",
     "android": {
       "package": "com.triggui.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-1024.png",
         "backgroundColor": "#000000",
@@ -56,7 +56,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.triggui.app",
-      "buildNumber": "1.1.5",
+      "buildNumber": "1.1.6",
       "icon": {
         "light": "./assets/adaptive-icon-1024.png",
         "dark": "./assets/icono-oscuro.png",
