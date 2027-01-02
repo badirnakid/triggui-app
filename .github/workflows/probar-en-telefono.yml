@@ -1,50 +1,31 @@
 name: Probar la app 1.1 en un teléfono
-
-# Construye la app como la baja la gente y la corre en un Android y en un iPhone por dentro (emulador y simulador), contra app.triggui.com.
-# No lleva llaves, no firma para las tiendas y no publica nada: deja fotos y videos. Corre al subir a esta rama.
+# Rama de prueba: ocho formas de quitar la pantalla de arranque del iPhone, muchas veces cada una, y se cuenta cuántas salen limpias.
 on:
   push:
     branches: [prueba-arranque]
-    paths: ["mobile/**", ".github/workflows/probar-en-telefono.yml"]
-concurrency: { group: "probar-${{ github.sha }}" }
 permissions:
   contents: read
   actions: read
-
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [36], tanda: [pesa], vez: [1, 2, 3] } }
+  variantes:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/cache/restore@v4
-        with: { path: mobile/app-prueba.apk, key: "apk-hardware-7f8604a07f", restore-keys: "apk-hardware-7f8604a0", fail-on-cache-miss: true }
-      - run: mv app-prueba.apk app-hardware.apk
-      - uses: actions/cache/restore@v4
-        with: { path: mobile/app-prueba.apk, key: "apk-none-7f8604a07f", restore-keys: "apk-none-7f8604a0", fail-on-cache-miss: true }
-      - run: cp app-prueba.apk app-none.apk; ls -la app-*.apk
-      - name: Prender la aceleración
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - name: Construir
+        env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1" }
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 30
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          cores: 4
-          ram-size: 6144M
-          disable-animations: false
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          working-directory: mobile
-          script: bash pruebas/telefono/android.sh ${{ matrix.tanda }}
+          npx expo prebuild -p ios --no-install
+          cd ios; pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
+          set -o pipefail; xcodebuild -workspace $W -scheme $E -configuration Release -sdk iphonesimulator -derivedDataPath /tmp/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build -quiet 2>&1 | tail -40
+          mkdir -p ../app-prueba && cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app ../app-prueba/ && ls -la ../app-prueba
+      - run: bash pruebas/telefono/variantes.sh
+        timeout-minutes: 45
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "capas-${{ matrix.vez }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
-
+        with: { name: "variantes-${{ matrix.os }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }

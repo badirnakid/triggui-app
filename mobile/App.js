@@ -32,7 +32,8 @@ const nada = () => {};
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
 NetInfo.configure({ reachabilityShouldRun: () => false });
 SplashScreen.preventAutoHideAsync().catch(nada);
-SplashScreen.setOptions({ fade: true, duration: 120 });
+const VAR = Number(Settings.get('variante')) || 1, ESPERA_ = { 1: 0, 2: 150, 3: 300, 4: 450, 5: 0, 6: 150, 7: 150, 8: 0 }[VAR] || 0;
+SplashScreen.setOptions({ fade: VAR !== 8, duration: VAR === 7 ? 260 : 120 });
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
@@ -90,14 +91,14 @@ const cierraLibreria = () => { if (ANDROID) return; try { Promise.resolve(WebBro
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
-  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
+  const [lista, ponLista] = useState(false), [llego, ponLlego] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
   if (!colores.current) colores.current = claros(recuerda().raya);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
   const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { cierraLibreria(); fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
-  const otraVez = useCallback(() => { va.current = null; ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
+  const otraVez = useCallback(() => { va.current = null; ponLista(false); ponLlego(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
 
   // Con qué abre: la liga o el aviso que se tocó, o la portada. Si el teléfono tarda en contestar, la portada.
   useEffect(() => {
@@ -109,8 +110,9 @@ function Triggui() {
     return () => { vivo = false; a.remove(); b.remove(); if (c !== null) Settings.clearWatch(c); };
   }, [abre]);
 
-  // Si la página nunca contesta, a los siete segundos la presentación se quita igual: abajo ya hay algo, o el letrero de sin internet.
-  useEffect(() => { if (!inicio) return undefined; const fin = setTimeout(() => ponLista(true), 7000); return () => clearTimeout(fin); }, [inicio, vuelta]);
+  // La presentación se quita cuando la página dice que ya se ve. Si no lo dice: tres segundos después de que terminó de llegar. Y si no termina de llegar (internet lento), la presentación la espera, con su luz pasando por la raya, hasta medio minuto; entonces sale el letrero, y si la página llega después, el letrero se quita solo.
+  // Antes se quitaba a los siete segundos aunque no hubiera nada, y dejaba la pantalla negra (2 de enero de 2027: diecisiete segundos en un iPhone de prueba).
+  useEffect(() => { if (!inicio || lista || sinPagina) return undefined; const fin = setTimeout(() => { anota('la página no avisó', llego ? 'y ya había llegado' : 'ni terminó de llegar'); if (llego) ponLista(true); else ponSinPagina(true); }, llego ? 3000 : 30000); return () => clearTimeout(fin); }, [inicio, vuelta, lista, sinPagina, llego]);
 
   // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre algo claro no se lee (visto en el simulador: una portada, después de tocar 😍; Kids, después de tocar un color). Después de cada dedo, de cada cambio de color y al volver a la app, se le dice otra vez. Sobre lo oscuro, la de fábrica ya es la buena. En Android no pasa.
   const letra = useRef('light'), repite = useRef([]); letra.current = borde.letra;
@@ -136,7 +138,7 @@ function Triggui() {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
     const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     afirma();
-    if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); }
+    if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); ponSinPagina(false); }
     else if (x.t === 'colores') { const c = coloresDe(x.c); if (c) guarda({ raya: c }); }
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }
@@ -170,7 +172,7 @@ function Triggui() {
             originWhitelist={['*']} onShouldStartLoadWithRequest={sale} setSupportMultipleWindows={false} limitsNavigationsToAppBoundDomains
             renderLoading={vacio} renderError={vacio} injectedJavaScriptBeforeContentLoaded={antes} injectedJavaScript={YA_CARGO} onMessage={oye}
             onNavigationStateChange={(n) => { atras.current = n.canGoBack && !/^https:\/\/app\.triggui\.com\/(kids\/)?([?#]|$)/.test(n.url || ''); ponLlena(deOrillaAOrilla(n.url)); }}
-            onError={(e) => { anota('no abrió', e.nativeEvent.code, String(e.nativeEvent.description)); if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={otraVez} onRenderProcessGone={otraVez}
+            onLoad={() => ponLlego(true)} onError={(e) => { anota('no abrió', e.nativeEvent.code, String(e.nativeEvent.description)); if (e.nativeEvent.code !== -999) { ponSinPagina(true); } }} onContentProcessDidTerminate={otraVez} onRenderProcessGone={otraVez}
             javaScriptEnabled domStorageEnabled cacheEnabled sharedCookiesEnabled thirdPartyCookiesEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo
             contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView allowsBackForwardNavigationGestures bounces={false} overScrollMode="never" decelerationRate="normal" scalesPageToFit setBuiltInZoomControls setDisplayZoomControls={false} textZoom={100} webviewDebuggingEnabled={__DEV__ || PRUEBA} androidLayerType="hardware"
           />
@@ -194,7 +196,7 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   // La presentación del teléfono se quita cuando esta ya está pintada, y no antes: lo avisa su imagen. Antes, a los 500 milésimas se quitaba de todos modos, y en iOS 26 se alcanzaba a asomar lo de atrás: un destello blanco (2 de enero de 2027).
   const empieza = useCallback((e) => {
     if (ya.current) return; ya.current = true; anota('la presentación empieza', e ? 'ya está pintada' : 'sin que avisara la imagen');
-    requestAnimationFrame(() => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); });
+    setTimeout(() => { anota('variante', VAR); SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); }, ESPERA_);
   }, [raya]);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 3000); return () => clearTimeout(t); }, [empieza]);
   useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
@@ -213,7 +215,7 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   return (
     <View testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); }}>
       <Animated.View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE, opacity: velo }]}>
-        <Animated.Image source={require('./assets/presentacion.png')} style={[s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
+        <Animated.Image source={VAR === 5 || VAR === 6 ? { uri: 'SplashScreenLogo' } : require('./assets/presentacion.png')} style={[VAR === 5 || VAR === 6 ? { width: 150, height: 150 } : s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
       </Animated.View>
       <Animated.View testID="raya" style={[s.raya, { opacity: queda, transform: mueve }]}>
         <Animated.View style={[StyleSheet.absoluteFill, c ? { opacity: de(1, 0) } : null]}><LinearGradient colors={[colores[0] + '00', ...colores, colores[3] + '00']} locations={[0, 0.14, 0.38, 0.62, 0.86, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
