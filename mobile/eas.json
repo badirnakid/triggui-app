@@ -33,7 +33,8 @@
         "serviceAccountKeyPath": "./play.json"
       },
       "ios": {
-        "ascAppId": "6752839016"
+        "ascAppId": "6752839016",
+        "groups": ["Triggui Grupo 1"]
       }
     },
     "internal": {
