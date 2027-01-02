@@ -14,6 +14,7 @@ import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Image, Keyb
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
+import { requireOptionalNativeModule } from 'expo';
 import { LinearGradient } from 'expo-linear-gradient';
 import NetInfo from '@react-native-community/netinfo';
 import * as Haptics from 'expo-haptics';
@@ -32,7 +33,10 @@ const nada = () => {};
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
 NetInfo.configure({ reachabilityShouldRun: () => false });
 SplashScreen.preventAutoHideAsync().catch(nada);
-SplashScreen.setOptions({ fade: true, duration: 120 });
+/** El nombre con que abre el iPhone es uno solo, el de su pantalla de arranque: se queda puesto hasta que la página está (modules/atajos/ios/AtajosModule.swift). En Android se cambia por el nuestro, idéntico, y no se nota. */
+const Arranque = ANDROID ? null : requireOptionalNativeModule('Atajos');
+export const NOMBRE = { suyo: !!Arranque };   // mientras es el del iPhone; cuando se va, las presentaciones que siguen (volver a pedir la página) traen el nuestro
+SplashScreen.setOptions(Arranque ? { fade: false } : { fade: true, duration: 120 });
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
@@ -185,9 +189,6 @@ function Triggui() {
   );
 }
 
-/** El iPhone ya puso en la pantalla lo que se le pidió: contesta pronto, tres veces seguidas, cuánto mide lo que puso. */
-const desocupado = (quien) => new Promise((ok) => { let n = 0; const mira = () => { const t = Date.now(); if (!quien.current) { ok(); return; } quien.current.measure(() => { n = Date.now() - t < 50 ? n + 1 : 0; if (n > 2) ok(); else setTimeout(mira, 32); }); }; setTimeout(mira, 180); });
-
 /** El nombre, en el mismo lugar y del mismo tamaño que en la presentación del teléfono, que se quita en cuanto esta ya está pintada: nadie nota el cambio. Debajo, su subrayado: se dibuja desde el centro en 618 milésimas y se queda quieto
  *  382. Un segundo justo, en proporción áurea: lo que hace falta para verlo, y mientras la página carga. Lleva los cuatro colores del último libro que se abrió.
  *  Cuando la página está lista, el subrayado viaja hasta donde ella diga (`va`): la palabra de la pregunta, o la línea de la que nace el primer libro. Allá la página lo recibe (llegaLaRaya y naceYa, en scripts/libro/libro.js). Si no hay a dónde,
@@ -195,22 +196,23 @@ const desocupado = (quien) => new Promise((ok) => { let n = 0; const mira = () =
 const DIBUJA = 618, REPOSA = 382, VIAJA = 560, LARGO = 150, GRUESO = 2, BAJO = 30;
 const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
-  const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0), yo = useRef(null);
+  const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0), [suyo, ponSuyo] = useState(NOMBRE.suyo);   // suyo: el nombre que se ve es el del iPhone
   const corre = (x, toValue, duration, easing, delay = 0) => Animated.timing(x, { toValue, duration, easing, delay, useNativeDriver: true });
-  // La presentación del teléfono se quita cuando esta ya se ve, y no antes: avisa su imagen y, en el iPhone, además se espera a que el teléfono se desocupe (ahí mismo está armando la página). Antes se quitaba a los 500 milésimas pasara lo que
-  // pasara, y en iOS 26 se alcanzaba a asomar lo de atrás: un destello blanco; con solo el aviso de la imagen, el nombre se apagaba un instante (2 de enero de 2027: ocho maneras, 96 arranques, y las que esperan 300 milésimas salieron todas limpias).
+  // En el iPhone, el nombre es el de su pantalla de arranque, y se queda: solo se le quita el fondo, y debajo ya está el subrayado. En Android, la pantalla de arranque se quita cuando la nuestra ya está pintada, y lo avisa su imagen.
+  // Antes, en los dos, a los 500 milésimas se quitaba pasara lo que pasara: en iOS 26 se asomaba un destello blanco (2 de enero de 2027).
   const empieza = useCallback((e) => {
-    if (ya.current) return; ya.current = true; anota('la presentación empieza', e ? 'ya está pintada' : 'sin que avisara la imagen');
-    const quita = () => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 120).start(() => setTimeout(() => ponVista(true), REPOSA)); };
-    if (ANDROID) requestAnimationFrame(quita); else aTiempo(desocupado(yo), 1500).then(quita);
-  }, [raya]);
+    if (ya.current) return; ya.current = true; anota('la presentación empieza', e ? 'ya está pintada' : 'sin que nadie avisara');
+    const dibuja = () => corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 120).start(() => setTimeout(() => ponVista(true), REPOSA)), quita = () => { SplashScreen.hideAsync().catch(nada); dibuja(); };
+    requestAnimationFrame(() => { if (!suyo) quita(); else aTiempo(Arranque.destapa(), 900, false).then((si) => { anota('el nombre del iPhone', si ? 'se queda' : 'ya no está'); if (si) dibuja(); else { NOMBRE.suyo = false; ponSuyo(false); quita(); } }); });
+  }, [raya]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 3000); return () => clearTimeout(t); }, [empieza]);
   useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
   const d = vista && lista && caja && !quieto.current ? va.current : null;
   useEffect(() => {
-    if (!vista || !lista || !caja || sale.current) return; const a = va.current, fin = () => { clearTimeout(sale.current); ponFuera(true); };
+    if (!vista || !lista || !caja || sale.current) return; const a = va.current, fin = () => { clearTimeout(sale.current); if (suyo) { NOMBRE.suyo = false; SplashScreen.hideAsync().catch(nada); } ponFuera(true); };
     sale.current = setTimeout(fin, VIAJA + 700);   // pase lo que pase con la animación, la presentación nunca se queda encima
     anota('la presentación se va', d ? 'y el subrayado viaja' : 'sin viaje', a || '', caja); if (a) dile({ raya: d ? VIAJA : 0 });
+    if (suyo) Arranque.despide(d ? 240 : 300).catch(nada);
     if (!d) { Animated.parallel([corre(velo, 0, 300, Easing.out(Easing.cubic)), corre(queda, 0, 220, Easing.out(Easing.quad))]).start(fin); return; }
     Animated.parallel([corre(nombre, 0, 240, Easing.out(Easing.quad)), corre(viaje, 1, VIAJA, Easing.bezier(0.62, 0.04, 0.2, 1)), corre(velo, 0, 340, Easing.inOut(Easing.quad), 160)]).start(() => { siente('raya'); corre(queda, 0, 170, Easing.in(Easing.quad), 90).start(fin); });
   }, [vista, lista, caja]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -219,9 +221,9 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   const de = (a, b) => viaje.interpolate({ inputRange: [0, 1], outputRange: [a, b] }), m = caja || { w: 0, h: 0 }, mueve = d ? [{ translateX: de(0, d.x + d.w / 2 - m.w / 2) }, { translateY: de(0, d.y - m.h / 2 - BAJO) }, { scaleX: Animated.multiply(raya, de(1, d.w / LARGO)) }, { scaleY: de(1, d.nace ? 1.25 : 0.5) }] : [{ scaleX: raya }];
   const c = d && d.c ? d.c : '';
   return (
-    <View ref={yo} testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); }}>
+    <View testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); if (suyo) empieza(e); }}>
       <Animated.View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE, opacity: velo }]}>
-        <Animated.Image source={require('./assets/presentacion.png')} style={[s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
+        {suyo ? null : <Animated.Image source={require('./assets/presentacion.png')} style={[s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />}
       </Animated.View>
       <Animated.View testID="raya" style={[s.raya, { opacity: queda, transform: mueve }]}>
         <Animated.View style={[StyleSheet.absoluteFill, c ? { opacity: de(1, 0) } : null]}><LinearGradient colors={[colores[0] + '00', ...colores, colores[3] + '00']} locations={[0, 0.14, 0.38, 0.62, 0.86, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>

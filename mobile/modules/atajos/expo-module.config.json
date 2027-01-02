@@ -1,4 +1,4 @@
 {
   "platforms": ["apple"],
-  "apple": { "appDelegateSubscribers": ["AtajosAppDelegate"] }
+  "apple": { "modules": ["AtajosModule"], "appDelegateSubscribers": ["AtajosAppDelegate"] }
 }

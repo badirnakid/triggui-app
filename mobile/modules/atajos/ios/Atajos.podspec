@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'Atajos'
   s.version        = '1.0.0'
-  s.summary        = 'Los atajos del ícono de Triggui'
-  s.description    = 'Lo que sale al dejar el dedo en el ícono de Triggui, en iPhone'
+  s.summary        = 'Los atajos del ícono de Triggui y su nombre al abrir'
+  s.description    = 'Lo que sale al dejar el dedo en el ícono de Triggui, y el nombre con que abre, en iPhone'
   s.author         = 'Triggui'
   s.homepage       = 'https://triggui.com'
   s.license        = 'UNLICENSED'
