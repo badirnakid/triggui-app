@@ -87,8 +87,8 @@ var LibroDibujo = (function () {
       // la luz que sale de adentro y sube hacia la palabra
       if (A > 1 && fuga < .5) {
         var ce = mez(tinte(cs, u), [255, 250, 235], .55), al = ap * (1 - fuga * 2); g.globalCompositeOperation = 'screen'; q = g.createRadialGradient(fx, fy, 0, fx, fy, h * .5); q.addColorStop(0, css(ce, .62 * al)); q.addColorStop(.35, css(ce, .22 * al)); q.addColorStop(1, css(ce, 0)); g.fillStyle = q; g.fillRect(p0, y0, pw, h);
-        q = g.createLinearGradient(0, y0, 0, y0 - h * .3); q.addColorStop(0, css(ce, .5 * al)); q.addColorStop(1, css(ce, 0)); g.fillStyle = q; var Ai = A * holgura(fx - p0), Ad = A * holgura(p0 + pw - fx);
-        g.beginPath(); g.moveTo(fx - Ai * kt * 1.02, y0); g.lineTo(fx - Ai * kt * 1.02 - A * 1.2, y0 - h * .3); g.lineTo(fx + Ad * kt * 1.02 + A * 1.2, y0 - h * .3); g.lineTo(fx + Ad * kt * 1.02, y0); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over';
+        if (m.chispa !== 0) { q = g.createLinearGradient(0, y0, 0, y0 - h * .3); q.addColorStop(0, css(ce, .5 * al)); q.addColorStop(1, css(ce, 0)); g.fillStyle = q; var Ai = A * holgura(fx - p0), Ad = A * holgura(p0 + pw - fx);
+        g.beginPath(); g.moveTo(fx - Ai * kt * 1.02, y0); g.lineTo(fx - Ai * kt * 1.02 - A * 1.2, y0 - h * .3); g.lineTo(fx + Ad * kt * 1.02 + A * 1.2, y0 - h * .3); g.lineTo(fx + Ad * kt * 1.02, y0); g.closePath(); g.fill(); } g.globalCompositeOperation = 'source-over';
       }
       // la luz de los bloques de la app, de arriba a la izquierda
       s = g.createRadialGradient(p0 + pw * .25, y0 + h * .08, 0, p0 + pw * .25, y0 + h * .08, h * .62); s.addColorStop(0, 'rgba(255,255,255,' + .26 * (1 - fuga) + ')'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(p0, y0, pw, h);

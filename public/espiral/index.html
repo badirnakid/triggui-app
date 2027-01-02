@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B0F1A">
+<meta name="theme-color" content="#050507">
 <title>Tu Espiral &middot; Triggui</title>
 <!--CASA:LETRA--><link rel="preload" as="font" type="font/woff2" href="/letra/jakarta.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/letra/fraunces.woff2" crossorigin>
 <style id="letra-css">
@@ -24,148 +24,101 @@
 :root{--casa:'Plus Jakarta Sans','Tinta',system-ui,sans-serif;--titular:'Fraunces',Georgia,serif;--libro:'Playfair Display','Tinta',Georgia,serif;--tinta:'Tinta','Noto Emoji',sans-serif;--ot:var(--o-top,env(safe-area-inset-top,0px));--ob:var(--o-bottom,env(safe-area-inset-bottom,0px));--arriba:max(16px,calc(var(--ot) + 10px));--arriba0:calc(var(--arriba) - var(--ot))}
 html[data-mode="kids"]{--titular:'Fredoka','Plus Jakarta Sans',sans-serif}
 </style><!--/CASA:LETRA-->
-<link rel="stylesheet" href="./spiral.triggui.css?v=20261231">
+<!--CASA:CSS--><style id="casa-css">
+/* 🌀 Tu Espiral, con la casa puesta. Todo su estilo: scripts/casa/pon.mjs lo escribe en public/espiral/index.html, junto con letra.css. Negro, blanco y el color del libro que tienes enfrente (--gold y --gold-2, sus dos colores; --raya,
+   el primero, claro para que se lea sobre negro). */
+:root{--gold:#8a8a92;--gold-2:#8a8a92;--raya:#fff;--gold-t:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#050507}
+body{position:fixed;top:0;right:0;bottom:0;left:0;color:#fff;font:400 15px/1.45 var(--casa);overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,input{font-family:inherit}button{-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}p{margin:0}[hidden]{display:none!important}
+:focus{outline:none}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(90% 46% at 8% 0,color-mix(in srgb,var(--gold) 34%,transparent),transparent),radial-gradient(110% 44% at 76% 104%,color-mix(in srgb,var(--gold) 24%,transparent),transparent),#050507}
+#app .arrastrando{cursor:grabbing}
+/* Lo de adentro sale cuando ya hay libros y la puerta no está */
+#hud-volver,#hud-datos,#pie,#cima,#foco,#flechas{transition:opacity .25s}body:not(.adentro) #hud-volver,body:not(.adentro) #hud-datos,body:not(.adentro) #pie,body:not(.adentro) #cima,body:not(.adentro) #foco,body:not(.adentro) #flechas{opacity:0;visibility:hidden}
+
+/* El renglón de arriba, el mismo de la app: el regreso, cuántos llevas y el idioma */
+#hud-volver,#puertaCierra{position:fixed;z-index:7;left:8px;top:calc(var(--arriba) - 4px);width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.8)}#hud-volver svg,#puertaCierra svg{width:22px;height:22px;display:block}
+#hud-datos{position:absolute;z-index:5;left:50px;top:var(--arriba);height:36px;display:flex;align-items:center;pointer-events:none}#hud-pcap{font-size:15px;font-weight:600;white-space:nowrap}
+#tgLangPill{position:fixed;z-index:60;top:var(--arriba);right:16px;display:flex;height:36px;padding:3px;border-radius:99px;background:rgba(255,255,255,.1);font:600 13px/1 var(--casa)}
+#tgLangPill span{display:flex;align-items:center;height:30px;padding:0 14px;border-radius:99px;color:rgba(255,255,255,.66);transition:color .3s ease,background-color .3s ease}
+html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!important;background:#fff}
+@media (max-width:339px){#hud-pcap{font-size:13px}#hud-datos{left:46px}#tgLangPill{right:12px}#tgLangPill span{padding:0 10px}}
+
+/* La frase del libro que miras, con la letra del libro y su color debajo de lo que subraya */
+#cima{position:absolute;z-index:4;left:0;right:0;top:calc(var(--arriba) + 62px);padding:0 21px;text-align:center;pointer-events:none}
+.c-senal{display:inline-block;max-width:min(88vw,560px);font:500 25px/1.32 var(--libro);letter-spacing:-.008em;text-wrap:balance}
+.c-senal mark{color:inherit;background:linear-gradient(var(--raya),var(--raya)) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (max-width:359px),(max-height:600px){.c-senal{font-size:20px}}@media (min-width:900px){.c-senal{font-size:31px}}
+
+/* La hélice */
+#lienzo{position:absolute;top:0;left:0;display:block;margin-top:7vh;overflow:visible}
+.nodo{cursor:pointer}.nodo .inner{transition:transform .16s cubic-bezier(.25,1,.5,1)}.nodo.pres .inner{transform:scale(1.1)}
+.n-base{fill:var(--c2)}.n-filo{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:.8}.n-sombra{fill:#050507}.n-luz{fill:none;stroke:var(--raya);stroke-width:2.2}
+.n-hueco{fill:#fff;fill-opacity:.06}.n-hueco.n-sigue{fill-opacity:.16}.n-mas{stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}.anillo{fill:none;stroke:#fff;stroke-opacity:.13;stroke-width:1}
+
+/* Su portada, sin nada encima: 😍 va a la derecha y, con clave, su melodía a la izquierda */
+#foco{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:13px 18px calc(76px + var(--ob));text-align:center;pointer-events:none}
+.f-in{display:flex;justify-content:center;transform:translateX(var(--dx,0px));will-change:transform}.f-lienzo{position:relative;pointer-events:auto;cursor:pointer}.f-abre{border-radius:10px}
+.f-portada{display:block;height:min(24vh,190px);width:auto;border-radius:10px;box-shadow:0 13px 34px rgba(0,0,0,.55);transition:opacity .3s;-webkit-user-drag:none}
+.f-check,#vinHelice{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;transition:transform .16s ease,background-color .25s,box-shadow .25s}.f-check:active,#vinHelice:active{transform:scale(.92)}
+.f-check{right:-62px;background:rgba(255,255,255,.1)}.f-check::after{content:'😍';display:block;font-size:23px;line-height:44px;filter:grayscale(1);opacity:.72;transition:opacity .25s}.f-check.ya{box-shadow:0 0 0 2px #fff}.f-check.ya::after{filter:none;opacity:1}
+#vinHelice{left:-62px;display:grid;place-items:center;background:var(--gold);color:var(--gold-t)}
+.vhPlay,.vhPause{width:19px;height:19px;display:block;grid-area:1/1}#vinHelice .vhPlay{transform:translateX(1.5px)}.vhPause,body.suena .vhPlay{display:none}body.suena .vhPause{display:block}
+.vhAro{position:absolute;top:-5px;right:-5px;bottom:-5px;left:-5px;border-radius:50%;background:conic-gradient(#fff var(--vh,0deg),rgba(255,255,255,.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2px));opacity:0;transition:opacity .3s;pointer-events:none}body.suena .vhAro{opacity:1}
+/* Qué suena: la misma pieza que en la portada de cada libro. Sale unos segundos sobre el renglón de abajo, y se va. */
+#vinBarra{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(8px + var(--ob));max-width:520px;height:56px;margin:0 auto;display:flex;align-items:center;padding:9px 16px 9px 9px;border-radius:99px;background:#16161a;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(13px);transition:opacity .25s,transform .25s}#vinBarra.abierta{opacity:1;transform:none}#vinBarra>*+*{margin-left:11px}body.oye #pie{opacity:0;visibility:hidden}
+.vhBtn{flex:none;position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#16161a 15.8px,transparent 16.5px),conic-gradient(var(--raya) var(--vh,0deg),#ffffff2e 0)}.vhBtn .vhPlay,.vhBtn .vhPause{width:17px;height:17px}.vhBtn .vhPlay{transform:translateX(1px)}
+.vhCov{flex:none;width:36px;height:36px;border-radius:9px;object-fit:cover;background:rgba(255,255,255,.08)}.vhMeta{flex:1;min-width:0;text-align:left}.vhTit,.vhArt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vhTit{font:600 13px/1.3 var(--casa)}.vhArt{font:500 11.5px/1.3 var(--casa);color:rgba(255,255,255,.66)}
+.vhLink{flex:none;font:600 11px/1 var(--casa);color:rgba(255,255,255,.8);text-decoration:none}.vhLink img{display:block;height:21px}@media (max-width:380px){.vhCov{display:none}}
+
+/* Abajo, dos puertas iguales: tus guardados y la clave */
+#pie button{position:fixed;z-index:8;bottom:calc(18px + var(--ob));height:36px;display:flex;align-items:center;padding:0 15px;border-radius:99px;background:rgba(255,255,255,.1);font:600 13px/1 var(--casa);transition:transform .16s ease,background-color .25s,color .25s}#pie button:active{transform:scale(.96)}
+#puenteGuardados{left:16px}#puenteGuardados i{font:normal 16px/1 var(--casa);margin-right:7px}#hud-salir{right:16px}#puenteGuardados[aria-pressed="true"],#hud-salir.seguro{background:#fff!important;color:#0b0b0d}
+/* Los avisos, en el renglón de arriba, como en el libro */
+#toast{position:fixed;z-index:70;left:0;right:0;top:calc(var(--arriba) - 2px);width:-webkit-fit-content;width:fit-content;max-width:min(22em,calc(100vw - 32px));margin:0 auto;padding:10px 18px;border-radius:20px;background:#16161a;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(-13px);transition:opacity .3s,transform .3s;pointer-events:none}#toast.ver{opacity:1;transform:none}
+/* En la computadora, las flechas */
+#flechas{position:absolute;z-index:5;right:14px;top:50%;transform:translateY(-50%);display:none}@media (pointer:fine){#flechas{display:block}}#flechas button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.1)}#flechas button+button{margin-top:10px}
+@media (min-width:700px) and (min-height:900px){.f-portada{height:min(24vh,260px)}}
+@media (max-height:700px){#lienzo{margin-top:1vh}.f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(72px + var(--ob))}}
+
+/* Teléfono acostado: la hélice a la izquierda; su frase y su portada, a la derecha. Y nada en la muesca ni en las esquinas redondas. */
+@media (max-height:500px) and (orientation:landscape){
+  #hud-volver,#puertaCierra{left:max(8px,calc(var(--o-left,env(safe-area-inset-left,0px)) - 8px))}#hud-datos{left:max(50px,calc(var(--o-left,env(safe-area-inset-left,0px)) + 34px))}#tgLangPill,#hud-salir{right:max(16px,var(--o-right,env(safe-area-inset-right,0px)))}#puenteGuardados{left:max(16px,var(--o-left,env(safe-area-inset-left,0px)))}
+  #lienzo{margin-top:0}#cima,#foco{left:50%;right:max(16px,var(--o-right,env(safe-area-inset-right,0px)));padding-left:0;padding-right:0}#cima{top:calc(var(--arriba) + 50px)}#foco{padding-bottom:calc(74px + var(--ob))}.f-portada{height:36vh}
+  #vinBarra{left:50%;right:max(16px,var(--o-right,env(safe-area-inset-right,0px)));margin:0 auto}
+}
+
+/* La puerta: cuando todavía no hay libros, o para poner la clave */
+#puerta{position:fixed;z-index:50;top:0;right:0;bottom:0;left:0;display:none;padding:calc(var(--arriba) + 50px) 28px calc(28px + var(--ob));overflow:auto;background:radial-gradient(90% 46% at 8% 0,#3A6BFF57,transparent),radial-gradient(80% 50% at 104% 34%,#FF5C7A42,transparent),radial-gradient(110% 40% at 30% 104%,#FFE14D3d,transparent),#050507}#puerta.ver{display:flex}
+#puerta:not(.con-clave) .de-clave,#puerta.con-clave .sin-clave,#puerta.con-sesion .puerta-soy{display:none}
+.puerta-card{width:100%;max-width:340px;margin:auto;text-align:center}.glifo{width:72px;height:72px;margin:0 auto 21px}.glifo svg{display:block;width:72px;height:72px}
+.puerta-card h1{margin:0 0 13px;font:500 clamp(30px,9vw,38px)/1.12 var(--titular);letter-spacing:-.022em;text-wrap:balance}.puerta-card .sub{margin:0 0 24px;font-size:16px;line-height:1.6;color:rgba(255,255,255,.78);text-wrap:balance}.sub b{font-weight:600;color:#fff}
+.puerta-abre,#entrar,#pideBtn{width:100%;height:52px;display:grid;place-items:center;border-radius:99px;background:#fff;color:#0b0b0d;font:600 16px/1 var(--casa);text-decoration:none;transition:transform .16s ease}.puerta-abre:active,#entrar:active,#pideBtn:active{transform:scale(.98)}#entrar[disabled],#pideBtn[disabled]{opacity:.6}
+.puerta-soy{margin-top:14px;padding:13px 8px;font:500 15px/1.3 var(--casa);color:rgba(255,255,255,.78);text-decoration:underline;text-underline-offset:4px}
+.puerta-card input{width:100%;height:56px;padding:0 20px;border:1px solid rgba(255,255,255,.32);border-radius:99px;background:rgba(255,255,255,.08);color:#fff;font:500 16px/1.3 var(--casa);text-align:center;letter-spacing:.06em}.puerta-card input:focus{border-color:rgba(255,255,255,.72);outline:none}.puerta-card input::placeholder{color:rgba(255,255,255,.6);letter-spacing:0;opacity:1}#pideCorreo{letter-spacing:0;height:52px;margin-bottom:10px}
+.puerta-err{min-height:18px;margin:8px 0 6px;font-size:13px;color:#ffb4a8}.puerta-pie{margin-top:10px;font-size:13px}.puerta-pie a,#manijaClave{display:inline-block;padding:9px 8px;color:rgba(255,255,255,.66);font:500 13px/1.35 var(--casa);text-decoration:underline;text-underline-offset:3px}.puerta-pie a[hidden]{display:none}.puerta-pie span#ayudaClave{display:block;color:rgba(255,255,255,.78)}
+.pide-clave{margin:10px 0 2px}.pide-msg{min-height:16px;margin:10px 0 2px;line-height:1.5;color:rgba(255,255,255,.78)}.puerta-card input.pide-trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;padding:0;border:0}
+/* Mientras llegan: la espiral respira */
+/* Cabe completa en un teléfono chico; y acostado, sin el dibujo */
+@media (max-height:640px){#puerta{padding-top:calc(var(--arriba) + 44px);padding-bottom:calc(8px + var(--ob))}.glifo,.glifo svg{width:55px;height:55px}.glifo{margin-bottom:13px}.puerta-card .sub{margin-bottom:18px;line-height:1.5}.puerta-err{margin:5px 0 3px}.puerta-pie{margin-top:3px}}
+@media (max-height:500px){#puerta{padding-top:calc(var(--arriba) + 34px)}.glifo{display:none}.puerta-card{max-width:420px}.puerta-card h1{margin-bottom:5px;font-size:26px}.puerta-card .sub{margin-bottom:11px;font-size:15px}.puerta-abre,#entrar,#pideBtn,.puerta-card input,#pideCorreo{height:46px}.puerta-err{min-height:0;margin:4px 0}.puerta-err:empty{margin:8px 0 0}.puerta-soy{margin-top:3px}}
+#espera{position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px;opacity:0;animation:espera 2.4s ease-in-out .5s infinite;pointer-events:none}body.adentro #espera,#puerta.ver~#espera{display:none}@keyframes espera{0%,100%{opacity:0}50%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#espera{animation:none;opacity:.5}}
+</style><!--/CASA:CSS-->
 <script src="/caja.js" defer></script><!-- 📦 caja negra compartida: 5 toques en la esquina superior izquierda -->
-<style>
-/* v15.11 · Puerta de miembro: el lenguaje de la barra magica (auroras con los colores de la ultima edicion,
-   vidrio, acento dinamico), el 🌀 que acaban de tocar, y el texto de para que sirve tu espiral */
-#puerta{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;padding:28px;z-index:50;background:var(--bg,#0B0F1A);overflow:hidden;
-  --pa:#E8A838;--pa-40:rgba(232,168,56,.4);--pa-18:rgba(232,168,56,.18);--pa-10:rgba(232,168,56,.1);--p1:rgba(40,100,220,.48);--p2:rgba(80,230,200,.42);--pc1:#7b61ff;--pc2:#30ffe4;--ptxt:#fff}
-#puerta.ver{display:flex}
-.puerta-aurora{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(60px);will-change:transform;pointer-events:none;opacity:.9}
-.puerta-aurora.a1{top:-100px;left:-80px;background:var(--p1);animation:puerta-drift-1 22s ease-in-out infinite}
-.puerta-aurora.a2{bottom:-80px;right:-60px;background:var(--p2);animation:puerta-drift-2 26s ease-in-out infinite}
-@keyframes puerta-drift-1{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,80px)}66%{transform:translate(-30px,50px)}}
-@keyframes puerta-drift-2{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,-80px)}}
-.puerta-card{position:relative;width:100%;max-width:340px;text-align:center;font-family:var(--casa)}
-.puerta-card .glifo{font-size:52px;line-height:1;display:block;margin:0 auto 14px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
-.puerta-card .glifo span{display:inline-block;animation:puerta-giro 14s linear infinite}
-@keyframes puerta-giro{to{transform:rotate(360deg)}}
-.puerta-card h1{font:800 26px/1.1 var(--casa);letter-spacing:-.02em;margin:0 0 12px;color:#fff}
-.puerta-card p.sub{font:400 15px/1.6 var(--casa);color:rgba(255,255,255,.72);margin:0 0 24px;text-wrap:balance}
-.puerta-card p.sub b{color:var(--pa);font-weight:600}
-.puerta-card input{width:100%;padding:17px 20px;border-radius:20px;border:.5px solid rgba(255,255,255,.13);background:rgba(255,255,255,.035);color:#fff;font:400 16px/1.4 var(--casa);text-align:center;letter-spacing:.1em;outline:none;box-sizing:border-box;transition:all .4s cubic-bezier(.19,1,.22,1)}
-.puerta-card input::placeholder{color:rgba(255,255,255,.3);font-style:italic;letter-spacing:0}
-.puerta-card input:focus{background:rgba(255,255,255,.055);border-color:var(--pa-40);box-shadow:inset 0 .5px 0 rgba(255,255,255,.1),0 0 0 4px var(--pa-10),0 20px 50px var(--pa-18)}
-.puerta-err{min-height:18px;font-size:12.5px;color:#ff9d9d;margin:10px 0 4px}
-.puerta-card button{width:100%;padding:16px 0;border-radius:16px;border:0;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 var(--casa);cursor:pointer;transition:transform .15s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35)}
-.puerta-card button:active{transform:scale(.98)}
-.puerta-card button[disabled]{opacity:.6;cursor:default}
-.puerta-pie{margin-top:18px;font-size:12px}
-.puerta-pie a{color:rgba(255,255,255,.5);text-decoration:underline}
-.pide-clave{margin-top:14px}
-.puerta-card .pide-clave input{padding:13px 16px;border-radius:16px;font-size:16px;letter-spacing:0}
-.puerta-card .pide-clave button{margin-top:10px;padding:13px 0;font-size:15px}
-.pide-msg{min-height:16px;font-size:12.5px;color:rgba(255,255,255,.78);margin:10px 0 2px;line-height:1.5}
-.puerta-card input.pide-trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;padding:0;border:0}
-.puerta-pie a.pide-miembro{display:inline-block;margin-top:12px}
-.puerta-pie #ayudaClave:not([hidden]){display:inline-block;margin-top:6px}
-.puerta-pie a.pide-privacidad{display:block;width:max-content;margin:12px auto 0}
-.puerta-marca{position:absolute;left:50%;bottom:calc(24px + var(--o-bottom,env(safe-area-inset-bottom)));transform:translateX(-50%);width:82px;opacity:.85;pointer-events:none;transition:opacity .3s ease}
-#puerta:focus-within .puerta-marca{opacity:0}
-.puerta-cierra{position:fixed;top:calc(14px + var(--o-top,env(safe-area-inset-top)));right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#232838);background:transparent;color:var(--dim,#b8b2a6);font:15px/1 var(--casa);cursor:pointer;z-index:51}
-.puerta-cierra:active{transform:scale(.96)}
-/* pie de la helice: ← REGRESAR a la izquierda, CERRAR SESION a la derecha; misma voz tipografica del HUD, zona del pulgar */
-#hud-volver,#hud-salir{position:fixed;bottom:calc(14px + var(--o-bottom,env(safe-area-inset-bottom)));font:600 13px/1 var(--casa);letter-spacing:0;color:rgba(245,240,232,.78);text-decoration:none;z-index:6;padding:10px 4px;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
-#hud-volver{left:12px}
-#hud-salir{right:12px}
-#hud-volver:active,#hud-salir:active{opacity:1;color:var(--dim,#b8b2a6)}
-body.hoja-abierta #hud-volver,body.hoja-abierta #hud-salir{display:none}
-/* 🌀 Sin clave: tus libros. La marca es el corazón de guardar, y no hay radio: esa va con los libros de cada semana de los miembros */
-body.mia #vinHelice,body.mia #vinBarra{display:none!important}
-body.mia #foco .f-check{animation:none;border-color:rgba(255,255,255,.34)}
-body.mia #foco .f-check::after{content:'\1F60D';font-size:17px;opacity:.6;filter:grayscale(1)}
-body.mia #foco .f-check.ya{background:#fff;border-color:#fff}
-body.mia #foco .f-check.ya::after{opacity:1;filter:none}
-body.mia #hud-pcap{letter-spacing:0;font-size:13px;font-weight:600;color:rgba(245,240,232,.86)}
-#cima .c-senal{text-wrap:balance}
-/* C1106: la frase, con la letra del libro y sin caja; lo que va subrayado, con el color de ese libro */
-#cima .c-senal{font:600 25px/1.32 var(--libro);letter-spacing:-.005em;background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 2px 18px rgba(11,15,26,.9),0 0 2px rgba(11,15,26,.8)}
-#cima .c-senal mark{color:inherit;background:linear-gradient(var(--raya,var(--gold)),var(--raya,var(--gold))) 0 94%/100% 3px no-repeat;padding:0 0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-@media (max-width:359px),(max-height:600px){#cima .c-senal{font-size:20px}}@media (min-width:900px){#cima .c-senal{font-size:31px}}
-body.mia .libro .n-base{fill:var(--c2);stroke:none}body.mia .libro .n-filo{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:.8}body.mia .libro .n-sombra{fill:#0B0F1A}
-body.mia .libro .n-luz{fill:none;stroke:var(--c1);stroke-width:2.2}
-body.mia .n-hueco{fill:#0B0F1A;stroke:#fff;stroke-opacity:.62;stroke-width:1.1;stroke-dasharray:3 4}body.mia .n-hueco.n-sigue{fill:#1A2134;stroke-opacity:.95;stroke-dasharray:none;stroke-width:1.3}body.mia .n-mas{stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}
-body.mia .nodo:not(.libro) .n-base{fill:var(--c2);stroke:var(--c1);stroke-width:2.6}body.mia .nodo .n-fill{display:none}body.mia .nodo .n-num{fill:var(--ct)}body.mia .nodo .n-halo{stroke:var(--c1);opacity:.42}body.mia .nodo .n-focus{stroke:#fff}
-body.mia #tgLangPill{top:calc(54px + var(--o-top,env(safe-area-inset-top,0px)))}
-body.mia #puenteGuardados[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #fff}
-#puerta:not(.con-clave) .de-clave,#puerta.con-clave .sin-clave{display:none}
-.puerta-card a.puerta-abre{display:block;padding:16px 0;border-radius:16px;background:linear-gradient(135deg,var(--pc1),var(--pc2));color:var(--ptxt);font:700 16px/1.2 var(--casa);text-decoration:none}
-.puerta-card button.puerta-soy{margin-top:14px;padding:13px 0;background:none;box-shadow:none;color:rgba(255,255,255,.78);font:500 14px/1.3 var(--casa);text-decoration:underline;text-underline-offset:4px}   /* solo en la primera pantalla, nunca sobre la Tarjeta */
-</style>
-<!-- GA4 base (AL) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CLK554FCNM"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CLK554FCNM');</script>
 </head>
 <body>
+<!-- 🌀 TU ESPIRAL. Una sola, con clave o sin ella. El renglón de arriba es el de toda la app: el regreso, cuántos llevas y el idioma. Abajo, tus guardados y la clave. En medio, la hélice (spiral.js); con clave, junto a la portada
+     de enfrente, su melodía (radio.js). La puerta sale cuando todavía no hay libros, o para poner la clave. Cómo se ve todo: scripts/casa/espiral.css, que scripts/casa/pon.mjs escribe aquí arriba. -->
 <div id="app"></div>
-<style id="puente-css">
-/* 🏠 puentes de la hélice: CÍRCULOS GEMELOS solo-emoji (simetría por identidad), 44px táctiles,
-   en las columnas libres: bordes a 12px (mismos de ← REGRESAR / CERRAR SESIÓN), 10px sobre ellos.
-   Círculo de 44 ⇒ borde derecho izq en 56 y borde izq der en 334 @390px: la portada [138,252] queda
-   a ≥82px de cada uno — amenaza geométricamente imposible. Desaparecen con la hoja abierta. */
-.puente-pie{position:fixed;bottom:calc(66px + var(--o-bottom,env(safe-area-inset-bottom)));z-index:8;box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,rgba(30,34,52,.96),rgba(18,21,34,.96));border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);font-size:19px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,border-color .16s ease}
-.puente-pie::after{content:attr(data-nombre);position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:600 12px/1 var(--casa);letter-spacing:0;color:rgba(255,255,255,.82);white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}.puente-pie{position:fixed}@media (max-height:520px){.puente-pie::after{display:none}}.puente-pie:active{transform:scale(.94)}
-.puente-pie:hover{border-color:rgba(255,255,255,.3)}
-#puenteGuardados{left:12px}
-#puenteBarra{right:12px}
-/* sus nombres, a plomo con ← REGRESAR y con lo de la derecha: centrados bajo el círculo, «GUARDADOS» quedaba a 2 px de la orilla */
-#puenteGuardados::after{left:3px;transform:none}
-#puenteBarra::after{left:auto;right:2px;transform:none}
-body.hoja-abierta .puente-pie{display:none}
-</style>
-<!--CASA:CSS--><style id="casa-css">
-/* 🏠 Tu Espiral, con la casa puesta (C1140). La escribe scripts/casa/pon.mjs al final de public/espiral/index.html, con letra.css: manda sobre lo de antes. La Espiral de adentro (la hélice, los gestos y la hoja) no cambia. */
-:root{--bg:#050507;--ink:#fff}
-body,#puerta,.puerta-card,.puerta-card p.sub,.puerta-card input,.puente-pie::after,#tgLangPill,#hud-pcap,#hoja,#hoja button,.n-num{font-family:var(--casa)!important}
-#app{background:radial-gradient(90% 46% at 8% 0,color-mix(in srgb,var(--gold) 34%,transparent),transparent),radial-gradient(110% 44% at 76% 104%,color-mix(in srgb,var(--gold) 24%,transparent),transparent),#050507}
-#lienzo{background:none}
-/* El renglón de arriba, el mismo de la app: el regreso, cuántos llevas y el idioma */
-body.mia #hud-marca{display:none}
-#hud-volver{left:8px;top:calc(var(--arriba) - 4px);bottom:auto;width:44px;height:44px;padding:0;display:grid;place-items:center;color:rgba(255,255,255,.8);z-index:7}
-#hud-volver svg{width:22px;height:22px;display:block}
-body.mia #hud-datos{left:50px!important;right:auto!important;top:var(--arriba)!important;height:36px;width:auto;flex-direction:row;align-items:center;text-align:left}
-body.mia #hud-prog{display:none}
-body.mia #hud-pcap{margin:0!important;font-size:15px;font-weight:600;color:#fff!important}
-#tgLangPill,body.mia #tgLangPill{box-sizing:border-box;top:var(--arriba)!important;right:16px!important;height:36px;padding:3px;border:0!important;background:rgba(255,255,255,.1)!important;box-shadow:none!important}
-#tgLangPill span{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 14px;font:600 13px/1 var(--casa)!important;letter-spacing:0;color:rgba(255,255,255,.66)}
-#tgLangPill span.lang-active{color:#0b0b0d;background:#fff;box-shadow:none}
-/* La frase del libro que miras, con la letra del libro */
-#cima{top:calc(var(--arriba) + 62px)}
-#cima .c-senal{font-family:var(--libro);font-weight:500;letter-spacing:-.008em;text-shadow:none}
-/* Los lugares que faltan: una sombra del tamaño de un libro, no una caja punteada */
-body.mia .n-hueco{fill:#fff;fill-opacity:.06;stroke:none}
-body.mia .n-hueco.n-sigue{fill:#fff;fill-opacity:.16;stroke:none}
-/* La portada no trae nada encima: el corazón va a su lado */
-#foco{padding-bottom:calc(76px + var(--o-bottom,env(safe-area-inset-bottom,0px)));background:none}
-body.mia #foco .f-check,body.mia #foco .f-check.ya{top:50%;right:-62px;width:44px;height:44px;margin-top:-22px;border:0;background:rgba(255,255,255,.1)}
-body.mia #foco .f-check::after{font-size:23px;opacity:.72}
-body.mia #foco .f-check.ya{box-shadow:0 0 0 2px #fff}
-/* Abajo, dos puertas iguales: tus guardados y la clave de los miembros */
-.puente-pie,#hud-salir{bottom:calc(18px + var(--o-bottom,env(safe-area-inset-bottom,0px)));box-sizing:border-box;width:auto;height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:none;color:#fff;font:600 13px/1 var(--casa);text-decoration:none}
-.puente-pie::after{content:attr(data-nombre);position:static;transform:none;font:inherit;color:inherit;text-shadow:none}
-#puenteGuardados{left:16px;font-size:16px}#puenteGuardados::after{left:auto;font-size:13px}
-#hud-salir{right:16px}
-#puenteBarra{display:none}
-body.mia #puenteGuardados[aria-pressed="true"]{background:#fff;color:#0b0b0d;box-shadow:none}
-/* La puerta, cuando todavía no hay libros */
-#puerta{background:radial-gradient(90% 46% at 8% 0,#3A6BFF57,transparent),radial-gradient(80% 50% at 104% 34%,#FF5C7A42,transparent),radial-gradient(110% 40% at 30% 104%,#FFE14D3d,transparent),#050507}
-.puerta-aurora{display:none}
-.puerta-card .glifo{margin-bottom:21px;filter:none}.puerta-card .glifo svg{display:block;width:72px;height:72px;margin:0 auto}
-.puerta-card h1{font:500 clamp(30px,9vw,38px)/1.12 var(--titular);letter-spacing:-.022em;margin-bottom:13px}
-.puerta-card p.sub{font-size:16px;color:rgba(255,255,255,.78)}.puerta-card p.sub b{color:#fff}
-.puerta-card a.puerta-abre,.puerta-card #entrar,.puerta-card #pideBtn{padding:0;height:52px;display:grid;place-items:center;border-radius:99px;background:#fff;color:#0b0b0d;box-shadow:none;font:600 16px/1 var(--casa)}
-.puerta-card button.puerta-soy{font:500 15px/1.3 var(--casa)}
-.puerta-card input{border-radius:99px}
-.puerta-cierra{width:44px;height:44px;top:calc(var(--arriba) - 4px);right:12px;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 15px/1 var(--casa)}
-@media (max-height:700px){#app>svg{margin-top:1vh!important}#foco .f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(64px + var(--o-bottom,env(safe-area-inset-bottom,0px)))}}
-/* En la computadora, las flechas */
-#flechas button{width:44px;height:44px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.1);color:#fff;font-family:var(--casa)}
-#flechas svg{pointer-events:none}
-</style><!--/CASA:CSS-->
-<a id="puenteGuardados" class="puente-pie" href="/mi/" aria-label="Ir a guardados" onclick="try{gtag('event','puente_guardados',{})}catch(e){}">&#128525;</a>
-<a id="puenteBarra" class="puente-pie" href="https://app.triggui.com/?barra=1" aria-label="Buscar otro libro" onclick="try{gtag('event','puente_barra',{})}catch(e){}">&#128269;</a>
-<div id="puerta"><div class="puerta-aurora a1"></div><div class="puerta-aurora a2"></div><button class="puerta-cierra" id="puertaCierra" type="button" aria-label="Volver">&#10005;</button><div class="puerta-card">
+<button id="hud-volver" type="button" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="tgLangPill" type="button" aria-label="Español, English"><span id="tgLangEs" lang="es">Español</span><span id="tgLangEn" lang="en">English</span></button>
+<div id="pie"><button id="puenteGuardados" type="button" aria-pressed="false"><i aria-hidden="true">&#128525;</i><span>Guardados</span></button><button id="hud-salir" type="button">Soy miembro</button></div>
+<div id="puerta"><button id="puertaCierra" type="button" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="puerta-card">
   <div class="glifo" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" stroke="#fff" stroke-width="14.388" stroke-linecap="round" stroke-linejoin="round"><path d="M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 "/></svg></div>
   <h1>Tu Espiral</h1>
   <div class="sin-clave"><p class="sub">Cada libro que abras se queda aqu&iacute;. Con &#128525; lo guardas.</p>
@@ -173,9 +126,9 @@ body.mia #puenteGuardados[aria-pressed="true"]{background:#fff;color:#0b0b0d;box
   <button class="puerta-soy" id="puertaSoy" type="button">Soy miembro, tengo mi clave</button></div>
   <div class="de-clave"><p class="sub">Con tu clave est&aacute;n tambi&eacute;n <b>los libros de cada semana, con su melod&iacute;a y su video</b>, en cualquier tel&eacute;fono.</p>
   <input id="clave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu clave de miembro">
-  <div class="puerta-err" id="puertaErr"></div>
+  <div class="puerta-err" id="puertaErr" role="alert"></div>
   <button id="entrar" type="button">Entrar</button>
-  <div class="puerta-pie"><a id="manijaClave" href="#" role="button" onclick="return false">&iquest;Eres miembro y no tienes tu clave?</a>
+  <div class="puerta-pie"><button id="manijaClave" type="button">&iquest;Eres miembro y no tienes tu clave?</button>
   <div id="pideClave" class="pide-clave" hidden>
     <input id="pideCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tu correo de miembro">
     <input id="pideWeb" class="pide-trampa" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -185,560 +138,164 @@ body.mia #puenteGuardados[aria-pressed="true"]{background:#fff;color:#0b0b0d;box
   </div>
   <a id="hazteMiembro" class="pide-miembro" href="https://triggui.com/#espiral" target="_blank" rel="noopener">&iquest;A&uacute;n no eres miembro? Conoce los planes &rarr;</a></div></div>
   <div class="puerta-pie"><a id="privacidadPuerta" class="pide-privacidad" href="https://triggui.com/privacy" target="_blank" rel="noopener">Privacidad</a></div>
-</div><img class="puerta-marca" src="./logo-triggui.png" alt="Triggui"></div>
+</div></div>
+<div id="espera" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" stroke="#fff" stroke-width="14.388" stroke-linecap="round" stroke-linejoin="round"><path d="M128.0 120.0 L128.5 121.0 L128.9 122.1 L129.2 123.3 L129.3 124.6 L129.2 126.0 L128.9 127.3 L128.4 128.7 L127.7 130.1 L126.8 131.4 L125.6 132.7 L124.3 133.8 L122.8 134.8 L121.1 135.6 L119.3 136.2 L117.4 136.6 L115.3 136.7 L113.2 136.6 L111.1 136.3 L108.9 135.6 L106.8 134.7 L104.8 133.4 L102.8 131.9 L101.1 130.2 L99.5 128.1 L98.1 125.9 L97.0 123.4 L96.2 120.7 L95.7 118.0 L95.5 115.1 L95.7 112.1 L96.2 109.1 L97.1 106.1 L98.4 103.2 L100.0 100.4 L102.0 97.8 L104.4 95.4 L107.1 93.3 L110.0 91.4 L113.3 89.9 L116.7 88.7 L120.3 87.9 L124.1 87.6 L127.9 87.7 L131.8 88.3 L135.6 89.3 L139.4 90.9 L143.0 92.8 L146.4 95.2 L149.5 98.1 L152.3 101.3 L154.8 104.9 L156.9 108.9 L158.5 113.1 L159.6 117.5 L160.2 122.1 L160.3 126.8 L159.8 131.6 L158.7 136.3 L157.1 140.9 L154.9 145.4 L152.2 149.6 L149.0 153.6 L145.3 157.2 L141.1 160.4 L136.5 163.1 L131.6 165.3 L126.4 166.9 L121.0 167.9 L115.4 168.3 L109.8 168.0 L104.2 167.1 L98.6 165.5 L93.2 163.2 L88.1 160.3 L83.2 156.8 L78.8 152.7 L74.8 148.0 L71.4 142.9 L68.5 137.3 L66.3 131.4 L64.7 125.2 L63.9 118.8 L63.8 112.3 L64.5 105.8 L66.0 99.3 L68.2 92.9 L71.2 86.8 L74.9 81.0 L79.2 75.7 L84.3 70.8 L89.9 66.5 L96.0 62.9 L102.5 59.9 L109.5 57.7 L116.7 56.4 L124.0 55.8 L131.5 56.1 L138.9 57.3 L146.2 59.4 L153.3 62.3 L160.1 66.0 L166.4 70.5 L172.3 75.8 L177.5 81.8 L182.0 88.4 L185.8 95.5 L188.7 103.1 L190.8 111.1 L191.9 119.2 L192.1 127.6 L191.4 136.0 L189.6 144.2 L186.9 152.3 L183.2 160.1 L178.6 167.5 L173.2 174.3 L167.0 180.6 L160.0 186.1 L152.4 190.8 L144.2 194.6 L135.6 197.4 L126.7 199.3 L117.5 200.1 L108.2 199.9 L98.9 198.6 L89.8 196.2 L81.0 192.7 L72.6 188.2 L64.7 182.8 L57.4 176.4 L50.8 169.2 L45.1 161.2 L40.4 152.5 L36.6 143.3 L33.9 133.6 L32.3 123.7 L31.9 113.5 L32.6 103.3 L34.6 93.2 L37.7 83.3 L41.9 73.8 L47.3 64.8 L53.7 56.4 L61.1 48.7 L69.3 41.9 L78.4 36.1 L88.1 31.3 L98.3 27.7 L109.0 25.2 L120.0 24.0 "/></svg></div>
 <script>
-/* 🏬 Dentro de la app de las tiendas nada lleva a los planes ni al formulario del sitio: App Store (3.1.1(a)) y Google Play (Pagos, 4) no permiten
-   llevar a otro pago desde la app. «Privacidad» va siempre: las dos tiendas la piden también adentro. window.ReactNativeWebView solo existe en la app. */
+/* 🏬 Dentro de la app de las tiendas nada lleva a los planes ni al formulario del sitio: App Store (3.1.1(a)) y Google Play (Pagos, 4) no permiten llevar a otro pago desde la app. «Privacidad» va siempre: las dos tiendas la piden también
+   adentro. window.ReactNativeWebView solo existe en la app. */
 if(window.ReactNativeWebView){ var sinPlanes=document.getElementById('hazteMiembro'); if(sinPlanes) sinPlanes.parentNode.removeChild(sinPlanes); }
-</script>
-<script>
-/* ── PUERTA DE MIEMBRO (v15.4) · misma llave y mismo backend que /mi/ ── */
-var EXEC='https://script.google.com/macros/s/AKfycbwWcUceg333PMcmSsLbEUAsx3os8AJ3Wdmjruv7zshHTqNmoxTastOsDU1h7V8qPk0nIQ/exec';
-var LS_PAR='triggui_espiral_v1';
+
+/* ---------- lo de este teléfono ---------- */
+var EXEC='https://script.google.com/macros/s/AKfycbwWcUceg333PMcmSsLbEUAsx3os8AJ3Wdmjruv7zshHTqNmoxTastOsDU1h7V8qPk0nIQ/exec', LS_PAR='triggui_espiral_v1', LS_CUENTA='triggui_espiral_cuenta_v1', LS_SEMANAS='triggui_espiral_semanas_v1', SALIDA='triggui_outbox_v1', ESPERA='triggui_pendiente_v1';
 function lsGet(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}
 function lsDel(k){try{window.localStorage.removeItem(k);}catch(e){}}
-function leerHash(){
-  var h=String(window.location.hash||'');
-  if(/[#&]salir(\b|=|$)/.test(h)){lsDel(LS_PAR);try{history.replaceState(null,'',window.location.pathname);}catch(e){}return 'salir';}
-  var m=h.match(/[#&]k=([^&]+)/);
-  if(m&&m[1]){lsSet(LS_PAR,JSON.stringify({c:decodeURIComponent(m[1]).trim().replace(/[^A-Za-z0-9_-]/g,'')}));try{history.replaceState(null,'',window.location.pathname);}catch(e){}return 'clave';}
-  return '';
-}
-leerHash();
-/* en caliente: si ya estabas dentro y cambias el hash a #salir o #k=, se aplica y se recarga limpio */
-window.addEventListener('hashchange',function(){ if(leerHash()) window.location.reload(); });
+function lista(k){ try{ var a=JSON.parse(lsGet(k)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function claveMiembro(){try{var p=JSON.parse(lsGet(LS_PAR)||'null');return (p&&p.c)?String(p.c):'';}catch(e){return '';}}
-/* 📦 caja negra: estado de la helice (puerta o dentro) */
-window.__cajaEstado=function(){ try{ var e=window.__espiralEstado?window.__espiralEstado():{}; var pu=document.getElementById('puerta'); e.puerta=!!(pu&&pu.classList.contains('ver')); e.sesion=!!claveMiembro(); e.origen=ORIGEN||'-'; e.cerro=!!CERRO; return e; }catch(er){ return {err:String(er&&er.message||er)}; } };
-var ORIGEN='';
-try{
-  var navEntrada=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||null;
-  var esRecarga=navEntrada?(navEntrada.type==='reload'):!!(performance.navigation&&performance.navigation.type===1);
-  var origenGuardado=window.sessionStorage.getItem('triggui_espiral_origen');
-  var ref=String(document.referrer||'');
-  var refPath=ref.split('#')[0].split('?')[0];
-  /* 🌀 v6.1: helice y guardados son el MISMO territorio interior. Viajar entre ellos (o recargar,
-     o auto-navegar con SALIR/#k=) NO pisa la memoria del origen: el origen es la pantalla de
-     bloques (home o edicion) de la que vino el viaje, y REGRESAR siempre vuelve ahi. */
-  var refEsPortal=(refPath===window.location.origin+window.location.pathname)||/^https?:\/\/[^\/]+\/(espiral|mi)\/?$/.test(refPath);
-  if((esRecarga||refEsPortal)&&origenGuardado!==null){ORIGEN=origenGuardado;}
-  else{ORIGEN=ref;window.sessionStorage.setItem('triggui_espiral_origen',ORIGEN);try{window.sessionStorage.setItem('triggui_espiral_origen_t',String(Date.now()));}catch(x){}}
-}catch(e){ORIGEN=String(document.referrer||'');}
-var CERRO=false;   /* la puerta aparecio porque el miembro cerro sesion: su ✕ va al centro, no "atras" */
-try{if(window.sessionStorage.getItem('triggui_espiral_cerro')==='1'){CERRO=true;window.sessionStorage.removeItem('triggui_espiral_cerro');}}catch(e){}
-function volverAlOrigen(){
-  // 🌀 v6: REGRESAR devuelve al ORIGEN REAL (los 4 bloques del home O la edición de la que vino).
-  // Si el origen es la entrada anterior del historial, back() restaura la pantalla TAL CUAL
-  // (sin recargar ni regenerar); si no, navegación directa al origen; si no hay origen, la raíz.
-  try{gtag('event','espiral_volver_bloques',{});}catch(e){}
-  var RAIZ=conIdioma(CASA);
-  var destino='';
-  try{
-    var o=String(ORIGEN||'');
-    var yo=window.location.origin+window.location.pathname;
-    if(o && o.indexOf(window.location.origin)===0 && o.split('#')[0].split('?')[0]!==yo) destino=o;
-  }catch(e){}
-  try{
-    var ref=String(document.referrer||'');
-    if(destino && ref && ref.split('#')[0]===destino.split('#')[0] && window.history.length>1){
-      var red=setTimeout(function(){ try{ window.location.href=destino; }catch(e){} }, 900);
-      window.addEventListener('pagehide', function(){ try{ clearTimeout(red); }catch(e){} }, {once:true});
-      window.history.back();
-      return;
-    }
-  }catch(e){}
-  window.location.href = destino || RAIZ;
+function cierraSesion(){ lsDel(LS_PAR); lsDel(LS_CUENTA); lsDel(LS_SEMANAS); }
+/* Las ligas del correo: #k= entra con esa clave, #salir la quita. En caliente también: se aplica y se recarga limpio. */
+function leerHash(){
+  var h=String(window.location.hash||''), limpia=function(){ try{history.replaceState(null,'',window.location.pathname+window.location.search);}catch(e){} };
+  if(/[#&]salir(\b|=|$)/.test(h)){ cierraSesion(); limpia(); return 'salir'; }
+  var m=h.match(/[#&]k=([^&]+)/); if(m&&m[1]){ lsSet(LS_PAR,JSON.stringify({c:decodeURIComponent(m[1]).trim().replace(/[^A-Za-z0-9_-]/g,'')})); limpia(); return 'clave'; } return '';
 }
-function validarClave(clave,cb){
-  var cuerpo=new URLSearchParams();cuerpo.append('accion','espiral');cuerpo.append('clave',clave);
-  fetch(EXEC,{method:'POST',body:cuerpo}).then(function(r){return r.json();}).then(function(r){cb(null,r);}).catch(function(e){cb(e,null);});
-}
-function hexRgba(h,a){try{var c=String(h||'').replace('#','').trim();if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);if([r,g,b].some(isNaN))return '';return 'rgba('+r+','+g+','+b+','+a+')';}catch(e){return '';}}
-function lum(h){try{var c=String(h||'').replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var r=parseInt(c.slice(0,2),16)/255,g=parseInt(c.slice(2,4),16)/255,b=parseInt(c.slice(4,6),16)/255;var f=function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(r)+.7152*f(g)+.0722*f(b);}catch(e){return 0;}}
-function clarito(h){ /* acento legible sobre fondo oscuro: luminosidad HSL entre 58% y 72%, como la barra magica */
-  try{var c=String(h||'').replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var r=parseInt(c.slice(0,2),16)/255,g=parseInt(c.slice(2,4),16)/255,b=parseInt(c.slice(4,6),16)/255;
-  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,sat=d?d/(1-Math.abs(2*l-1)):0,hh=0;
-  if(d){hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh=Math.round(hh*60);if(hh<0)hh+=360;}
-  return 'hsl('+hh+','+Math.round(sat*100)+'%,'+Math.min(72,Math.max(58,Math.round(l*100+18)))+'%)';}catch(e){return '#E8A838';}
-}
-function puertaColorear(libros){ /* la puerta toma los colores de la ultima edicion, como la barra magica toma los del libro */
-  try{
-    var ult=libros&&libros.length?libros[libros.length-1]:null; var col=(ult&&ult.colores)||[];
-    var c1=/^#[0-9a-fA-F]{6}$/.test(col[0]||'')?col[0]:'', c2=/^#[0-9a-fA-F]{6}$/.test(col[1]||'')?col[1]:'';
-    if(!c1||!c2) return;
-    var st=document.getElementById('puerta').style;
-    st.setProperty('--pc1',c1);st.setProperty('--pc2',c2);st.setProperty('--ptxt',(lum(c1)+lum(c2))/2>.35?'#000':'#fff');
-    st.setProperty('--p1',hexRgba(c1,.48));st.setProperty('--p2',hexRgba(c2,.42));
-    var pa=clarito(c1);st.setProperty('--pa',pa);
-    var pa40=hexRgba(c1,.40),pa18=hexRgba(c1,.18),pa10=hexRgba(c1,.10);if(pa40){st.setProperty('--pa-40',pa40);st.setProperty('--pa-18',pa18);st.setProperty('--pa-10',pa10);}
-  }catch(e){}
-}
-function puertaAbrir(arrancar,conClave){
-  var soy=document.getElementById('puertaSoy'); document.getElementById('puerta').classList.toggle('con-clave',!!conClave);
-  soy.onclick=function(){ document.getElementById('puerta').classList.add('con-clave'); document.getElementById('clave').focus(); };
-  var box=document.getElementById('puerta'),inp=document.getElementById('clave'),err=document.getElementById('puertaErr'),btn=document.getElementById('entrar');
-  box.classList.add('ver');
-  try{gtag('event','espiral_puerta',{paso:'mostrada'});}catch(e){}
-  function entrar(){
-    var c=(inp.value||'').trim();
-    if(c.length<6){err.textContent=pvT('Esa clave se ve corta.','That key looks too short.');return;}
-    err.textContent='';btn.disabled=true;btn.textContent=pvT('Un momento\u2026','One moment\u2026');
-    validarClave(c,function(e,r){
-      /* 🌀 C843: las claves que nacen solas van en may\u00fasculas; si la teclearon en min\u00fasculas, tambi\u00e9n entra */
-      if(!e&&r&&r.ok!==true&&r.error==='clave'&&c!==c.toUpperCase()){ var C=c.toUpperCase();
-        validarClave(C,function(e2,r2){ if(!e2&&r2&&r2.ok===true){ c=C; listo(null,r2); } else { listo(e2,e2?null:r); } }); return; }
-      listo(e,r);
-    });
-    function listo(e,r){
-      btn.disabled=false;btn.textContent=pvT('Entrar','Enter');
-      if(e){err.textContent=pvT('Sin conexi\u00f3n. Intenta de nuevo.','No connection. Try again.');return;}
-      if(!r||r.ok!==true){err.textContent=(r&&r.error==='clave')?pvT('Clave no reconocida.','Key not recognized.'):pvT('Algo fall\u00f3. Intenta de nuevo.','Something failed. Try again.');try{gtag('event','espiral_puerta',{paso:'clave_mal'});}catch(x){}return;}
-      lsSet(LS_PAR,JSON.stringify({c:c})); try{ window.__EXEC=EXEC; window.__CLAVE=c; __syncMerge([].concat(r.senales||[], r.estrellas||[])); }catch(x){}
-      try{gtag('event','espiral_puerta',{paso:'entro'});}catch(x){}
-      box.classList.remove('ver');
-      arrancar();
-    }
-  }
-  btn.onclick=entrar;
-  inp.addEventListener('keydown',function(ev){if(ev.key==='Enter')entrar();});
-  document.getElementById('puertaCierra').onclick=function(){
-    try{gtag('event','espiral_puerta',{paso:'volver'});}catch(e){}
-    if(window.__MIA){ box.classList.remove('ver','con-clave'); acomodaPildora(); return; }   /* detrás están tus libros */
-    volverAlOrigen();
-  };
-}
-</script>
-<script>
-/* PV — idioma del portal: misma llave que la app (triggui_lang), fallback navigator */
+leerHash(); window.addEventListener('hashchange',function(){ if(leerHash()) window.location.reload(); });
+window.__cajaEstado=function(){ try{ var e=window.__espiralEstado?window.__espiralEstado():{}; e.puerta=document.getElementById('puerta').classList.contains('ver'); e.sesion=!!claveMiembro(); e.origen=ORIGEN||'-'; return e; }catch(er){ return {err:String(er&&er.message||er)}; } };   /* 📦 */
 
-/* sync de senales (modelo combos): filas evento hecha/deshecha en ESTRELLAS; el servidor manda */
-function __syncMerge(estrellas){ try{
-  var ev={};
-  (estrellas||[]).forEach(function(f){ if(!f) return;
-    var s=String(f.slug||''), e=String(f.evento||''), ts=String(f.ts||'');
-    var id=null, on=null;
-    if(e==='hecha'){ id=s.toUpperCase(); on=true; }
-    else if(e==='deshecha'){ id=s.toUpperCase(); on=false; }
-    else if(s.indexOf('sync-hecha-')===0){ id=s.replace('sync-hecha-','').toUpperCase(); on=true; }
-    else if(s.indexOf('sync-deshecha-')===0){ id=s.replace('sync-deshecha-','').toUpperCase(); on=false; }
-    if(id===null) return;
-    if(!ev[id]||ts>ev[id].ts) ev[id]={on:on,ts:ts};
-  });
-  var m={};
-  Object.keys(ev).forEach(function(id){ if(ev[id].on) m[id]=(ev[id].ts||'').slice(0,10)||'1'; });
-  var st=window.__sesionToggles||{};
-  Object.keys(st).forEach(function(id){ if(st[id]){ if(!m[id]) m[id]=new Date().toISOString().slice(0,10); } else { delete m[id]; } });
-  localStorage.setItem('triggui_espiral_hechas', JSON.stringify(m));
-}catch(e){} }
-window.__syncHecha=function(id,on){ try{ (window.__sesionToggles=window.__sesionToggles||{})[String(id).toUpperCase()]=!!on;
-  var q=new URLSearchParams(); q.append('accion','marcar'); q.append('clave', window.__CLAVE||'');
-  q.append('slug', String(id).toLowerCase()); q.append('evento', on?'hecha':'deshecha'); q.append('titulo','');
-  fetch(window.__EXEC, {method:'POST', body:q}).catch(function(){});
-}catch(e){} };
-function __bootSync(clave, listo){
-  try{ window.__EXEC=EXEC; window.__CLAVE=clave; }catch(e){}
-  try{ listo(); }catch(e){}
-  try{
-    var q=new URLSearchParams(); q.append('accion','espiral'); q.append('clave',clave);
-    fetch(EXEC,{method:'POST',body:q}).then(function(r){return r.json();}).then(function(r){
-      if(r&&r.ok===true){
-        __syncMerge([].concat(r.senales||[], r.estrellas||[]));
-        try{ if(window.__syncRefresh) window.__syncRefresh(); }catch(e){}
-      }
-    }).catch(function(){});
-  }catch(e){} }
-/* La liga puede traer su idioma, como en la app (?lang=en: la del correo y la de triggui.com en inglés). No se guarda; las ligas de aquí lo llevan. */
+/* ---------- el idioma: la misma llave que la app (triggui_lang) ---------- */
+/* La liga puede traer el suyo, como en la app (?lang=en: la del correo y la de triggui.com en inglés). No se guarda; las ligas de aquí lo llevan. */
 window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location.search)||[])[1]||'';}catch(e){return '';}})();
-window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
 window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
-window.pvT=window.pvT||function(es,en){return (window.PV_LANG==='en')?en:es;};
+window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
+window.pvT=function(es,en){return PV_LANG==='en'?en:es;};
 /* De la app de Kids, de la página de un cuento o del correo de una familia: aquí salen solo sus cuentos, con sus palabras, y cada salida regresa a Kids. Los libros que un papá abrió en este teléfono se quedan en la suya. */
 window.DE_KIDS=/[?&](de=kids(&|$)|utm_campaign=kids_)/.test(location.search)||/\/kids\//.test(document.referrer||'');
 window.CASA='https://app.triggui.com/'+(window.DE_KIDS?'kids/':'');
-try{
-  /* Nombre visible bajo cada puente: nadie tiene que adivinar a dónde lleva la carita. */
-  var __pg2=document.getElementById('puenteGuardados');
-  if(__pg2) __pg2.setAttribute('data-nombre', window.pvT('Guardados','Saved'));
-  var __pb2=document.getElementById('puenteBarra');
-  if(__pb2) __pb2.setAttribute('data-nombre', window.pvT('Inicio','Home'));
-}catch(e){}
-if(window.PV_LANG==='en'){try{var _pg=document.getElementById('puenteGuardados'); if(_pg)_pg.setAttribute('aria-label','Go to saved'); var _pb=document.getElementById('puenteBarra'); if(_pb)_pb.setAttribute('aria-label','Find another book');}catch(e){}}
-window.pvTitulo=function(b){return (PV_LANG==='en'&&b&&b.titulo_en)?b.titulo_en:((b&&b.titulo)||'');};
-window.pvBloques=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.edition_blocks_en&&n.edition_blocks_en.length)?n.edition_blocks_en:(n.edition_blocks_es||[]);};
-window.pvOg=function(b){var n=(b&&b._nucleus)||{};return (PV_LANG==='en'&&n.og_phrases_en&&n.og_phrases_en.length)?n.og_phrases_en:(n.og_phrases_es||[]);};
-window.pvT=function(es,en){return PV_LANG==='en'?en:es;};
-window.pvAplicaCascara=function(pares){ if(PV_LANG!=='en') return; try{ pares.forEach(function(p){ document.querySelectorAll(p[0]).forEach(function(el){ if(p[2]==='aria'){el.setAttribute('aria-label',p[1]);} else if(p[2]==='ph'){el.setAttribute('placeholder',p[1]);} else {el.textContent=p[1];} }); }); }catch(e){} };
-</script>
 
-<script>
-/* ── ADAPTADOR TRIGGUI → esquema del canon ── */
-var LIBROS=null;
-async function cargarLibros(){
-  if(LIBROS) return LIBROS;
-  var libros=[];
-  try{
-    var d=await fetch('https://raw.githubusercontent.com/badirnakid/triggui-content/main/contenido_manual.json',{cache:'no-store'}).then(function(r){return r.json()});
-    libros=(d.libros||[]).filter(function(b){return b&&b._edicion_numero&&b.titulo});
-  }catch(e){}
-  libros.sort(function(a,b){return a._edicion_numero-b._edicion_numero});
-  LIBROS=libros; return libros;
+/* ---------- el regreso: a la pantalla de la que vino ---------- */
+var ORIGEN='';
+try{
+  var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{}, guardado=window.sessionStorage.getItem('triggui_espiral_origen'), ref=String(document.referrer||''), de=ref.split('#')[0].split('?')[0];
+  if((nav.type==='reload'||/^https?:\/\/[^\/]+\/(espiral|mi)\/?$/.test(de))&&guardado!==null) ORIGEN=guardado; else { ORIGEN=ref; window.sessionStorage.setItem('triggui_espiral_origen',ORIGEN); }
+}catch(e){ORIGEN=String(document.referrer||'');}
+function volverAlOrigen(){
+  try{gtag('event','espiral_volver',{});}catch(e){} var destino='', o=String(ORIGEN||''), yo=window.location.origin+window.location.pathname, ref=String(document.referrer||''); if(o&&o.indexOf(window.location.origin)===0&&o.split('#')[0].split('?')[0]!==yo) destino=o;
+  // Si es la entrada anterior del historial, back() devuelve esa pantalla tal cual, sin recargarla; si no contesta, se va por su dirección
+  if(destino&&ref&&ref.split('#')[0]===destino.split('#')[0]&&window.history.length>1){ var red=setTimeout(function(){ window.location.href=destino; },900); window.addEventListener('pagehide',function(){ clearTimeout(red); },{once:true}); window.history.back(); return; }
+  window.location.href=destino||conIdioma(CASA);
 }
-async function arrancarEspiral(){
-  function lunesDe(iso){
-    var d=new Date((iso||'').slice(0,10)); if(isNaN(d)) return null;
-    d.setDate(d.getDate()-((d.getDay()+6)%7));
-    return d.toISOString().slice(0,10);
-  }
-  function gesto(b){
-    var bl=pvBloques(b);
-    var tipos=['instruccion_sensorial','sensory_instruction','pregunta_directa','direct_question'];
-    for(var t=0;t<tipos.length;t++)for(var i=0;i<bl.length;i++)
-      if(bl[i].gesture_type===tipos[t])return bl[i];
-    return null;
-  }
-  function senal(b){
-    var og=pvOg(b);
-    var ogEs=(b._nucleus&&b._nucleus.og_phrases_es)||[];
-    for(var i=0;i<og.length;i++){ var _rol=og[i].rol_sinfonico||(ogEs[i]&&ogEs[i].rol_sinfonico); if(_rol==='aterrizar'&&og[i].phrase) return og[i].phrase; }
-    var _frs=(window.PV_LANG==='en'&&b.frases_en&&b.frases_en.length)?b.frases_en:(b.frases||[]);
-    var fr=_frs.filter(function(x){return x&&x.length>12});
-    return fr[0]||'';
-  }
-  var libros=await cargarLibros();
-  window.__tgLibros = libros;   /* 🌐 para poder reconstruir al cambiar de idioma */
-  var hechas={};
-  try{hechas=JSON.parse(localStorage.getItem('triggui_espiral_hechas')||'{}');}catch(e){}
-  /* 🌐 Los insights se calculan con pvT/pvBloques/pvOg, que leen PV_LANG en cada
-     llamada — pero antes se congelaban al arrancar. Ahora se pueden reconstruir. */
-  window.__construyeInsights = function(){
-  var libros = window.__tgLibros || [];
-  var hechas = {};
-  try { hechas = JSON.parse(localStorage.getItem('triggui_espiral_hechas')||'{}'); } catch(e){}
-  return libros.map(function(b){
-    var sem=lunesDe(b._manual_generated_at||b._inputs_snapshot)||'2026-01-05';
-    var g=gesto(b), id='ED-'+String(b._edicion_numero).padStart(3,'0');
-    var ya=hechas[id];
-    var vc=(function(v){if(!v||!v.candidatos||!v.candidatos.length)return null;var c=v.candidatos;return c[Math.floor(Math.random()*c.length)]||null;})(b._video);
-    return {
-      id:id, semana:sem,
-      titulo:pvTitulo(b)+(b.autor?(' \u00b7 '+b.autor):''),
-      slug:b._slug||'',
-      c1:(b.colores&&b.colores[0])||'',
-      c2:(b.colores&&b.colores[1])||'',
-      voz:(b._nucleus&&b._nucleus.book_grounding_anchors&&b._nucleus.book_grounding_anchors.authorial_voice_notes)||'', voz_en:(b._nucleus&&b._nucleus.book_grounding_anchors&&b._nucleus.book_grounding_anchors.authorial_voice_notes_en)||'',
-      video:(vc&&vc.id)||'',
-      pie:(vc&&vc.pie)||'', pie_en:(vc&&vc.pie_en)||'',
-      videos:((b._video&&b._video.candidatos)||[]).map(function(c){return {id:String(c.id||''),pie:c.pie||'',pie_en:c.pie_en||'',rol:c.rol||'',idioma:c.idioma||'',titulo:c.titulo||''}}),
-      portada:b.portada_url||b.portada||'',
-      hallazgo:senal(b),
-      movimiento:g?g.phrase:'',
-      impacto:g&&g.sensory_anchor?String(g.sensory_anchor):'',
-      estado: ya?'resuelto':'pendiente',
-      resuelto_el: ya||undefined
-    };
-  });
-  };
-  monta(false);
-}
-/** El cambio de idioma se esconde detrás de la puerta: se vuelve a medir cuando se abre o se cierra. */
-function acomodaPildora(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); }
-/** Pone la hélice en la pantalla, con sus dos salidas. Con `mia`, son los libros de este aparato. */
-function monta(mia){
-  var insights = window.__construyeInsights();
-  window.__PREVIEW_DATA__={
-    cliente:{mia:mia,slug:mia?'espiral-mia':'espiral',nombre:'TRIGGUI',url:'triggui.com',logo:'./logo-triggui.png',inicio:(insights[0]&&insights[0].semana)||'2026-01-05',plan:''},
-    insights:insights
-  };
-  try{gtag('event','espiral_view',{ediciones:String(insights.length),de:mia?'aparato':'miembro'});}catch(e){}
-  var s=document.createElement('script'); s.src='./spiral.js?v=20261231';
-  s.onload=function(){ try{ var hoja=document.getElementById('hoja'); if(hoja){ var mo=new MutationObserver(function(){ document.body.classList.toggle('hoja-abierta', hoja.classList.contains('ver')); }); mo.observe(hoja,{attributes:true,attributeFilter:['class']}); } }catch(e){} };
-  document.body.appendChild(s);
-  var volver=document.createElement('button'); volver.id='hud-volver'; volver.type='button'; volver.setAttribute('aria-label',(window.PV_LANG==='en')?'Back':'Regresar'); volver.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  volver.onclick=function(){try{gtag('event','espiral_volver',{});}catch(e){}volverAlOrigen();};
-  document.body.appendChild(volver);
-  var salir=document.createElement('a'); salir.id='hud-salir'; salir.href='#salir'; salir.textContent=mia?pvT('Soy miembro','I\'m a member'):(window.PV_LANG==='en')?'Log out':'Cerrar sesi\u00f3n'; salir.setAttribute('aria-label',mia?pvT('Entrar con mi clave de miembro','Enter with my member key'):(window.PV_LANG==='en')?'Log out':'Cerrar sesi\u00f3n');
-  if(mia) salir.onclick=function(ev){ ev.preventDefault(); puertaAbrir(function(){ window.location.reload(); }, true); cargarLibros().then(puertaColorear); acomodaPildora(); }; else
-  salir.onclick=function(ev){ev.preventDefault();lsDel(LS_PAR);try{window.sessionStorage.setItem('triggui_espiral_cerro','1');}catch(e){}try{gtag('event','espiral_puerta',{paso:'salir'});}catch(e){}window.location.replace(window.location.pathname);};
-  document.body.appendChild(salir);
-}
-/* ── TU ESPIRAL SIN CLAVE (C1090) ── Los libros que has abierto en la app y en la página de cada libro: tu librero, que vive en este aparato. La clave sigue siendo de los miembros: con ella están además los
-   libros de cada semana, con su melodía y su video, en cualquier teléfono. */
-var LIBREROS=[['','triggui_librero'],['-kids','triggui_librero_kids']];
-function delLibrero(ls){ try{ var a=JSON.parse(lsGet(ls)||'[]'); return Array.isArray(a)?a.filter(function(x){return x&&x.c&&x.t&&Array.isArray(x.k)&&x.k.length===4;}):[]; }catch(e){ return []; } }
-function misLibros(){ var r=[]; LIBREROS.forEach(function(p){ if(DE_KIDS&&!p[0]) return; delLibrero(p[1]).forEach(function(x,i){ r.push({m:p[0],x:x,i:i}); }); }); return r.sort(function(a,b){ return String(a.x.d||'')<String(b.x.d||'')?-1:String(a.x.d||'')>String(b.x.d||'')?1:a.i-b.i; }); }
-async function arrancarMia(){
-  var F={}, mios=misLibros();
-  await Promise.all(LIBREROS.map(function(p){ return mios.some(function(y){return y.m===p[0];}) ? fetch('/paginas'+p[0]+'.json').then(function(r){return r.json();}).then(function(d){F[p[0]]=d.libros||{};}).catch(function(){}) : null; }));
-  window.__MIA=true; document.body.classList.add('mia');
-  window.__construyeInsights=function(){ var en=window.PV_LANG==='en'; return misLibros().filter(function(y){return !window.__soloSuyos||y.x.g;}).map(function(y){
-    var x=y.x, f=(F[y.m]||{})[x.c]||{}, p=(en&&f.en)||f, eco=String((en?f.E:f.e)||'').replace(/\*/g,'');
-    return { id:'MI-'+y.m+x.c, semana:x.d||'2026-12-28', titulo:((en&&(f.T||x.e))||f.t||x.t)+(f.a?' \u00b7 '+f.a:''), slug:x.c, ver:conIdioma((y.m?'/kids/':'/')+'?libro='+encodeURIComponent(x.c)), c1:x.k[0], c2:x.k[1], voz:'', video:'', pie:'', videos:[],
-      portada:p.i?(/^https?:/.test(p.i)?p.i:'/portadas/'+p.i):'', mini:/\.\d+\.webp$/.test(p.i||'')?'/portadas/'+p.i.replace(/^https:\/\/app\.triggui\.com\/portadas\//,'').replace(/\.\d+\.webp$/,'.120.webp'):'', z:p.z||[], frase:String((en?f.E:f.e)||''), hallazgo:eco, movimiento:eco, impacto:'', estado:x.g?'resuelto':'pendiente', resuelto_el:x.g?(x.d||'1'):undefined }; }); };
-  window.__miaGuarda=function(id,si){ LIBREROS.forEach(function(p){ var a=delLibrero(p[1]), y=a.filter(function(x){return 'MI-'+p[0]+x.c===id;})[0]; if(!y) return; if(si) y.g=1; else delete y.g; lsSet(p[1],JSON.stringify(a)); }); };
-  var g=document.getElementById('puenteGuardados'); g.setAttribute('role','button'); g.setAttribute('aria-pressed','false');
-  g.onclick=function(ev){ ev.preventDefault(); if(!window.__soloSuyos&&!misLibros().some(function(y){return y.x.g;})){ try{window.__avisa(DE_KIDS?pvT('Toca \ud83d\ude0d en un cuento y se queda aqu\u00ed.','Tap \ud83d\ude0d on a story and it stays here.'):pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),'',2800);}catch(e){} return; }
-    window.__soloSuyos=!window.__soloSuyos; g.setAttribute('aria-pressed',String(!!window.__soloSuyos)); try{gtag('event','puente_guardados',{});}catch(e){} window.__pvRepinta(); };
-  monta(true);
-}
-/* Quien llega del correo de los miembros («Entrar a mi Espiral») y no ha puesto su clave en este teléfono cae en el campo para ponerla, con sus libros detrás si ya tiene. */
-var DE_MIEMBRO=/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search);
-/* La app de Kids y la página de un cuento llegan aquí, con clave o sin ella. Con la suya, la familia sigue a sus guardados (/mi/): la hélice de cada semana es la de adultos. */
-function adentro(){ if(DE_KIDS){ var q=location.search; window.location.replace('/mi/'+(/[?&]de=kids(&|$)/.test(q)?q:(q?q+'&':'?')+'de=kids')); return; } return arrancarEspiral(); }
-if(claveMiembro()){if(DE_KIDS) adentro(); else __bootSync(claveMiembro(), arrancarEspiral);}else if(misLibros().length){arrancarMia().then(function(){ if(DE_MIEMBRO) document.getElementById('hud-salir').click(); });}else{puertaAbrir(adentro,DE_MIEMBRO);cargarLibros().then(puertaColorear);}
+
+/* ---------- los colores ---------- */
+function rgbDe(h){ var c=String(h||'').replace('#',''); if(c.length===3) c=c.replace(/./g,'$&$&'); return [0,2,4].map(function(i){return parseInt(c.slice(i,i+2),16)/255;}); }
+function lum(h){ var f=function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}, c=rgbDe(h); return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])||0; }
+/** El mismo color, claro para que se lea sobre negro: su luz queda entre 58 % y 72 %. */
+function clarito(h){ var c=rgbDe(h), x=Math.max.apply(null,c), n=Math.min.apply(null,c), l=(x+n)/2, d=x-n, s=d?d/(1-Math.abs(2*l-1)):0, t=0; if(isNaN(x)) return '#fff'; if(d){ t=x===c[0]?((c[1]-c[2])/d)%6:x===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4; t=Math.round(t*60); if(t<0) t+=360; } return 'hsl('+t+','+Math.round(s*100)+'%,'+Math.min(72,Math.max(58,Math.round(l*100+18)))+'%)'; }
 </script>
 <script>
-/* manija: #form universal; en navegadores reales asciende a WhatsApp de 1 toque (los WebView del wrapper no abren esquemas) */
-(function(){ try {
-  var ua = navigator.userAgent || '';
-  var esWebView = /\bwv\b/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua));
-  if (!esWebView) { var m = document.getElementById('ayudaClave'); if (m) m.href = 'https://wa.me/5215532394017?text=Quiero%20mi%20clave%20de%20Triggui'; }
-} catch (e) {} })();
-</script>
-<script>
-/* Lo que dice la puerta, en el idioma activo: al abrir y cada vez que se toca Español o English (con libros en este teléfono, la puerta se abre después, con «Soy miembro»). */
+/* ---------- los libros ----------
+   Sin clave: los que has abierto en este teléfono, los de tu librero. Con la tuya están además los de cada semana y lo que guardaste con 😍 en cualquier otro. Desde Kids, solo los cuentos. Un libro sale una vez, aunque venga de dos lados. */
+var LIBREROS=[['','triggui_librero'],['-kids','triggui_librero_kids']], FICHAS={}, SEMANAS=[], CUENTA=[], $=function(x){return document.getElementById(x);};
+function delLibrero(ls){ return lista(ls).filter(function(x){return x&&x.c&&x.t&&Array.isArray(x.k)&&x.k.length===4;}); }
+function misLibros(){
+  var r=[], ya={}, pon=function(y){ var k=y.m+'/'+y.c, a=ya[k]; if(a){ if(y.g) a.g=1; if(y.ed) a.ed=y.ed; return; } y.i=r.length; ya[k]=y; r.push(y); };
+  LIBREROS.forEach(function(p){ if(DE_KIDS&&!p[0]) return; delLibrero(p[1]).forEach(function(x){ pon({m:p[0],c:x.c,t:x.t,e:x.e||'',k:x.k,d:x.d||'',g:x.g?1:0}); }); });
+  if(!DE_KIDS) SEMANAS.forEach(function(x){ pon({m:'',c:x.c,t:x.t,e:x.e,k:x.k,d:x.d,g:0,ed:x.n}); });
+  CUENTA.forEach(function(x){ if(DE_KIDS&&!x.m) return; var f=(FICHAS[x.m]||{})[x.c]; if(f) pon({m:x.m,c:x.c,t:f.t,e:f.T||'',k:f.c,d:x.d,g:1}); else if(ya[x.m+'/'+x.c]) ya[x.m+'/'+x.c].g=1; });
+  return r.sort(function(a,b){ return String(a.d)<String(b.d)?-1:String(a.d)>String(b.d)?1:a.i-b.i; });
+}
+function ficha(y){
+  var en=PV_LANG==='en', f=(FICHAS[y.m]||{})[y.c]||{}, p=(en&&f.en)||f, eco=String((en?f.E:f.e)||''), i=p.i||'';
+  return { id:'MI-'+y.m+y.c, semana:y.d||'2026-12-28', titulo:((en&&(f.T||y.e))||f.t||y.t)+(f.a?' \u00b7 '+f.a:''), slug:y.c, ed:y.ed||0, ver:conIdioma((y.m?'/kids/':'/')+'?libro='+encodeURIComponent(y.c)), c1:y.k[0], c2:y.k[1], z:p.z||[], frase:eco, hallazgo:eco.replace(/\*/g,''),
+    portada:i?(/^https?:/.test(i)?i:'/portadas/'+i):'', mini:/\.\d+\.webp$/.test(i)?'/portadas/'+i.replace(/^https:\/\/app\.triggui\.com\/portadas\//,'').replace(/\.\d+\.webp$/,'.120.webp'):'', estado:y.g?'resuelto':'pendiente' };
+}
+window.__construyeInsights=function(){ return misLibros().filter(function(y){return !window.__soloSuyos||y.g;}).map(ficha); };
+function trae(m){ return FICHAS[m]?Promise.resolve():fetch('/paginas'+m+'.json').then(function(r){return r.json();}).then(function(d){FICHAS[m]=d.libros||{};}).catch(function(){}); }
+
+/* ---------- con clave: los de cada semana y lo de tu cuenta ---------- */
+/** El catálogo de cada semana, con sus melodías. Lo que se dibuja (quién, cuándo, de qué color) se queda en el teléfono: la próxima vez la hélice sale completa desde el primer instante. */
+function deCadaSemana(){
+  return window.__ediciones||(window.__ediciones=fetch('https://raw.githubusercontent.com/badirnakid/triggui-content/main/contenido_manual.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){
+    var L=(d.libros||[]).filter(function(b){return b&&b._edicion_numero&&b._slug&&b.titulo&&Array.isArray(b.colores)&&b.colores.length>=4;}).sort(function(a,b){return a._edicion_numero-b._edicion_numero;}); if(!L.length) throw new Error('vacio');
+    SEMANAS=L.map(function(b){return {n:b._edicion_numero,c:b._slug,t:b.titulo,e:b.titulo_en||'',k:b.colores.slice(0,4),d:String(b._manual_generated_at||b._inputs_snapshot||'2026-01-05').slice(0,10)};}); lsSet(LS_SEMANAS,JSON.stringify(SEMANAS)); return L; }));
+}
+function alServidor(x){ return fetch(EXEC,{method:'POST',body:new URLSearchParams(x)}).then(function(r){return r.json();}); }
+/** De todo lo que dice la cuenta (se guardó, se quitó, se volvió a guardar), lo que hoy está guardado: manda lo último de cada libro. */
+function deLaCuenta(filas){
+  var de={}; (filas||[]).forEach(function(f){ if(!f||!f.slug) return; var s=String(f.slug), q=f.evento==='estrella'||f.evento==='combo'?1:f.evento==='quitar'&&f.componente==='todo'?0:-1; if(q<0||/^(sync-|ed-\d{3}$)/.test(s)) return; var m=f.catalogo==='kids'?'-kids':'', k=m+'/'+s, a=de[k], t=String(f.ts||''); if(!a||t>=a.t) de[k]={m:m,c:s,t:t,q:q,d:a&&a.d||t.slice(0,10)}; });
+  return Object.keys(de).map(function(k){return de[k];}).filter(function(x){return x.q;}).map(function(x){return {m:x.m,c:x.c,d:x.d};});
+}
+function guardaCuenta(){ lsSet(LS_CUENTA,JSON.stringify(CUENTA)); }
+/** Lo que guardó sin clave, o sin internet, se le entrega a su cuenta en cuanto se puede. Nada se pierde: sale de la lista hasta que la cuenta contesta que ya lo tiene. */
+function entrega(clave){
+  var p=lista(ESPERA), b=lista(SALIDA); if(p.length){ p.forEach(function(x){ b.push({id:x.id,q:x.q0+'&clave='+encodeURIComponent(clave),ts:Date.now()}); }); lsSet(SALIDA,JSON.stringify(b.slice(-20))); lsSet(ESPERA,'[]'); }
+  return lista(SALIDA).reduce(function(va,x){ return va.then(function(){ return alServidor(x.q); }).then(function(r){ if(r&&r.ok) lsSet(SALIDA,JSON.stringify(lista(SALIDA).filter(function(y){return y.id!==x.id;}))); }).catch(function(){}); },Promise.resolve());
+}
+function pideCuenta(clave){ return entrega(clave).then(function(){ return alServidor({accion:'espiral',clave:clave}); }).then(function(r){ if(!r||r.ok!==true||!Array.isArray(r.estrellas)) return false; var era=JSON.stringify(CUENTA); CUENTA=deLaCuenta(r.estrellas); guardaCuenta(); return JSON.stringify(CUENTA)!==era; }); }
+/** 😍 en la hélice: se guarda en tu librero y, con clave, en tu cuenta. */
+window.__miaGuarda=function(id,si){
+  var y=misLibros().filter(function(z){return 'MI-'+z.m+z.c===id;})[0], clave=claveMiembro(); if(!y) return; LIBREROS.forEach(function(p){ if(p[0]!==y.m) return; var a=delLibrero(p[1]), x=a.filter(function(z){return z.c===y.c;})[0]; if(!x) return; if(si) x.g=1; else delete x.g; lsSet(p[1],JSON.stringify(a)); });
+  if(!clave) return; CUENTA=CUENTA.filter(function(x){return x.m!==y.m||x.c!==y.c;}); if(si) CUENTA.push({m:y.m,c:y.c,d:y.d}); guardaCuenta();
+  var f=(FICHAS[y.m]||{})[y.c]||{}, q=new URLSearchParams({accion:si?'marcar':'quitar',clave:clave,slug:y.c,catalogo:y.m?'kids':'adulto',componente:si?'combo':'todo'}); if(si){ q.append('evento','combo'); q.append('titulo',y.t); q.append('portada',ficha(y).portada); q.append('payload',JSON.stringify({colores:y.k,autor:f.a||'',titulo_en:f.T||y.e||'',palabras:f.w||[],palabras_en:f.W||[],accent:y.k[1],idioma:PV_LANG})); }
+  var b=lista(SALIDA); b.push({id:String(Date.now())+'-'+Math.floor(Math.random()*1e5),q:q.toString(),ts:Date.now()}); lsSet(SALIDA,JSON.stringify(b.slice(-20))); entrega(clave);
+};
+
+/* ---------- arranca ---------- */
+function guion(src){ return new Promise(function(ok){ var s=document.createElement('script'); s.src=src; s.onload=s.onerror=ok; document.body.appendChild(s); }); }
+function arranca(){
+  var K=claveMiembro(), conSemanas=!!K&&!DE_KIDS, hay=lista(LS_SEMANAS); window.__MIEMBRO=!!K; document.body.classList.toggle('miembro',!!K); if(K){ CUENTA=lista(LS_CUENTA); if(conSemanas) SEMANAS=hay; } var semanas=conSemanas?deCadaSemana().catch(function(){return [];}):null, era=JSON.stringify(SEMANAS);
+  return Promise.all([DE_KIDS?null:trae(''), K||misLibros().some(function(y){return y.m;})?trae('-kids'):null, conSemanas&&!hay.length?semanas:null]).then(function(){
+    if(!misLibros().length&&K) return pideCuenta(K).catch(function(){}); }).then(function(){
+    if(!misLibros().length){ puertaAbrir(false); return; } $('puerta').classList.remove('ver'); document.body.classList.add('adentro'); pies();
+    window.__PREVIEW_DATA__={cliente:{mia:true},insights:window.__construyeInsights()}; try{gtag('event','espiral_view',{ediciones:String(window.__PREVIEW_DATA__.insights.length),de:K?'miembro':'aparato'});}catch(e){}
+    return (window.__espiral?Promise.resolve(window.__pvRepinta()):guion('./spiral.js?v=20270101')).then(function(){ if(conSemanas&&!window.__conRadio){ window.__conRadio=true; guion('/radio.js?v=20270101'); }
+      if(conSemanas) semanas.then(function(){ if(JSON.stringify(SEMANAS)!==era&&hay.length) window.__pvRepinta(); }); if(K) pideCuenta(K).then(function(cambio){ if(cambio) window.__pvRepinta(); }).catch(function(){}); }); });
+}
+$('puenteGuardados').onclick=function(){ var g=this; if(!window.__soloSuyos&&!misLibros().some(function(y){return y.g;})){ window.__avisa(DE_KIDS?pvT('Toca \ud83d\ude0d en un cuento y se queda aqu\u00ed.','Tap \ud83d\ude0d on a story and it stays here.'):pvT('Toca \ud83d\ude0d en un libro y se queda aqu\u00ed.','Tap \ud83d\ude0d on a book and it stays here.'),2800); return; }
+  window.__soloSuyos=!window.__soloSuyos; g.setAttribute('aria-pressed',String(!!window.__soloSuyos)); try{gtag('event','puente_guardados',{});}catch(e){} window.__pvRepinta(); };
+$('hud-volver').onclick=volverAlOrigen;
+/* Cerrar sesión pide dos toques: con uno solo, sin querer, habría que buscar la clave otra vez */
+$('hud-salir').onclick=function(){ var b=this; if(!window.__MIEMBRO){ puertaAbrir(true); return; } if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent=pvT('\u00bfSeguro? Cerrar','Sure? Log out'); setTimeout(function(){ b.classList.remove('seguro'); pies(); },3200); return; } cierraSesion(); try{gtag('event','espiral_puerta',{paso:'salir'});}catch(e){} window.location.replace(window.location.pathname+(DE_KIDS?'?de=kids':'')); };
+
+/* ---------- la puerta ---------- */
+function puertaAbrir(conClave){ var b=$('puerta'); b.classList.toggle('con-clave',!!conClave); b.classList.toggle('con-sesion',!!window.__MIEMBRO); b.classList.add('ver'); document.body.classList.remove('adentro'); try{gtag('event','espiral_puerta',{paso:'mostrada'});}catch(e){} }
+$('puertaSoy').onclick=function(){ $('puerta').classList.add('con-clave'); $('clave').focus(); };
+$('puertaCierra').onclick=function(){ try{gtag('event','espiral_puerta',{paso:'volver'});}catch(e){} if(window.__espiral){ $('puerta').classList.remove('ver','con-clave'); document.body.classList.add('adentro'); return; } volverAlOrigen(); };   /* detrás están tus libros */
+$('entrar').onclick=function(){
+  var b=this, err=$('puertaErr'), c=($('clave').value||'').trim(), fin=function(t){ b.disabled=false; b.textContent=pvT('Entrar','Enter'); err.textContent=t||''; }; if(c.length<6){ err.textContent=pvT('Esa clave se ve corta.','That key looks too short.'); return; } err.textContent=''; b.disabled=true; b.textContent=pvT('Un momento\u2026','One moment\u2026');
+  var prueba=function(x){ return alServidor({accion:'espiral',clave:x}).then(function(r){ if(r&&r.ok!==true&&r.error==='clave'&&x!==x.toUpperCase()) return prueba(x.toUpperCase()); return {c:x,r:r}; }); };   /* C843: las claves que nacen solas van en mayúsculas; si la teclearon en minúsculas, también entra */
+  prueba(c).then(function(y){ if(!y.r||y.r.ok!==true){ fin(y.r&&y.r.error==='clave'?pvT('Clave no reconocida.','Key not recognized.'):pvT('Algo fall\u00f3. Intenta de nuevo.','Something failed. Try again.')); try{gtag('event','espiral_puerta',{paso:'clave_mal'});}catch(e){} return; }
+    lsSet(LS_PAR,JSON.stringify({c:y.c})); try{gtag('event','espiral_puerta',{paso:'entro'});}catch(e){} fin(); $('clave').blur(); return arranca(); }).catch(function(){ fin(pvT('Sin conexi\u00f3n. Intenta de nuevo.','No connection. Try again.')); });
+};
+$('clave').addEventListener('keydown',function(e){ if(e.key==='Enter') $('entrar').click(); });
+/* 🌀 C843 · pide la clave: el miembro escribe su correo y su clave le llega sola (doPost action=espiral_reenviar del cartero). La respuesta es siempre la misma, para no revelar quién es miembro. */
 (function(){
-  function idioma(){ var T=window.pvT,K=window.DE_KIDS,app=!!window.ReactNativeWebView,q=function(s){return document.querySelector(s);},pon=function(s,x){var e=q(s); if(e) e.innerHTML=x;},hueco=function(s,x){var e=q(s); if(e) e.setAttribute('placeholder',x);};
-    pon('#puerta h1',K?T('La Espiral de tu familia','Your family\u2019s Spiral'):T('Tu Espiral','Your Spiral'));
-    pon('#puerta .sin-clave .sub',K?T('Cada cuento que abran se queda aqu\u00ed. Con \ud83d\ude0d lo guardan.','Every story you open stays here. Tap \ud83d\ude0d to save it.'):T('Cada libro que abras se queda aqu\u00ed. Con \ud83d\ude0d lo guardas.','Every book you open stays here. Tap \ud83d\ude0d to save it.'));
-    pon('#puertaAbre',K?T('Abrir un cuento','Open a story'):T('Abrir un libro','Open a book')); if(q('#puertaAbre')) q('#puertaAbre').setAttribute('href',conIdioma(K?'/kids/':'/')); pon('#puertaSoy',T('Soy miembro, tengo mi clave','I\'m a member, I have my key'));
-    pon('#puerta .de-clave .sub',K?T('Con su clave, <b>los cuentos que guarden</b> est\u00e1n en cualquier tel\u00e9fono.','With your key, <b>the stories you save</b> are on any phone.'):app?T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody</b>, on any phone.'):T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda y su video</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody and its video</b>, on any phone.'));   /* en la app no hay video: no se promete */
-    hueco('#clave',T('tu clave de miembro','your member key')); pon('#entrar',T('Entrar','Enter')); pon('#manijaClave',T('\u00bfEres miembro y no tienes tu clave?','Member without your key?')); hueco('#pideCorreo',T('tu correo de miembro','your member email')); pon('#pideBtn',T('M\u00e1ndamela','Send it to me'));
-    pon('#ayudaClave',app?T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'):T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192'));
-    pon('#hazteMiembro',K?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce los planes \u2192','Not a member yet? See the plans \u2192')); if(q('#hazteMiembro')) q('#hazteMiembro').href=K?T('https://triggui.com/kids/','https://triggui.com/en/kids/'):T('https://triggui.com/#espiral','https://triggui.com/en/#espiral');
-    pon('#privacidadPuerta',T('Privacidad','Privacy')); if(q('#privacidadPuerta')) q('#privacidadPuerta').href=T('https://triggui.com/privacy','https://triggui.com/en/privacy'); }
-  idioma(); new MutationObserver(idioma).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec', t0=Date.now(), T=pvT, inp=$('pideCorreo'), btn=$('pideBtn'), msg=$('pideMsg'), ua=navigator.userAgent||'';
+  if(window.ReactNativeWebView){ var dicho=document.createElement('span'); dicho.id='ayudaClave'; dicho.hidden=true; $('ayudaClave').replaceWith(dicho); } else if(!/\bwv\b/.test(ua)&&!(/iPhone|iPad|iPod/.test(ua)&&!/Safari\//.test(ua))) $('ayudaClave').href='https://wa.me/5215532394017?text=Quiero%20mi%20clave%20de%20Triggui';
+  $('manijaClave').onclick=function(){ var c=$('pideClave'); c.hidden=!c.hidden; if(!c.hidden) inp.focus(); try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(e){} };
+  function pedir(){ if(btn.disabled) return; var c=String(inp.value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)){ msg.textContent=T('Escribe el correo con el que eres miembro.','Type the email you subscribed with.'); return; } btn.disabled=true; msg.textContent=T('Un momento\u2026','One moment\u2026');
+    fetch(CARTERO,{method:'POST',body:new URLSearchParams({action:'espiral_reenviar',email:c,website:$('pideWeb').value,dt:String(Date.now()-t0)})}).then(function(r){return r.json();}).then(function(r){ if(r&&r.ok===false&&r.error==='correo'){ msg.textContent=T('Ese correo no se ve bien.','That email does not look right.'); return; }
+      msg.textContent=T('Si ese correo es de un miembro, tu clave te llega en un minuto. Revisa tambi\u00e9n Promociones o Spam.','If that email belongs to a member, your key arrives in a minute. Check Promotions or Spam too.'); $('ayudaClave').hidden=false; try{gtag('event','puerta_clave_pedida',{});}catch(e){} }).catch(function(){ msg.textContent=T('Algo fall\u00f3. Intenta de nuevo.','Something failed. Try again.'); }).then(function(){ btn.disabled=false; }); }
+  btn.onclick=pedir; inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pedir(); } });
 })();
-</script>
-<style id="tg-pill-css">
-/* Pill de idioma: se coloca MIDIENDO en vivo lo que ya vive arriba (la barra de
-   progreso con su carita en la hélice, el saludo en guardados) y queda debajo,
-   nunca encima. Si no cabe, no nace. */
-#tgLangPill{position:fixed;top:calc(68px + var(--o-top,env(safe-area-inset-top,0px)));right:14px;z-index:60;display:flex;
-  background:rgba(12,14,22,.72);border:.5px solid rgba(255,255,255,.14);border-radius:99px;padding:3px;
-  font:600 11px/1 var(--casa);letter-spacing:.01em;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#tgLangPill span{padding:5px 11px;border-radius:99px;transition:all .35s cubic-bezier(.19,1,.22,1);color:rgba(255,255,255,.48)}
-#tgLangPill span.lang-active{color:#0B0F1A;background:#F5F0E8}
-#tgLangPill:active{transform:scale(.96)}
-body.hoja-abierta #tgLangPill,body.puerta-abierta #tgLangPill{display:none}
-@media (max-height:480px){#tgLangPill{display:none}}
-</style>
-<script id="tg-pill-js">
-(function () {
-  var LS = "triggui_lang";
-  function actual() {
-    if (window.PV_LANG === "en" || window.PV_LANG === "es") return window.PV_LANG;
-    try { var v = JSON.parse(localStorage.getItem(LS) || "null"); if (v === "en" || v === "es") return v; } catch (e) {}
-    return ((navigator.language || "es").slice(0, 2) === "en") ? "en" : "es";
-  }
-  function visible(e) {
-    if (!e) return false;
-    var cs = getComputedStyle(e);
-    if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false;
-    var r = e.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-  function coloca() {
-    try {
-      var __p = document.getElementById("tgLangPill");
-      /* Con la puerta abierta la pill no existe: ese momento es de la clave, y
-         además chocaría con la ✕ de cerrar, que vive en la misma esquina. */
-      /* Se esconde con la puerta O con la hoja abierta. El estilo en línea le gana
-         a la hoja de estilos, así que la decisión se toma aquí, no en el CSS. */
-      var __tapada = visible(document.getElementById("puerta")) ||
-                     (document.body && document.body.classList.contains("hoja-abierta"));
-      if (__p) __p.style.display = __tapada ? "none" : "flex";
-      var tope = 16;
-      /* lo que ya ocupa la esquina superior derecha en esta pantalla */
-      var vecinos = ["hud-datos", "barra", "quien", "hud-marca", "previa-badge"];
-      /* además: cualquier cosa visible que ocupe la franja superior derecha */
-      try {
-        var anchoP = (__p ? __p.getBoundingClientRect().width : 130) || 130;
-        var x0 = innerWidth - 14 - anchoP, x1 = innerWidth - 14;
-        var todos = document.querySelectorAll("body *");
-        for (var k = 0; k < todos.length; k++) {
-          var el = todos[k];
-          if (el === __p || (__p && __p.contains(el)) || el.contains(__p)) continue;
-          var c2 = getComputedStyle(el);
-          if (c2.display === "none" || c2.visibility === "hidden" || c2.opacity === "0") continue;
-          if (c2.position !== "fixed" && c2.position !== "absolute") continue;
-          var q = el.getBoundingClientRect();
-          if (q.height < 8 || q.height > 320 || q.top > 200) continue;
-          if (q.right <= x0 || q.left >= x1) continue;
-          tope = Math.max(tope, Math.round(q.bottom));
-        }
-      } catch (e) {}
-      for (var i = 0; i < vecinos.length; i++) {
-        var e = document.getElementById(vecinos[i]);
-        if (!e) continue;
-        var cs = getComputedStyle(e);
-        if (cs.display === "none" || cs.visibility === "hidden") continue;
-        var r = e.getBoundingClientRect();
-        if (r.height > 0 && r.top < 220) tope = Math.max(tope, Math.round(r.bottom));
-      }
-      /* posición fija: el cálculo dinámico mareaba. Se conserva la medición
-         solo por si algún día hace falta diagnosticar. */
-      void tope;
-    } catch (e) {}
-  }
-  function pinta() {
-    var p = document.getElementById("tgLangPill"); if (!p) return;
-    var en = (actual() === "en");
-    p.querySelector("#tgLangEs").className = en ? "" : "lang-active";
-    p.querySelector("#tgLangEn").className = en ? "lang-active" : "";
-  }
-  function nace() {
-    if (document.getElementById("tgLangPill")) return;
-    var b = document.createElement("button");
-    b.id = "tgLangPill"; b.type = "button"; b.setAttribute("aria-label", "Toggle language");
-    b.innerHTML = '<span id="tgLangEs">Español</span><span id="tgLangEn">English</span>';
-    /* En móvil el toque atravesaba la pill y abría el widget de abajo: se detienen
-       también los eventos de toque y de puntero, no solo el clic. */
-    ["touchstart", "touchend", "pointerdown", "pointerup", "mousedown"].forEach(function (ev) {
-      b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: false });
-    });
-    b.addEventListener("click", function (e) {
-      e.preventDefault(); e.stopPropagation();
-      var nuevo = (actual() === "en") ? "es" : "en";
-      try { localStorage.setItem(LS, JSON.stringify(nuevo)); } catch (x) {}
-      try { gtag("event", "portal_idioma", { idioma: nuevo }); } catch (x) {}
-      /* Cambio EN VIVO: pvT/pvTitulo leen PV_LANG en cada llamada, así que basta
-         repintar. Solo se recarga si la página no expone su repintado. */
-      window.PV_LANG = nuevo;
-      try { document.documentElement.setAttribute("lang", nuevo); } catch (x) {}
-      pinta();
-      nombresPuentes();
-      textosPie();
-      if (typeof window.__pvRepinta === "function") {
-        try { window.__pvRepinta(); } catch (x) { location.reload(); }
-        setTimeout(coloca, 60); setTimeout(coloca, 600);
-      } else {
-        location.reload();
-      }
-    });
-    document.body.appendChild(b);
-    pinta(); coloca();
-  }
-  function textosPie() {
-    /* REGRESAR y CERRAR SESIÓN eran texto estático: nunca pasaban por pvT */
-    try {
-      var t = (typeof window.pvT === "function") ? window.pvT
-            : function (es, en) { return (window.PV_LANG === "en") ? en : es; };
-      var v = document.getElementById("hud-volver");
-      if (v) v.setAttribute("aria-label", t("Regresar", "Back"));
-      var sa = document.getElementById("hud-salir");
-      if (sa) { sa.textContent = window.__MIA ? t("Soy miembro", "I'm a member") : t("Cerrar sesi\u00f3n", "Log out"); sa.setAttribute("aria-label", window.__MIA ? t("Entrar con mi clave de miembro", "Enter with my member key") : t("Cerrar sesi\u00f3n", "Log out")); }
-    } catch (e) {}
-  }
-  function nombresPuentes() {
-    try {
-      var t = (typeof window.pvT === "function")
-        ? window.pvT
-        : function (es, en) { return (window.PV_LANG === "en") ? en : es; };
-      var g = document.getElementById("puenteGuardados");
-      if (g) { g.setAttribute("data-nombre", t("Guardados", "Saved")); g.setAttribute("aria-label", t("Ir a guardados", "Go to saved")); }
-      var br = document.getElementById("puenteBarra");
-      if (br) { br.setAttribute("data-nombre", t("Inicio", "Home")); br.setAttribute("aria-label", DE_KIDS ? t("Buscar otro cuento", "Find another story") : t("Buscar otro libro", "Find another book")); br.href = conIdioma(CASA + "?barra=1"); }
-      var ci = document.getElementById("puertaCierra"); if (ci) ci.setAttribute("aria-label", t("Volver", "Back"));
-      document.title = DE_KIDS ? t("La Espiral de tu familia", "Your family\u2019s Spiral") + " \u00b7 Triggui Kids" : t("Tu Espiral", "Your Spiral") + " \u00b7 Triggui";
-    } catch (e) {}
-  }
-  function arranca() {
-    nace();
-    nombresPuentes();
-    textosPie();
-    setTimeout(textosPie, 900); setTimeout(textosPie, 2400);
-    /* el documento declara su idioma real: lo leen lectores de pantalla y buscadores */
-    try { document.documentElement.setAttribute("lang", actual()); } catch (e) {}
-    setTimeout(coloca, 400); setTimeout(coloca, 1200); setTimeout(coloca, 2600);
-    window.addEventListener("resize", coloca);
-    try { new MutationObserver(coloca).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arranca);
-  else arranca();
-})();
-</script>
-<!-- 🎵 La radio de tu espiral — motor compartido /radio.js (paridad por construcción) -->
-<style>
-#vinHelice{bottom:calc(124px + var(--o-bottom,env(safe-area-inset-bottom)));right:12px;display:none;color:#fff;font-size:0}
-#vinHelice.on{display:inline-flex}
-#vinHelice::after{top:auto;bottom:calc(100% + 10px)}
-#vinHelice.morf{display:none !important}
-#vinHelice svg{width:50%;height:50%;display:block;position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
-#vinHelice svg path{stroke:var(--accent,transparent);stroke-width:1.4;paint-order:stroke;stroke-linejoin:round}
-#vinHelice .vhPlay{transform:translateX(7%)}
-#vinHelice.on:not(.sonando){animation:vhLatido 3.2s ease-in-out .9s infinite}
-#vinHelice.reanudar{animation:vhLatido 1.6s ease-in-out infinite !important;box-shadow:0 0 0 1px rgba(255,255,255,.34),0 0 18px rgba(255,255,255,.25)}
-@keyframes vhLatido{0%,32%,100%{transform:scale(1)}8%{transform:scale(1.07)}16%{transform:scale(1)}24%{transform:scale(1.055)}}
-#vinHelice .vhAro{position:absolute;top:-3.5px;right:-3.5px;bottom:-3.5px;left:-3.5px;border-radius:50%;background:conic-gradient(var(--accent,#f0e6d8) var(--vh-p,0%),rgba(255,255,255,.14) 0);z-index:-1;opacity:0;transition:opacity .3s}
-#vinHelice.sonando .vhAro{opacity:1}
-body.puerta-abierta #vinHelice{display:none !important}
-body.hoja-abierta #vinHelice{display:none !important}
-#vinBarra{position:fixed;right:12px;left:12px;bottom:calc(124px + var(--o-bottom,env(safe-area-inset-bottom)));z-index:9;box-sizing:border-box;display:none;align-items:center;gap:12px;padding:9px 12px 9px 10px;border-radius:18px;background:linear-gradient(180deg,rgba(30,34,52,.96),rgba(18,21,34,.96));border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;animation:vhSube .45s cubic-bezier(.19,1,.22,1)}
-#vinBarra.abierta{display:flex}
-@keyframes vhSube{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-body.hoja-abierta #vinBarra{display:none !important}
-#vinBarra .vhCov{flex:0 0 36px;width:36px;height:36px;border-radius:9px;object-fit:cover;background:rgba(255,255,255,.08)}
-#vinBarra .vhBtn{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent,#f0e6d8);color:#0b0b0d;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#vinBarra .vhBtn svg{width:14px;height:14px;display:block}
-#vinBarra .vhMeta{flex:1;min-width:0;text-align:left;cursor:pointer}
-#vinBarra .vhTit{font:600 12.5px/1.3 var(--casa);color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vinBarra .vhArt{font:500 10.5px/1.35 var(--casa);color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vinBarra .vhPie{display:none;font:italic 500 10.5px/1.45 var(--casa);color:rgba(255,255,255,.74);white-space:normal;overflow:visible;margin-top:3px}
-#vinBarra .vhPie:not(:empty){display:block}
-@media (min-width:600px){#vinBarra{left:auto;width:min(calc(100vw - 24px),520px)}}
-#vinBarra .vhLink img{height:20px;display:block;opacity:.9}
-#vinBarra .vhProg{position:absolute;left:0;top:0;height:2px;width:var(--vh-p,0%);background:linear-gradient(90deg,var(--accent,#f0e6d8),#fff);box-shadow:0 0 8px var(--accent,#f0e6d8);transition:width .25s linear}
-@media (prefers-reduced-motion: reduce){#vinHelice{animation:none !important}}
-</style>
-<button id="vinHelice" class="puente-pie" type="button" data-nombre="música" aria-label="Escuchar la radio de tu Espiral">
-  <span class="vhAro"></span>
-  <svg class="vhPlay" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8 5.5v13l11-6.5z"/></svg>
-  <svg class="vhPause" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg>
-</button>
-<div id="vinBarra" role="group" aria-label="La radio de tu Espiral">
-  <img class="vhCov" alt="" />
-  <button class="vhBtn" type="button" aria-label="Pausa"><svg class="vhIcoPlay" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="display:none"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="vhIcoPause" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z"/></svg></button>
-  <div class="vhMeta" role="link" tabindex="0"><div class="vhTit"></div><div class="vhArt"></div><div class="vhPie"></div></div>
-  <a class="vhLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><img src="https://tools.applemediaservices.com/api/badges/listen-on-apple-music/badge/es-mx" alt="Apple Music" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Apple Music ↗',style:'font:600 11px Plus Jakarta Sans,sans-serif;color:rgba(255,255,255,.7)'}))" /></a>
-  <div class="vhProg"></div>
-</div>
-<script src="/radio.js?v=20261222a" defer></script>
-<script>
-/* 🌀 C843 · la puerta pide la clave: el miembro escribe su correo y su clave le llega sola (doPost action=espiral_reenviar del cartero).
-   La respuesta es siempre la misma, para no revelar quién es miembro. Desde la app de Kids (?de=kids), «¿Aún no eres miembro?» lleva a Kids. */
-(function(){ try {
-  var CARTERO='https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec';
-  var t0=Date.now();
-  var T=window.pvT||function(es){return es;};
-  var deKids=window.DE_KIDS;
-  var a=document.getElementById('manijaClave'),caja=document.getElementById('pideClave'),inp=document.getElementById('pideCorreo'),web=document.getElementById('pideWeb'),
-      btn=document.getElementById('pideBtn'),msg=document.getElementById('pideMsg'),ayuda=document.getElementById('ayudaClave'),hm=document.getElementById('hazteMiembro');
-  if(!a||!caja||!inp||!btn) return;
-  if(ayuda&&window.ReactNativeWebView){ var dicho=document.createElement('span'); dicho.id='ayudaClave'; dicho.hidden=true; dicho.textContent=T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'); ayuda.parentNode.replaceChild(dicho,ayuda); ayuda=dicho; }
-  a.addEventListener('click',function(e){ e.preventDefault(); caja.hidden=!caja.hidden; if(!caja.hidden){ try{inp.focus();}catch(_){} }
-    try{gtag('event','puerta_pide_clave',{pagina:location.pathname});}catch(_){} });
-  var enviando=false;
-  function pedir(){
-    if(enviando) return;
-    var c=String(inp.value||'').trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)){ msg.textContent=T('Escribe el correo con el que eres miembro.','Type the email you subscribed with.'); return; }
-    enviando=true; btn.disabled=true; msg.textContent=T('Un momento\u2026','One moment\u2026');
-    var q=new URLSearchParams(); q.append('action','espiral_reenviar'); q.append('email',c); q.append('website',web?web.value:''); q.append('dt',String(Date.now()-t0));
-    fetch(CARTERO,{method:'POST',body:q}).then(function(r){return r.json();}).then(function(r){
-      if(r&&r.ok===false&&r.error==='correo'){ msg.textContent=T('Ese correo no se ve bien.','That email does not look right.'); return; }
-      msg.textContent=T('Si ese correo es de un miembro, tu clave te llega en un minuto. Revisa tambi\u00e9n Promociones o Spam.','If that email belongs to a member, your key arrives in a minute. Check Promotions or Spam too.');
-      if(ayuda) ayuda.hidden=false;
-      try{gtag('event','puerta_clave_pedida',{});}catch(_){}
-    }).catch(function(){ msg.textContent=T('Algo fall\u00f3. Intenta de nuevo.','Something failed. Try again.'); })
-      .then(function(){ enviando=false; btn.disabled=false; });
-  }
-  btn.addEventListener('click',pedir);
-  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pedir(); } });
-} catch(e){} })();
+
+/* ---------- lo que dice cada cosa, en el idioma activo: al abrir y cada vez que se toca Español o English ---------- */
+function pies(){ var T=pvT, K=window.__MIEMBRO; $('hud-salir').textContent=K?T('Cerrar sesi\u00f3n','Log out'):T('Soy miembro','I\'m a member'); $('puenteGuardados').lastChild.textContent=T('Guardados','Saved'); $('hud-volver').setAttribute('aria-label',T('Regresar','Back')); $('puertaCierra').setAttribute('aria-label',T('Regresar','Back')); }
+function dice(){
+  var T=pvT, K=DE_KIDS, app=!!window.ReactNativeWebView, pon=function(s,x){ var e=document.querySelector(s); if(e) e.innerHTML=x; }; document.documentElement.lang=PV_LANG; pies(); $('tgLangEs').className=PV_LANG==='en'?'':'lang-active'; $('tgLangEn').className=PV_LANG==='en'?'lang-active':'';
+  document.title=K?T('La Espiral de tu familia','Your family\u2019s Spiral')+' \u00b7 Triggui Kids':T('Tu Espiral','Your Spiral')+' \u00b7 Triggui'; pon('#puerta h1',K?T('La Espiral de tu familia','Your family\u2019s Spiral'):T('Tu Espiral','Your Spiral'));
+  pon('#puerta .sin-clave .sub',K?T('Cada cuento que abran se queda aqu\u00ed. Con \ud83d\ude0d lo guardan.','Every story you open stays here. Tap \ud83d\ude0d to save it.'):T('Cada libro que abras se queda aqu\u00ed. Con \ud83d\ude0d lo guardas.','Every book you open stays here. Tap \ud83d\ude0d to save it.'));
+  pon('#puertaAbre',K?T('Abrir un cuento','Open a story'):T('Abrir un libro','Open a book')); $('puertaAbre').setAttribute('href',conIdioma(K?'/kids/':'/')); pon('#puertaSoy',T('Soy miembro, tengo mi clave','I\'m a member, I have my key'));
+  pon('#puerta .de-clave .sub',K?T('Con su clave, <b>los cuentos que guarden</b> est\u00e1n en cualquier tel\u00e9fono.','With your key, <b>the stories you save</b> are on any phone.'):app?T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody</b>, on any phone.'):T('Con tu clave est\u00e1n tambi\u00e9n <b>los libros de cada semana, con su melod\u00eda y su video</b>, en cualquier tel\u00e9fono.','With your key you also get <b>the book of every week, with its melody and its video</b>, on any phone.'));
+  $('clave').setAttribute('placeholder',T('tu clave de miembro','your member key')); pon('#entrar',T('Entrar','Enter')); pon('#manijaClave',T('\u00bfEres miembro y no tienes tu clave?','Member without your key?')); $('pideCorreo').setAttribute('placeholder',T('tu correo de miembro','your member email')); pon('#pideBtn',T('M\u00e1ndamela','Send it to me'));
+  pon('#ayudaClave',app?T('\u00bfNo te llega? Escr\u00edbenos por WhatsApp al 55 3239 4017.','Not arriving? Write to us on WhatsApp: +52 55 3239 4017.'):T('\u00bfNo te llega? Escr\u00edbenos \u2192','Not arriving? Write to us \u2192'));
+  pon('#hazteMiembro',K?T('\u00bfA\u00fan no eres miembro? Conoce Triggui Kids \u2192','Not a member yet? See Triggui Kids \u2192'):T('\u00bfA\u00fan no eres miembro? Conoce los planes \u2192','Not a member yet? See the plans \u2192')); if($('hazteMiembro')) $('hazteMiembro').href=K?T('https://triggui.com/kids/','https://triggui.com/en/kids/'):T('https://triggui.com/#espiral','https://triggui.com/en/#espiral');
+  pon('#privacidadPuerta',T('Privacidad','Privacy')); $('privacidadPuerta').href=T('https://triggui.com/privacy','https://triggui.com/en/privacy');
+}
+$('tgLangPill').onclick=function(){ try{ if(window.__trigguiApp&&__trigguiApp.siente) window.ReactNativeWebView.postMessage('{"t":"toque","n":"cambia"}'); }catch(e){} PV_LANG=PV_LANG==='en'?'es':'en'; lsSet('triggui_lang',JSON.stringify(PV_LANG)); try{gtag('event','portal_idioma',{idioma:PV_LANG});}catch(e){} dice(); if(window.__pvRepinta) window.__pvRepinta(); };
+dice();
+/* Quien llega del correo de los miembros («Entrar a mi Espiral») y no ha puesto su clave en este teléfono cae en el campo para ponerla, con sus libros detrás si ya tiene. */
+var DE_MIEMBRO=/[?&]utm_campaign=[a-z_]*espiral_miembro/.test(location.search)&&!claveMiembro();
+if(claveMiembro()||misLibros().length) arranca().then(function(){ if(DE_MIEMBRO) puertaAbrir(true); }); else puertaAbrir(DE_MIEMBRO);
 </script>
 </body>
-
 </html>

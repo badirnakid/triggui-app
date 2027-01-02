@@ -54,7 +54,11 @@ html.libro-vivo #barraStreak{display:none!important}
 /* De regreso a la pregunta: en el mismo lugar en las tres pantallas, enfrente del cambio de idioma */
 #libroT .lt-atras{position:absolute;z-index:6;left:8px;top:calc(var(--arriba) - 4px);width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.8);transition:color .3s}
 .lt-atras svg{width:22px;height:22px;display:block}
-html.con-libro #tgLangPill{top:var(--arriba)!important;right:16px!important;left:auto!important;bottom:auto!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition:none!important}
+/* El cambio de idioma de esta capa es suyo: va y viene con ella, y lo que pase aquí no le toca al de la pregunta (antes era uno solo que se mudaba, y al regresar se llevaba su lugar y su color). Cuál va prendido lo dice <html lang>. */
+#libroT .lt-idioma{position:absolute;z-index:6;top:var(--arriba);right:16px;display:flex;height:36px;padding:3px;border-radius:99px;background:rgba(255,255,255,.1);font:600 13px/1 var(--casa);letter-spacing:0;transition:opacity .16s ease}
+.lt-idioma span{display:flex;align-items:center;height:30px;padding:0 14px;border-radius:99px;color:rgba(255,255,255,.66);transition:color .3s ease,background-color .3s ease}
+html:not([lang^="en"]) .lt-idioma span:first-child,html[lang^="en"] .lt-idioma span:last-child{color:#0b0b0d;background:#fff}
+html[data-mode="kids"] #libroT .lt-idioma{background:rgba(0,0,0,.07)}html[data-mode="kids"] .lt-idioma span{color:rgba(0,0,0,.62)}html[data-mode="kids"]:not([lang^="en"]) .lt-idioma span:first-child,html[data-mode="kids"][lang^="en"] .lt-idioma span:last-child{color:#fff;background:#000}
 
 /* 1 · El libro cerrado */
 .lt-cabeza{position:absolute;z-index:2;left:21px;right:21px;top:calc(var(--arriba) + 50px);text-align:center;pointer-events:none}
@@ -74,7 +78,8 @@ html.con-libro #tgLangPill{top:var(--arriba)!important;right:16px!important;left
 .lt-logo{display:none}
 html.lt-nace #vinilo,html.lt-nace #libroT .lt-atras{display:none!important}
 html.lt-nace .lt-logo{display:block;position:absolute;z-index:3;left:21px;top:calc(var(--arriba) + 7px);width:82px;height:24px;background:url(/trigguiletrasblanco2.png) 0 50%/contain no-repeat;animation:lt-dice 1s ease calc(var(--n0,0s) + .1s) both}
-html.lt-nace #tgLangPill{animation:lt-dice 1s ease calc(var(--n0,0s) + 2.9s) both!important}
+html.lt-aguarda .lt-logo,html.lt-aguarda #libroT .lt-idioma,html.lt-aguarda .lt-cabeza h2 span,html.lt-aguarda .lt-mesa::before{animation-play-state:paused!important}   /* el subrayado de la app viene en camino */
+html.lt-nace #libroT .lt-idioma{animation:lt-dice 1s ease calc(var(--n0,0s) + 2.9s) both}
 html.lt-nace .lt-cabeza{top:calc(var(--arriba) + 62px)}
 html.lt-nace .lt-cabeza h2{font-size:clamp(26px,8.6vw,44px);line-height:1.18}
 html.lt-nace .lt-cabeza h2 span{display:block;white-space:nowrap;animation:lt-dice 1.1s cubic-bezier(.19,1,.22,1) calc(var(--n0,0s) + .35s + var(--n)*1.12s) both}
@@ -106,11 +111,11 @@ html.lt-nace .lt-mesa::before{content:'';position:absolute;top:0;right:0;bottom:
 .lt-p-l{font:500 clamp(31px,9.3vw,40px)/1.2 var(--s);letter-spacing:-.012em;text-wrap:balance}
 .lt-p-l.corta{font-size:clamp(43px,13vw,58px);line-height:1.1}.lt-p-l.media{font-size:clamp(36px,10.9vw,48px);line-height:1.15}.lt-p-l.larga{font-size:clamp(27px,8vw,35px);line-height:1.25}
 .lt-p-l mark{color:inherit;padding-bottom:.05em;background:linear-gradient(currentColor,currentColor) 0 100%/0 .055em no-repeat;transition:background-size .8s cubic-bezier(.5,0,.2,1) .2s}.lt-llego .lt-p-l mark{background-size:100% .055em}
-.lt-p-voz{position:absolute;left:44px;right:34px;top:calc(max(21px,var(--o-top,env(safe-area-inset-top,0px))) + 13px);font:500 17px/1.2 var(--s)}
+.lt-p-voz{position:absolute;left:44px;right:34px;top:var(--arriba);font:500 17px/36px var(--s)}   /* en la misma línea que lo de arriba de las demás pantallas */
 .lt-p-n{position:absolute;right:26px;bottom:max(24px,calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 8px));font:500 17px/1 var(--s)}
 /* Mientras se cuenta no hay nada más que la página: el regreso y el idioma vuelven con la portada */
 html[data-libro="hojas"] #libroT .lt-atras,html.lt-pasando #libroT .lt-atras{opacity:0;pointer-events:none}
-html.con-libro[data-libro="hojas"] #tgLangPill,html.con-libro.lt-pasando #tgLangPill{opacity:0!important;pointer-events:none!important}
+html[data-libro="hojas"] #libroT .lt-idioma,html.lt-pasando #libroT .lt-idioma{opacity:0;pointer-events:none}
 
 /* 📐 La puntita doblada: hay otra página. Se asoma el color de la que sigue. En el cuento solo se dobla; en la portada, además, respira, hasta que ya sabes que sigue otro libro. */
 .lt-punta{display:none;position:absolute;z-index:3;top:var(--ot,0px);right:0;width:42px;height:42px;pointer-events:none}
@@ -163,15 +168,26 @@ html.con-libro #vinilo{z-index:620}
 html.con-libro:not([data-libro="librero"]):not([data-libro="hojas"]):not(.lt-sobrepuesto):not(.lt-con-video) #vinilo.on.fuera:not(.tapado),html.con-libro[data-libro="hojas"]:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado),html.con-libro.lt-con-video:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado){display:flex!important}
 html[data-libro="pagina"] #vinilo:not(.abierta){box-shadow:none}
 html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease .5s both}
-html[data-libro="pagina"] #vinilo.abierta{left:var(--lt-vl,21px);right:var(--lt-vl,21px);width:auto;height:auto;min-height:55px}
+/* Abierto dice qué suena, en dos renglones y casi del alto de su botón: no tapa ni la portada ni la frase. Es la misma pieza que los avisos, y lo que lleva va en el aro de su botón, con el color del libro. */
+html.con-libro #vinilo.abierta{box-sizing:border-box;left:16px;right:16px;height:56px;min-height:0;padding:9px 16px 9px 9px;border-radius:99px;background:#16161a!important;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4)}
+html.con-libro #vinilo.abierta::before,html.con-libro #vinilo.abierta::after,html.con-libro #vinilo.abierta #vinBar,html.con-libro #vinilo.abierta #vinBorde,html.con-libro #vinilo.abierta #vinLuz,html.con-libro #vinilo.abierta #viniloPie{display:none}
+html.con-libro #vinilo.abierta #vinNucleo{color:#fff!important;background:radial-gradient(circle,#16161a 15.8px,transparent 16.5px),conic-gradient(var(--vin-accent,#fff) var(--vin-a,0deg),#ffffff2e 0);background:radial-gradient(circle,#16161a 15.8px,transparent 16.5px),conic-gradient(color-mix(in srgb,var(--vin-accent,#fff) 70%,#fff) var(--vin-a,0deg),#ffffff2e 0)}
+html.con-libro #vinilo.abierta #viniloTit{font:600 13px/1.3 var(--casa);color:#fff;text-shadow:none}html.con-libro #vinilo.abierta #viniloArt{font:500 11.5px/1.3 var(--casa);color:rgba(255,255,255,.66);text-shadow:none}
+html[data-libro="pagina"] #vinilo.abierta{top:calc(var(--lt-vt,96px) - 4px);left:var(--lt-vl,21px);right:var(--lt-vl,21px);width:auto}
+@media (max-width:380px){html.con-libro #vinilo.abierta #viniloCov{display:none}}
+/* La chispa va sobre su aro, mida lo que mida el vinilo */
+html.con-libro #vinCometa{left:-3.5px;right:-3.5px;top:-3.5px;bottom:-3.5px;width:auto;height:auto;margin:0;background:none;box-shadow:none;transform:rotate(var(--vin-a,0deg))}
+html.con-libro #vinCometa::before{content:'';position:absolute;left:50%;top:-1.75px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,var(--vin-accent,#fff) 70%,transparent);box-shadow:0 0 8px var(--vin-accent,#fff),0 0 3px #fff}
 @keyframes lt-entra{from{opacity:0}}
-html[data-libro="hojas"] #vinilo{bottom:auto;top:max(21px,var(--o-top,env(safe-area-inset-top,0px)));left:auto;right:55px;width:44px;height:44px;transform:none}
+html[data-libro="hojas"] #vinilo{bottom:auto;top:calc(var(--arriba) - 4px);left:auto;right:76px;width:44px;height:44px;transform:none}
 html.con-libro[data-libro="hojas"] #vinilo.on:not(.sonando){display:none!important}   /* callado, no estorba */
+/* En una tableta la hoja no llega a la orilla: la música va donde van las cosas de arriba; y lo que suena no se estira de lado a lado. */
+@media (min-width:700px) and (min-height:560px){html[data-libro="hojas"] #vinilo{right:16px}html[data-libro="mesa"] #vinilo.abierta{left:calc(50% - 240px);right:calc(50% - 240px)}}
 html.lt-pasando[data-libro="pagina"] #vinilo{visibility:hidden}
-html[data-libro="librero"] #vinilo,html.con-libro.lt-sobrepuesto #vinilo,html.con-libro.lt-sobrepuesto #tgLangPill{display:none!important}
-html[data-libro="pagina"]:not(.lt-ancho) #tgLangPill{background:var(--lt-velo)!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-libro="pagina"]:not(.lt-ancho) #tgLangPill span{color:var(--lt-suave)!important}
-html[data-libro="pagina"]:not(.lt-ancho) #tgLangPill span.lang-active{color:var(--lt-papel)!important;background:var(--lt-tinta)!important;box-shadow:none!important}
+html[data-libro="librero"] #vinilo,html.con-libro.lt-sobrepuesto #vinilo{display:none!important}
+html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-idioma{background:var(--lt-velo)}
+html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-idioma span{color:var(--lt-suave)}
+html[data-libro="pagina"]:not(.lt-ancho):not([lang^="en"]) #libroT .lt-idioma span:first-child,html[data-libro="pagina"]:not(.lt-ancho)[lang^="en"] #libroT .lt-idioma span:last-child{color:var(--lt-papel);background:var(--lt-tinta)}
 html[data-libro="pagina"]:not(.lt-ancho) #libroT .lt-atras{color:var(--lt-tinta)}
 .lt-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -220,7 +236,7 @@ html.lt-en-cine #vinilo{display:none!important}
 /* Triggui se hace a un lado: cerró su libro, se quedó quieto, y lo único que sigue prendido es «Ahora hazlo con uno de papel» */
 .lt-librero>*{transition:opacity .34s ease}
 #libroT::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#050507;opacity:0;transition:opacity .34s ease;pointer-events:none}
-html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{opacity:.2;transition:opacity 3.4s ease}html.con-libro.lt-sin-luz #tgLangPill{opacity:.2!important;transition:opacity 3.4s ease!important}html.lt-sin-luz #libroT::before{opacity:.7;transition:opacity 3.4s ease}html[data-mode="kids"] #libroT::before{display:none}
+html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{opacity:.2;transition:opacity 3.4s ease}html.lt-sin-luz #libroT .lt-idioma{opacity:.2;transition:opacity 3.4s ease}html.lt-sin-luz #libroT::before{opacity:.7;transition:opacity 3.4s ease}html[data-mode="kids"] #libroT::before{display:none}
 #libroT .lt-chips button{min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.11);font-size:14px;font-weight:600}
 #libroT .lt-chips .lt-si{background:#fff;color:#0b0b0d;order:-1}
 .lt-juntos{margin-top:21px!important;font-size:13px;color:rgba(255,255,255,.66)}
@@ -247,7 +263,7 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
 /* El aviso corto va en el renglón de arriba, donde no hay nada que tapar; en el teléfono, el idioma le deja el lugar mientras se lee */
 .lt-aviso{position:absolute;z-index:9;left:0;right:0;top:calc(var(--arriba) - 2px);margin:0 auto!important;width:fit-content;max-width:min(22em,calc(100vw - 104px));box-sizing:border-box;padding:10px 18px;border-radius:20px;background:#16161a;color:#fff;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .3s;pointer-events:none}
 .lt-aviso.lt-fuera{opacity:0;transform:translateY(-13px)}
-@media (max-width:620px),(max-height:500px){html.con-libro.lt-avisando #tgLangPill,html.con-libro.lt-avisando #tgLangPill{opacity:0!important;pointer-events:none!important}}
+@media (max-width:620px),(max-height:500px){html.lt-avisando #libroT .lt-idioma{opacity:0;pointer-events:none}}
 @media (max-height:500px){.lt-aviso{left:auto;right:16px}html.lt-hay-mas .lt-aviso{right:62px}}
 
 /* 🤍 El renglón de quien necesita que lo escuchen: aquí va dentro, debajo de lo primero que se lee y al pie de la página */
@@ -280,27 +296,33 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   .lt-escena{perspective:2100px;perspective-origin:50% 46%}
   .lt-tomo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:5px 13px 13px 5px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 89px rgba(0,0,0,.6)}
   .lt-p{border-radius:5px 13px 13px 5px}.lt-fin{padding:34px 55px 21px}
-  .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:34px}.lt-p-n{right:34px;bottom:28px}
+  .lt-p-in{padding:34px 55px 76px 68px}.lt-p-voz{left:68px;top:26px}.lt-p-n{right:34px;bottom:28px}
   .lt-p-l{font-size:42px}.lt-p-l.media{font-size:50px}.lt-p-l.corta{font-size:60px}.lt-p-l.larga{font-size:37px}.lt-frase{font-size:26px}
 }
 @media (min-width:700px) and (max-width:899px) and (min-height:560px){.lt-tomo{top:auto;bottom:34px;height:min(calc(100% - var(--arriba) - 76px),906px);transform:translateX(-50%)}}
 @media (min-width:700px) and (min-height:900px){.lt-cabeza h2,.lt-librero h2{font-size:42px}.lt-cuantos{font-size:17px}.lt-palabra{font-size:55px}.lt-dibujito{font-size:44px}.lt-papel{font-size:24px}}
 /* Teléfono acostado: la portada, a la izquierda; lo que se lee y se toca, a la derecha */
 @media (max-height:500px) and (orientation:landscape){
-  .lt-cabeza{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));right:61.8%;top:calc(var(--arriba) + 34px);text-align:left}.lt-cabeza h2{font-size:24px}
+  .lt-cabeza{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));right:61.8%;top:calc(var(--arriba) + 42px);text-align:left}.lt-cabeza h2{font-size:24px}
   .lt-pie{height:0}
+  /* lo de arriba se aparta de la muesca y de la esquina redonda, del lado que quede */
+  #libroT .lt-atras{left:max(8px,calc(var(--o-left,env(safe-area-inset-left,0px)) - 8px))}#libroT .lt-idioma{right:max(16px,var(--o-right,env(safe-area-inset-right,0px)))}html.lt-hay-mas #libroT .lt-idioma{right:max(66px,calc(var(--o-right,env(safe-area-inset-right,0px)) + 50px))}html[data-mode="kids"].lt-hay-mas #libroT .lt-idioma{right:calc(var(--o-right,env(safe-area-inset-right,0px)) + 66px)}html.lt-nace .lt-logo{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)))}
+  html.lt-nace .lt-cabeza{top:calc(var(--arriba) + 48px)}html.lt-nace .lt-cabeza h2{font-size:clamp(20px,3.9vw,34px)}
+  html[data-libro="mesa"] #vinilo.abierta{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));right:auto;width:min(350px,43vw)}
+  html[data-libro="pagina"] #vinilo.abierta{top:auto;bottom:max(13px,var(--ob));left:var(--lt-cl,50%);right:var(--lt-cr,34px)}html[data-mode="kids"][data-libro="pagina"] #vinilo.abierta{bottom:calc(var(--ob) + 13px)}
+  html[data-libro="hojas"] #vinilo{right:max(76px,calc(var(--o-right,env(safe-area-inset-right,0px)) + 16px))}html[data-mode="kids"][data-libro="hojas"] #vinilo{right:calc(var(--o-right,env(safe-area-inset-right,0px)) + 66px)}
   html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));transform:none;animation:vinVivo 9s ease-in-out infinite}
-  .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:13px}.lt-p-n{bottom:16px}
+  .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:var(--arriba)}.lt-p-n{bottom:16px}
   .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
   .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}
-  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*{margin:8px 0 0}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding-top:calc(var(--arriba) + 30px);flex:0 1 340px}
+  .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*{margin:8px 0 0}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding:calc(var(--arriba) + 30px) 0 clamp(0px,calc(100vh - 325px),50px);flex:0 1 340px}
   .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
-  .lt-repisas{margin:13px 0 21px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}
+  .lt-librero{padding-top:calc(var(--arriba) + 2px)}.lt-librero h2{font-size:26px}.lt-cuantos{max-width:none;margin-top:3px!important}.lt-repisas{margin:10px 0 13px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}.lt-papel{max-width:38em;font-size:17px}.lt-chips{margin-top:9px}
   .lt-sobre>div{display:grid;grid-template-columns:1fr 1fr;gap:0 21px;align-items:center;max-width:760px}.lt-sobre h3{grid-column:1/-1}.lt-vias{margin:0}
 }
 
 /* Pantallas bajas y acostadas: el cambio de idioma le deja su esquina a la puntita */
-@media (max-width:699px),(max-height:559px){html.con-libro.lt-hay-mas #tgLangPill{right:66px!important}}
+@media (max-width:699px),(max-height:559px){html.lt-hay-mas #libroT .lt-idioma{right:66px}}
 
 /* 🧸 KIDS. El mismo gesto, vestido como lo demás de Kids: hoja blanca, colores planos, orilla negra y marcador amarillo. */
 html[data-mode="kids"] #libroT{color:#000;background:#fff}
@@ -314,14 +336,19 @@ html[data-mode="kids"] .lt-cuento::before{display:none}
 /* En Kids la hoja trae su raya negra: va completa, debajo de la hora y arriba de la raya del teléfono, sobre el cuarto blanco. */
 html[data-mode="kids"] .lt-rollo{top:var(--ot);bottom:var(--ob);left:var(--o-left,env(safe-area-inset-left,0px));right:var(--o-right,env(safe-area-inset-right,0px));--arriba:var(--arriba0)}html[data-mode="kids"] .lt-rollo>*{--o-top:0px;--o-bottom:0px;--o-left:0px;--o-right:0px;--ot:0px;--ob:0px}
 html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(--o,0 0 #0000)}html[data-mode="kids"] .lt-p.lt-arriba{box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] .lt-p.lt-cuarto{box-shadow:none}
-html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}
+html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}html[data-mode="kids"] .lt-p-voz{line-height:36px}
 html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
-html[data-mode="kids"] #libroT .lt-lee{box-shadow:0 0 0 2.5px #000}
+html[data-mode="kids"] #libroT .lt-lee{background:#fff;box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] .lt-punta::before{box-shadow:-2.5px 2.5px 0 #000}
 html[data-mode="kids"] .lt-pieza{box-shadow:0 0 0 2.5px #000}
-html[data-mode="kids"] #libroT .lt-me{box-shadow:0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-me[aria-pressed="true"]{background:#FFD60A}
+html[data-mode="kids"] #libroT .lt-me{background:#fff;box-shadow:0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-me[aria-pressed="true"]{background:#FFD60A}
 html[data-mode="kids"] #libroT .lt-mandar{box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-quiero{background:#fff;box-shadow:inset 0 0 0 2.5px #000}
+/* La música, también de orilla negra y color plano: amarilla si está callada, y se llena de amarillo conforme suena. */
+html[data-mode="kids"].con-libro #vinilo:not(.abierta){background:conic-gradient(#FFD60A var(--vin-a,0deg),#fff 0)!important;box-shadow:0 0 0 2.5px #000!important}html[data-mode="kids"].con-libro #vinilo:not(.sonando):not(.abierta){background:#FFD60A!important}
+html[data-mode="kids"].con-libro #vinilo:not(.abierta)::before,html[data-mode="kids"].con-libro #vinilo:not(.abierta)::after,html[data-mode="kids"].con-libro #vinilo:not(.abierta)>#vinAro,html[data-mode="kids"].con-libro #vinilo:not(.abierta)>#vinCometa,html[data-mode="kids"].con-libro #vinilo:not(.abierta)>#vinLuz{display:none}
+html[data-mode="kids"].con-libro #vinilo:not(.abierta) #vinNucleo{color:#000!important}html[data-mode="kids"].con-libro #vinilo:not(.abierta) #vinNucleo svg{filter:none}html[data-mode="kids"].con-libro #vinilo:not(.abierta) #vinNucleo svg path{stroke:none}html[data-mode="kids"].con-libro #vinilo:not(.abierta)>#vinSonar,html[data-mode="kids"].con-libro #vinilo:not(.abierta)>.vinOnda{border-color:#000}
+html[data-mode="kids"][data-libro="hojas"] #vinilo{top:calc(var(--arriba) + 4px)}html[data-mode="kids"] .lt-p-voz{top:calc(var(--arriba) + 8px)}
 html[data-mode="kids"] .lt-repisa{border-bottom-color:#000;box-shadow:none}
 html[data-mode="kids"] #libroT .lt-lomo{background:linear-gradient(var(--u) 0 7%,#000 7% calc(7% + 2.5px),var(--c) 0 90%,#000 90% calc(90% + 2.5px),var(--u) 0);box-shadow:inset 0 0 0 2.5px #000;border-radius:4px 4px 0 0}
 html[data-mode="kids"] #libroT .lt-lomo:focus-visible{outline-color:#000}
@@ -342,7 +369,9 @@ html[data-mode="kids"] #barraLibrero i{box-shadow:inset 0 0 0 1px #000}
 html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 @media (min-width:700px) and (min-height:560px){html[data-mode="kids"] .lt-p{border-radius:21px}html[data-mode="kids"] .lt-tomo::after{box-shadow:none}}
 
-@media (prefers-reduced-motion:reduce){html.lt-nace .lt-logo,html.lt-nace #tgLangPill,html.lt-nace .lt-cabeza h2 span{animation:none!important}html.lt-nace .lt-mesa::before{display:none}}
+/* En el más bajito de los acostados no hay lugar para decir qué suena: se queda en su botón, y lo dice la tarjeta */
+@media (max-height:350px) and (orientation:landscape){html[data-libro="pagina"] #vinilo.abierta{top:var(--lt-vt,96px);bottom:auto;left:auto;right:var(--lt-vr,34px);width:48px;height:48px;padding:5px}html[data-libro="pagina"] #vinilo.abierta .vinExt{display:none}}
+@media (prefers-reduced-motion:reduce){html.lt-nace .lt-logo,html.lt-nace #libroT .lt-idioma,html.lt-nace .lt-cabeza h2 span{animation:none!important}html.lt-nace .lt-mesa::before{display:none}}
 @media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-punta::before,.lt-pagina.lt-llego>.lt-punta::before,.lt-z-i,#libroCine{animation:none!important}}
 
 /* De noche: la portada y los dibujos bajan con lo demás */
@@ -351,7 +380,7 @@ html.lt-noche #libroT .lt-p-e{filter:brightness(.9)}
 html.lt-noche #libroT .lt-me,html.lt-noche #libroT .lt-lee{background:#EADCC4}
 
 /* 📖 EN LA PÁGINA DE CADA LIBRO. Lo de arriba es libro.css, el de la app; aquí, lo que en la página es distinto. Los bloques siguen debajo: si algo falla, se ven ellos.
-   Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
+   Capas de la página: los bloques, 600; este libro, 645; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
 html{--libro-css:1}   /* si este estilo no llegó, edicion.js lo sabe y deja los bloques */
 #libroT{z-index:645}
 html.con-libro #vinilo{z-index:700}
@@ -363,15 +392,11 @@ html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
 html.con-libro .bocado-eco-overlay{display:none!important}
 .card-inner>.lt-piezas{margin:13px 16px 5px}   /* su melodía y su video, al pie de la tarjeta de la página, con el mismo aire que sus botones */
-/* El cambio de idioma, la misma pieza que en la app (scripts/casa/casa.css) */
-html.con-libro #tgLangPill{box-sizing:border-box;height:36px;padding:3px;border:0;background:rgba(255,255,255,.1);box-shadow:none;letter-spacing:0;font:600 13px/1 var(--casa)}
-html.con-libro #tgLangPill span{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 14px;color:rgba(255,255,255,.66);box-shadow:none}html.con-libro #tgLangPill span.lang-active{color:#0b0b0d;background:#fff;box-shadow:none}
+/* El libro trae su cambio de idioma: el de la página espera a que se cierre */
+html.libro-viene #tgLangPill,html.con-libro #tgLangPill{display:none!important}
 /* La estampa y los botones de la app no heredan lo de la página */
 #libroT h2{color:inherit;font-family:var(--titular)}#libroT h3{color:inherit;font-family:var(--d)}
 #libroT img{max-width:100%}
 
-/* 🧸 Kids: hoja blanca, como su app, y el cambio de idioma sobre blanco. */
+/* 🧸 Kids: hoja blanca, como su app. */
 html[data-mode="kids"],html[data-mode="kids"] body{background:#fff!important}
-html[data-mode="kids"].con-libro #tgLangPill{background:rgba(0,0,0,.07)}
-html[data-mode="kids"].con-libro #tgLangPill span{color:rgba(0,0,0,.62)}
-html[data-mode="kids"].con-libro #tgLangPill span.lang-active{color:#fff;background:#000}

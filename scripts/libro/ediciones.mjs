@@ -36,8 +36,8 @@ export function pon(h, apaga) {
 /** Lo que se sirve: un solo guion y un solo estilo para todas. */
 export function archivos() {
   const js = '/* Lo arma scripts/libro/ediciones.mjs con edicion.js, dibujo.js y libro.js: no se edita aquí. */\n(function () {\n' + aqui('edicion.js') + '\n\n' + aqui('../acento/acento.js') + '\nvar TrigguiAcento = window.TrigguiAcento;\n\n' + aqui('dibujo.js').replace(/\nif \(typeof module[^\n]*$/, '') + '\n\n' + aqui('libro.js') + '\n\nwindow.TrigguiLibro = TrigguiLibro; TrigguiLibro.abre(); html.classList.remove(\'libro-viene\');\n})();\n';
-  // En la página, el cambio de idioma, los bloques y sus botones tienen otro nombre que en la app
-  const css = '/* Lo arma scripts/libro/ediciones.mjs con letra.css (la casa), libro.css y edicion.css: no se edita aquí. */\n' + aqui('../casa/letra.css') + '\n/* El estilo de la página todavía nombra dos letras de antes: aquí son la de la casa. */\n' + ALIAS + '\n\n' + aqui('../acento/acento.css') + '\n\n' + aqui('libro.css').replaceAll('#barraLangToggle', '#tgLangPill').replace('html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{', 'html.con-libro #tgCapa,html.con-libro #tgCta,html.con-libro #pulseLine{') + '\n\n' + aqui('edicion.css') + '\n';
+  // En la página, los bloques y sus botones tienen otro nombre que en la app
+  const css = '/* Lo arma scripts/libro/ediciones.mjs con letra.css (la casa), libro.css y edicion.css: no se edita aquí. */\n' + aqui('../casa/letra.css') + '\n/* El estilo de la página todavía nombra dos letras de antes: aquí son la de la casa. */\n' + ALIAS + '\n\n' + aqui('../acento/acento.css') + '\n\n' + aqui('libro.css').replace('html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{', 'html.con-libro #tgCapa,html.con-libro #tgCta,html.con-libro #pulseLine{') + '\n\n' + aqui('edicion.css') + '\n';
   return { 'edicion.js': js, 'edicion.css': css, 'cabeza.html': CABEZA, 'pie.html': PIE };
 }
 

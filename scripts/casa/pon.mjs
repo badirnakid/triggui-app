@@ -12,8 +12,8 @@ if (process.argv[1] && process.argv[1].endsWith('casa/pon.mjs')) {
   const f = RAIZ + 'public/index.html'; let h = fs.readFileSync(f, 'utf8');
   for (const [k, v] of Object.entries(piezas())) { const re = new RegExp(`<!--CASA:${k}-->[\\s\\S]*?<!--/CASA:${k}-->`, 'g'); if ((h.match(re) || []).length !== 1) throw new Error('Falta la marca CASA:' + k); h = h.replace(re, () => `<!--CASA:${k}-->${v}<!--/CASA:${k}-->`); }
   escribe(h);
-  for (const [fe, q] of [['public/espiral/index.html', deLaEspiral()], ['public/mi/index.html', { LETRA: piezas().LETRA }]].map(([x, y]) => [RAIZ + x, y])) { let e = fs.readFileSync(fe, 'utf8');
+  for (const [fe, q] of [['public/espiral/index.html', deLaEspiral()]].map(([x, y]) => [RAIZ + x, y])) { let e = fs.readFileSync(fe, 'utf8');
   for (const [k, v] of Object.entries(q)) { const re = new RegExp(`<!--CASA:${k}-->[\\s\\S]*?<!--/CASA:${k}-->`, 'g'); if ((e.match(re) || []).length !== 1) throw new Error('En ' + fe + ' falta la marca CASA:' + k); e = e.replace(re, () => `<!--CASA:${k}-->${v}<!--/CASA:${k}-->`); }
   fs.writeFileSync(fe, e); }
-  console.log('La casa, en la app, sus gemelas, tu Espiral y tus guardados:', Math.round(h.length / 1024), 'K');
+  console.log('La casa, en la app, sus gemelas y tu Espiral:', Math.round(h.length / 1024), 'K');
 }

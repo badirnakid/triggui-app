@@ -83,7 +83,7 @@ window.TrigguiPregunta = (function () {
 
   /** Tocó un bloque: su color llena la pantalla con lo primero que contesta Triggui y, debajo, empieza la entrega de siempre. */
   function toca(c, k, desde) {
-    if (ocupado) return; ocupado = true; cual = nombre(c);
+    if (ocupado) return; ocupado = true; cual = nombre(c); if (window.__siente) __siente(0, 'escoge');
     var x = mia(c), l = $('preguntaLienzo'), s = l.style; clearTimeout(reloj);
     tonos(l, x.c[k - 1]); l.innerHTML = dibujo(x.c[k - 1]) + '<p>' + esc(eco(c, k)) + '</p>';
     if (desde) { var r = desde.getBoundingClientRect(); s.setProperty('--x0', r.left + 'px'); s.setProperty('--y0', r.top + 'px'); s.setProperty('--x1', (innerWidth - r.right) + 'px'); s.setProperty('--y1', (innerHeight - r.bottom) + 'px'); s.setProperty('--esq', getComputedStyle(desde).borderTopLeftRadius); }

@@ -1,5 +1,5 @@
 /* 📖 EN LA PÁGINA DE CADA LIBRO. Lo de arriba es libro.css, el de la app; aquí, lo que en la página es distinto. Los bloques siguen debajo: si algo falla, se ven ellos.
-   Capas de la página: los bloques, 600; este libro, 645; el idioma, 650; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
+   Capas de la página: los bloques, 600; este libro, 645; los avisos, 660; el vinilo, 700; la tarjeta, 900. */
 html{--libro-css:1}   /* si este estilo no llegó, edicion.js lo sabe y deja los bloques */
 #libroT{z-index:645}
 html.con-libro #vinilo{z-index:700}
@@ -11,15 +11,11 @@ html.con-libro #revealOverlay{z-index:900;background:rgba(5,5,7,.94)}
 html.libro-viene #grid,html.libro-viene #tgCapa,html.libro-viene #tgCta,html.libro-viene #pulseLine,html.con-libro #grid{visibility:hidden}
 html.con-libro .bocado-eco-overlay{display:none!important}
 .card-inner>.lt-piezas{margin:13px 16px 5px}   /* su melodía y su video, al pie de la tarjeta de la página, con el mismo aire que sus botones */
-/* El cambio de idioma, la misma pieza que en la app (scripts/casa/casa.css) */
-html.con-libro #tgLangPill{box-sizing:border-box;height:36px;padding:3px;border:0;background:rgba(255,255,255,.1);box-shadow:none;letter-spacing:0;font:600 13px/1 var(--casa)}
-html.con-libro #tgLangPill span{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 14px;color:rgba(255,255,255,.66);box-shadow:none}html.con-libro #tgLangPill span.lang-active{color:#0b0b0d;background:#fff;box-shadow:none}
+/* El libro trae su cambio de idioma: el de la página espera a que se cierre */
+html.libro-viene #tgLangPill,html.con-libro #tgLangPill{display:none!important}
 /* La estampa y los botones de la app no heredan lo de la página */
 #libroT h2{color:inherit;font-family:var(--titular)}#libroT h3{color:inherit;font-family:var(--d)}
 #libroT img{max-width:100%}
 
-/* 🧸 Kids: hoja blanca, como su app, y el cambio de idioma sobre blanco. */
+/* 🧸 Kids: hoja blanca, como su app. */
 html[data-mode="kids"],html[data-mode="kids"] body{background:#fff!important}
-html[data-mode="kids"].con-libro #tgLangPill{background:rgba(0,0,0,.07)}
-html[data-mode="kids"].con-libro #tgLangPill span{color:rgba(0,0,0,.62)}
-html[data-mode="kids"].con-libro #tgLangPill span.lang-active{color:#fff;background:#000}

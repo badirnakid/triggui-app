@@ -2,7 +2,7 @@
 // permiten que la app lleve a otro pago, y las dos piden la política de privacidad dentro de la app.
 //   · Dentro de la app (window.ReactNativeWebView): ninguna liga a triggui.com fuera de «Privacidad»; «¿No te llega?» dice el WhatsApp, sin liga.
 //   · En un navegador: las ligas de siempre, y «Privacidad».
-//   · /mi/ sin clave manda a /espiral/ desde el 29 de diciembre de 2026: su puerta la ve quien llega de su correo de miembro, y así se prueba.
+//   · /mi/ lleva a /espiral/ con todo lo que traía la liga: quien llega de su correo de miembro cae en el campo para poner su clave.
 // Correr: NODE_PATH=<carpeta con playwright> node scripts/test-app-sin-planes.mjs [chromium,webkit,firefox]
 import { conocida } from './casa/conocida.mjs';
 import { sinLibro } from './libro/sin-libro.mjs'; import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
     const c = await conocida(b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h }, locale: lang === 'en' ? 'en-US' : 'es-MX' })), p = await c.newPage(), errores = []; p.on('pageerror', (e) => errores.push(e.message));
     if (dentro) await c.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; });
     await c.route((u) => u.origin !== base, (r) => (/script\.google\.com/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) : r.abort()));
-    await p.goto(base + ruta, { waitUntil: 'load' }); await p.waitForTimeout(350); const que = `${motor} · ${dentro ? 'en la app' : 'en el navegador'} · ${lang} · ${ruta} · ${w}`, sitio = lang === 'en' ? 'https://triggui.com/en/privacy' : 'https://triggui.com/privacy';
+    await p.goto(base + ruta, { waitUntil: 'load' }); await p.waitForURL(/\/espiral\//); await p.waitForTimeout(450); const que = `${motor} · ${dentro ? 'en la app' : 'en el navegador'} · ${lang} · ${ruta} · ${w}`, sitio = lang === 'en' ? 'https://triggui.com/en/privacy' : 'https://triggui.com/privacy';
     let m = await mira(p); assert.deepEqual(m.aviso, [true, lang === 'en' ? 'Privacy' : 'Privacidad', sitio], que + ': «Privacidad»'); assert.ok(m.bajo <= m.alto, `${que}: «Privacidad» queda ${Math.round(m.bajo - m.alto)} px abajo de la pantalla`);
     if (ruta === '/espiral/') { assert.deepEqual(m.ligas, ['/', sitio], que + ': sin clave, abrir un libro'); await p.click('#puertaSoy'); await p.waitForTimeout(150); m = await mira(p); }   // la clave está a un toque
     const alSitio = () => m.ligas.filter((u) => /triggui\.com/.test(u) && !/app\.triggui\.com/.test(u) && u !== sitio);

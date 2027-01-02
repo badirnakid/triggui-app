@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ARCHIVOS = ["public/index.html", "public/mi/index.html", "public/espiral/index.html", "public/espiral/spiral.js", "public/radio.js", "scripts/build-editions.py", "scripts/paginas_medios.py", "scripts/templates/og-pieza.html", "scripts/templates/og-video.html",
+const ARCHIVOS = ["public/index.html", "public/espiral/index.html", "public/espiral/spiral.js", "public/radio.js", "scripts/build-editions.py", "scripts/paginas_medios.py", "scripts/templates/og-pieza.html", "scripts/templates/og-video.html",
   "apps-script/Triggui Correos Semanales.js", "apps-script/Triggui WhatsApp.js", "apps-script/Triggui Puertas.js", "apps-script/Triggui Stripe.js", "apps-script/Triggui Ensayos.js"];
 const NO = [
   [/\bchispas?\b|\bsparks?\b/i, "«chispa» se retiró: idea, señal o libro"], [/fricci[oó]n|\bfriction\b/i, "jerga: «fricción»"], [/micro-?h[aá]bito|micro-?habit/i, "jerga: «micro-hábito»"], [/\binsights?\b/i, "jerga: «insight»"],

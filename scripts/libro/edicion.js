@@ -15,6 +15,7 @@ window.TrigguiLibroEn = {
   busca: new URLSearchParams(location.search).get('utm_medium') === 'compartir' ? 'libro=' + state.id + '&de=amigo' : '',   // ?w=c: se la mandó alguien. La cabeza de la página ya lo cambió a utm_medium=compartir
   dice: { es: { volver: 'Ir a la pregunta de la semana' }, en: { volver: 'Go to the question of the week' } },
   compra: function () { var a = id('btnComprar'); return a && a.href && !/#$/.test(a.href) ? { url: a.href, tienda: a.getAttribute('data-tienda') || '' } : null; },   // la misma liga que la de su tarjeta
+  idioma: id('tgLangPill') ? function () { id('tgLangPill').click(); } : false,   // el botón del libro aprieta el de la página. Las de antes no traen inglés: ahí no sale
   reabre: function (c) { location.href = (KIDS ? '/kids/' : '/') + '?libro=' + encodeURIComponent(c); }
 };
 window.TRIGGUI_MODE = KIDS ? 'kids' : 'adult';

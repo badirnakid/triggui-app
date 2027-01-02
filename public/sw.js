@@ -4,7 +4,7 @@
    · No guarda nada de otro dominio ni nada de nadie: ni claves, ni correos, ni lo que se escribe.
    · Para apagarlo en todos los teléfonos: cambiar este archivo por scripts/casa/sw-apagado.js y subir. Cada teléfono lo suelta la próxima vez que abre. */
 const CASA = 'triggui-casa-1', PORTADAS = 'triggui-portadas-1', ESPERA = 4000, CUANTAS = 90;
-const PRIMERO = ['/', '/kids/', '/espiral/', '/paginas.json', '/paginas-kids.json', '/letra/jakarta.woff2', '/letra/fraunces.woff2', '/letra/playfair.woff2', '/letra/tinta.woff2', '/letra/fredoka.woff2', '/trigguiletras2.png', '/trigguiletrasblanco2.png', '/tiendas.js', '/entiende.js', '/css/triggui-kids-overlay.css', '/espiral/spiral.js', '/espiral/spiral.triggui.css', '/espiral/logo-triggui.png'];
+const PRIMERO = ['/', '/kids/', '/espiral/', '/paginas.json', '/paginas-kids.json', '/lunes/paginas.json', '/letra/jakarta.woff2', '/letra/fraunces.woff2', '/letra/playfair.woff2', '/letra/tinta.woff2', '/letra/fredoka.woff2', '/trigguiletras2.png', '/trigguiletrasblanco2.png', '/tiendas.js', '/entiende.js', '/css/triggui-kids-overlay.css', '/espiral/spiral.js', '/radio.js'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CASA).then((c) => Promise.all(PRIMERO.map((u) => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => /^triggui-(casa|portadas)-/.test(n) && n !== CASA && n !== PORTADAS).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 /** Con qué nombre se guarda: la dirección sin lo que va después del «?». */
