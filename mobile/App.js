@@ -5,7 +5,8 @@
 //   · Abre sin internet, también en iPhone (WKAppBoundDomains prende ahí el mismo guardián de la web, public/sw.js).
 //   · Se siente, y cada teléfono lo dice con lo suyo: pasar por las palabras, abrir la tapa, pasar una hoja, guardar un libro (comoSeSiente, en puente.js).
 //   · Abre un libro sin pasar por ella: los atajos del ícono en los dos; Siri, la búsqueda y el botón de acción en iPhone; el panel de arriba en Android (plugins/conAtajos.js).
-//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. Se asoma, prende la pantalla y se queda a la vista hasta que lo abran; no hace ruido. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato. En Android, su ícono lleva el color del libro.
+//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro, y la segunda ya adentro, con su color y su dibujito. Suena como una hoja que se pasa, llega a su hora y, si no lo abren, cada vez más espaciado, hasta que se calla. Lo programa el teléfono; no pasa por
+//     ningún servidor ni sale ningún dato. En Android se pasan todas sus páginas ahí mismo, hasta la portada (nativo/android/Avisos.kt); en iPhone, el botón «Pasa la página» abre en la que sigue.
 //   · Una librería se abre en el navegador que sale encima, con su botón para regresar: Triggui se queda donde estaba.
 //   · Va de orilla a orilla: el cuarto, el color y las hojas siguen detrás de la hora y de la raya de abajo, y nada de lo que se toca queda ahí. La hora se lee clara u oscura según lo que haya atrás.
 // Las cuentas viven en puente.js y se prueban con node --test. Lo que se ve y lo que se dice vive en la web: cambiarlo no pide otra versión.
@@ -23,11 +24,11 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
-import { guarda, recuerda } from './memoria';
-import { CASA, adentro, adonde, claros, coloresDe, comoSeSiente, deOrillaAOrilla, destino, fuerza, losQueValen, mensaje, orilla } from './puente';
+import { copiaDe, guarda, guardaLamina, hayLamina, lugarDe, recuerda, soloEstas } from './memoria';
+import { CASA, adentro, adonde, claros, coloresDe, comoSeSiente, deOrillaAOrilla, destino, enSuPagina, fuerza, losQueValen, mensaje, orilla } from './puente';
 import { version } from './package.json';
 
-const NOCHE = '#050507', ANDROID = Platform.OS === 'android', HORAS_FUERA = 6;
+const NOCHE = '#050507', ANDROID = Platform.OS === 'android', HORAS_FUERA = 6, MINUTOS_FUERA = 10;
 const nada = () => {};
 
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
@@ -42,7 +43,7 @@ Notifications.setNotificationHandler({ handleNotification: async () => ({ should
 
 const ingles = () => { try { return !/^es/i.test(Intl.DateTimeFormat().resolvedOptions().locale || 'es'); } catch { return false; } };
 const permiso = async () => { const p = await Notifications.getPermissionsAsync(); return p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL ? 'si' : p.status === 'denied' && !p.canAskAgain ? 'no' : 'falta'; };
-const deUnAviso = (r) => adentro(r?.notification?.request?.content?.data?.u);
+const deUnAviso = (r) => enSuPagina(adentro(r?.notification?.request?.content?.data?.u), r?.actionIdentifier);
 /** Lo que se pidió desde el ícono, Siri o el botón de acción del iPhone: lo dejan dicho en un cajón del teléfono, y se lee una vez. En Android llega como cualquier liga. */
 const CAJON = 'triggui_abre', delCajon = () => { if (ANDROID) return ''; const u = adentro(Settings.get(CAJON)); if (u) Settings.set({ [CAJON]: '' }); return u; };
 /** Lo que se siente, con el motor de cada teléfono. En Android se prueba de lo más fino a lo que todos tienen. */
@@ -50,20 +51,42 @@ const golpe = (x) => (ANDROID ? x.reduce((va, n) => va.catch(() => Haptics.perfo
 const siente = (que) => comoSeSiente(que, Platform.OS).forEach(([ms, x]) => { if (ms) setTimeout(() => golpe(x), ms); else golpe(x); });
 const aTiempo = (promesa, ms, si) => Promise.race([promesa.catch(() => si), new Promise((ok) => setTimeout(ok, ms, si))]);
 
-/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. Se asoma y se queda a la vista, sin ruido: HIGH con el sonido y la vibración apagados; en iPhone, «active» sin sonido. */
-const canal = async () => { if (ANDROID) await Notifications.setNotificationChannelAsync('lunes', { name: ingles() ? 'Your Monday book' : 'Tu libro del lunes', importance: Notifications.AndroidImportance.HIGH, sound: null, enableVibrate: false, lightColor: '#FFFFFF' }); };
-/** Deja programados estos avisos, y ninguno más. */
-async function programa(lista) {
-  const van = losQueValen(lista); await canal(); await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'active', ...(ANDROID && a.c ? { color: a.c } : {}) }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
-  return van.length;
+/** El sonido del aviso: una hoja que se pasa (assets/pagina.wav, hecho con pruebas/sonido.py). Si el teléfono está en silencio, no suena. */
+const HOJA = 'pagina.wav';
+/** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. El de antes («lunes») no sonaba, y un canal no se puede cambiar: se hace otro. */
+const canal = async () => { if (!ANDROID) return; await Notifications.setNotificationChannelAsync('libro', { name: ingles() ? 'Your book' : 'Tu libro', showBadge: true, importance: Notifications.AndroidImportance.HIGH, sound: HOJA, enableVibrate: true, vibrationPattern: [0, 32, 70, 22], lightColor: '#FFFFFF', lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC }); Notifications.deleteNotificationChannelAsync('lunes').catch(nada); };
+/** En iPhone, el aviso abierto con el dedo enseña la segunda página y este botón: abre la app en la tercera. */
+const botones = () => (ANDROID ? Promise.resolve() : Promise.all([['es', 'Pasa la página'], ['en', 'Turn the page']].map(([i, t]) => Notifications.setNotificationCategoryAsync('libro-' + i, [{ identifier: 'pag-3', buttonTitle: t, options: { opensAppToForeground: true } }]))));
+/** La hora, del reloj de donde esté: si viaja, el iPhone se lo da a la misma hora de allá. Android guarda el instante, y se pone otra vez cada que se abre la app. */
+const cuando = (ms) => { const d = new Date(ms); return ANDROID ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: d, channelId: 'libro' } : { type: Notifications.SchedulableTriggerInputTypes.CALENDAR, repeats: false, year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; };
+/** La imagen que lleva adentro, en iPhone: la segunda página, y de miniatura su dibujito (scripts/libro/aviso.js lo pone siempre en el mismo lugar). */
+const adjunto = (a) => { const g = a.g[0], uri = g && hayLamina(g) ? copiaDe(g, a.d) : ''; return uri ? { attachments: [{ identifier: 'pagina', uri, url: uri, typeHint: 'public.jpeg', type: 'public.jpeg', thumbnailClipArea: { x: 0.0617, y: 0.0578, width: 0.2933, height: 0.3911 } }] } : {}; };
+const contenido = (a) => ({ title: a.t, body: a.x, sound: HOJA, badge: 1, interruptionLevel: 'active', ...(ANDROID ? { color: a.c || undefined, vibrate: [0, 32, 70, 22], data: { u: a.u, i: a.i, p: a.p, b: a.b, a: a.a, g: a.g.map((x) => (x && hayLamina(x) ? lugarDe(x).replace(/^file:\/\//, '') : '')) } } : { data: { u: a.u }, categoryIdentifier: 'libro-' + a.i, ...adjunto(a) }) });
+/** Los de adultos y los de Kids se piden y se quitan aparte; su nombre lo dice. */
+const casaDe = (id) => (/^kids\./.test(id) ? 'kids' : 'grandes'), deKids = (u) => /\/kids\//.test(u || '');
+/** Deja programados estos avisos de esa casa, y ninguno más. Contesta qué láminas le faltan: la página las pinta, y se ponen otra vez ya con ellas. */
+const ultimos = {};
+async function programa(lista, casa, ensayo) {
+  const van = losQueValen(lista, Date.now(), ensayo); ultimos[casa] = van.length ? lista : null; await canal(); await botones().catch(nada);
+  for (const x of await Notifications.getAllScheduledNotificationsAsync()) if (casaDe(x.identifier) === casa) await Notifications.cancelScheduledNotificationAsync(x.identifier);
+  for (const a of van) await Notifications.scheduleNotificationAsync({ identifier: `${casa}.${a.d}`, content: contenido(a), trigger: cuando(a.d) });
+  guarda({ avisos: [...(recuerda().avisos || []).filter((x) => x.d <= Date.now() || deKids(x.u) !== (casa === 'kids')).slice(-20), ...van.map(({ d, u }) => ({ d, u }))] });
+  const suyas = van.flatMap((a) => a.g).filter(Boolean); soloEstas(suyas, casa); return suyas.filter((g) => !hayLamina(g));
 }
+/** El libro que espera: llegó su aviso y nadie lo ha abierto. Es lo que dice el globito rojo del iPhone y el punto de Android: quien entra por el ícono cae en ese libro. Nunca un globito que no lleve a nada. */
+async function elQueEspera() {
+  const l = (await Notifications.getPresentedNotificationsAsync()).map((x) => ({ d: x.date || 0, u: adentro(x.request?.content?.data?.u) })).filter((x) => x.u).sort((a, b) => b.d - a.d); if (ANDROID) return l[0]?.u || '';
+  if (!(await Notifications.getBadgeCountAsync())) return ''; const s = (recuerda().avisos || []).filter((x) => x.d <= Date.now()).sort((a, b) => b.d - a.d)[0]; return adentro(s?.u) || l[0]?.u || '';
+}
+/** Ya está en su libro: el globito se va, y los avisos que quedaban también. */
+const yaLoVio = () => { Notifications.dismissAllNotificationsAsync().catch(nada); if (!ANDROID) Notifications.setBadgeCountAsync(0).catch(nada); };
+const puedeSonar = () => Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: true } });
 
 /** Lo que la página encuentra puesto antes de empezar: qué app es, el toque que se siente, mandar y el color de la orilla. */
 const antesDeCargar = (suPermiso, orillas) => `(function () {
   if (!/(^|\\.)triggui\\.com$/.test(location.hostname) || window.top !== window) return;
   var di = function (x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} };
-  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso, raya: 1, siente: 1 })};   // raya: sabe llevar su subrayado hasta la página; siente: cada cosa que se siente, por su nombre
+  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso, raya: 1, siente: 1, laminas: 1 })};   // raya: sabe llevar su subrayado hasta la página; siente: cada cosa que se siente, por su nombre; laminas: sabe ponerle al aviso las páginas del libro
   // Cuánto mide la orilla. El iPhone se lo dice solo a la página; en Android se lo dice la app, porque no todos los teléfonos saben.
   var suyas = ${JSON.stringify(orillas)}, pon = window.__trigguiOrillas = function (o) { var e = document.documentElement; if (!e) return false; for (var k in o) e.style.setProperty('--o-' + k, o[k] + 'px'); return true; };
   if (suyas && !pon(suyas)) new MutationObserver(function (_, m) { if (pon(suyas)) m.disconnect(); }).observe(document, { childList: true });
@@ -92,13 +115,13 @@ export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaPr
 const cierraLibreria = () => { if (ANDROID) return; try { Promise.resolve(WebBrowser.dismissBrowser()).catch(nada); } catch { /* no había ninguna */ } };
 
 function Triggui() {
-  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false), tienda = useRef(0);
+  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false), tienda = useRef(0), abrio = useRef(0);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
   const [lista, ponLista] = useState(false), [llego, ponLlego] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
   if (!colores.current) colores.current = claros(recuerda().raya);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
-  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { cierraLibreria(); fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
+  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { cierraLibreria(); abrio.current = Date.now(); fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
   const otraVez = useCallback(() => { va.current = null; ponLista(false); ponLlego(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
@@ -106,9 +129,9 @@ function Triggui() {
   // Con qué abre: la liga o el aviso que se tocó, o la portada. Si el teléfono tarda en contestar, la portada.
   useEffect(() => {
     let vivo = true;
-    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null), aTiempo(Promise.resolve().then(delCajon), 500, '')])
-      .then(([p, liga, aviso, atajo]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } ponInicio({ permiso: p, url: deUnAviso(aviso) || atajo || adentro(liga) || CASA + '/' }); });
-    const a = Linking.addEventListener('url', (e) => abre(e.url)), b = Notifications.addNotificationResponseReceivedListener((r) => abre(deUnAviso(r)));
+    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null), aTiempo(Promise.resolve().then(delCajon), 500, ''), aTiempo(elQueEspera(), 500, '')])
+      .then(([p, liga, aviso, atajo, espera]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } const pidio = atajo || adentro(liga); anota('abre con', deUnAviso(aviso) ? 'su aviso' : pidio ? 'lo que pidió' : espera ? 'el que esperaba' : 'la portada'); if (deUnAviso(aviso) || (!pidio && espera)) yaLoVio(); ponInicio({ permiso: p, url: deUnAviso(aviso) || pidio || espera || CASA + '/' }); });
+    const a = Linking.addEventListener('url', (e) => abre(e.url)), b = Notifications.addNotificationResponseReceivedListener((r) => { yaLoVio(); abre(deUnAviso(r)); });
     let c = null; if (!ANDROID) try { c = Settings.watchKeys(CAJON, () => { const u = delCajon(); if (u) abre(u); }); } catch { /* sin cajón, la app abre igual */ }
     return () => { vivo = false; a.remove(); b.remove(); if (c !== null) Settings.clearWatch(c); };
   }, [abre]);
@@ -122,9 +145,12 @@ function Triggui() {
   const afirma = useCallback(() => { if (ANDROID) return; repite.current.forEach(clearTimeout); repite.current = [180, 900, 2600].map((ms) => setTimeout(() => { if (letra.current === 'light') return; Hora.setBarStyle('light-content', false); Hora.setBarStyle('dark-content', false); }, ms)); }, []);
   useEffect(() => () => repite.current.forEach(clearTimeout), []);
 
-  // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si no había página, se pide.
+  // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si mientras estuvo fuera llegó un libro, se abre ese; si solo fueron unos minutos, no se le quita lo que estaba leyendo y el globito se queda. Si no había página, se pide.
   falta.current = sinPagina;
-  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) { const h = (Date.now() - fueraDesde.current) / 36e5 + hace.current; fueraDesde.current = 0; hace.current = 0; if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); } }); return () => s.remove(); }, [otraVez, afirma]);
+  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) {
+    const h = (Date.now() - fueraDesde.current) / 36e5 + hace.current, deCero = () => { if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); }; fueraDesde.current = 0; hace.current = 0;
+    if (h * 60 < MINUTOS_FUERA) return; setTimeout(() => { aTiempo(elQueEspera(), 500, '').then((u) => { if (Date.now() - abrio.current < 3000) return; if (u) { yaLoVio(); abre(u); } else deCero(); }); }, 250);   // lo que tocó, si tocó algo, llega primero
+  } }); return () => s.remove(); }, [otraVez, afirma, abre]);
   // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
   useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
@@ -149,9 +175,12 @@ function Triggui() {
     else if (x.t === 'toque') { const f = fuerza(x.ms); if (f === 'hoja') Haptics.selectionAsync().catch(nada); else if (f) Haptics.impactAsync(f === 'suave' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium).catch(nada); }
     else if (x.t === 'manda') { if (x.texto) Share.share({ message: String(x.texto).slice(0, 2000) }).catch(nada); }
     else if (x.t === 'resena') { if (await StoreReview.hasAction().catch(() => false)) StoreReview.requestReview().catch(nada); }
-    else if (x.t === 'calla') Notifications.cancelAllScheduledNotificationsAsync().catch(nada);
+    else if (x.t === 'calla') programa([], x.k ? 'kids' : 'grandes').catch(nada);
+    else if (x.t === 'lamina') guardaLamina(x.n, x.i);
+    else if (x.t === 'laminas') { for (const casa of ['grandes', 'kids']) if (ultimos[casa]) await programa(ultimos[casa], casa, ultimos.ensayo).then((f) => anota(casa, 'con láminas; faltan', f.length)).catch(nada); }
+    else if (PRUEBA && x.t === 'ensaya') { ultimos.ensayo = true; programa(x.l, x.k ? 'kids' : 'grandes', true).then((f) => { anota('ensayo puesto; faltan', f.length); if (f.length) dile({ faltan: f }); }).catch((e) => anota('ensayo', String(e))); }
     else if (x.t === 'lunes' || x.t === 'avisame') {
-      try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: false, allowBadge: false } }); const p = await permiso(); if (p === 'si') await programa(x.l); if (x.t === 'avisame') dile({ permiso: p }); } catch { if (x.t === 'avisame') dile({ permiso: 'falta' }); }
+      try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await puedeSonar(); const p = await permiso(); if (p === 'si' && !ANDROID) await puedeSonar().catch(nada); const faltan = p === 'si' ? await programa(x.l, x.k ? 'kids' : 'grandes') : []; if (x.t === 'avisame' || faltan.length) dile({ ...(x.t === 'avisame' ? { permiso: p } : {}), ...(faltan.length ? { faltan } : {}) }); } catch (e) { anota('los avisos', String(e)); if (x.t === 'avisame') dile({ permiso: 'falta' }); }
     }
   }, [dile, afirma, lista]);
 

@@ -102,7 +102,7 @@ jobs:
 
   iphone:
     needs: construye-iphone
-    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres], include: [{ os: macos-26, tanda: uno }] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres, avisos], include: [{ os: macos-26, tanda: uno }, { os: macos-26, tanda: avisos }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults: { run: { working-directory: mobile } }

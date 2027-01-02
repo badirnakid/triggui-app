@@ -144,7 +144,8 @@
         {
           "icon": "./assets/aviso.png",
           "color": "#111111",
-          "defaultChannel": "lunes"
+          "defaultChannel": "libro",
+          "sounds": ["./assets/pagina.wav"]
         }
       ],
       "expo-web-browser"

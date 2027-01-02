@@ -83,7 +83,7 @@ class M(http.server.BaseHTTPRequestHandler):
                 else: di('  (la foto %s no salió en cuatro intentos: el simulador)' % q['n'])
                 try: v = se_lee(f) if os.path.exists(f) else None
                 except Exception: v = None                                             # una foto a medias no dice nada
-                if v is False and q['n'] not in ('i4a-aviso', 'i4c-la-lista-de-avisos', 'i4d-otro-aviso', 'i4e-la-lista-de-avisos', 'i11a-el-icono', 'i11d-la-busqueda'): ve(False, 'la hora se lee en ' + q['n'])
+                if v is False and q['n'] not in ('i4a-aviso', 'i4c-la-lista-de-avisos', 'i4d-otro-aviso', 'i4e-la-lista-de-avisos', 'i11a-el-icono', 'i11d-la-busqueda') and not q['n'].startswith('i12'): ve(False, 'la hora se lee en ' + q['n'])
                 return self.manda({'hora': v})
             if ruta == '/red': red(q['v'] == 'si'); di('── ' + ('con' if q['v'] == 'si' else 'sin') + ' internet'); return self.manda({})
             if ruta == '/letra': corre('xcrun', 'simctl', 'ui', aparato(), 'content_size', q['v']); return self.manda({})

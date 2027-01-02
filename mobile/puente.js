@@ -82,8 +82,13 @@ export function orilla(color) {
   const luz = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return { color: '#' + h.toLowerCase(), letra: 1.05 / (luz + 0.05) >= 4.5 ? 'light' : 'dark' };
 }
 
+/** Lo que trae adentro: sus páginas, de quién es y los nombres de sus láminas. Las páginas de antes no lo mandan, y el aviso sale igual, sin imagen. */
+const corto = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
+const sus = (x) => ({ p: (Array.isArray(x.p) ? x.p : []).slice(0, 6).map((s) => corto(s, 220)), b: corto(x.b, 140), a: corto(x.a, 90), g: (Array.isArray(x.g) ? x.g : []).slice(0, 9).map((n) => (typeof n === 'string' && /^[a-z0-9][a-z0-9.-]{2,110}$/.test(n) && !n.includes('..') ? n : '')) });   // cada una en su lugar: el sello, sus páginas y la portada
+/** Quien ya pasó páginas en el aviso llega a donde iba: el botón del iPhone dice «pag-3»; en Android, el aviso sabe en cuál va. En la primera, como siempre: abre y se pasa sola. */
+export function enSuPagina(u, accion) { const m = /^pag-([2-6])$/.exec(String(accion || '')); return u && m ? u + (u.includes('?') ? '&' : '?') + 'pag=' + m[1] : u; }
 /** Los avisos que manda la página, revisados: solo los que están por venir, con texto, con liga de Triggui y a una hora decente. Ocho como mucho. */
-export function losQueValen(lista, ahora = Date.now()) {
-  return (Array.isArray(lista) ? lista : []).filter((x) => x && typeof x.t === 'string' && x.t && typeof x.x === 'string' && x.x && Number.isFinite(x.d) && x.d > ahora + 60000 && x.d < ahora + 120 * 864e5 && adentro(x.u))
-    .map((x) => ({ t: x.t.slice(0, 80), x: x.x.slice(0, 220), u: adentro(x.u), d: x.d, c: esColor(x.c) ? x.c : '' })).filter((x) => { const h = new Date(x.d).getHours(); return h >= 7 && h <= 21; }).sort((a, b) => a.d - b.d).slice(0, 8);
+export function losQueValen(lista, ahora = Date.now(), ensayo = false) {
+  return (Array.isArray(lista) ? lista : []).filter((x) => x && typeof x.t === 'string' && x.t && typeof x.x === 'string' && x.x && Number.isFinite(x.d) && (ensayo || (x.d > ahora + 60000 && x.d < ahora + 120 * 864e5)) && adentro(x.u))
+    .map((x) => ({ t: x.t.slice(0, 80), x: x.x.slice(0, 220), u: adentro(x.u), d: x.d, c: esColor(x.c) ? x.c : '', i: x.i === 'en' ? 'en' : 'es', ...sus(x) })).filter((x) => { const h = new Date(x.d).getHours(); return ensayo || (h >= 7 && h <= 21); }).sort((a, b) => a.d - b.d).slice(0, 8);
 }
