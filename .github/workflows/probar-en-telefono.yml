@@ -8,7 +8,7 @@ jobs:
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: 94f0475a, fetch-depth: 0 }
+        with: { ref: 94f0475a567ec435e6bef43fb251d27585742175, fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - uses: actions/setup-java@v4
@@ -27,7 +27,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { copia: [1, 2, 3, 4] } }
     env: { GPU: swiftshader_indirect }
     defaults: { run: { working-directory: mobile } }
-    steps: &pasos
+    steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -53,10 +53,3 @@ jobs:
           emulator-options: -no-window -gpu ${{ env.GPU }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: bash pruebas/telefono/android.sh arranque
-  ahora:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { gpu: [swangle_indirect, lavapipe, software], copia: [1, 2, 3] } }
-    env: { GPU: "${{ matrix.gpu }}" }
-    defaults: { run: { working-directory: mobile } }
-    steps: *pasos
