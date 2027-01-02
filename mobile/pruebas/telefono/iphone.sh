@@ -1,6 +1,6 @@
 #!/bin/bash
 # La app 1.1 en un iPhone y un iPad por dentro (simulador), contra app.triggui.com. Los dedos los pone Maestro; lo que pasa adentro lo cuenta la página, por la mesa (iphone.py). Deja fotos, videos y salida/informe.txt.
-# Corre en GitHub (.github/workflows/probar-en-telefono.yml), desde mobile/: bash pruebas/telefono/iphone.sh <uno|dos|tres|avisos>
+# Corre en GitHub (.github/workflows/probar-en-telefono.yml), desde mobile/: bash pruebas/telefono/iphone.sh <uno|dos|tres|avisos|actualiza>
 set -u; TANDA=${1:-uno}; AQUI=$(cd "$(dirname "$0")" && pwd); mkdir -p salida; cd salida; S=$PWD; P=com.triggui.app; APP=$(ls -d "$S"/../app-prueba/*.app | head -1); exec > >(tee "$S/informe.txt") 2>&1; MAL=0; export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
 ve() { if [ "$1" = 0 ]; then echo "✔ $2"; else echo "✘ $2"; MAL=$((MAL+1)); fi; }
 hora() { echo "[$(date +%H:%M:%S)] $*"; }
@@ -30,6 +30,26 @@ if [ "$TANDA" = avisos ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 
   # El simulador no dibuja la imagen de un aviso (Apple, FB26198807): se busca donde el sistema guarda las que lleva cada aviso, y tiene que ser la misma, byte por byte
   D=~/Library/Developer/CoreSimulator/Devices/$U/data/Library; find "$D" -type f -path '*ttachment*' 2>/dev/null > "$S/adjuntos.txt"; M=0; for L in "$C"/Documents/laminas/*; do H=$(shasum "$L" | cut -c1-40); while read -r A; do [ "$(shasum "$A" | cut -c1-40)" = "$H" ] && { M=$((M+1)); break; }; done < "$S/adjuntos.txt"; done; sed -i '' "s|$HOME||" "$S/adjuntos.txt"; [ "$M" -ge 1 ]; ve $? "el teléfono tiene la imagen adentro del aviso ($M de ${N:-0})"
   xcrun simctl spawn "$U" log show --last 30m --predicate 'eventMessage CONTAINS[c] "attachment"' --style compact 2>/dev/null | cut -c1-300 | tail -60 > "$S/adjuntos.log"; fin; fi
+
+# Quien ya trae la 1.0.7: la usa, y le llega la nueva encima. Lo suyo (sus libros, su clave) vive en la memoria de la página, y tiene que seguir igual.
+suyo() { python3 - "$(xcrun simctl get_app_container "$U" $P data)" "$@" <<'PY'
+import sys,os,sqlite3
+raiz,que=sys.argv[1],sys.argv[2]; dos=[os.path.join(d,f) for d,_,l in os.walk(raiz+'/Library/WebKit') for f in l if f=='localstorage.sqlite3']
+if que=='pon':
+    for f in dos:
+        c=sqlite3.connect(f); c.execute('insert or replace into ItemTable(key,value) values(?,?)',(sys.argv[3],sqlite3.Binary(sys.argv[4].encode('utf-16-le')))); c.commit(); c.close()
+    sys.exit(0 if dos else 1)
+v=''
+for f in dos:
+    c=sqlite3.connect(f)
+    for (x,) in c.execute('select value from ItemTable where key=?',(sys.argv[3],)): v=bytes(x).decode('utf-16-le') if not isinstance(x,str) else x
+    c.close()
+print(v)
+PY
+}
+if [ "$TANDA" = actualiza ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; xcrun simctl uninstall "$U" $P; xcrun simctl install "$U" "$S"/../app-de-antes/*.app; echo "antes: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$S"/../app-de-antes/*.app/Info.plist)"
+  xcrun simctl launch "$U" $P >/dev/null; sleep 30; foto v1-la-de-antes; pasos antes 600; foto v2-su-libro; sleep 6; xcrun simctl terminate "$U" $P; sleep 3; suyo pon triggui_espiral_v1 '{"c":"PRUEBA-de-clave"}'; A=$(suyo lee triggui_librero); [ -n "$A" ]; ve $? "la de antes guardó su libro"; echo "  $A" | cut -c1-200
+  xcrun simctl install "$U" "$APP"; echo "ahora: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"; mesa abre 200 >/dev/null; pasos ahora 600; sleep 3; xcrun simctl terminate "$U" $P; sleep 3; B=$(suyo lee triggui_librero); [ -n "$A" ] && [ "$A" = "$B" ]; ve $? "sus libros siguen, idénticos"; suyo lee triggui_espiral_v1 | grep -q PRUEBA-de-clave; ve $? "su clave sigue: no se le cierra la sesión"; fin; fi
 
 if [ "$TANDA" = tres ]; then
   for X in "chico|iPhone SE (3rd generation)|iPhone 16e|iPhone 17e" "grande|iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "ipad|iPad Pro 13-inch (M5)|iPad Pro 13-inch (M4)|iPad Pro 11-inch (M4)"; do IFS='|' read -r N A B C <<< "$X"; T=$(tipo "$A" "$B" "$C"); echo "# $T"; nuevo "$N" "$T"; mesa abre 200 >/dev/null; sleep 8; foto "p-$N-0"; pasos "pantalla-$N" 900; xcrun simctl shutdown "$U"; done; fin; fi

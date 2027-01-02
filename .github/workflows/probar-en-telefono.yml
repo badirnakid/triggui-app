@@ -74,6 +74,82 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: "android-${{ matrix.api }}-${{ matrix.tanda }}", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
 
+  # Quien ya trae la de antes: la 1.0.7 se construye como salió a la tienda, se usa, y le llega la nueva encima. Lo suyo tiene que seguir ahí.
+  actualiza:
+    needs: construye-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: e8320d4e0f081f81754e5c240a7672a5f4ff4ad9, path: antes }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        id: antes
+        with: { path: mobile/app-de-antes.apk, key: "apk-1.0.7-e8320d4e" }
+      - if: steps.antes.outputs.cache-hit != 'true'
+        name: Construir la de antes
+        run: |
+          cd ../antes/mobile; npm ci || npm install; npx expo prebuild -p android --no-install
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../../../mobile/app-de-antes.apk
+      - uses: actions/cache/restore@v4
+        with: { path: mobile/app-prueba.apk, key: "apk-${{ needs.construye-android.outputs.huella }}", fail-on-cache-miss: true }
+      - name: Prender la aceleración
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 30
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 6144M
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          working-directory: mobile
+          script: bash pruebas/telefono/android.sh actualiza
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "android-36-actualiza", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+
+  actualiza-iphone:
+    needs: construye-iphone
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: e8320d4e0f081f81754e5c240a7672a5f4ff4ad9, path: antes }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        id: antes
+        with: { path: mobile/app-de-antes, key: "ios-1.0.7-e8320d4e" }
+      - if: steps.antes.outputs.cache-hit != 'true'
+        name: Construir la de antes
+        run: |
+          cd ../antes/mobile; npm ci || npm install; npx expo prebuild -p ios --no-install; cd ios; pod install --silent && W=$(ls -d *.xcworkspace) && E=$(basename $W .xcworkspace)
+          set -o pipefail; xcodebuild -workspace $W -scheme $E -configuration Release -sdk iphonesimulator -derivedDataPath /tmp/da -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build -quiet 2>&1 | tail -30
+          mkdir -p ../../../mobile/app-de-antes && cp -R /tmp/da/Build/Products/Release-iphonesimulator/*.app ../../../mobile/app-de-antes/
+      - uses: actions/cache/restore@v4
+        with: { path: mobile/app-prueba, key: "macos-15-${{ needs.construye-iphone.outputs.huella }}", fail-on-cache-miss: true }
+      - run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - run: bash pruebas/telefono/iphone.sh actualiza
+        timeout-minutes: 45
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "iphone-macos-15-actualiza", path: mobile/salida, retention-days: 7, if-no-files-found: warn }
+
   construye-iphone:
     strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }   # un iPhone con iOS 18 y uno con iOS 26
     runs-on: ${{ matrix.os }}
