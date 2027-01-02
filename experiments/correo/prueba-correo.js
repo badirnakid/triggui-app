@@ -119,7 +119,7 @@ prueba('una sola caja por persona, y es la suya', () => {
   const titulos = { completo: ['Tu Espiral', 'La Espiral de tu familia', 'Your Spiral', "Your family's Spiral"], basico: ['Tu Espiral', 'La Espiral de tu familia', 'Your Spiral', "Your family's Spiral"],
     prueba20: ['Te quedan 20 días gratis', 'Te quedan 20 días gratis', '20 free days left', '20 free days left'], prueba5: ['Te quedan 5 días gratis', 'Te quedan 5 días gratis', 'You have 5 free days left', 'You have 5 free days left'],
     gratis: ['¿Y si te llegan dos a la semana?', '¿Y si te llegan dos a la semana?', 'How about two a week?', 'How about two a week?'], regreso: ['¿Y si te llegan dos a la semana?', '¿Y si te llegan dos a la semana?', 'How about two a week?', 'How about two a week?'],
-    base: ['La app de Triggui es gratis', 'Triggui Kids es gratis en la app', 'The Triggui app is free', 'Triggui Kids is free in the app'] };
+    base: ['Bajar la app de Triggui es gratis', 'Bajar Triggui Kids es gratis', 'Downloading the Triggui app is free', 'Downloading Triggui Kids is free'] };
   const todas = new Set(Object.values(titulos).flat().map(t => t.replace(/\d+/, 'N')));
   for (const [nombre, estado, op] of TODOS) {
     const e = correoDe(estado, op), tipo = nombre.split(' ')[0], suya = titulos[tipo][(op.idioma === 'en' ? 2 : 0) + (op.perfil ? 1 : 0)];

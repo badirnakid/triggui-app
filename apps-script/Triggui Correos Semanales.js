@@ -464,7 +464,7 @@ function yaRecibeWhatsApp_(rowData, encabezados) {
  *   Básico              su Espiral, y cómo pasar a Completo contestando el correo (con la liga de pago tendría dos suscripciones)
  *   prueba              cuántos días le quedan y los planes; con siete o menos, ese aviso va antes de la tarjeta
  *   gratis              qué cambia con Completo
- *   la base sin sello   la app, que es gratis; sin venta
+ *   la base sin sello   la app, que se baja gratis; sin venta
  * El último día de la prueba tiene su propio correo (enviarUltimosDias_).
  * La voz es la hoja «La voz de Triggui» del Cerebro (temas/triggui/documentos/2026-12-22_la-voz-de-triggui.md): sin emojis en el
  * correo, sin rayas largas, y el inglés se escribe aquí, no se traduce por partes.
@@ -564,9 +564,9 @@ function cajaDeFila_(fila, enc, kids, en) {
 
   if (isRowBulkLegacy(fila)) {
     return kids
-      ? { titulo: en ? "Triggui Kids is free in the app" : "Triggui Kids es gratis en la app", texto: en ? "One tap and a story opens: you turn its pages, and at the end you find out which one it is." : "Un toque y se abre un cuento: pasan sus páginas y al final sale cuál es.",
+      ? { titulo: en ? "Downloading Triggui Kids is free" : "Bajar Triggui Kids es gratis", texto: en ? "One tap and a story opens: you turn its pages, and at the end you find out which one it is. The first one is free." : "Un toque y se abre un cuento: pasan sus páginas y al final sale cuál es. El primero es gratis.",
           botones: [{ t: en ? "Open Triggui Kids" : "Abrir Triggui Kids", u: "https://app.triggui.com/kids/?utm_source=triggui&utm_medium=email&utm_campaign=base_kids" }] }
-      : { titulo: en ? "The Triggui app is free" : "La app de Triggui es gratis", texto: en ? "One tap and a book opens: you turn its pages, and at the end you find out which one it is." : "Un toque y se abre un libro: pasas sus páginas y al final sale cuál es.",
+      : { titulo: en ? "Downloading the Triggui app is free" : "Bajar la app de Triggui es gratis", texto: en ? "One tap and a book opens: you turn its pages, and at the end you find out which one it is. The first one is free." : "Un toque y se abre un libro: pasas sus páginas y al final sale cuál es. El primero es gratis.",
           botones: [{ t: "iPhone", u: URL_APP_IOS }, { t: "Android", u: URL_APP_ANDROID }] };
   }
 
@@ -4025,7 +4025,7 @@ function ultimoDiaCorreo_(op) {
     completo: (kids ? "Two stories" : "Two books") + " a week, Monday and Thursday, and one more every Monday on WhatsApp. " +
       (kids ? "And your family's Spiral, on any phone." : "And your Spiral, on any phone."),
     otros: [["There's also ", ""], ["Basic", L129], [kids ? ", one story every Monday for $129 MXN a month, and " : ", one book every Monday for $129 MXN a month, and ", ""], ["Annual", L1490], [", everything in Complete for $1,490 MXN a year, with two months free.", ""]],
-    siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "Triggui Kids is still free in the app: one tap and a story opens." : "The app is still free: one tap and a book opens."),
+    siNo: "And if it's not the moment, that's fine: you won't be charged, and we'll stop writing. " + (kids ? "And in the app, a story opens free every Monday." : "And in the app, a book opens free every Monday."),
     gracias: "Thank you for these 28 days."
   } : {
     asunto: !n ? (op.hoy ? "Hoy es tu último día gratis en Triggui" : "Terminaron tus 28 días gratis de Triggui") : kids ? "Los cuentos que llegaron a tu casa en estos 28 días" : "Los libros que te encontraron en estos 28 días",
@@ -4037,7 +4037,7 @@ function ultimoDiaCorreo_(op) {
     completo: kids ? "Dos cuentos a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y la Espiral de tu familia, en cualquier teléfono."
       : "Dos libros a la semana, lunes y jueves, y uno más cada lunes por WhatsApp. Y tu Espiral, en cualquier teléfono.",
     otros: [["También está ", ""], ["Básico", L129], [kids ? ", un cuento cada lunes por $129 al mes, y " : ", un libro cada lunes por $129 al mes, y ", ""], ["Anual", L1490], [", todo lo de Completo por $1,490 al año, con dos meses gratis.", ""]],
-    siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Triggui Kids sigue siendo gratis en la app: un toque y se abre un cuento." : "La app sigue siendo gratis: un toque y se abre un libro."),
+    siNo: "Y si no es el momento, no pasa nada: no se te cobra y dejamos de escribirte. " + (kids ? "Y en la app se abre un cuento gratis cada lunes." : "Y en la app se abre un libro gratis cada lunes."),
     gracias: "Gracias por estos 28 días."
   };
   const hola = saludoDe_(op.nombre, "alta", en);

@@ -870,4 +870,28 @@ prueba("«Ya eres miembro» lleva «Mi plan» (el portal de Stripe) y ningún em
   }); });
 });
 
+prueba("C1164, la app pregunta si un teléfono es de quien paga: solo lee, y la clave va solo si nació con ese pago", function () {
+  const E = entorno(), pide = function (q) { return E.ctx.stripePuente_(Object.assign({ clave: CLAVE, tipo: "clave" }, q)); }, foto = function () { return JSON.stringify([E.principal.filas || E.principal.datos || null, E.correos || null]); };
+  assert.strictEqual(JSON.stringify(pide({ cliente: "cus_ANA123", email: "nadie@x.com" })), JSON.stringify({ ok: false, error: "espera" }), "su alta todavía no llega");
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149.00", moneda: "mxn" }); const clave = claveDe(E, 2), antes = foto();
+  assert.strictEqual(JSON.stringify(pide({ cliente: "cus_ANA123", email: "a@x.com" })), JSON.stringify({ ok: true, miembro: true, c: clave }), "recién pagó: su clave nueva");
+  assert.strictEqual(JSON.stringify(pide({ cliente: "cus_OTRO99", email: "A@X.com " })), JSON.stringify({ ok: true, miembro: true, c: "" }), "por su correo se sabe que paga, pero la clave no sale");
+  assert.strictEqual(JSON.stringify(pide({ k: clave.toLowerCase() })), JSON.stringify({ ok: true, miembro: true })); assert.strictEqual(JSON.stringify(pide({ k: "NOEXISTE99" })), JSON.stringify({ ok: true, miembro: false })); assert.strictEqual(pide({ k: "a b" }).error, "pedido");
+  assert.strictEqual(E.ctx.stripePuente_({ clave: "otra", tipo: "clave", k: clave }).error, "clave", "sin la clave del puente, nada"); assert.strictEqual(foto(), antes, "no escribió nada ni mandó nada");
+  puente(E, { tipo: "baja", motivo: "cancelada", cliente: "cus_ANA123", suscripcion: "sub_ANA123" }); assert.strictEqual(JSON.stringify(pide({ cliente: "cus_ANA123", email: "a@x.com" })), JSON.stringify({ ok: true, miembro: false, c: "" }), "dejó de pagar"); assert.strictEqual(pide({ k: clave }).miembro, false);
+});
+prueba("C1164, quien ya tenía su Espiral y paga de nuevo: se sabe que paga, y su clave le llega solo a su correo", function () {
+  const E = entorno(); puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149.00", moneda: "mxn" }); puente(E, { tipo: "baja", motivo: "cancelada", cliente: "cus_ANA123", suscripcion: "sub_ANA123" });
+  puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA777", suscripcion: "sub_ANA777", plan: "149", monto: "149.00", moneda: "mxn" });
+  assert.strictEqual(JSON.stringify(E.ctx.stripePuente_({ clave: CLAVE, tipo: "clave", cliente: "cus_ANA777", email: "a@x.com" })), JSON.stringify({ ok: true, miembro: true, c: "" }));
+});
+
+prueba("C1164, a quien ya paga: el ensayo solo le escribe a Badir; de verdad, a cada miembro con su clave, una vez", function () {
+  const E = entorno(); puente(E, { tipo: "alta", email: "a@x.com", cliente: "cus_ANA123", suscripcion: "sub_ANA123", plan: "149", monto: "149.00", moneda: "mxn" }); const clave = claveDe(E, 2), antes = E.correos.length;
+  let c = E.ctx.appAbiertaEnsayo(); const ens = E.correos.slice(antes); assert.ok(ens.length === 5 && ens.every(function (m) { return m.to === E.run("DIAG_EMAIL"); }), "solo a Badir"); assert.ok(!ens.some(function (m) { return /#k=/.test(m.texto + m.o.htmlBody); }), "sin clave"); assert.ok(c.listos >= 1 && c.mandados === 0);
+  ens.slice(1).forEach(function (m) { assert.ok(!/[\u{1F000}-\u{1FAFF}\u2014\u2013]/u.test(m.asunto + m.texto) && !/undefined|null/.test(m.texto + m.o.htmlBody), m.texto); }); assert.ok(/Para ti se abren todos: ya vienen en tu plan, y sigues pagando lo mismo\./.test(ens[1].texto), ens[1].texto);
+  const n = E.correos.length; c = E.ctx.appAbiertaEnviar(); const van = E.correos.slice(n).filter(function (m) { return m.to !== E.run("DIAG_EMAIL"); }), suyo = van.filter(function (m) { return m.to === "a@x.com"; }); assert.strictEqual(suyo.length, 1); assert.ok(suyo[0].texto.indexOf("https://app.triggui.com/#k=" + clave) !== -1 && suyo[0].o.htmlBody.indexOf("https://app.triggui.com/#k=" + clave) !== -1, suyo[0].texto); assert.strictEqual(van.length, c.mandados);
+  const d = E.correos.length; c = E.ctx.appAbiertaEnviar(); assert.strictEqual(E.correos.slice(d).filter(function (m) { return m.to !== E.run("DIAG_EMAIL"); }).length, 0, "no llega dos veces"); assert.ok(c.yaLesLlego >= 1);
+});
+
 console.log((process.exitCode ? "FALLÓ" : "Todo en verde") + ": " + pasadas + " pruebas pasadas.");

@@ -268,8 +268,8 @@ prueba('el lunes: a la base sin sello, la app, que es gratis; ni venta ni la Esp
   const ana = m.enviados.find(e => e.para === 'ana@ejemplo.com');
   const leo = m.enviados.find(e => e.para === 'leo@ejemplo.com');
   assert.ok(ana && leo, m.enviados.map(e => e.para).join(','));
-  assert.ok(/La app de Triggui es gratis/.test(ana.html) && /apps\.apple\.com/.test(ana.html) && /play\.google\.com/.test(ana.html));
-  assert.ok(/Triggui Kids es gratis en la app/.test(leo.html) && /app\.triggui\.com\/kids\//.test(leo.html));
+  assert.ok(/Bajar la app de Triggui es gratis/.test(ana.html) && /apps\.apple\.com/.test(ana.html) && /play\.google\.com/.test(ana.html));
+  assert.ok(/Bajar Triggui Kids es gratis/.test(leo.html) && /app\.triggui\.com\/kids\//.test(leo.html));
   [ana, leo].forEach(c => assert.ok(!/Espiral|buy\.stripe\.com|#planes/.test(c.html + c.texto)));
 });
 

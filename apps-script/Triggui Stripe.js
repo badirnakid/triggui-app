@@ -54,6 +54,7 @@ const STRIPE_PLANES_CON_WHATSAPP = { "149": true };   // C823: el Completo y el 
 function stripePuente_(p) {
   const clave = String(PropertiesService.getScriptProperties().getProperty("STRIPE_PUENTE_CLAVE") || "");
   if (clave.length < 32 || !waIguales_(String((p && p.clave) || ""), clave)) return { ok: false, error: "clave" };
+  if (String(p.tipo || "") === "clave") { try { return stripeClave_(p); } catch (e) { Logger.log("Stripe clave: " + (e && e.message)); return { ok: false, error: "" }; } }   // no es un aviso de Stripe: es la app, que pregunta
   const evento = String(p.evento || "");
   if (!/^evt_[A-Za-z0-9]{8,}$/.test(evento)) return { ok: false, error: "evento" };
   const tipo = String(p.tipo || "");
@@ -98,6 +99,65 @@ function stripePuente_(p) {
   if (r.espera) return { ok: true, detalle: "en espera de la sesión de pago" };
   try { stripeEnEspera_(); } catch (e) { Logger.log("Stripe, altas en espera: " + (e && e.message)); }
   return r;
+}
+
+/** 🎟 C1164 (2 de enero de 2027): la app pregunta, por triggui.com/api/pase, si un teléfono es de quien paga. Con «k», por la clave de su Espiral; sin ella, por quien pagó en ese teléfono: su cliente de Stripe o su correo.
+ *  Devuelve { ok, miembro, c }. «c» es la clave de su Espiral, y va solo si nació con ese pago (así lo anotó su alta): a quien ya tenía una no se le da por aquí, porque cualquiera puede pagar con un correo ajeno.
+ *  Si su alta todavía no llega a la hoja: { ok: false, error: "espera" }. Solo lee: no escribe, no manda nada y no lo anota en la bitácora. */
+function stripeClave_(p) {
+  const data = stripeHoja_().getDataRange().getValues(), enc = data[0] || [], colK = espiralColumna_(null, enc, false), k = String(p.k || "").trim();
+  if (k) {
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(k)) return { ok: false, error: "pedido" };
+    return { ok: true, miembro: !!colK && data.slice(1).some(function (f) { const c = espiralLeerCelda_(f[colK - 1]).clave; return !!c && waIguales_(c.toUpperCase(), k.toUpperCase()) && stripeEsMiembro_(f[UNSUBSCRIBE_COL - 1]); }) };
+  }
+  const cliente = /^cus_[A-Za-z0-9]{4,}$/.test(String(p.cliente || "")) ? String(p.cliente) : "", email = String(p.email || "").trim().toLowerCase(), colS = waColumna_(enc, STRIPE_COL);
+  const fila = (cliente && colS && stripeFilaPorCliente_(data, colS, cliente)) || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && stripeFilaPorCorreo_(data, email)) || 0;
+  if (!fila) return { ok: false, error: "espera" };
+  if (!stripeEsMiembro_(data[fila - 1][UNSUBSCRIBE_COL - 1])) return { ok: true, miembro: false, c: "" };
+  const nacio = !!cliente && waHoja_(STRIPE_HOJA_EVENTOS, STRIPE_ENC_EVENTOS).getDataRange().getValues().some(function (f) { return String(f[2]) === "alta" && String(f[3]) === cliente && /Espiral: clave nueva/.test(String(f[7])); });
+  return { ok: true, miembro: true, c: nacio && colK ? espiralLeerCelda_(data[fila - 1][colK - 1]).clave : "" };
+}
+
+/* ─────────────────────────────── a quien ya paga, el día que la app empieza a cobrar (C1164) ─────────────────────────────── */
+
+/** Dice una sola cosa: para ti se abren todos. Su botón deja a ese teléfono reconocido: la liga lleva su clave después del #, que no viaja a ningún servidor. */
+function appAbiertaCorreo_(op) {
+  const n = sanitizarNombre(op.nombre || ""), en = op.lang === "en", kids = !!op.kids, c = TRIGGUI_STYLE_CONFIG, z = cajaTonos_(kids);
+  const liga = "https://app.triggui.com/" + (kids ? "kids/" : "") + (en ? "?lang=en" : "") + (op.muestra ? "" : "#k=" + encodeURIComponent(String(op.clave || "")));   // la muestra de Badir no lleva clave
+  const T = en ? {
+    asunto: kids ? "For your family, the whole app is open" : "For you, the whole app is open", hola: n ? "Hi " + n + "," : "Hi,",
+    dice: (kids ? "From today, the Triggui app opens one story free every Monday. For your family, they all open: " : "From today, the Triggui app opens one book free every Monday. For you, they all open: ") + "they come with your plan, and you keep paying the same.",
+    caja: "Your app", toca: "Tap it once and your phone will know you.", boton: kids ? "Open our app" : "Open my app", pie: "For anything, just reply to this email."
+  } : {
+    asunto: kids ? "Para ustedes, la app se abre completa" : "Para ti, la app se abre completa", hola: n ? "Hola, " + n + ":" : "Hola:",
+    dice: (kids ? "Desde hoy, la app de Triggui abre gratis un cuento cada lunes. Para ustedes se abren todos: " : "Desde hoy, la app de Triggui abre gratis un libro cada lunes. Para ti se abren todos: ") + "ya vienen en tu plan, y sigues pagando lo mismo.",
+    caja: kids ? "Su app" : "Tu app", toca: kids ? "Tóquenla una vez y el teléfono ya los reconoce." : "Tócala una vez y tu teléfono ya te reconoce.", boton: kids ? "Abrir nuestra app" : "Abrir mi app", pie: "Para cualquier cosa, responde este correo."
+  };
+  const texto = ([T.hola, "", T.dice, "", T.toca, T.boton + ": " + liga, "", T.pie].join("\n") + piePlano_(en)).replace("{{AJUSTES}}", "").replace(/\s+$/, "\n");
+  const cuerpo = parrafo_(_esc(T.hola)) + parrafo_(_esc(T.dice)) + `<div style="margin:0 0 22px 0;">` + cajaDeTriggui_(_esc(T.caja), _esc(T.toca),
+    `<div style="font-size:0;line-height:1;"><a href="${_esc(liga)}" target="_blank" style="display:inline-block;margin:0 0 20px 0;padding:${kids ? "10px 22px" : "12px 24px"};background:${z.boton};color:#111111;${z.orilla}font-family:${c.sans};font-size:14px;line-height:1.25;font-weight:600;text-decoration:none;border-radius:999px;">${_esc(T.boton)}</a></div>`, kids) + "</div>" +
+    parrafo_(_esc(T.pie), "font-size:14px;color:#5B6070;");
+  return { asunto: T.asunto, texto: texto, html: cartaHTML_({ en: en, cuerpo: cuerpo }) };
+}
+
+/** Ensayo: cuenta a quién le llegaría y le manda a Badir las cuatro muestras, sin clave. No le escribe a nadie más. */
+function appAbiertaEnsayo() { return appAbierta_(false); }
+/** De verdad, solo con el go de Badir: a cada miembro con su clave, una vez. Se puede correr dos veces: a quien ya le llegó, no le llega otra vez. */
+function appAbiertaEnviar() { return appAbierta_(true); }
+function appAbierta_(enviar) {
+  const sheet = stripeHoja_(), data = sheet.getDataRange().getValues(), enc = data[0] || [], colK = espiralColumna_(sheet, enc, false), P = PropertiesService.getScriptProperties(), ya = String(P.getProperty("APP_ABIERTA_YA") || "").split(",").filter(Boolean);
+  const huella = function (e) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "app " + e).slice(0, 6).map(function (b) { return ("0" + ((b + 256) % 256).toString(16)).slice(-2); }).join(""); };
+  const cuenta = { miembros: 0, listos: 0, sinClave: 0, yaLesLlego: 0, mandados: 0, pendientes: 0 }, manda = function (para, m) { MailApp.sendEmail(para, m.asunto, m.texto, { htmlBody: m.html, inlineImages: logoEnLinea_(), name: REMITENTE_DISPLAY_NAME, replyTo: REMITENTE_REPLY_TO }); };
+  for (let i = 1; i < data.length; i++) {
+    if (!stripeEsMiembro_(data[i][UNSUBSCRIBE_COL - 1])) continue; cuenta.miembros++; const clave = colK ? espiralLeerCelda_(data[i][colK - 1]).clave : "", correos = parseEmailsFromCell(data[i][2]);
+    if (!clave || !correos.length) { cuenta.sinClave++; continue; } const h = huella(String(correos[0]).toLowerCase()); if (ya.indexOf(h) !== -1) { cuenta.yaLesLlego++; continue; } cuenta.listos++; if (!enviar) continue;
+    if (MailApp.getRemainingDailyQuota() < correos.length + 3) { cuenta.pendientes++; continue; } let lang = "es"; try { lang = leerIdiomaFila(sheet, i + 1) || "es"; } catch (e) {}
+    try { manda(correos.join(","), appAbiertaCorreo_({ nombre: correos.length > 1 ? "" : data[i][0], lang: lang, kids: perfilDeFila_(data[i], enc) === "kids", clave: clave })); ya.push(h); P.setProperty("APP_ABIERTA_YA", ya.join(",")); cuenta.mandados++; } catch (e) { cuenta.pendientes++; Logger.log("App abierta: fila " + (i + 1) + " sin correo: " + (e && e.message)); }
+  }
+  const dice = "Miembros: " + cuenta.miembros + ". " + (enviar ? "Les llegó: " + cuenta.mandados + ". Pendientes: " + cuenta.pendientes : "Les llegaría: " + cuenta.listos) + ". Ya les había llegado: " + cuenta.yaLesLlego + ". Sin clave o sin correo: " + cuenta.sinClave + ".";
+  MailApp.sendEmail(DIAG_EMAIL, (enviar ? "La app, abierta para quien ya paga: " + cuenta.mandados : "Ensayo: la app, abierta para quien ya paga"), dice);
+  if (!enviar) [[false, "es"], [true, "es"], [false, "en"], [true, "en"]].forEach(function (v) { const m = appAbiertaCorreo_({ nombre: "Badir", lang: v[1], kids: v[0], muestra: true }); m.asunto = "[Muestra] " + m.asunto; manda(DIAG_EMAIL, m); });
+  Logger.log(dice); return cuenta;
 }
 
 /* ─────────────────────────────── la factura que llega antes que la sesión ─────────────────────────────── */
