@@ -183,14 +183,15 @@ function Triggui() {
  *  382. Un segundo justo, en proporción áurea: lo que hace falta para verlo, y mientras la página carga. Lleva los cuatro colores del último libro que se abrió.
  *  Cuando la página está lista, el subrayado viaja hasta donde ella diga (`va`): la palabra de la pregunta, o la línea de la que nace el primer libro. Allá la página lo recibe (llegaLaRaya y naceYa, en scripts/libro/libro.js). Si no hay a dónde,
  *  se va con lo demás. Si la página tarda, por la raya va pasando una luz. Quien pidió menos movimiento en su teléfono no lo ve viajar. */
+const V = Number(process.env.EXPO_PUBLIC_VARIANTE || 0);
 const DIBUJA = 618, REPOSA = 382, VIAJA = 560, LARGO = 150, GRUESO = 2, BAJO = 30;
 const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
-  const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
+  const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(V === 3 ? 1 : V ? 0.02 : 0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
   const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0);
   const corre = (x, toValue, duration, easing, delay = 0) => Animated.timing(x, { toValue, duration, easing, delay, useNativeDriver: true });
   const empieza = useCallback(() => {
     if (ya.current) return; ya.current = true;
-    requestAnimationFrame(() => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); });
+    requestAnimationFrame(() => { setTimeout(() => SplashScreen.hideAsync().catch(nada), V === 2 ? 180 : 0); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), V === 2 ? 340 : 160).start(() => setTimeout(() => ponVista(true), REPOSA)); });
   }, [raya]);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 500); return () => clearTimeout(t); }, [empieza]);
   useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
@@ -214,7 +215,9 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
       <Animated.View testID="raya" style={[s.raya, { opacity: queda, transform: mueve }]}>
         <Animated.View style={[StyleSheet.absoluteFill, c ? { opacity: de(1, 0) } : null]}><LinearGradient colors={[colores[0] + '00', ...colores, colores[3] + '00']} locations={[0, 0.14, 0.38, 0.62, 0.86, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
         {c ? <Animated.View style={[StyleSheet.absoluteFill, { opacity: de(0, 1) }]}><LinearGradient colors={[c + '00', c, c + '00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View> : null}
+        {V && !(vista && !lista) ? null : <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
         <Animated.View style={[s.luz, { opacity: luz.interpolate({ inputRange: [0, 0.15, 0.85, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateX: luz.interpolate({ inputRange: [0, 1], outputRange: [-s.luz.width, LARGO] }) }] }]}><LinearGradient colors={['#FFFFFF00', '#FFFFFF', '#FFFFFF00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
+        </View>}
       </Animated.View>
     </View>
   );
@@ -235,7 +238,7 @@ function SinInternet({ otraVez, hayRed }) {
 const s = StyleSheet.create({
   todo: { flex: 1 }, centro: { alignItems: 'center', justifyContent: 'center' },
   nombre: { width: 150, height: 150 * (259 / 920), resizeMode: 'contain' },
-  raya: { position: 'absolute', left: '50%', top: '50%', width: LARGO, height: GRUESO, marginLeft: -LARGO / 2, marginTop: BAJO - GRUESO / 2, overflow: 'hidden' }, luz: { position: 'absolute', top: 0, left: 0, width: 62, height: GRUESO },
+  raya: { position: 'absolute', left: '50%', top: '50%', width: LARGO, height: GRUESO, marginLeft: -LARGO / 2, marginTop: BAJO - GRUESO / 2, overflow: Number(process.env.EXPO_PUBLIC_VARIANTE || 0) ? 'visible' : 'hidden' }, luz: { position: 'absolute', top: 0, left: 0, width: 62, height: GRUESO },
   dice: { marginTop: 34, maxWidth: 300, color: 'rgba(245,240,232,0.86)', fontFamily: 'PlusJakartaSans-Medium', fontSize: 17, lineHeight: 25, textAlign: 'center' },
   boton: { marginTop: 28, minHeight: 50, paddingHorizontal: 28, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }, deBoton: { color: '#0B0B0D', fontFamily: 'PlusJakartaSans-SemiBold', fontSize: 16 },
 });
