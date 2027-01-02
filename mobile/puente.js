@@ -82,6 +82,15 @@ export function orilla(color) {
   const luz = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return { color: '#' + h.toLowerCase(), letra: 1.05 / (luz + 0.05) >= 4.5 ? 'light' : 'dark' };
 }
 
+/** Lo que dijo la tienda, como lo espera la página: el precio tal cual lo escribe ella, en la moneda de la persona, y si este teléfono ya paga. Sin precio no hay puerta; y sin `si`, la tienda no contestó: la página deja todo como estaba. */
+const PASOS = { comprada: 'comprada', cancelada: 'cancelada', pendiente: 'pendiente', restaurada: 'restaurada', error: 'error', no_hay: 'error', sin_firma: 'error' };
+export function deLaTienda(p, m, paso) {
+  const suyo = p && typeof p.precio === 'string' && /\d/.test(p.precio), x = { precio: suyo ? p.precio.replace(/[\u00a0\u202f]/g, ' ').trim().slice(0, 24) : '', valor: suyo && Number(p.valor) > 0 ? Number(p.valor) : 0 };
+  if (m && typeof m.si === 'boolean') { x.si = m.si ? 1 : 0; x.hasta = m.si && Number(m.hasta) > 0 ? Number(m.hasta) : 0; }
+  if (Object.hasOwn(PASOS, String(paso))) x.paso = PASOS[paso];
+  return x;
+}
+
 /** Lo que trae adentro: sus páginas, de quién es y los nombres de sus láminas. Las páginas de antes no lo mandan, y el aviso sale igual, sin imagen. */
 const corto = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
 const sus = (x) => ({ p: (Array.isArray(x.p) ? x.p : []).slice(0, 6).map((s) => corto(s, 220)), b: corto(x.b, 140), a: corto(x.a, 90), g: (Array.isArray(x.g) ? x.g : []).slice(0, 9).map((n) => (typeof n === 'string' && /^[a-z0-9][a-z0-9.-]{2,110}$/.test(n) && !n.includes('..') ? n : '')) });   // cada una en su lugar: el sello, sus páginas y la portada

@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ComprasModule"] },
+  "android": { "modules": ["com.triggui.compras.ComprasModule"] }
+}

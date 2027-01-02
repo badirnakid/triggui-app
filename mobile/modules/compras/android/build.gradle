@@ -1,0 +1,19 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.triggui.compras'
+version = '1.0.0'
+
+android {
+  namespace "com.triggui.compras"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation "com.android.billingclient:billing:8.3.0"
+}

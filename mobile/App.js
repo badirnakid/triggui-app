@@ -24,6 +24,7 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
+import { SABE_COBRAR, administra, compra, cuandoCambie, restaura, suFirma, suTienda } from './compras';
 import { copiaDe, guarda, guardaLamina, hayLamina, lugarDe, recuerda, soloEstas } from './memoria';
 import { CASA, adentro, adonde, claros, coloresDe, comoSeSiente, deOrillaAOrilla, destino, enSuPagina, fuerza, losQueValen, mensaje, orilla } from './puente';
 import { version } from './package.json';
@@ -86,7 +87,7 @@ const puedeSonar = () => Notifications.requestPermissionsAsync({ ios: { allowAle
 const antesDeCargar = (suPermiso, orillas) => `(function () {
   if (!/(^|\\.)triggui\\.com$/.test(location.hostname) || window.top !== window) return;
   var di = function (x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} };
-  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso, raya: 1, siente: 1, laminas: 1 })};   // raya: sabe llevar su subrayado hasta la página; siente: cada cosa que se siente, por su nombre; laminas: sabe ponerle al aviso las páginas del libro
+  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso, raya: 1, siente: 1, laminas: 1, cobra: SABE_COBRAR ? 1 : 0 })};   // raya: sabe llevar su subrayado hasta la página; siente: cada cosa que se siente, por su nombre; laminas: sabe ponerle al aviso las páginas del libro; cobra: sabe pedirle el plan a la tienda
   // Cuánto mide la orilla. El iPhone se lo dice solo a la página; en Android se lo dice la app, porque no todos los teléfonos saben.
   var suyas = ${JSON.stringify(orillas)}, pon = window.__trigguiOrillas = function (o) { var e = document.documentElement; if (!e) return false; for (var k in o) e.style.setProperty('--o-' + k, o[k] + 'px'); return true; };
   if (suyas && !pon(suyas)) new MutationObserver(function (_, m) { if (pon(suyas)) m.disconnect(); }).observe(document, { childList: true });
@@ -120,6 +121,9 @@ function Triggui() {
   const [lista, ponLista] = useState(false), [llego, ponLlego] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
   if (!colores.current) colores.current = claros(recuerda().raya);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
+  // Lo que dice la tienda: cuánto cuesta y si este teléfono ya paga. Se lo cuenta a la página cuando abre, cuando compra, cuando algo cambia por fuera (lo aprobó un papá, se renovó) y al regresar después de un rato. Si no contesta, no se dice nada.
+  const cobra = useCallback((p) => { if (!SABE_COBRAR) return; (p || suTienda()).then((y) => { if (!y) return; anota('la tienda', y); if (y.paso === 'comprada') siente('guarda'); dile({ tienda: y }); }).catch((e) => anota('la tienda', String(e))); }, [dile]);
+  useEffect(() => cuandoCambie(() => cobra()), [cobra]);
   // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
   const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { cierraLibreria(); abrio.current = Date.now(); fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
@@ -148,10 +152,10 @@ function Triggui() {
 
   // Regresa después de varias horas: empieza de nuevo, con lo de hoy. Antes, sigue donde se quedó. Si mientras estuvo fuera llegó un libro, se abre ese; si solo fueron unos minutos, no se le quita lo que estaba leyendo y el globito se queda. Si no había página, se pide.
   falta.current = sinPagina;
-  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'active') afirma(); if (e === 'background') fueraDesde.current = Date.now(); else if (e === 'active' && falta.current) { fueraDesde.current = 0; otraVez(); } else if (e === 'active' && fueraDesde.current) {
+  useEffect(() => { const s = AppState.addEventListener('change', (e) => { if (e === 'background') fueraDesde.current = Date.now(); if (e !== 'active') return; afirma(); if (falta.current) { fueraDesde.current = 0; otraVez(); } else if (fueraDesde.current) { if (Date.now() - fueraDesde.current > 60000) cobra();
     const h = (Date.now() - fueraDesde.current) / 36e5 + hace.current, deCero = () => { if (h >= HORAS_FUERA) web.current?.injectJavaScript("location.href = /^\\/kids/.test(location.pathname) ? '/kids/' : '/'; true;"); }; fueraDesde.current = 0; hace.current = 0;
     if (h * 60 < MINUTOS_FUERA) return; const desde = Date.now(); setTimeout(() => { aTiempo(elQueEspera(), 5000, '').then((u) => { if (abrio.current > desde - 3000) return; anota('regresó:', u ? 'el que esperaba' : 'de cero'); if (u) { yaLoVio(); abre(u); } else deCero(); }); }, 250);   // lo que tocó, si tocó algo, llega primero. Un teléfono ocupado tarda en decir qué avisos tiene
-  } }); return () => s.remove(); }, [otraVez, afirma, abre]);
+  } }); return () => s.remove(); }, [otraVez, afirma, abre, cobra]);
   // No había página y volvió el internet, o la persona regresó a la app: se pide otra vez, una sola. Con red pero sin respuesta no se insiste: se dice, y el botón queda a la mano.
   useEffect(() => { let habia = null; return NetInfo.addEventListener((r) => { const hay = !!r.isConnected; ponHayRed(hay); if (hay && habia === false && falta.current) otraVez(); habia = hay; }); }, [otraVez]);
   // El teclado de Android se encima en la página: la página se hace más corta y el campo se queda a la vista. Si el teléfono ya la acortó, no se acorta dos veces. En iPhone lo hace solo.
@@ -168,7 +172,12 @@ function Triggui() {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
     const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     afirma();
-    if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); ponSinPagina(false); }
+    if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); ponSinPagina(false); cobra(); }
+    else if (x.t === 'tienda') cobra();
+    else if (x.t === 'compra') cobra(compra());
+    else if (x.t === 'restaura') cobra(restaura());
+    else if (x.t === 'administra') administra().catch(nada);
+    else if (x.t === 'firma') suFirma().then((f) => dile({ firma: f })).catch(nada);
     else if (x.t === 'colores') { const c = coloresDe(x.c); if (c) guarda({ raya: c }); }
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }
@@ -183,7 +192,7 @@ function Triggui() {
     else if (x.t === 'lunes' || x.t === 'avisame') {
       try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await puedeSonar(); const p = await permiso(); if (p === 'si' && !ANDROID) await puedeSonar().catch(nada); const faltan = p === 'si' ? await programa(x.l, x.k ? 'kids' : 'grandes') : []; if (x.t === 'avisame' || faltan.length) dile({ ...(x.t === 'avisame' ? { permiso: p } : {}), ...(faltan.length ? { faltan } : {}) }); } catch (e) { anota('los avisos', String(e)); if (x.t === 'avisame') dile({ permiso: 'falta' }); }
     }
-  }, [dile, afirma, lista]);
+  }, [dile, afirma, lista, cobra]);
 
   const sale = useCallback((r) => {
     const va = adonde(r.url, r.isTopFrame !== false); anota('va a', va, String(r.url).slice(0, 160)); if (va === 'aqui') return true;
