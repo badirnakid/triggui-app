@@ -247,6 +247,8 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
 #barraLibrero{-webkit-appearance:none;appearance:none;position:fixed;z-index:9999;left:16px;top:var(--arriba);display:none;align-items:center;gap:7px;height:36px;margin:0;padding:0 12px 0 11px;border:.5px solid rgba(255,255,255,.1);border-radius:99px;background:rgba(255,255,255,.05);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #barraLibrero::before{content:'';position:absolute;top:-7px;right:-4px;bottom:-7px;left:-4px}
 #barraLibrero.visible{display:flex}
+/* La primera vez entra con el idioma, los dos del renglón de arriba a la vez. Salía solo, un segundo y medio antes que la pregunta (2 de enero de 2027). */
+@media (prefers-reduced-motion:no-preference){#barraLangToggle.bm-first-appear~#barraLibrero{opacity:0;animation:bm-fade-up 1s cubic-bezier(.19,1,.22,1) 1.65s forwards}}
 /* cuatro lomos sobre su repisa; el último, recargado */
 #barraLibrero span{display:flex;align-items:flex-end;height:18px;padding:0 1px;border-bottom:1.5px solid rgba(255,255,255,.5)}
 #barraLibrero i{width:5px;border-radius:1px 1px 0 0;background:linear-gradient(var(--u) 0 2px,transparent 2px calc(100% - 3px),var(--u) 0),var(--c);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}

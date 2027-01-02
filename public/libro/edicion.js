@@ -644,7 +644,7 @@ window.TrigguiLibro = (function () {
   function cierraCine() { if (!$.cine || $.cine.hidden) return; $.cine.hidden = true; $.cine.firstChild.textContent = ''; html.classList.remove('lt-en-cine'); barra(); try { if ($.foco && $.foco.isConnected) $.foco.focus({ preventScroll: true }); } catch (e) {} }
   /** Salió la portada: este es ahora el libro de la app (su tarjeta, su música, su tienda y su 😍), y hasta aquí se apunta y se cuenta. */
   function alFin(l) {
-    var q = R.P[l.fin]; E.libro = l.b; E.k = l.linea === null ? l.k : l.linea; viste(); ponRenglon(); if (q._disco && !R.espera) q._disco.hidden = !conMusica(l.b); if (R.espera) { lugarDelVinilo(); return; }   // el catálogo viene en camino: cuando llegue, adopta() termina
+    var q = R.P[l.fin]; E.libro = l.b; E.k = l.linea === null ? l.k : l.linea; viste(); ponRenglon(); ligaDeCompra(q); if (q._disco && !R.espera) q._disco.hidden = !conMusica(l.b); if (R.espera) { lugarDelVinilo(); return; }   // el catálogo viene en camino: cuando llegue, adopta() termina. «Lo quiero» ya lleva a su título en la librería; sin esto, un toque decía «Abriendo…» y no abría nada (2 de enero de 2027)
     if (!l.enApp || libro !== l.b) { l.enApp = true; if (libro !== l.b) { libro = l.b; try { render(); } catch (e) {} try { window.__trigguiDado.avanza(l.b); } catch (e) {} if (l.contado) enSilencio(revela); } }
     if (!l.contado) { l.contado = true; apunta(l); suma(l.b); revela(); try { TrigguiPregunta.visto(l.b); } catch (e) {} mide('portada_vista', { n: R.L.indexOf(l) + 1 }); } try { updateBadge(); } catch (e) {} ligaDeCompra(q); lugarDelVinilo();
   }
@@ -863,7 +863,9 @@ window.TrigguiLibro = (function () {
       pide = l[Math.floor(Math.random() * l.length)]; viene = 'atajo'; temprano(); if (listo.ya) listo();
     })).catch(cuida(function () { fuera(); yaSeVe(); }));
   }
-  function adopta(b) { var l = R.L[0]; l.b = b; E.libro = b; raiz.inert = false; fichas().then(cuida(function () { if (R.L[0] !== l) return; R.espera = false; sigue(); if (E.vista === 'pagina') alFin(l); else ligaDeCompra(R.P[l.fin]); })); }
+  function adopta(b) { var l = R.L[0]; l.b = b; E.libro = b; raiz.inert = false; fichas().then(cuida(function () { if (R.L[0] !== l) return; R.espera = false; sigue(); if (E.vista === 'pagina') alFin(l); else ligaDeCompra(R.P[l.fin]); if (R.pide === l && R.P[R.antes] && R.P[R.antes]._l === l && E.vista === 'pagina' && $.sobre.hidden && !conTarjeta()) abreTarjeta(l); R.pide = null; })); }
+  /** La tarjeta del libro. Si el catálogo viene en camino, se abre en cuanto llegue, si la persona sigue en la portada: un toque nunca se queda sin respuesta. */
+  function abreTarjeta(l) { if (R.espera) { vibra(12, 'toca'); if (R.solo === l.c) aSuPagina(l.c); else R.pide = l; return; } try { if (window.__tarjetaPuedeAbrir && !window.__tarjetaPuedeAbrir()) return; } catch (x) {} btnShare.click(); }
   /* ---------- la primera vez: Triggui se presenta abriéndote un libro (C1140) ---------- */
   /* Sin láminas y sin botones de «siguiente». La línea de luz con que abre la app de las tiendas se vuelve el canto de un libro, y tres renglones dicen todo: «Treinta segundos. Un libro. Ábrelo donde quieras.» Lo que sigue ya es la
      app de verdad: se abre donde toques, y al final sale la portada. Solo a quien nunca la ha abierto y llegó sin la liga de un libro. Su libro viene aquí adentro (TrigguiPrimero, que escribe pon.mjs con public/paginas.json), así que
@@ -902,12 +904,12 @@ window.TrigguiLibro = (function () {
   /** Cambió el idioma: la misma pantalla, dicha en el otro. */
   function traduce() { puerta(); if (!vivo || !raiz || raiz.hidden || !E.libro) return; viste(); letrero(); if (E.vista === 'mesa') anima(); else if (E.vista === 'librero') librero([]); else if (R.P.length) rehace(); if (!$.sobre.hidden) sobre(liga(), di('mensaje')); }
   function rehace() {
-    var n = R.antes, de = R.L.slice(), cuarto = R.cuarto; vacia(); de.forEach(function (x) { var l = agrega(x.b, x.k, { palabra: x.palabra ? pagina(x.b, x.k).palabra : '', linea: x.linea, contado: x.contado }); l.enApp = x.enApp; l.visto = x.visto; }); if (cuarto) ponCuarto(); ponRollo(Math.max(0, Math.min(n, R.P.length - 2)));
+    var n = R.antes, de = R.L.slice(), cuarto = R.cuarto; vacia(); de.forEach(function (x) { var l = agrega(x.b, x.k, { palabra: x.palabra ? pagina(x.b, x.k).palabra : '', linea: x.linea, contado: x.contado }); l.enApp = x.enApp; l.visto = x.visto; }); if (cuarto) ponCuarto(); ponRollo(Math.max(0, Math.min(n, R.P.length - (cuarto ? 2 : 1))));   // en su misma página; nunca en el cuarto. Con un solo libro, el que llegó por liga, la portada es la última: cambiar el idioma ahí regresaba una (2 de enero de 2027)
   }
   /** Ya hay catálogo. El libro de la liga entra como si lo hubiera escogido la pregunta, sin pasar por ella. */
   function listo() {
     listo.ya = true; if (!vivo || !pide) return; var d = (window.__TRIGGUI_DATA__ || {}).libros || [], hay = d.some(function (b) { return clave(b) === pide; }); setTimeout(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }, 5000);
-    if (!hay && E.de === 'bienvenida') { pide = ''; return; }   // su primer libro salió del catálogo: se lee con su ficha
+    if (!hay && E.de === 'bienvenida') { R.solo = pide; pide = ''; return; }   // su primer libro salió del catálogo: se lee con su ficha, y su tarjeta es su página
     if (!hay) { aSuPagina(pide); pide = ''; return; } BarraMagica.submit(MARCA + pide); setTimeout(cuida(function () { if (!raiz || !raiz.classList.contains('lt-encima')) return; raiz.classList.remove('lt-encima'); if (E.vista === 'librero') librero([]); }), 1700);   // si ya lo cerró, su librero apenas ahora puede ofrecerle otro
   }
   /** Ese libro ya no está en el catálogo, pero su página sí (hay 60 así): ahí se abre. Si tampoco tiene página, la pregunta, como siempre. */
@@ -966,7 +968,7 @@ window.TrigguiLibro = (function () {
     }));
     r.addEventListener('click', cuida(function (e) {
       var q = R.P[R.antes], b = e.target.closest('[data-h]'), l = q && q._l, que = b && b.getAttribute('data-h'); if (!q || !l) return; if (!b) { if (q._tipo === 'hojas') { movio(); pasa(1); } return; } if (!q.contains(b)) return; movio();
-      if (que === 'pasa') pasa(1); else if (que === 'video') cine(l.b); else if (que === 'mandar') manda(); else if (que === 'cerrar') cierra(); else if (que === 'me') encanta(l, q); else if (que === 'tarjeta') { if (R.espera) return; try { if (window.__tarjetaPuedeAbrir && !window.__tarjetaPuedeAbrir()) return; } catch (x) {} btnShare.click(); }
+      if (que === 'pasa') pasa(1); else if (que === 'video') cine(l.b); else if (que === 'mandar') manda(); else if (que === 'cerrar') cierra(); else if (que === 'me') encanta(l, q); else if (que === 'tarjeta') abreTarjeta(l);
       else if (que === 'quiero') { if (b.getAttribute('data-va')) { e.preventDefault(); return; } b.setAttribute('data-va', '1'); b.textContent = di('abriendo'); vibra(15, 'toca'); try { if (document.body.classList.contains('webview')) window.__trigguiFotoTarjeta(true); } catch (x) {} mide('comprar_clicked', { tienda: b.getAttribute('data-tienda') || '' }); setTimeout(function () { b.removeAttribute('data-va'); b.textContent = di('quiero'); }, 4000); }
     }));
   }
