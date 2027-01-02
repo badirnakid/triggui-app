@@ -1,0 +1,4 @@
+"Ábreme un libro en ${applicationName}" = "Open me a book in ${applicationName}";
+"Ábreme un libro con ${applicationName}" = "Open me a book with ${applicationName}";
+"Abre un libro en ${applicationName}" = "Open a book in ${applicationName}";
+"Dame un libro en ${applicationName}" = "Give me a book in ${applicationName}";

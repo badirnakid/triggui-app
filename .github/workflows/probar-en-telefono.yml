@@ -26,7 +26,7 @@ jobs:
       - run: npm ci && node --test pruebas/*.test.mjs
       - id: ya
         run: |
-          H=$(cat App.js puente.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
+          H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: apk
         with: { path: mobile/app-prueba.apk, key: "apk-${{ steps.ya.outputs.huella }}" }
@@ -86,7 +86,7 @@ jobs:
       - run: npm ci && xcodebuild -version && xcrun simctl list runtimes | tail -5
       - id: ya
         run: |
-          H=$(cat App.js puente.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
+          H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: app
         with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ steps.ya.outputs.huella }}" }

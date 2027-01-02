@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="atajo_libro">Ábreme un libro</string>
+  <string name="atajo_librero">Tu librero</string>
+  <string name="atajo_cuento">Ábreles un cuento</string>
+</resources>

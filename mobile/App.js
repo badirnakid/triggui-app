@@ -1,15 +1,16 @@
 // TRIGGUI, la app de iPhone y Android · versión 1.1 (C1141, 1 de enero de 2027)
 //
 // La app es la página app.triggui.com, con lo que una página sola no puede:
-//   · Abre de inmediato. La presentación es el nombre en blanco sobre negro y se quita en cuanto la página está lista; antes duraba dos segundos siempre. Si la red tarda, pasa una línea de luz.
+//   · Abre con su nombre y su subrayado, en un segundo justo, mientras la página carga. El subrayado no se borra: viaja hasta la palabra que la pregunta subraya, y la primera vez se abre y es un libro (Presentacion, abajo).
 //   · Abre sin internet, también en iPhone (WKAppBoundDomains prende ahí el mismo guardián de la web, public/sw.js).
-//   · Se siente: pasar una hoja, abrir un libro y guardarlo.
-//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. Se asoma, prende la pantalla y se queda a la vista hasta que lo abran; no hace ruido. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato.
+//   · Se siente, y cada teléfono lo dice con lo suyo: pasar por las palabras, abrir la tapa, pasar una hoja, guardar un libro (comoSeSiente, en puente.js).
+//   · Abre un libro sin pasar por ella: los atajos del ícono en los dos; Siri, la búsqueda y el botón de acción en iPhone; el panel de arriba en Android (plugins/conAtajos.js).
+//   · El aviso del lunes, solo si la persona lo pide: la primera página de un libro. Se asoma, prende la pantalla y se queda a la vista hasta que lo abran; no hace ruido. Lo programa el teléfono; no pasa por ningún servidor ni sale ningún dato. En Android, su ícono lleva el color del libro.
 //   · Una librería se abre en el navegador que sale encima, con su botón para regresar: Triggui se queda donde estaba.
 //   · Va de orilla a orilla: el cuarto, el color y las hojas siguen detrás de la hora y de la raya de abajo, y nada de lo que se toca queda ahí. La hora se lee clara u oscura según lo que haya atrás.
 // Las cuentas viven en puente.js y se prueban con node --test. Lo que se ve y lo que se dice vive en la web: cambiarlo no pide otra versión.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Linking, Platform, Pressable, Share, StatusBar as Hora, StyleSheet, Text, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Image, Keyboard, Linking, Platform, Pressable, Settings, Share, StatusBar as Hora, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
@@ -21,7 +22,8 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
-import { CASA, adentro, adonde, deOrillaAOrilla, fuerza, losQueValen, mensaje, orilla } from './puente';
+import { guarda, recuerda } from './memoria';
+import { CASA, adentro, adonde, claros, coloresDe, comoSeSiente, deOrillaAOrilla, destino, fuerza, losQueValen, mensaje, orilla } from './puente';
 import { version } from './package.json';
 
 const NOCHE = '#050507', ANDROID = Platform.OS === 'android', HORAS_FUERA = 6;
@@ -30,13 +32,18 @@ const nada = () => {};
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
 NetInfo.configure({ reachabilityShouldRun: () => false });
 SplashScreen.preventAutoHideAsync().catch(nada);
-SplashScreen.setOptions({ fade: true, duration: 260 });
+SplashScreen.setOptions({ fade: true, duration: 120 });
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
 const ingles = () => { try { return !/^es/i.test(Intl.DateTimeFormat().resolvedOptions().locale || 'es'); } catch { return false; } };
 const permiso = async () => { const p = await Notifications.getPermissionsAsync(); return p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL ? 'si' : p.status === 'denied' && !p.canAskAgain ? 'no' : 'falta'; };
 const deUnAviso = (r) => adentro(r?.notification?.request?.content?.data?.u);
+/** Lo que se pidió desde el ícono, Siri o el botón de acción del iPhone: lo dejan dicho en un cajón del teléfono, y se lee una vez. En Android llega como cualquier liga. */
+const CAJON = 'triggui_abre', delCajon = () => { if (ANDROID) return ''; const u = adentro(Settings.get(CAJON)); if (u) Settings.set({ [CAJON]: '' }); return u; };
+/** Lo que se siente, con el motor de cada teléfono. En Android se prueba de lo más fino a lo que todos tienen. */
+const golpe = (x) => (ANDROID ? x.reduce((va, n) => va.catch(() => Haptics.performAndroidHapticsAsync(n)), Promise.reject(new Error('el primero'))) : x === 'seleccion' ? Haptics.selectionAsync() : x === 'Success' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle[x])).catch(nada);
+const siente = (que) => comoSeSiente(que, Platform.OS).forEach(([ms, x]) => { if (ms) setTimeout(() => golpe(x), ms); else golpe(x); });
 const aTiempo = (promesa, ms, si) => Promise.race([promesa.catch(() => si), new Promise((ok) => setTimeout(ok, ms, si))]);
 
 /** Android pide que el canal exista antes de preguntar; su nombre sale en los ajustes del teléfono. Se asoma y se queda a la vista, sin ruido: HIGH con el sonido y la vibración apagados; en iPhone, «active» sin sonido. */
@@ -44,7 +51,7 @@ const canal = async () => { if (ANDROID) await Notifications.setNotificationChan
 /** Deja programados estos avisos, y ninguno más. */
 async function programa(lista) {
   const van = losQueValen(lista); await canal(); await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'active' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
+  for (const a of van) await Notifications.scheduleNotificationAsync({ content: { title: a.t, body: a.x, data: { u: a.u }, sound: false, interruptionLevel: 'active', ...(ANDROID && a.c ? { color: a.c } : {}) }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(a.d), channelId: 'lunes' } });
   return van.length;
 }
 
@@ -52,7 +59,7 @@ async function programa(lista) {
 const antesDeCargar = (suPermiso, orillas) => `(function () {
   if (!/(^|\\.)triggui\\.com$/.test(location.hostname) || window.top !== window) return;
   var di = function (x) { try { window.ReactNativeWebView.postMessage(JSON.stringify(x)); } catch (e) {} };
-  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso })};
+  window.__trigguiApp = ${JSON.stringify({ v: version, so: Platform.OS, permiso: suPermiso, raya: 1, siente: 1 })};   // raya: sabe llevar su subrayado hasta la página; siente: cada cosa que se siente, por su nombre
   // Cuánto mide la orilla. El iPhone se lo dice solo a la página; en Android se lo dice la app, porque no todos los teléfonos saben.
   var suyas = ${JSON.stringify(orillas)}, pon = window.__trigguiOrillas = function (o) { var e = document.documentElement; if (!e) return false; for (var k in o) e.style.setProperty('--o-' + k, o[k] + 'px'); return true; };
   if (suyas && !pon(suyas)) new MutationObserver(function (_, m) { if (pon(suyas)) m.disconnect(); }).observe(document, { childList: true });
@@ -72,34 +79,35 @@ const SIN_CONTAR = PRUEBA ? `window['ga-disable-G-CLK554FCNM'] = true; (function
 // Solo en la de prueba: lo que va pasando, al registro del teléfono; y el iPhone se deja preguntar por la computadora que lo prueba (pruebas/telefono/iphone.py). En Android eso ya lo hace el navegador por dentro.
 const anota = PRUEBA ? (...a) => console.error('[triggui] ' + a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')) : nada, MESA = 'http://localhost:8123';
 const pregunta = ({ id, js }) => `(function () { var d = function (v) { window.ReactNativeWebView.postMessage(JSON.stringify({ t: 'dice', id: ${Number(id)}, v: v === undefined ? null : v })); }; try { Promise.resolve((function () { return (${js}); })()).then(d, function (e) { d('ERROR ' + e); }); } catch (e) { d('ERROR ' + e); } })(); true;`;
-// La señal de siempre, por si la página no alcanzó a dar la suya.
-const YA_CARGO = `(function () { requestAnimationFrame(function () { try { window.ReactNativeWebView.postMessage('FIRST_PAINT'); } catch (e) {} }); })(); true;`;
+// La señal de las páginas que no dan la suya (tu Espiral, el aviso de privacidad). La app y Kids sí la dan, con el lugar del subrayado: a esas no se les adelanta.
+const YA_CARGO = `(function () { if (window.__trigguiRaya) return; requestAnimationFrame(function () { try { window.ReactNativeWebView.postMessage('FIRST_PAINT'); } catch (e) {} }); })(); true;`;
 
 export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaProvider>; }
 
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
-  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0);
+  const [lista, ponLista] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
+  if (!colores.current) colores.current = claros(recuerda().raya);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
   const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
-  const otraVez = useCallback(() => { ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
+  const otraVez = useCallback(() => { va.current = null; ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
 
   // Con qué abre: la liga o el aviso que se tocó, o la portada. Si el teléfono tarda en contestar, la portada.
   useEffect(() => {
     let vivo = true;
-    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null)])
-      .then(([p, liga, aviso]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } ponInicio({ permiso: p, url: deUnAviso(aviso) || adentro(liga) || CASA + '/' }); });
+    Promise.all([aTiempo(permiso(), 500, 'falta'), aTiempo(Linking.getInitialURL(), 500, ''), aTiempo(Promise.resolve().then(() => Notifications.getLastNotificationResponse()), 500, null), aTiempo(Promise.resolve().then(delCajon), 500, '')])
+      .then(([p, liga, aviso, atajo]) => { if (!vivo) return; if (aviso) try { Notifications.clearLastNotificationResponse(); } catch { /* la próxima */ } ponInicio({ permiso: p, url: deUnAviso(aviso) || atajo || adentro(liga) || CASA + '/' }); });
     const a = Linking.addEventListener('url', (e) => abre(e.url)), b = Notifications.addNotificationResponseReceivedListener((r) => abre(deUnAviso(r)));
-    return () => { vivo = false; a.remove(); b.remove(); };
+    let c = null; if (!ANDROID) try { c = Settings.watchKeys(CAJON, () => { const u = delCajon(); if (u) abre(u); }); } catch { /* sin cajón, la app abre igual */ }
+    return () => { vivo = false; a.remove(); b.remove(); if (c !== null) Settings.clearWatch(c); };
   }, [abre]);
 
-  // La presentación: la del teléfono se queda medio segundo como mucho; si la página todavía no está, sigue la línea de luz.
-  useEffect(() => { if (!inicio) return; const t = setTimeout(() => SplashScreen.hideAsync().catch(nada), 520), fin = setTimeout(() => ponLista(true), 7000); return () => { clearTimeout(t); clearTimeout(fin); }; }, [inicio, vuelta]);
-  useEffect(() => { if (lista || sinPagina) SplashScreen.hideAsync().catch(nada); }, [lista, sinPagina]);
+  // Si la página nunca contesta, a los siete segundos la presentación se quita igual: abajo ya hay algo, o el letrero de sin internet.
+  useEffect(() => { if (!inicio) return undefined; const fin = setTimeout(() => ponLista(true), 7000); return () => clearTimeout(fin); }, [inicio, vuelta]);
 
   // El iPhone a veces regresa solo la letra de la hora a la de fábrica, blanca, y sobre algo claro no se lee (visto en el simulador: una portada, después de tocar 😍; Kids, después de tocar un color). Después de cada dedo, de cada cambio de color y al volver a la app, se le dice otra vez. Sobre lo oscuro, la de fábrica ya es la buena. En Android no pasa.
   const letra = useRef('light'), repite = useRef([]); letra.current = borde.letra;
@@ -125,9 +133,11 @@ function Triggui() {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
     const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     afirma();
-    if (x.t === 'lista') ponLista(true);
+    if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); }
+    else if (x.t === 'colores') { const c = coloresDe(x.c); if (c) guarda({ raya: c }); }
     else if (x.t === 'sal') { if (atras.current) web.current?.goBack(); else BackHandler.exitApp(); }
     else if (x.t === 'orilla') { const o = orilla(x.c); if (o) ponBorde(o); }
+    else if (x.t === 'toque' && x.n) siente(x.n);
     else if (x.t === 'toque') { const f = fuerza(x.ms); if (f === 'hoja') Haptics.selectionAsync().catch(nada); else if (f) Haptics.impactAsync(f === 'suave' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium).catch(nada); }
     else if (x.t === 'manda') { if (x.texto) Share.share({ message: String(x.texto).slice(0, 2000) }).catch(nada); }
     else if (x.t === 'resena') { if (await StoreReview.hasAction().catch(() => false)) StoreReview.requestReview().catch(nada); }
@@ -135,7 +145,7 @@ function Triggui() {
     else if (x.t === 'lunes' || x.t === 'avisame') {
       try { await canal(); if (x.t === 'avisame' && (await permiso()) === 'falta') await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: false, allowBadge: false } }); const p = await permiso(); if (p === 'si') await programa(x.l); if (x.t === 'avisame') dile({ permiso: p }); } catch { if (x.t === 'avisame') dile({ permiso: 'falta' }); }
     }
-  }, [dile, afirma]);
+  }, [dile, afirma, lista]);
 
   const sale = useCallback((r) => {
     const va = adonde(r.url, r.isTopFrame !== false); anota('va a', va, String(r.url).slice(0, 160)); if (va === 'aqui') return true;
@@ -164,25 +174,51 @@ function Triggui() {
         </View>
       ) : null}
       {sinPagina ? <SinInternet otraVez={otraVez} hayRed={hayRed} /> : null}
-      <Presentacion key={vuelta} lista={lista || sinPagina} />
+      <Presentacion key={vuelta} lista={lista || sinPagina} va={va} colores={colores.current} dile={dile} />
     </View>
   );
 }
 
-/** El nombre, en el mismo lugar y del mismo tamaño que en la presentación del teléfono. Si la página tarda, debajo pasa una línea de luz. */
-function Presentacion({ lista }) {
-  const velo = useRef(new Animated.Value(1)).current, paso = useRef(new Animated.Value(0)).current, [fuera, ponFuera] = useState(false);
-  useEffect(() => { const a = Animated.loop(Animated.sequence([Animated.delay(260), Animated.timing(paso, { toValue: 1, duration: 1100, easing: Easing.bezier(0.65, 0, 0.35, 1), useNativeDriver: true }), Animated.timing(paso, { toValue: 0, duration: 0, useNativeDriver: true })])); const t = setTimeout(() => a.start(), 700); return () => { clearTimeout(t); a.stop(); }; }, [paso]);
-  useEffect(() => { if (lista) Animated.timing(velo, { toValue: 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => ponFuera(true)); }, [lista, velo]);
+/** El nombre, en el mismo lugar y del mismo tamaño que en la presentación del teléfono, que se quita en cuanto esta ya está pintada: nadie nota el cambio. Debajo, su subrayado: se dibuja desde el centro en 618 milésimas y se queda quieto
+ *  382. Un segundo justo, en proporción áurea: lo que hace falta para verlo, y mientras la página carga. Lleva los cuatro colores del último libro que se abrió.
+ *  Cuando la página está lista, el subrayado viaja hasta donde ella diga (`va`): la palabra de la pregunta, o la línea de la que nace el primer libro. Allá la página lo recibe (llegaLaRaya y naceYa, en scripts/libro/libro.js). Si no hay a dónde,
+ *  se va con lo demás. Si la página tarda, por la raya va pasando una luz. Quien pidió menos movimiento en su teléfono no lo ve viajar. */
+const DIBUJA = 618, REPOSA = 382, VIAJA = 560, LARGO = 150, GRUESO = 2, BAJO = 30;
+const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
+  const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
+  const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0);
+  const corre = (x, toValue, duration, easing, delay = 0) => Animated.timing(x, { toValue, duration, easing, delay, useNativeDriver: true });
+  const empieza = useCallback(() => {
+    if (ya.current) return; ya.current = true;
+    requestAnimationFrame(() => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); });
+  }, [raya]);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 500); return () => clearTimeout(t); }, [empieza]);
+  useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
+  const d = vista && lista && caja && !quieto.current ? va.current : null;
+  useEffect(() => {
+    if (!vista || !lista || !caja || sale.current) return; const a = va.current, fin = () => { clearTimeout(sale.current); ponFuera(true); };
+    sale.current = setTimeout(fin, VIAJA + 700);   // pase lo que pase con la animación, la presentación nunca se queda encima
+    anota('la presentación se va', d ? 'y el subrayado viaja' : 'sin viaje', a || '', caja); if (a) dile({ raya: d ? VIAJA : 0 });
+    if (!d) { Animated.parallel([corre(velo, 0, 300, Easing.out(Easing.cubic)), corre(queda, 0, 220, Easing.out(Easing.quad))]).start(fin); return; }
+    Animated.parallel([corre(nombre, 0, 240, Easing.out(Easing.quad)), corre(viaje, 1, VIAJA, Easing.bezier(0.62, 0.04, 0.2, 1)), corre(velo, 0, 340, Easing.inOut(Easing.quad), 160)]).start(() => { siente('raya'); corre(queda, 0, 170, Easing.in(Easing.quad), 90).start(fin); });
+  }, [vista, lista, caja]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearTimeout(sale.current), []);
   if (fuera) return null;
+  const de = (a, b) => viaje.interpolate({ inputRange: [0, 1], outputRange: [a, b] }), m = caja || { w: 0, h: 0 }, mueve = d ? [{ translateX: de(0, d.x + d.w / 2 - m.w / 2) }, { translateY: de(0, d.y - m.h / 2 - BAJO) }, { scaleX: Animated.multiply(raya, de(1, d.w / LARGO)) }, { scaleY: de(1, d.nace ? 1.25 : 0.5) }] : [{ scaleX: raya }];
+  const c = d && d.c ? d.c : '';
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE, opacity: velo }]} pointerEvents={lista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={require('./assets/presentacion.png')} style={s.nombre} fadeDuration={0} />
-      <View style={s.carril}><Animated.View style={[s.luz, { opacity: paso.interpolate({ inputRange: [0, 0.1, 0.9, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateX: paso.interpolate({ inputRange: [0, 1], outputRange: [-150, 150] }) }] }]}>
-        <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View></View>
-    </Animated.View>
+    <View testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); }}>
+      <Animated.View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE, opacity: velo }]}>
+        <Animated.Image source={require('./assets/presentacion.png')} style={[s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
+      </Animated.View>
+      <Animated.View testID="raya" style={[s.raya, { opacity: queda, transform: mueve }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, c ? { opacity: de(1, 0) } : null]}><LinearGradient colors={[colores[0] + '00', ...colores, colores[3] + '00']} locations={[0, 0.14, 0.38, 0.62, 0.86, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
+        {c ? <Animated.View style={[StyleSheet.absoluteFill, { opacity: de(0, 1) }]}><LinearGradient colors={[c + '00', c, c + '00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View> : null}
+        <Animated.View style={[s.luz, { opacity: luz.interpolate({ inputRange: [0, 0.15, 0.85, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateX: luz.interpolate({ inputRange: [0, 1], outputRange: [-s.luz.width, LARGO] }) }] }]}><LinearGradient colors={['#FFFFFF00', '#FFFFFF', '#FFFFFF00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
+      </Animated.View>
+    </View>
   );
-}
+});
 
 /** Solo la primera vez, si no hay internet: después, la página abre de lo guardado. Si sí hay y no contestó, se dice así. */
 function SinInternet({ otraVez, hayRed }) {
@@ -199,7 +235,7 @@ function SinInternet({ otraVez, hayRed }) {
 const s = StyleSheet.create({
   todo: { flex: 1 }, centro: { alignItems: 'center', justifyContent: 'center' },
   nombre: { width: 150, height: 150 * (259 / 920), resizeMode: 'contain' },
-  carril: { position: 'absolute', top: '50%', marginTop: 44, width: 150, height: 2, overflow: 'hidden' }, luz: { width: 150, height: 2 },
+  raya: { position: 'absolute', left: '50%', top: '50%', width: LARGO, height: GRUESO, marginLeft: -LARGO / 2, marginTop: BAJO - GRUESO / 2, overflow: 'hidden' }, luz: { position: 'absolute', top: 0, left: 0, width: 62, height: GRUESO },
   dice: { marginTop: 34, maxWidth: 300, color: 'rgba(245,240,232,0.86)', fontFamily: 'PlusJakartaSans-Medium', fontSize: 17, lineHeight: 25, textAlign: 'center' },
   boton: { marginTop: 28, minHeight: 50, paddingHorizontal: 28, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }, deBoton: { color: '#0B0B0D', fontFamily: 'PlusJakartaSans-SemiBold', fontSize: 16 },
 });

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que sale al dejar el dedo en el ícono. Cada uno se puede arrastrar a la pantalla de inicio y quedarse ahí, solo. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="libro" android:enabled="true" android:icon="@drawable/atajo_libro" android:shortcutShortLabel="@string/atajo_libro" android:shortcutLongLabel="@string/atajo_libro">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.triggui.app" android:targetClass="com.triggui.app.MainActivity" android:data="triggui:///?abre=uno&amp;utm_source=app&amp;utm_medium=icono&amp;utm_campaign=atajo"/>
+  </shortcut>
+  <shortcut android:shortcutId="librero" android:enabled="true" android:icon="@drawable/atajo_librero" android:shortcutShortLabel="@string/atajo_librero" android:shortcutLongLabel="@string/atajo_librero">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.triggui.app" android:targetClass="com.triggui.app.MainActivity" android:data="triggui:///?ver=librero&amp;utm_source=app&amp;utm_medium=icono&amp;utm_campaign=atajo"/>
+  </shortcut>
+  <shortcut android:shortcutId="cuento" android:enabled="true" android:icon="@drawable/atajo_cuento" android:shortcutShortLabel="@string/atajo_cuento" android:shortcutLongLabel="@string/atajo_cuento">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.triggui.app" android:targetClass="com.triggui.app.MainActivity" android:data="triggui:///kids/?abre=uno&amp;utm_source=app&amp;utm_medium=icono&amp;utm_campaign=atajo"/>
+  </shortcut>
+</shortcuts>

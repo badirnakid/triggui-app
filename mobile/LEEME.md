@@ -5,19 +5,23 @@ La app es `app.triggui.com` con lo que una página sola no puede. Lo que se ve y
 | Archivo | Qué es |
 |---|---|
 | `App.js` | La app: con qué abre, la presentación, los avisos, el toque que se siente, lo de fuera y el botón de regresar |
-| `puente.js` | Las cuentas, sin nada de React: a dónde va cada liga, qué dijo la página, el color de la orilla, qué avisos valen |
+| `puente.js` | Las cuentas, sin nada de React: a dónde va cada liga, qué dijo la página, cómo se siente cada cosa, el color de la orilla, qué avisos valen |
+| `memoria.js` | Lo único que la app recuerda por su cuenta: los colores del último libro |
+| `plugins/conAtajos.js` y `nativo/` | Un toque y se abre un libro, desde afuera: el ícono, el panel de Android y Siri |
+| `modules/atajos/` | El iPhone oye los atajos del ícono |
 | `plugins/sinAvisosDeServidor.js` | Quita el permiso de Apple para avisos de servidor: los de Triggui los programa el teléfono |
 | `pruebas/` | `npm run prueba` corre las cuentas y la configuración. `pruebas/app.test.js` corre la app completa con el teléfono imitado; arriba dice cómo |
 
 ## Cómo se hablan la página y la app
 
-La app pone `window.__trigguiApp = { v, so, permiso }` antes de que empiece la página. La página le manda `postMessage(JSON)`:
+La app pone `window.__trigguiApp = { v, so, permiso, raya, siente }` antes de que empiece la página. `raya` y `siente` dicen que sabe llevar su subrayado y sentir por nombre; las de antes del número 14 de Android y el 1.1.3 de iPhone no los traen, y la página hace lo de siempre. La página le manda `postMessage(JSON)`:
 
 | `t` | Qué pide |
 |---|---|
-| `lista` | La primera pantalla ya está dibujada: se quita la presentación |
+| `lista` | La primera pantalla ya está dibujada: se quita la presentación. `raya` dice a dónde viaja el subrayado: `x`, `y`, `w` y su color `c`, o `nace` si de él nace el primer libro |
+| `colores` | Los cuatro colores del libro que se abrió: la próxima vez, el subrayado los trae |
 | `orilla` | El color de lo que se ve hasta arriba: con él la app escoge si la hora va clara u oscura |
-| `toque` | Que se sienta (`ms`, lo que antes era `navigator.vibrate`) |
+| `toque` | Que se sienta: `n`, qué pasó (`hoja`, `abre`, `guarda`…); `ms`, lo de antes |
 | `manda` | La hoja de compartir del teléfono, en Android |
 | `avisame` | Preguntar si puede avisar y, si sí, programar los ocho lunes que trae `l` |
 | `lunes` | Volver a programar los ocho, sin preguntar |
@@ -25,7 +29,23 @@ La app pone `window.__trigguiApp = { v, so, permiso }` antes de que empiece la p
 | `resena` | La pregunta de la tienda |
 | `sal` | No hay nada que cerrar: la página de antes, o salir |
 
-La app contesta con `TrigguiApp.llega({ permiso })` y, en Android, pregunta `TrigguiApp.atras()`. Del lado de la web todo está en `scripts/libro/libro.js` («la app de las tiendas») y lo cuida `scripts/test-app-de-las-tiendas.mjs`, en `main`.
+La app contesta con `TrigguiApp.llega({ permiso })`, avisa que el subrayado ya salió con `llega({ raya: ms })` y, en Android, pregunta `TrigguiApp.atras()`. Del lado de la web todo está en `scripts/libro/libro.js` («la app de las tiendas») y lo cuida `scripts/test-app-de-las-tiendas.mjs`, en `main`.
+
+## La presentación dura un segundo justo
+
+El nombre, y su subrayado dibujándose desde el centro: 618 milésimas en dibujarse y 382 quieto, mientras la página carga. Luego no se borra: viaja hasta la palabra que la pregunta subraya; la primera vez, se abre y es el canto de un libro. Trae los colores del último libro abierto. Si la página tarda, una luz va pasando por la raya; a los siete segundos se quita pase lo que pase. Con «Reducir movimiento» prendido, no viaja.
+
+## Lo propio de cada teléfono
+
+| | iPhone | Android |
+|---|---|---|
+| Lo que se siente | Su motor fino, con un carácter para cada cosa: papel, tapa, latido | Lo que cada marca afinó para el suyo, y respeta lo que la persona eligió en sus ajustes |
+| Abrir un libro desde afuera | Siri («Ábreme un libro en Triggui»), la búsqueda y el botón de acción | «Ábreme un libro» en el panel que se jala de arriba, junto al wifi; y cada atajo se saca a la pantalla de inicio |
+| Al dejar el dedo en el ícono | «Ábreme un libro», «Tu librero», «Ábreles un cuento» | Los mismos tres |
+| El ícono | Con su versión oscura y de un color | Toma el color del fondo de pantalla |
+| El aviso del lunes | Se asoma, sin ruido | Igual, y su ícono lleva el color del libro |
+
+En la página, los atajos llegan por `?abre=uno` (un libro que no se ha abierto, de los que mejor empiezan) y `?ver=librero`.
 
 ## De orilla a orilla
 

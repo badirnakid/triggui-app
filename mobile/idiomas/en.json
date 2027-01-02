@@ -1,1 +1,4 @@
-{ "ios": { "CFBundleDisplayName": "Triggui" }, "android": { "app_name": "Triggui" } }
+{
+  "ios": { "CFBundleDisplayName": "Triggui", "ATAJO_LIBRO": "Open me a book", "ATAJO_LIBRERO": "Your bookshelf", "ATAJO_CUENTO": "Open them a story" },
+  "android": { "app_name": "Triggui" }
+}

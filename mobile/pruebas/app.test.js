@@ -1,13 +1,15 @@
 // La app completa, con el teléfono imitado. Sus piezas no viven en el proyecto (pesan y no van en la app); para correrla, en una copia de esta carpeta:
 //   npm install --save-dev jest@29 jest-expo@~54.0.0 react-test-renderer@19.1.0 @testing-library/react-native@13 && npx jest --preset jest-expo/ios && npx jest --preset jest-expo/android
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AppState, BackHandler, Keyboard, Linking, Platform, Share, StatusBar, StyleSheet } from 'react-native';
+import { AccessibilityInfo, AppState, BackHandler, Keyboard, Linking, Platform, Settings, Share, StatusBar, StyleSheet } from 'react-native';
 
 const mockWeb = { props: null, injectJavaScript: jest.fn(), reload: jest.fn(), goBack: jest.fn() };
 jest.mock('react-native-webview', () => { const React = require('react'), { View } = require('react-native'); return { WebView: React.forwardRef((p, r) => { mockWeb.props = p; React.useImperativeHandle(r, () => mockWeb); return React.createElement(View, { testID: 'web' }); }) }; });
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: ({ children }) => children, useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn(async () => true), setOptions: jest.fn(), hideAsync: jest.fn(async () => {}) }));
-jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(async () => {}), impactAsync: jest.fn(async () => {}), ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' } }));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(async () => {}), impactAsync: jest.fn(async () => {}), notificationAsync: jest.fn(async () => {}), performAndroidHapticsAsync: jest.fn(async () => {}), ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' }, NotificationFeedbackType: { Success: 'success' } }));
+jest.mock('react-native/Libraries/Settings/Settings', () => ({ __esModule: true, default: { get: jest.fn(() => ''), set: jest.fn(), watchKeys: jest.fn(() => 1), clearWatch: jest.fn() } }));
+const mockDisco = {}; jest.mock('expo-file-system', () => ({ Paths: { document: '/' }, File: class { constructor(a, b) { this.n = a + b; } get exists() { return this.n in mockDisco; } create() { mockDisco[this.n] = ''; } write(x) { mockDisco[this.n] = x; } textSync() { return mockDisco[this.n]; } } }));
 jest.mock('expo-navigation-bar', () => ({ setButtonStyleAsync: jest.fn(async () => {}) }));
 jest.mock('expo-store-review', () => ({ hasAction: jest.fn(async () => true), requestReview: jest.fn(async () => {}) }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({})) }));
@@ -23,10 +25,23 @@ jest.setTimeout(30000); beforeAll(async () => { await abre(); screen.unmount(); 
 beforeEach(() => { jest.clearAllMocks(); Object.assign(Notif.__e, { permiso: { granted: false, status: 'undetermined', canAskAgain: true }, alPreguntar: { granted: true, status: 'granted' }, ultimo: null }); jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null); jest.spyOn(Linking, 'openURL').mockResolvedValue(true); jest.spyOn(Share, 'share').mockResolvedValue({});
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, f) => { estado = f; return { remove() {} }; }); jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, f) => { atras = f; return { remove() {} }; }); jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {}); });
 
+const pres = () => screen.queryByTestId('presentacion', { includeHiddenElements: true }), espera = async (ms) => { for (let t = 0; t < ms; t += 50) await act(async () => { await new Promise((ok) => setTimeout(ok, 50)); }); }, dicho = () => mockWeb.injectJavaScript.mock.calls.map((c) => c[0]), mide = (e) => act(async () => { e.props.onLayout({ nativeEvent: { layout: { width: 390, height: 844 } } }); });
 test('abre en la portada, y la presentación se quita cuando la página lo dice', async () => {
-  await abre(); expect(mockWeb.props.source.uri).toBe('https://app.triggui.com/'); expect(mockWeb.props.limitsNavigationsToAppBoundDomains).toBe(true); expect(mockWeb.props.injectedJavaScriptBeforeContentLoaded).toContain(JSON.stringify({ v: '1.1.0', so: Platform.OS, permiso: 'falta' }));
-  expect(Splash.hideAsync).not.toHaveBeenCalled(); await dice({ t: 'lista' }); expect(Splash.hideAsync).toHaveBeenCalled();
+  await abre(); expect(mockWeb.props.source.uri).toBe('https://app.triggui.com/'); expect(mockWeb.props.limitsNavigationsToAppBoundDomains).toBe(true); expect(mockWeb.props.injectedJavaScriptBeforeContentLoaded).toContain(JSON.stringify({ v: '1.1.0', so: Platform.OS, permiso: 'falta', raya: 1, siente: 1 }));
+  await mide(pres()); await dice({ t: 'lista' }); await espera(700); expect(Splash.hideAsync).toHaveBeenCalledTimes(1); expect(pres()).not.toBeNull();   // la del teléfono ya se quitó; la nuestra, idéntica, sigue
+  await espera(2700); expect(pres()).toBeNull(); expect(dicho().some((x) => /raya/.test(x))).toBe(false);   // la página no dijo a dónde: se va sin viajar
   const js = mockWeb.props.injectedJavaScriptBeforeContentLoaded; expect(() => new Function(js)).not.toThrow(); expect(() => new Function(mockWeb.props.injectedJavaScript)).not.toThrow();
+});
+test('el subrayado: un segundo para verlo, y luego viaja a donde diga la página', async () => {
+  await abre(); await mide(pres()); await dice({ t: 'lista', raya: { x: 167, y: 168.2, w: 74.9, c: '#FFE14D' } }); await dice({ t: 'lista' }); await espera(900); expect(dicho().some((x) => /raya/.test(x))).toBe(false);   // la página ya está, y el subrayado apenas se ve
+  let forma = null; for (let i = 0; i < 40 && pres(); i++) { const r = screen.queryByTestId('raya', { includeHiddenElements: true }); forma = r && (StyleSheet.flatten(r.props.style).transform || []).length; await espera(50); } expect(dicho().filter((x) => /llega\(\{"raya":560\}\)/.test(x))).toHaveLength(1); expect(forma).toBe(4); expect(pres()).toBeNull();
+});
+test('quien pidió menos movimiento no lo ve viajar', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true); await abre(); await mide(pres()); await dice({ t: 'lista', raya: { x: 30, y: 540, w: 315, nace: 1 } }); await espera(3400); expect(dicho().filter((x) => /llega\(\{"raya":0\}\)/.test(x))).toHaveLength(1); expect(pres()).toBeNull(); AccessibilityInfo.isReduceMotionEnabled.mockResolvedValue(false);
+});
+test('la página tarda: la presentación espera, y a los siete segundos se quita', async () => { await abre(); await mide(pres()); await espera(3000); expect(pres()).not.toBeNull(); await espera(5700); expect(pres()).toBeNull(); }, 15000);
+test('abre con los colores del último libro', async () => {
+  const suyos = () => screen.getByTestId('raya', { includeHiddenElements: true }).findAll((n) => Array.isArray(n.props.colors) && n.props.colors.length === 6)[0].props.colors; await abre(); const antes = suyos(); expect(antes[1]).toBe('#c5cff9'); await dice({ t: 'colores', c: ['#FF0000', '#00FF00', '#0000FF', '#101010'] }); await dice({ t: 'colores', c: ['rojo'] }); screen.unmount(); await abre(); expect(suyos()).toEqual(['#ff8c8c00', '#ff8c8c', '#8cff8c', '#8c8cff', '#939393', '#93939300']); delete mockDisco['/triggui.json'];
 });
 test('un aviso abre su libro; una liga de Triggui, también; otra, no', async () => {
   Notif.__e.ultimo = respuesta('https://app.triggui.com/?libro=rafa&hoja=1&de=aviso'); await abre(); expect(mockWeb.props.source.uri).toBe('https://app.triggui.com/?libro=rafa&hoja=1&de=aviso'); expect(Notif.clearLastNotificationResponse).toHaveBeenCalled();
@@ -37,6 +52,18 @@ test('se siente, se manda y se pide la reseña', async () => {
   await abre(); await dice({ t: 'toque', ms: 6 }); expect(Hap.selectionAsync).toHaveBeenCalledTimes(1); await dice({ t: 'toque', ms: 12 }); expect(Hap.impactAsync).toHaveBeenLastCalledWith('light'); await dice({ t: 'toque', ms: 30 }); expect(Hap.impactAsync).toHaveBeenLastCalledWith('medium'); await dice({ t: 'manda', texto: 'Te abrí un libro. https://app.triggui.com/' }); expect(Share.share).toHaveBeenCalledWith({ message: 'Te abrí un libro. https://app.triggui.com/' }); await dice({ t: 'resena' }); expect(Res.requestReview).toHaveBeenCalled();
   await dice({ t: 'manda', texto: 'x' }, 'https://otro.com/'); expect(Share.share).toHaveBeenCalledTimes(1);   // una página de fuera no le manda nada a la app
 });
+test('cada cosa se siente con lo propio de cada teléfono', async () => {
+  await abre(); const A = Hap.performAndroidHapticsAsync; await dice({ t: 'toque', n: 'guarda' }); await espera(160);
+  if (Platform.OS === 'ios') { expect(Hap.notificationAsync).toHaveBeenCalledWith('success'); await dice({ t: 'toque', n: 'abre' }); await espera(200); expect(Hap.impactAsync.mock.calls.map((c) => c[0])).toEqual(['rigid', 'soft']); await dice({ t: 'toque', n: 'roce' }); expect(Hap.selectionAsync).toHaveBeenCalledTimes(1); expect(A).not.toHaveBeenCalled(); }
+  else { expect(A.mock.calls.map((c) => c[0])).toEqual(['confirm', 'context-click']); A.mockClear(); A.mockRejectedValueOnce(new Error('este teléfono no sabe')); await dice({ t: 'toque', n: 'roce' }); await espera(20); expect(A.mock.calls.map((c) => c[0])).toEqual(['segment-frequent-tick', 'clock-tick']); expect(Hap.impactAsync).not.toHaveBeenCalled(); }
+  const n = A.mock.calls.length + Hap.impactAsync.mock.calls.length; await dice({ t: 'toque', n: 'constructor' }); await dice({ t: 'toque', n: 'nada' }); await espera(20); expect(A.mock.calls.length + Hap.impactAsync.mock.calls.length).toBe(n);
+});
+(Platform.OS === 'ios' ? test : test.skip)('desde el ícono o Siri: lo que quedó dicho se abre una sola vez, con la app cerrada y con la app abierta', async () => {
+  let cajon = 'triggui:///?abre=uno&utm_source=app&utm_medium=siri&utm_campaign=atajo', avisa = null; Settings.get.mockImplementation(() => cajon); const pon = Settings.set.mockImplementation((x) => { cajon = x.triggui_abre; }); Settings.watchKeys.mockImplementation((_, f) => { avisa = f; return 7; }); const suelta = Settings.clearWatch;
+  await abre(); expect(mockWeb.props.source.uri).toBe('https://app.triggui.com/?abre=uno&utm_source=app&utm_medium=siri&utm_campaign=atajo'); expect(pon).toHaveBeenCalledTimes(1); await act(async () => avisa()); expect(dicho().some((x) => /abre=uno/.test(x))).toBe(false);
+  cajon = 'triggui:///?ver=librero&utm_source=app&utm_medium=icono&utm_campaign=atajo'; await act(async () => avisa()); expect(dicho().at(-1)).toContain('https://app.triggui.com/?ver=librero'); cajon = 'https://otro.com/'; await act(async () => avisa()); expect(dicho().at(-1)).toContain('ver=librero'); screen.unmount(); expect(suelta).toHaveBeenCalledWith(7); Settings.get.mockImplementation(() => '');
+});
+(Platform.OS === 'android' ? test : test.skip)('en Android, el aviso lleva el color de su libro', async () => { await abre(); await dice({ t: 'avisame', l: LUNES.map((x, i) => (i ? x : { ...x, c: '#E4572E' })) }); const c = Notif.scheduleNotificationAsync.mock.calls.map((x) => x[0].content.color); expect(c[0]).toBe('#E4572E'); expect(c[1]).toBeUndefined(); });
 test('el aviso del lunes: pregunta, programa ocho y contesta', async () => {
   await abre(); await dice({ t: 'avisame', l: LUNES }); expect(Notif.requestPermissionsAsync).toHaveBeenCalledTimes(1); expect(Notif.scheduleNotificationAsync).toHaveBeenCalledTimes(8); const a = Notif.scheduleNotificationAsync.mock.calls[0][0]; expect(a.content).toMatchObject({ title: 'Te abrí un libro.', body: 'Página 0', data: { u: 'https://app.triggui.com/?libro=l0&hoja=1&de=aviso' } }); expect(a.trigger.date.getDay()).toBe(1); expect(a.trigger.date.getHours()).toBe(8);
   expect(mockWeb.injectJavaScript.mock.calls.at(-1)[0]).toContain('llega({"permiso":"si"})'); if (Platform.OS === 'android') expect(Notif.setNotificationChannelAsync.mock.invocationCallOrder[0]).toBeLessThan(Notif.requestPermissionsAsync.mock.invocationCallOrder[0]); await dice({ t: 'lunes', l: LUNES.slice(1) }); expect(Notif.requestPermissionsAsync).toHaveBeenCalledTimes(1); expect(Notif.scheduleNotificationAsync).toHaveBeenCalledTimes(15); await dice({ t: 'calla' }); expect(Notif.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(3);

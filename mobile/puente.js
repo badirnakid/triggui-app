@@ -41,6 +41,37 @@ export function mensaje(crudo) {
 /** Qué tan fuerte se siente un toque, según lo que pidió la página en milisegundos: pasar una hoja es casi nada; guardar un libro, algo. */
 export function fuerza(ms) { const n = Number(Array.isArray(ms) ? ms[0] : ms) || 0; return n <= 0 ? '' : n < 10 ? 'hoja' : n < 22 ? 'suave' : 'firme'; }
 
+/** Cómo se siente cada cosa, con lo propio de cada teléfono. La página dice qué pasó, por su nombre; aquí se decide cómo se dice en la mano.
+ *  iPhone: su motor es fino y cada golpe tiene carácter (Soft es papel; Rigid, una tapa; Success, un latido). Android: se usa lo del sistema, que cada marca afina para su motor y que respeta lo que la persona eligió en sus ajustes.
+ *  Cada paso es [a los cuántos milisegundos, qué]; en Android, qué es una lista: lo primero que ese teléfono sepa hacer. Lo que se siente seguido (pasar por las palabras, girar la Espiral) es lo más leve que hay. */
+const SE_SIENTE = {
+  roce: { ios: [[0, 'seleccion']], android: [[0, ['segment-frequent-tick', 'clock-tick']]] },                                  // el dedo pasa por las palabras de un libro, o por los libros de la Espiral
+  hoja: { ios: [[0, 'Soft']], android: [[0, ['context-click']]] },                                                             // se pasó una página
+  abre: { ios: [[0, 'Rigid'], [140, 'Soft']], android: [[0, ['gesture-start', 'virtual-key']], [140, ['clock-tick']]] },       // la tapa, y luego las hojas
+  portada: { ios: [[0, 'Soft'], [90, 'Medium']], android: [[0, ['clock-tick']], [90, ['virtual-key']]] },                      // salió qué libro era
+  guarda: { ios: [[0, 'Success']], android: [[0, ['confirm', 'virtual-key']], [120, ['context-click']]] },                     // 😍, un latido
+  quita: { ios: [[0, 'Light']], android: [[0, ['virtual-key-release', 'clock-tick']]] },
+  cae: { ios: [[0, 'Medium']], android: [[0, ['long-press']]] },                                                               // el libro cae en tu librero
+  escoge: { ios: [[0, 'Medium']], android: [[0, ['virtual-key']]] },                                                           // un color llena la pantalla
+  toca: { ios: [[0, 'Light']], android: [[0, ['virtual-key']]] },
+  cambia: { ios: [[0, 'seleccion']], android: [[0, ['toggle-on', 'clock-tick']]] },                                            // el idioma, y de adultos a Kids
+  tope: { ios: [[0, 'Soft']], android: [[0, ['segment-tick', 'clock-tick']]] },                                                // se acabó la Espiral: se estira y regresa
+  raya: { ios: [[0, 'Soft']], android: [[0, ['clock-tick']]] },                                                                // el subrayado del inicio llegó a su palabra
+};
+export function comoSeSiente(que, so) { const x = Object.hasOwn(SE_SIENTE, que) ? SE_SIENTE[que] : null; return x ? x[so === 'ios' ? 'ios' : 'android'] : []; }
+
+const esColor = (c) => /^#[0-9a-f]{6}$/i.test(String(c || ''));
+/** Los cuatro colores de un libro, para el subrayado con que abre la app. Se aclaran como los aclara la página en su línea de luz: sobre negro, un azul marino no se ve. Si no vienen bien, los del primer libro. */
+export const DEL_PRIMERO = ['#7E95F1', '#3086E8', '#1E13AE', '#0B4A65'];
+export function coloresDe(c) { return Array.isArray(c) && c.length >= 4 && c.slice(0, 4).every(esColor) ? c.slice(0, 4) : null; }
+export function claros(c) { return (coloresDe(c) || DEL_PRIMERO).map((h) => '#' + [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, '0'); }).join('')); }
+
+/** A dónde viaja el subrayado: lo dice la página cuando ya está lista (su palabra subrayada, o la línea de luz de la primera vez). Solo si cabe en una pantalla. */
+export function destino(r) {
+  if (!r || !['x', 'y', 'w'].every((k) => Number.isFinite(r[k])) || r.w < 8 || r.w > 3000 || r.y < 0 || r.y > 5000 || r.x < -50 || r.x > 5000) return null;
+  return { x: r.x, y: r.y, w: r.w, c: esColor(r.c) ? r.c : '', nace: !!r.nace };
+}
+
 /** Las pantallas de la app van de orilla a orilla y saben no poner nada que se toque detrás de la hora. Una página de otro lado (los planes, el aviso de privacidad) no: esa va adentro, con su margen. Mientras no se sabe cuál es, de orilla a orilla. */
 export function deOrillaAOrilla(url) { const u = String(url || ''); return !/^https?:/i.test(u) || /^https:\/\/app\.triggui\.com\/?((kids|espiral|mi)\/?)?([?#]|$)/i.test(u); }
 
@@ -54,5 +85,5 @@ export function orilla(color) {
 /** Los avisos que manda la página, revisados: solo los que están por venir, con texto, con liga de Triggui y a una hora decente. Ocho como mucho. */
 export function losQueValen(lista, ahora = Date.now()) {
   return (Array.isArray(lista) ? lista : []).filter((x) => x && typeof x.t === 'string' && x.t && typeof x.x === 'string' && x.x && Number.isFinite(x.d) && x.d > ahora + 60000 && x.d < ahora + 120 * 864e5 && adentro(x.u))
-    .map((x) => ({ t: x.t.slice(0, 80), x: x.x.slice(0, 220), u: adentro(x.u), d: x.d })).filter((x) => { const h = new Date(x.d).getHours(); return h >= 7 && h <= 21; }).sort((a, b) => a.d - b.d).slice(0, 8);
+    .map((x) => ({ t: x.t.slice(0, 80), x: x.x.slice(0, 220), u: adentro(x.u), d: x.d, c: esColor(x.c) ? x.c : '' })).filter((x) => { const h = new Date(x.d).getHours(); return h >= 7 && h <= 21; }).sort((a, b) => a.d - b.d).slice(0, 8);
 }

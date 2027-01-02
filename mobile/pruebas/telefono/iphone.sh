@@ -18,7 +18,10 @@ python3 "$AQUI/iphone-pasos.py" "$S/pasos"; python3 "$AQUI/iphone.py" "$S" & MES
 
 if [ "$TANDA" = uno ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"
   /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" -c "Print :MinimumOSVersion" -c "Print :WKAppBoundDomains" -c "Print :CFBundleLocalizations" "$APP/Info.plist"; ls "$APP" | head -60 > "$S/adentro.txt"; du -sh "$APP"
-  graba i1-primera-vez; xcrun simctl launch "$U" $P >/dev/null; sleep 0.8; foto i1a-a-los-0.8s; sleep 3; foto i1b-a-los-4s; sleep 8; foto i1c-bienvenida; corta; mesa abre 200 >/dev/null; pasos uno; fin; fi
+  graba i1-primera-vez; xcrun simctl launch "$U" $P >/dev/null; sleep 0.8; foto i1a-a-los-0.8s; sleep 3; foto i1b-a-los-4s; sleep 8; foto i1c-bienvenida; corta; mesa abre 200 >/dev/null; pasos uno
+  # La segunda vez: el subrayado viaja hasta la palabra de la pregunta. Y los atajos: los del ícono, y los de Siri, que Xcode deja anotados adentro de la app
+  mesa cierra 30 >/dev/null; graba i1z-otra-vez; xcrun simctl launch "$U" $P >/dev/null; sleep 1; foto i1z-1; sleep 0.6; foto i1z-2; sleep 6; corta; foto i1z-3-ya; ls -R "$APP/Metadata.appintents" 2>/dev/null | head -20; grep -o 'Ábreme un libro[^"]*' -r "$APP/Metadata.appintents" 2>/dev/null | sort | uniq -c | head; ve $([ -d "$APP/Metadata.appintents" ]; echo $?) "Siri conoce sus frases"; ls "$APP"/*.lproj
+  pasos icono 900; fin; fi
 
 if [ "$TANDA" = dos ]; then T=$(tipo "iPhone 17" "iPhone 16" "iPhone 15"); echo "# $T"; nuevo Telefono "$T"; pasos dos 2100; fin; fi
 
