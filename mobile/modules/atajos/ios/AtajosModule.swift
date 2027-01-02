@@ -1,9 +1,8 @@
 import ExpoModulesCore
 import UIKit
 
-/// El nombre con que abre la app es uno solo, el de la pantalla de arranque del iPhone: no se cambia por otro igual. Al hacer ese cambio se apagaba un instante
-/// (2 de enero de 2027: nueve maneras de hacerlo, 130 arranques, y ninguna salía limpia siempre). Ahora se queda, y App.js le pide dos cosas: que su fondo se vuelva
-/// transparente, para que se vea el subrayado que se dibuja debajo, y que se desvanezca cuando la página ya está.
+/// El nombre con que abre la app es uno solo, el de la pantalla de arranque del iPhone: no se cambia por otro igual. Se queda, y App.js le pide dos cosas: que su fondo se vuelva
+/// transparente, para que se vea el subrayado que se dibuja debajo, y que se desvanezca cuando la página ya está (2 de enero de 2027). Que no se quite solo antes de tiempo lo cuida AtajosAppDelegate.
 public class AtajosModule: Module {
   public func definition() -> ModuleDefinition {
     Name("Atajos")
