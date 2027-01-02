@@ -1,0 +1,21 @@
+# De paso: ¿el sonido del aviso queda adentro de la app construida? (2 de enero de 2027; se borra al saberlo)
+name: Mira el sonido
+on: { push: { branches: [prueba-sonido] } }
+jobs:
+  mira:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - uses: gradle/actions/setup-gradle@v4
+      - env: { EXPO_PUBLIC_PRUEBA: "1", CI: "1" }
+        run: |
+          npx expo prebuild -p android --no-install; ls -la android/app/src/main/res/raw; grep -n "minify\|shrink\|resource" -i android/gradle.properties android/app/build.gradle
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q; cp app/build/outputs/apk/release/app-release.apk ../a.apk
+      - run: |
+          A=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2; $A version; $A dump resources a.apk > /tmp/r.txt; echo "== raw"; grep -n -A4 " raw/" /tmp/r.txt | head -40; echo "== wav adentro"; unzip -l a.apk | grep -i "wav" ; echo "== lo que dijo quien encoge"; find android/app/build/outputs/mapping -name "resources.txt" | head; grep -n -i "pagina\|raw/" $(find android/app/build/outputs/mapping -name "resources.txt") | head -20; find android/app/build/intermediates -name "keep*.xml*" -o -name "raw_keep*" -o -name "raw_pagina*" | head
