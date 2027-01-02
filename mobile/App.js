@@ -24,7 +24,7 @@ import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
-import { SABE_COBRAR, administra, compra, cuandoCambie, restaura, suFirma, suTienda } from './compras';
+import { SABE_COBRAR, abreLaDePrueba, administra, compra, cuandoCambie, restaura, suFirma, suTienda } from './compras';
 import { copiaDe, guarda, guardaLamina, hayLamina, lugarDe, recuerda, soloEstas } from './memoria';
 import { CASA, adentro, adonde, claros, coloresDe, comoSeSiente, deOrillaAOrilla, destino, enSuPagina, fuerza, losQueValen, mensaje, orilla } from './puente';
 import { version } from './package.json';
@@ -170,7 +170,7 @@ function Triggui() {
 
   const oye = useCallback(async (e) => {
     if (!/^https:\/\/([a-z]+\.)?triggui\.com\//.test((e.nativeEvent.url || '') + '/')) return;
-    const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
+    const x = mensaje(e.nativeEvent.data); if (!x) return; if (x.t === 'dice') { if (PRUEBA) fetch(MESA + '/dice', { method: 'POST', body: JSON.stringify(x) }).catch(nada); return; } if (PRUEBA && x.t === 'hace') { if (x.tienda) abreLaDePrueba(); else hace.current = Number(x.h) || 0; return; } anota('dijo', String(e.nativeEvent.data).slice(0, 160));
     afirma();
     if (x.t === 'lista') { if (!lista && !va.current) va.current = destino(x.raya); ponLista(true); ponSinPagina(false); cobra(); }
     else if (x.t === 'tienda') cobra();

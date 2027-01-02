@@ -26,7 +26,7 @@ jobs:
       - run: npm ci && node --test pruebas/*.test.mjs
       - id: ya
         run: |
-          H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
+          H=$( (cat App.js puente.js memoria.js compras.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | sha256sum | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: apk
         with: { path: mobile/app-prueba.apk, key: "apk-${{ steps.ya.outputs.huella }}" }
@@ -45,7 +45,7 @@ jobs:
     needs: construye-android
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [36], tanda: [uno, dos, tres, cuatro, cinco, seis], include: [{ api: 35, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
+    strategy: { fail-fast: false, matrix: { api: [36], tanda: [uno, dos, tres, cuatro, cinco, seis, siete], include: [{ api: 35, tanda: uno }, { api: 30, tanda: uno }] } }   # el de casi todos, el más nuevo (donde el regreso es otro) y uno viejo
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v4
@@ -163,7 +163,7 @@ jobs:
       - run: npm ci && xcodebuild -version && xcrun simctl list runtimes | tail -5
       - id: ya
         run: |
-          H=$( (cat App.js puente.js memoria.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
+          H=$( (cat App.js puente.js memoria.js compras.js index.js app.json package-lock.json plugins/*.js idiomas/*.json assets/* babel.config.js; find nativo modules -type f | sort | xargs cat) | shasum -a 256 | cut -c1-20); echo "huella=$H" >> $GITHUB_OUTPUT
       - uses: actions/cache@v4
         id: app
         with: { path: mobile/app-prueba, key: "${{ matrix.os }}-${{ steps.ya.outputs.huella }}" }
@@ -179,7 +179,7 @@ jobs:
 
   iphone:
     needs: construye-iphone
-    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres, avisos], include: [{ os: macos-26, tanda: uno }, { os: macos-26, tanda: avisos }] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15], tanda: [uno, dos, tres, avisos], include: [{ os: macos-26, tanda: uno }, { os: macos-26, tanda: avisos }, { os: macos-26, tanda: cobro }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults: { run: { working-directory: mobile } }

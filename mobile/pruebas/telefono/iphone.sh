@@ -1,6 +1,6 @@
 #!/bin/bash
 # La app 1.1 en un iPhone y un iPad por dentro (simulador), contra app.triggui.com. Los dedos los pone Maestro; lo que pasa adentro lo cuenta la página, por la mesa (iphone.py). Deja fotos, videos y salida/informe.txt.
-# Corre en GitHub (.github/workflows/probar-en-telefono.yml), desde mobile/: bash pruebas/telefono/iphone.sh <uno|dos|tres|avisos|actualiza>
+# Corre en GitHub (.github/workflows/probar-en-telefono.yml), desde mobile/: bash pruebas/telefono/iphone.sh <uno|dos|tres|avisos|cobro|actualiza>
 set -u; TANDA=${1:-uno}; AQUI=$(cd "$(dirname "$0")" && pwd); mkdir -p salida; cd salida; S=$PWD; P=com.triggui.app; APP=$(ls -d "$S"/../app-prueba/*.app | head -1); exec > >(tee "$S/informe.txt") 2>&1; MAL=0; export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
 ve() { if [ "$1" = 0 ]; then echo "✔ $2"; else echo "✘ $2"; MAL=$((MAL+1)); fi; }
 hora() { echo "[$(date +%H:%M:%S)] $*"; }
@@ -24,6 +24,8 @@ if [ "$TANDA" = uno ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 
   xcrun simctl launch "$U" com.apple.springboard >/dev/null 2>&1; sleep 2; pasos icono 900; fin; fi   # a la pantalla de inicio: la tecla de Maestro a veces no la alcanza, y si la alcanza dos veces se va a la primera página
 
 if [ "$TANDA" = dos ]; then T=$(tipo "iPhone 17" "iPhone 16" "iPhone 15"); echo "# $T"; nuevo Telefono "$T"; pasos dos 2100; fin; fi
+
+if [ "$TANDA" = cobro ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i15-la-compra; pasos cobro 1700; corta; fin; fi
 
 if [ "$TANDA" = avisos ]; then T=$(tipo "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 15 Pro"); echo "# $T"; nuevo Telefono "$T"; mesa abre 200 >/dev/null; graba i12-los-avisos; pasos avisos 1500; corta
   ls "$APP" | grep -q '^pagina.wav$'; ve $? "trae su sonido"; C=$(xcrun simctl get_app_container "$U" $P data 2>/dev/null); N=$(ls "$C"/Documents/laminas 2>/dev/null | wc -l | tr -d ' '); [ "${N:-0}" -ge 1 ]; ve $? "su imagen está en el teléfono ($N)"; cp "$C"/Documents/laminas/* "$S"/ 2>/dev/null
