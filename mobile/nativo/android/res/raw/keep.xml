@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Al construir se tira lo que nadie nombra en el código. El sonido del aviso lo busca la biblioteca por su nombre, así que hay que decir que se queda: sin esto sonaba el de fábrica (2 de enero de 2027). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/pagina" />

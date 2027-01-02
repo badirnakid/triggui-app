@@ -4,3 +4,4 @@ node_modules/
 /ios/
 salida/
 app-prueba*
+__pycache__/
