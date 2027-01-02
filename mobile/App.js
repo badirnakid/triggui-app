@@ -84,6 +84,9 @@ const YA_CARGO = `(function () { if (window.__trigguiRaya) return; requestAnimat
 
 export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaProvider>; }
 
+/** Quien dejó abierta una librería y toca su aviso, una liga o el ícono quiere su libro: la librería se cierra, o lo taparía. En Android se cierra sola. */
+const cierraLibreria = () => { if (ANDROID) return; try { Promise.resolve(WebBrowser.dismissBrowser()).catch(nada); } catch { /* no había ninguna */ } };
+
 function Triggui() {
   const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
@@ -91,7 +94,7 @@ function Triggui() {
   if (!colores.current) colores.current = claros(recuerda().raya);
   const dile = useCallback((x) => web.current?.injectJavaScript(`window.TrigguiApp && TrigguiApp.llega(${JSON.stringify(x)}); true;`), []);
   // Quien llega por una liga o por su aviso va a su libro, aunque lleve días fuera: en iPhone y en los Android de antes, el aviso llega antes de que la app se sienta abierta, y «empezar de nuevo» lo mandaba a la portada (1 de enero de 2027).
-  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
+  const abre = useCallback((url) => { const u = adentro(url); anota('liga', String(url), '→', u || 'nada', web.current ? '' : 'sin página'); if (u) { cierraLibreria(); fueraDesde.current = 0; falta.current = false; ponSinPagina(false); web.current?.injectJavaScript(`location.href = ${JSON.stringify(u)}; true;`); } }, []);
 
   /** Volver a pedir la página: mientras llega, otra vez la presentación. Nunca se ve una pantalla en blanco. */
   const otraVez = useCallback(() => { va.current = null; ponLista(false); ponVuelta((n) => n + 1); ponSinPagina(false); web.current?.reload(); }, []);
