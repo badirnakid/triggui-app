@@ -1127,7 +1127,7 @@ def escribir_gemela_en(html_es, out_dir, edicion, base_url):
     # hermanas declaradas para los buscadores
     hermanas = (f'<link rel="alternate" hreflang="es" href="{esc(url_es)}" />'
                 f'<link rel="alternate" hreflang="en" href="{esc(url_en)}" />'
-                f'<link rel="alternate" hreflang="x-default" href="{esc(url_es)}" />\n</head>')
+                f'<link rel="alternate" hreflang="x-default" href="{esc(url_en)}" />\n</head>')
     h = h.replace("</head>", hermanas, 1)
 
     en_dir = out_dir / "en"
@@ -2291,7 +2291,7 @@ let TG_COVER_SRC = __TG_COVER_SRC__;
 })();
 /* 🌐 D2-A — idioma de la edición: misma llave del imperio (triggui_lang) */
 const TG_ES_SNAP = { t: null, p: null, su: null, b: null };
-let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return (/^en/i.test(navigator.language||'es') && !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) ? 'en' : 'es'; })();
+let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return /bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent) ? 'es' : (function(n){var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';})(navigator); })();
 function tgIds(){ return { t: document.getElementById('editorialTitle'), p: document.getElementById('editorialTopPara'), su: document.getElementById('editorialSub'), b: document.getElementById('editorialBottomPara') }; }
 function tgSnap(){ const n=tgIds(); if(n.t&&TG_ES_SNAP.t===null)TG_ES_SNAP.t=n.t.innerHTML; if(n.p&&TG_ES_SNAP.p===null)TG_ES_SNAP.p=n.p.innerHTML; if(n.su&&TG_ES_SNAP.su===null)TG_ES_SNAP.su=n.su.innerHTML; if(n.b&&TG_ES_SNAP.b===null)TG_ES_SNAP.b=n.b.innerHTML; }
 function tgApplyCard(){ const en=state.i18nEn||{}; tgSnap(); const n=tgIds();

@@ -830,7 +830,7 @@ body.tg-tarjeta .tg-cta{display:none !important}
 @keyframes tgFloatUp{0%{transform:translate(0,0) scale(0.5) rotate(0deg);opacity:0}20%{opacity:1;transform:translate(var(--tx),-40px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translate(var(--tx),-150px) scale(1) rotate(30deg)}}
 </style>
 <!--LIBRO:CABEZA--><link rel="stylesheet" href="/libro/edicion.css"><script>(function(){var h=document.documentElement,q=(location.search.match(/[?&]libro=([^&]*)/)||[])[1],no=q==='no';try{if(no)sessionStorage.setItem('libro_ver','no');else if(q)sessionStorage.removeItem('libro_ver');else no=sessionStorage.getItem('libro_ver')==='no'}catch(e){}if(no)return;h.classList.add('libro-viene');setTimeout(function(){h.classList.remove('libro-viene')},6000)})()</script><!--/LIBRO:CABEZA-->
-<link rel="alternate" hreflang="es" href="https://app.triggui.com/t/the-next-conversation/" /><link rel="alternate" hreflang="en" href="https://app.triggui.com/t/the-next-conversation/en/" /><link rel="alternate" hreflang="x-default" href="https://app.triggui.com/t/the-next-conversation/" />
+<link rel="alternate" hreflang="es" href="https://app.triggui.com/t/the-next-conversation/" /><link rel="alternate" hreflang="en" href="https://app.triggui.com/t/the-next-conversation/en/" /><link rel="alternate" hreflang="x-default" href="https://app.triggui.com/t/the-next-conversation/en/" />
 </head>
 <body data-lab-v="live-edition-card-v3" style="--accent:#D6A61F;--accent-tinta:#836513;--marker:#D6A61F30;--chip-bg:#D6A61F14;--card-paper:#F7F7F5;--card-ink:#1A1A1A;--card-border:rgba(26,26,26,0.06);--ed-title-size:25.4px;--ed-title-size-mobile:22.8px;--ed-para-size:17.4px;--ed-para-size-mobile:17.0px;--ed-sub-size:17.2px;--ed-sub-size-mobile:16.8px;--ed-chip-size:14.3px;--ed-chip-size-mobile:13.6px;--ed-cover-width:110.0px;--ed-cover-width-mobile:98.0px;">
 
@@ -1035,7 +1035,7 @@ let TG_COVER_SRC = "./portada.jpg";
 })();
 /* 🌐 D2-A — idioma de la edición: misma llave del imperio (triggui_lang) */
 const TG_ES_SNAP = { t: null, p: null, su: null, b: null };
-let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return (/^en/i.test(navigator.language||'es') && !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) ? 'en' : 'es'; })();
+let tgLang = (function(){ try { const v = JSON.parse(localStorage.getItem('triggui_lang')||'null'); if (v==='en'||v==='es') return v; } catch(e){} return /bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent) ? 'es' : (function(n){var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';})(navigator); })();
 function tgIds(){ return { t: document.getElementById('editorialTitle'), p: document.getElementById('editorialTopPara'), su: document.getElementById('editorialSub'), b: document.getElementById('editorialBottomPara') }; }
 function tgSnap(){ const n=tgIds(); if(n.t&&TG_ES_SNAP.t===null)TG_ES_SNAP.t=n.t.innerHTML; if(n.p&&TG_ES_SNAP.p===null)TG_ES_SNAP.p=n.p.innerHTML; if(n.su&&TG_ES_SNAP.su===null)TG_ES_SNAP.su=n.su.innerHTML; if(n.b&&TG_ES_SNAP.b===null)TG_ES_SNAP.b=n.b.innerHTML; }
 function tgApplyCard(){ const en=state.i18nEn||{}; tgSnap(); const n=tgIds();

@@ -149,8 +149,10 @@ window.TrigguiLibro = (function () {
   /** El renglón de quien necesita que lo escuchen (TrigguiAyuda) se ve en la pantalla en la que está; mientras pasan las páginas, espera. */
   function ponRenglon() { var r = $id('renglonTriggui'), d = E.vista === 'pagina' ? (R.P[R.antes] || {})._renglon : E.vista === 'mesa' ? $.renglon1 : null; if (r && d && r.parentNode !== d) d.appendChild(r); }
   function sueltaRenglon() { var r = $id('renglonTriggui'); if (r && raiz && raiz.contains(r)) document.body.appendChild(r); }
-  var tAviso = 0; function avisa(t) { $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); if (luz.va) luz(true); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
+  var tAviso = 0, tPase = 0; function avisa(t) { if (enLaPuerta(t)) return; $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); if (luz.va) luz(true); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
   function sinAviso() { $.aviso.classList.add('lt-fuera'); html.classList.remove('lt-avisando'); }
+  /** Con la puerta en la mesa, lo que se avisa se lee en su renglón, junto al botón que se tocó: arriba taparía el título. */
+  function enLaPuerta(t) { if (!cerrado() || E.vista !== 'mesa') return false; var p = $.paseDice; if (luz.va) luz(true); p.style.minHeight = p.offsetHeight + 'px'; p.textContent = $.dicho.textContent = t; p.classList.add('lt-contesta'); clearTimeout(tPase); tPase = setTimeout(function () { if (cerrado()) ponPase(true); }, 5200); return true; }
   /** Si algo falla, esta capa se quita y quedan los cuatro bloques. */
   function falla(e) {
     vivo = false; try { console.error('[Triggui] libro:', e); track('libro_error', { message: String(e && e.message || e).slice(0, 80) }); } catch (x) {}
@@ -505,7 +507,7 @@ window.TrigguiLibro = (function () {
   function gasta(c) { if (cobra() && !esMiembro() && !mio(c) && E.liga !== c) apunte('triggui_gratis' + suCasa(), esteLunes()); }
   function cerrado() { return html.classList.contains('lt-con-puerta'); }
   function ponPase(si) {
-    html.classList.toggle('lt-con-puerta', si); if (!si) return; var n = ((window.__TRIGGUI_DATA__ || {}).libros || []).filter(function (b) { return sirve(b) && !mio(clave(b)); }).length - 1;
+    clearTimeout(tPase); $.paseDice.style.minHeight = ''; $.paseDice.classList.remove('lt-contesta'); html.classList.toggle('lt-con-puerta', si); if (!si) return; var n = ((window.__TRIGGUI_DATA__ || {}).libros || []).filter(function (b) { return sirve(b) && !mio(clave(b)); }).length - 1;
     var t = !!TIENDA.precio, so = APP && APP.so; $.paseDice.textContent = di(t ? 'paseTienda' : 'paseDice', { n: Math.max(1, n), t: so === 'ios' ? 'App Store' : 'Google Play' }); $.paga.textContent = di('paga', { p: precio() }); $.espera.textContent = di('espera'); $.soy.textContent = di('soy');
     $.legal.hidden = !t; if (!t) return; $.restaura.textContent = di('restaura'); $.terminos.textContent = di('terminos'); $.privacidad.textContent = di('privacidad'); $.terminos.href = so === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://triggui.com/' + (ingles() ? 'en/' : '') + 'privacy'; $.privacidad.href = 'https://triggui.com/' + (ingles() ? 'en/' : '') + 'privacy';
   }
@@ -521,7 +523,7 @@ window.TrigguiLibro = (function () {
   function laTienda(x) {
     var p = guardado('triggui_pase'), paso = x.paso || '', antes = cobra(); TIENDA = { precio: String(x.precio || TIENDA.precio || ''), si: x.si }; if (paso) pagando(false);
     if (x.si === 1) { p.tienda = 1; p.hasta = Math.max(x.hasta || 0, Date.now()) + 4 * 864e5; guarda('triggui_pase', p); } else if (x.si === 0 && p.tienda) { delete p.tienda; p.hasta = 0; p.r = 0; guarda('triggui_pase', p); }   // cuatro días de más: lo que tarda un cobro que se atoró
-    if (paso === 'comprada' && x.si) { mide('compra_en_tienda', { total: mios().length }); apunte('triggui_quiere' + suCasa(), ''); } if (raiz && !raiz.hidden && E.vista === 'mesa' && E.libro && (cerrado() || (!antes && cobra() && E.abiertas.length === 0 && !M.tocado)) && cerrado() !== !puedeOtro(clave(E.libro))) mesa(); else if (raiz && cerrado()) ponPase(true);
+    if (paso === 'comprada' && x.si) apunte('triggui_quiere' + suCasa(), ''); if (raiz && !raiz.hidden && E.vista === 'mesa' && E.libro && (cerrado() || (!antes && cobra() && E.abiertas.length === 0 && !M.tocado)) && cerrado() !== !puedeOtro(clave(E.libro))) mesa(); else if (raiz && cerrado()) ponPase(true);
     if (/^(comprada|restaurada)$/.test(paso) && x.si) avisa(di('yaEres')); else if (paso === 'pendiente') avisa(di('pendiente')); else if (paso === 'error') avisa(di('noSePudo')); else if (paso === 'restaurada') avisa(di('sinCompra'));
   }
   function espera() { mide('puerta_espera', { total: mios().length }); cierra(); }

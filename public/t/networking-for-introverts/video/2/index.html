@@ -69,7 +69,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 </main>
 <script>
 (function(){
-  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);})();
+  var en=(function(){try{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}catch(e){}return !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)&&(function(n){var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';})(navigator)==='en';})();
   var $=function(i){return document.getElementById(i);};
   if(en){document.documentElement.lang='en';$('porque').textContent='Why this video';$('pie').textContent="Half an hour with the author: listening is a way of connecting too.";$('abrir').textContent='Open the book';$('abrir').href="https://app.triggui.com/t/networking-for-introverts/en/?w=s";if($('pieza'))$('pieza').textContent='Its melody';$('footLibro').textContent="Networking For Introverts";}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */

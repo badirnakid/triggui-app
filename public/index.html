@@ -368,14 +368,11 @@ const TriggguiI18n = {
     try { const pide = new URLSearchParams(location.search).get('lang'); if (pide === 'es' || pide === 'en') return pide; } catch(_) {}   // la liga ya viene en un idioma: la del correo y la de triggui.com en inglés. No se guarda
     const saved = getLocal('lang');
     if (saved === 'es' || saved === 'en') return saved;
-    // 🌒 v8: respetar el idioma del navegador en primera visita.
-    // Triggui está en App Store + Google Play globalmente.
-    // navigator.language puede ser 'en', 'en-US', 'es-MX', 'fr', etc.
-    // Solo soportamos ES/EN — cualquier otro idioma cae a ES por default.
+    // El idioma del teléfono, la primera vez. Triggui habla español e inglés: a quien habla algo cercano al español (portugués, catalán, gallego, euskera, guaraní, quechua, aymara), español; a los demás, el que tengan en su lista, y si ninguno, inglés.
+    // Hasta el 2 de enero de 2027 a todos los demás les salía en español: un teléfono en alemán o en japonés.
     // Los buscadores abren con el navegador en inglés: a ellos, el idioma de la dirección. Sin esto, Google guardó en inglés la app y las páginas de los libros (visto el 29 de diciembre de 2026).
     try {
-      const nav = (navigator.language || navigator.userLanguage || 'es').toLowerCase();
-      if (nav.startsWith('en') && !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) return 'en';
+      if (!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)) return (function(n){var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';})(navigator);
     } catch(_) {}
     return 'es';
   },
@@ -2891,7 +2888,7 @@ html[data-mode="kids"] #libroT .lt-idioma{background:rgba(0,0,0,.07)}html[data-m
 /* Hasta aquí llega el libro: abajo va el vinilo, en su lugar de siempre */
 /* La puerta: el libro que sigue, cerrado en la mesa, con lo que cuesta. Un botón para abrirlos todos; al lado, esperar al lunes, gratis, con el mismo respeto; y quien ya es miembro, entra */
 .lt-pase{display:none;position:absolute;z-index:3;left:21px;right:21px;bottom:max(21px,calc(var(--o-bottom,env(safe-area-inset-bottom,0px)) + 8px));max-width:400px;margin:0 auto;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px;text-align:center;animation:lt-sube .6s cubic-bezier(.19,1,.22,1) .25s both}html.lt-con-puerta .lt-pase{display:grid}
-.lt-pase p{grid-column:1/-1;margin:0 0 7px;font:500 17px/1.42 var(--casa);color:rgba(255,255,255,.8);text-wrap:balance}
+.lt-pase p{grid-column:1/-1;margin:0 0 7px;font:500 17px/1.42 var(--casa);color:rgba(255,255,255,.8);text-wrap:balance}.lt-pase p.lt-contesta{display:grid;align-content:center;color:#fff}
 #libroT .lt-pase button{display:grid;place-items:center;min-height:50px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px;line-height:1.15;transition:transform .16s ease}#libroT .lt-pase button:active{transform:scale(.97)}
 #libroT .lt-pase .lt-si{grid-column:1/-1;min-height:54px;background:#fff;color:#0b0b0d;font-size:16.5px}#libroT .lt-pase .lt-ya-no{background:none;padding:4px 0;font-weight:500;white-space:nowrap}
 .lt-pase .lt-legal{grid-column:1/-1;display:flex;justify-content:center;gap:4px;margin:0}.lt-pase .lt-legal[hidden]{display:none}#libroT .lt-pase .lt-legal>*{display:grid;place-items:center;min-height:34px;padding:0 9px;background:none;box-shadow:none;border-radius:8px;font:500 12.5px/1.2 var(--casa);color:rgba(255,255,255,.58);text-decoration:none;white-space:nowrap}html.lt-pagando #libroT .lt-pase button{opacity:.5;pointer-events:none}
@@ -3196,7 +3193,7 @@ html[data-mode="kids"] .lt-juntos{color:rgba(0,0,0,.66)}
 html[data-mode="kids"] .lt-sobre{background:rgba(0,0,0,.5)}
 html[data-mode="kids"] .lt-sobre>div{background:#fff}
 html[data-mode="kids"] .lt-globo{box-shadow:0 0 0 2.5px #000}
-html[data-mode="kids"] .lt-pase p{color:rgba(0,0,0,.72)}html[data-mode="kids"] #libroT .lt-pase button{background:#fff;color:#000;box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-pase .lt-si{background:#FFD60A}html[data-mode="kids"] #libroT .lt-pase .lt-ya-no{box-shadow:none}html[data-mode="kids"] #libroT .lt-pase .lt-legal>*{background:none;box-shadow:none;color:rgba(0,0,0,.6)}
+html[data-mode="kids"] .lt-pase p{color:rgba(0,0,0,.72)}html[data-mode="kids"] .lt-pase p.lt-contesta{color:#000}html[data-mode="kids"] #libroT .lt-pase button{background:#fff;color:#000;box-shadow:inset 0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-pase .lt-si{background:#FFD60A}html[data-mode="kids"] #libroT .lt-pase .lt-ya-no{box-shadow:none}html[data-mode="kids"] #libroT .lt-pase .lt-legal>*{background:none;box-shadow:none;color:rgba(0,0,0,.6)}
 html[data-mode="kids"] #libroT .lt-vias button,html[data-mode="kids"] #libroT .lt-vias a{background:#fff;color:#000;box-shadow:inset 0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-vias .lt-si{background:#FFD60A}
 html[data-mode="kids"] #libroT .lt-vias .lt-ya-no{box-shadow:none}
@@ -3844,8 +3841,10 @@ window.TrigguiLibro = (function () {
   /** El renglón de quien necesita que lo escuchen (TrigguiAyuda) se ve en la pantalla en la que está; mientras pasan las páginas, espera. */
   function ponRenglon() { var r = $id('renglonTriggui'), d = E.vista === 'pagina' ? (R.P[R.antes] || {})._renglon : E.vista === 'mesa' ? $.renglon1 : null; if (r && d && r.parentNode !== d) d.appendChild(r); }
   function sueltaRenglon() { var r = $id('renglonTriggui'); if (r && raiz && raiz.contains(r)) document.body.appendChild(r); }
-  var tAviso = 0; function avisa(t) { $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); if (luz.va) luz(true); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
+  var tAviso = 0, tPase = 0; function avisa(t) { if (enLaPuerta(t)) return; $.aviso.textContent = t; $.aviso.classList.remove('lt-fuera'); html.classList.add('lt-avisando'); if (luz.va) luz(true); clearTimeout(tAviso); tAviso = setTimeout(sinAviso, 3400); }
   function sinAviso() { $.aviso.classList.add('lt-fuera'); html.classList.remove('lt-avisando'); }
+  /** Con la puerta en la mesa, lo que se avisa se lee en su renglón, junto al botón que se tocó: arriba taparía el título. */
+  function enLaPuerta(t) { if (!cerrado() || E.vista !== 'mesa') return false; var p = $.paseDice; if (luz.va) luz(true); p.style.minHeight = p.offsetHeight + 'px'; p.textContent = $.dicho.textContent = t; p.classList.add('lt-contesta'); clearTimeout(tPase); tPase = setTimeout(function () { if (cerrado()) ponPase(true); }, 5200); return true; }
   /** Si algo falla, esta capa se quita y quedan los cuatro bloques. */
   function falla(e) {
     vivo = false; try { console.error('[Triggui] libro:', e); track('libro_error', { message: String(e && e.message || e).slice(0, 80) }); } catch (x) {}
@@ -4200,7 +4199,7 @@ window.TrigguiLibro = (function () {
   function gasta(c) { if (cobra() && !esMiembro() && !mio(c) && E.liga !== c) apunte('triggui_gratis' + suCasa(), esteLunes()); }
   function cerrado() { return html.classList.contains('lt-con-puerta'); }
   function ponPase(si) {
-    html.classList.toggle('lt-con-puerta', si); if (!si) return; var n = ((window.__TRIGGUI_DATA__ || {}).libros || []).filter(function (b) { return sirve(b) && !mio(clave(b)); }).length - 1;
+    clearTimeout(tPase); $.paseDice.style.minHeight = ''; $.paseDice.classList.remove('lt-contesta'); html.classList.toggle('lt-con-puerta', si); if (!si) return; var n = ((window.__TRIGGUI_DATA__ || {}).libros || []).filter(function (b) { return sirve(b) && !mio(clave(b)); }).length - 1;
     var t = !!TIENDA.precio, so = APP && APP.so; $.paseDice.textContent = di(t ? 'paseTienda' : 'paseDice', { n: Math.max(1, n), t: so === 'ios' ? 'App Store' : 'Google Play' }); $.paga.textContent = di('paga', { p: precio() }); $.espera.textContent = di('espera'); $.soy.textContent = di('soy');
     $.legal.hidden = !t; if (!t) return; $.restaura.textContent = di('restaura'); $.terminos.textContent = di('terminos'); $.privacidad.textContent = di('privacidad'); $.terminos.href = so === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://triggui.com/' + (ingles() ? 'en/' : '') + 'privacy'; $.privacidad.href = 'https://triggui.com/' + (ingles() ? 'en/' : '') + 'privacy';
   }
@@ -4216,7 +4215,7 @@ window.TrigguiLibro = (function () {
   function laTienda(x) {
     var p = guardado('triggui_pase'), paso = x.paso || '', antes = cobra(); TIENDA = { precio: String(x.precio || TIENDA.precio || ''), si: x.si }; if (paso) pagando(false);
     if (x.si === 1) { p.tienda = 1; p.hasta = Math.max(x.hasta || 0, Date.now()) + 4 * 864e5; guarda('triggui_pase', p); } else if (x.si === 0 && p.tienda) { delete p.tienda; p.hasta = 0; p.r = 0; guarda('triggui_pase', p); }   // cuatro días de más: lo que tarda un cobro que se atoró
-    if (paso === 'comprada' && x.si) { mide('compra_en_tienda', { total: mios().length }); apunte('triggui_quiere' + suCasa(), ''); } if (raiz && !raiz.hidden && E.vista === 'mesa' && E.libro && (cerrado() || (!antes && cobra() && E.abiertas.length === 0 && !M.tocado)) && cerrado() !== !puedeOtro(clave(E.libro))) mesa(); else if (raiz && cerrado()) ponPase(true);
+    if (paso === 'comprada' && x.si) apunte('triggui_quiere' + suCasa(), ''); if (raiz && !raiz.hidden && E.vista === 'mesa' && E.libro && (cerrado() || (!antes && cobra() && E.abiertas.length === 0 && !M.tocado)) && cerrado() !== !puedeOtro(clave(E.libro))) mesa(); else if (raiz && cerrado()) ponPase(true);
     if (/^(comprada|restaurada)$/.test(paso) && x.si) avisa(di('yaEres')); else if (paso === 'pendiente') avisa(di('pendiente')); else if (paso === 'error') avisa(di('noSePudo')); else if (paso === 'restaurada') avisa(di('sinCompra'));
   }
   function espera() { mide('puerta_espera', { total: mios().length }); cierra(); }

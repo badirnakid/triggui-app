@@ -172,7 +172,7 @@ def _escribir_pieza_i(libro, out_dir, slug, base_url, cands, i):
 </main>
 <script>
 (function(){{
-  var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);}})();
+  var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)&&(function(n){{var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';}})(navigator)==='en';}})();
   var T=en?{{k:'Tap to listen. It lasts thirty seconds.',s:'Playing',c:'Loading…',p:'Paused',a:'Again? Tap the vinyl.',e:'This melody is not available right now.',pq:'Why this melody',v:{_J("Open the " + ("story" if kids else "book"))},vd:'Its video'}}:{{k:'Toca para oírla. Son treinta segundos.',s:'Sonando',c:'Cargando…',p:'En pausa',a:'¿Otra vez? Toca el vinilo.',e:'Esta melodía no está disponible ahora.',pq:'Por qué esta melodía',v:{_J("Abrir el " + _libro(kids))},vd:'Su video'}};
   /* 🔁 rotación: cada visita trae la siguiente melodía curada de la edición (3), y los puntos permiten cambiarla a mano */
   var FIJA={_J(i)},C={_J(CANDS)},idx=FIJA;try{{var qm=parseInt(new URLSearchParams(location.search).get('m')||'',10);var kk='tg_rot_p_'+{_J(slug)};if(!isNaN(qm)&&qm>=0&&qm<C.length){{idx=qm;}}else if(FIJA>0){{idx=FIJA;}}else{{var v=parseInt(localStorage.getItem(kk)||'-1',10);idx=((isNaN(v)?-1:v)+1)%C.length;}}localStorage.setItem(kk,String(idx));}}catch(e){{idx=FIJA;}}
@@ -297,7 +297,7 @@ def _escribir_video_i(libro, out_dir, slug, base_url, vc, i):
 </main>
 <script>
 (function(){{
-  var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return /^en/i.test(navigator.language||'es')&&!/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent);}})();
+  var en=(function(){{try{{var v=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(v==='en'||v==='es')return v==='en';}}catch(e){{}}return !/bot[/]|crawl|spider|inspectiontool|googleother|slurp/i.test(navigator.userAgent)&&(function(n){{var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';}})(navigator)==='en';}})();
   var $=function(i){{return document.getElementById(i);}};
   if(en){{document.documentElement.lang='en';$('porque').textContent='Why this video';$('pie').textContent={_J(pie_en)};$('abrir').textContent='Open the book';$('abrir').href={_J(ruta + "/en/?w=s")};if($('pieza'))$('pieza').textContent='Its melody';$('footLibro').textContent={_J(tit_en)};}}
   /* 🔁 rotación: cada visita trae el siguiente video curado (3); los puntos permiten cambiarlo a mano */

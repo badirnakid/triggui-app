@@ -176,7 +176,7 @@ window.__cajaEstado=function(){ try{ var e=window.__espiralEstado?window.__espir
 /* ---------- el idioma: la misma llave que la app (triggui_lang) ---------- */
 /* La liga puede traer el suyo, como en la app (?lang=en: la del correo y la de triggui.com en inglés). No se guarda; las ligas de aquí lo llevan. */
 window.__LANG_LIGA=(function(){try{return (/[?&]lang=(es|en)(&|$)/.exec(location.search)||[])[1]||'';}catch(e){return '';}})();
-window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return ((navigator.language||'es').slice(0,2)==='en')?'en':'es';})();
+window.PV_LANG=window.__LANG_LIGA||(function(){try{var s=JSON.parse(localStorage.getItem('triggui_lang')||'null');if(s==='en'||s==='es')return s;}catch(e){}return (function(n){var l=n.languages&&n.languages.length?n.languages:[n.language||'es'],i,m;if(/^(es|pt|ca|gl|eu|gn|qu|ay)(?![a-z])/i.test(l[0]))return 'es';for(i=0;i<l.length;i++)if((m=/^(es|en)(?![a-z])/i.exec(l[i])))return m[1].toLowerCase();return 'en';})(navigator);})();
 window.conIdioma=function(u){return window.__LANG_LIGA?u+(u.indexOf('?')<0?'?':'&')+'lang='+window.PV_LANG:u;};
 window.pvT=function(es,en){return PV_LANG==='en'?en:es;};
 /* De la app de Kids, de la página de un cuento o del correo de una familia: aquí salen solo sus cuentos, con sus palabras, y cada salida regresa a Kids. Los libros que un papá abrió en este teléfono se quedan en la suya. */
