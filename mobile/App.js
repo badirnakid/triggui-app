@@ -32,8 +32,7 @@ const nada = () => {};
 // Solo importa si hay red; no se le pregunta a nadie más si de verdad hay internet (de fábrica, le pregunta a Google).
 NetInfo.configure({ reachabilityShouldRun: () => false });
 SplashScreen.preventAutoHideAsync().catch(nada);
-const VAR = Number(Settings.get('variante')) || 1, ESPERA_ = { 1: 0, 2: 150, 3: 300, 4: 450, 5: 0, 6: 150, 7: 150, 8: 0 }[VAR] || 0;
-SplashScreen.setOptions({ fade: VAR !== 8, duration: VAR === 7 ? 260 : 120 });
+SplashScreen.setOptions({ fade: true, duration: 120 });
 // Con la app abierta no interrumpe: se queda en la lista de avisos.
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
@@ -89,7 +88,7 @@ export default function App() { return <SafeAreaProvider><Triggui /></SafeAreaPr
 const cierraLibreria = () => { if (ANDROID) return; try { Promise.resolve(WebBrowser.dismissBrowser()).catch(nada); } catch { /* no había ninguna */ } };
 
 function Triggui() {
-  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false);
+  const margen = useSafeAreaInsets(), web = useRef(null), atras = useRef(false), fueraDesde = useRef(0), hace = useRef(0), falta = useRef(false), tienda = useRef(0);
   const [inicio, ponInicio] = useState(null);                       // { url, permiso }: con qué abre
   const [lista, ponLista] = useState(false), [llego, ponLlego] = useState(false), [sinPagina, ponSinPagina] = useState(false), [vuelta, ponVuelta] = useState(0), [hayRed, ponHayRed] = useState(true), [borde, ponBorde] = useState({ color: NOCHE, letra: 'light' }), [llena, ponLlena] = useState(true), [teclado, ponTeclado] = useState(0), [alto, ponAlto] = useState(0), entero = useRef(0), va = useRef(null), colores = useRef(null);
   if (!colores.current) colores.current = claros(recuerda().raya);
@@ -154,7 +153,9 @@ function Triggui() {
 
   const sale = useCallback((r) => {
     const va = adonde(r.url, r.isTopFrame !== false); anota('va a', va, String(r.url).slice(0, 160)); if (va === 'aqui') return true;
-    if (va === 'navegador') WebBrowser.openBrowserAsync(r.url, { toolbarColor: '#0B0F1A', controlsColor: ANDROID ? '#0B0F1A' : '#FFFFFF', dismissButtonStyle: 'close', enableBarCollapsing: true, createTask: false }).catch(() => Linking.openURL(r.url).catch(nada));
+    // Si una librería se quedó atorada sin verse, el componente contesta «locked» y no abre otra: entonces sale por el navegador del teléfono. Un doble toque no cuenta
+    const otra = Date.now() - tienda.current < 2500; if (va === 'navegador') tienda.current = Date.now();
+    if (va === 'navegador') WebBrowser.openBrowserAsync(r.url, { toolbarColor: '#0B0F1A', controlsColor: ANDROID ? '#0B0F1A' : '#FFFFFF', dismissButtonStyle: 'close', enableBarCollapsing: true, createTask: false }).then((x) => { if (x?.type === 'locked' && !otra) return Linking.openURL(r.url); return 0; }).catch(() => Linking.openURL(r.url).catch(nada));
     else if (va === 'telefono') Linking.openURL(r.url).catch(nada);
     return false;
   }, []);
@@ -184,6 +185,9 @@ function Triggui() {
   );
 }
 
+/** El iPhone ya puso en la pantalla lo que se le pidió: contesta pronto, tres veces seguidas, cuánto mide lo que puso. */
+const desocupado = (quien) => new Promise((ok) => { let n = 0; const mira = () => { const t = Date.now(); if (!quien.current) { ok(); return; } quien.current.measure(() => { n = Date.now() - t < 50 ? n + 1 : 0; if (n > 2) ok(); else setTimeout(mira, 32); }); }; setTimeout(mira, 180); });
+
 /** El nombre, en el mismo lugar y del mismo tamaño que en la presentación del teléfono, que se quita en cuanto esta ya está pintada: nadie nota el cambio. Debajo, su subrayado: se dibuja desde el centro en 618 milésimas y se queda quieto
  *  382. Un segundo justo, en proporción áurea: lo que hace falta para verlo, y mientras la página carga. Lleva los cuatro colores del último libro que se abrió.
  *  Cuando la página está lista, el subrayado viaja hasta donde ella diga (`va`): la palabra de la pregunta, o la línea de la que nace el primer libro. Allá la página lo recibe (llegaLaRaya y naceYa, en scripts/libro/libro.js). Si no hay a dónde,
@@ -191,12 +195,14 @@ function Triggui() {
 const DIBUJA = 618, REPOSA = 382, VIAJA = 560, LARGO = 150, GRUESO = 2, BAJO = 30;
 const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
-  const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0);
+  const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0), yo = useRef(null);
   const corre = (x, toValue, duration, easing, delay = 0) => Animated.timing(x, { toValue, duration, easing, delay, useNativeDriver: true });
-  // La presentación del teléfono se quita cuando esta ya está pintada, y no antes: lo avisa su imagen. Antes, a los 500 milésimas se quitaba de todos modos, y en iOS 26 se alcanzaba a asomar lo de atrás: un destello blanco (2 de enero de 2027).
+  // La presentación del teléfono se quita cuando esta ya se ve, y no antes: avisa su imagen y, en el iPhone, además se espera a que el teléfono se desocupe (ahí mismo está armando la página). Antes se quitaba a los 500 milésimas pasara lo que
+  // pasara, y en iOS 26 se alcanzaba a asomar lo de atrás: un destello blanco; con solo el aviso de la imagen, el nombre se apagaba un instante (2 de enero de 2027: ocho maneras, 96 arranques, y las que esperan 300 milésimas salieron todas limpias).
   const empieza = useCallback((e) => {
     if (ya.current) return; ya.current = true; anota('la presentación empieza', e ? 'ya está pintada' : 'sin que avisara la imagen');
-    setTimeout(() => { anota('variante', VAR); SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); }, ESPERA_);
+    const quita = () => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 120).start(() => setTimeout(() => ponVista(true), REPOSA)); };
+    if (ANDROID) requestAnimationFrame(quita); else aTiempo(desocupado(yo), 1500).then(quita);
   }, [raya]);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 3000); return () => clearTimeout(t); }, [empieza]);
   useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
@@ -213,9 +219,9 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   const de = (a, b) => viaje.interpolate({ inputRange: [0, 1], outputRange: [a, b] }), m = caja || { w: 0, h: 0 }, mueve = d ? [{ translateX: de(0, d.x + d.w / 2 - m.w / 2) }, { translateY: de(0, d.y - m.h / 2 - BAJO) }, { scaleX: Animated.multiply(raya, de(1, d.w / LARGO)) }, { scaleY: de(1, d.nace ? 1.25 : 0.5) }] : [{ scaleX: raya }];
   const c = d && d.c ? d.c : '';
   return (
-    <View testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); }}>
+    <View ref={yo} testID="presentacion" style={StyleSheet.absoluteFill} pointerEvents={lista && vista ? 'none' : 'auto'} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={(e) => { const { width: w, height: h } = e.nativeEvent.layout; ponCaja({ w, h }); }}>
       <Animated.View style={[StyleSheet.absoluteFill, s.centro, { backgroundColor: NOCHE, opacity: velo }]}>
-        <Animated.Image source={VAR === 5 || VAR === 6 ? { uri: 'SplashScreenLogo' } : require('./assets/presentacion.png')} style={[VAR === 5 || VAR === 6 ? { width: 150, height: 150 } : s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
+        <Animated.Image source={require('./assets/presentacion.png')} style={[s.nombre, { opacity: nombre }]} fadeDuration={0} onLoadEnd={empieza} />
       </Animated.View>
       <Animated.View testID="raya" style={[s.raya, { opacity: queda, transform: mueve }]}>
         <Animated.View style={[StyleSheet.absoluteFill, c ? { opacity: de(1, 0) } : null]}><LinearGradient colors={[colores[0] + '00', ...colores, colores[3] + '00']} locations={[0, 0.14, 0.38, 0.62, 0.86, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.todo} /></Animated.View>
