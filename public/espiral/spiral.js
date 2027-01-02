@@ -90,10 +90,16 @@
     t = String(t).trim().split(' ').reduce(function (r, w, i, a) { return r + w + (i === a.length - 1 ? '' : CHICAS.test(w.replace(/[*¿¡]/g, '')) ? '\u00a0' : ' '); }, ''); var p = t.split('*'); frase.textContent = p[0];
     if (p.length > 1) { var m = document.createElement('mark'); m.textContent = p[1]; frase.append(m, p.slice(2).join('')); }
   }
+  /** Un libro que ya salió del catálogo llega sin su portada: sale una con su nombre, en su color. Antes no salía nada, ni había qué tocar (2 de enero de 2027). */
+  function deLetras(it) {
+    var t = String(it.titulo), r = [], c = /^#[0-9a-f]{6}$/i.test(it.c2) ? it.c2 : '#333333', k = window.lum && window.lum(c) > .36 ? '#0b0b0d' : '#ffffff', z, esc = function (x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    t.split(' \u00b7 ')[0].split(/:\s/)[0].split(/\s+/).forEach(function (w) { var u = r.length - 1; if (u >= 0 && (r[u] + ' ' + w).length <= 12) r[u] += ' ' + w; else r.push(w); }); r = r.slice(0, 6); z = Math.min(46, 256 / (.64 * Math.max.apply(0, r.map(function (x) { return x.length; }))));
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="480" viewBox="0 0 320 480"><rect width="320" height="480" fill="' + c + '"/><rect x="13" y="13" width="294" height="454" fill="none" stroke="' + k + '" stroke-opacity=".34" stroke-width="2"/><g fill="' + k + '" font-family="Georgia,\'Times New Roman\',serif" font-weight="700" font-size="' + z.toFixed(1) + '" text-anchor="middle">' + r.map(function (x, i) { return '<text x="160" y="' + (240 + z * (.35 + (i - (r.length - 1) / 2) * 1.16)).toFixed(1) + '">' + esc(x) + '</text>'; }).join('') + '</g></svg>');
+  }
   function alFrente() { return Math.max(0, Math.min(lista.length - 1, Math.round(camK))); }
   function enfrente() {
     var k = alFrente(), it = lista[k]; if (k === focoK || !it) return; var era = focoK; focoK = k; if (era >= 0 && tocado) vibra(4, 'roce');   // el clic de cada libro que pasa enfrente, como una perilla
-    ponFrase(it.frase || it.hallazgo || ''); mideTecho(); if (it.portada) { portada.src = it.portada; portada.style.opacity = 1; } else portada.style.opacity = 0; abreB.setAttribute('aria-label', T('Abrir ', 'Open ') + it.titulo.replace(' · ', T(', de ', ', by ')));
+    ponFrase(it.frase || it.hallazgo || ''); mideTecho(); portada.src = it.portada || deLetras(it); portada.style.opacity = 1; abreB.setAttribute('aria-label', T('Abrir ', 'Open ') + it.titulo.replace(' · ', T(', de ', ', by ')));
     corazon.className = 'f-check' + (it.estado === 'resuelto' ? ' ya' : ''); corazon.setAttribute('aria-label', it.estado === 'resuelto' ? T('Quitarlo de guardados', 'Remove it from saved') : T('Guardarlo', 'Save it')); corazon.setAttribute('aria-pressed', String(it.estado === 'resuelto'));
     raiz.setProperty('--gold', it.c1 || '#fff'); raiz.setProperty('--gold-2', it.c2 || '#fff'); raiz.setProperty('--gold-t', window.lum && window.lum(it.c1) > .36 ? '#0b0b0d' : '#fff'); raiz.setProperty('--raya', window.clarito ? window.clarito(it.c1) : it.c1 || '#fff'); if (!QUIETO && foco.animate) foco.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
     try { dispatchEvent(new CustomEvent('tg:frente', { detail: it })); } catch (e) {}   // la radio se entera de quién está enfrente
@@ -115,7 +121,7 @@
   app.addEventListener('pointerup', function (e) {
     if (!dedo) return; var d = dedo, toque = Math.abs(e.clientY - d.y) < 14 && Math.abs(e.clientX - d.x) < 14 && performance.now() - d.t < 550; if (d.n) d.n.el.classList.remove('pres'); dedo = null; svg.classList.remove('arrastrando');
     if (!toque) { ve(camK + (performance.now() - d.lt < 90 ? vel * (ROCE / (1 - ROCE)) : 0)); return; }   // se calcula dónde frenaría y se va ahí de una vez, sin corregirse al final
-    var r = portada.getBoundingClientRect(); if (portada.style.opacity !== '0' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { abre(alFrente()); return; } var n = nodoEn(e.clientX, e.clientY); if (n) toca(n.k); else ve(camK, 220);
+    var r = portada.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { abre(alFrente()); return; } var n = nodoEn(e.clientX, e.clientY); if (n) toca(n.k); else ve(camK, 220);
   });
   app.addEventListener('pointercancel', function () { if (dedo && dedo.n) dedo.n.el.classList.remove('pres'); dedo = null; svg.classList.remove('arrastrando'); ve(camK, 260); });
   var rueda = 0, vaA = null, calma = 0; app.addEventListener('wheel', function (e) {

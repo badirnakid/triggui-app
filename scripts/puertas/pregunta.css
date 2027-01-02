@@ -30,7 +30,7 @@
 #preguntaLienzo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10002;display:none;color:var(--t);background:{pinta};transition:opacity .55s ease}
 #preguntaLienzo.va{display:block}
 /* Al irse, primero el dibujo y la respuesta y luego el color: así nunca se enciman con la frase del libro, que ya está debajo. */
-#preguntaLienzo.fuera{opacity:0;transition-delay:.14s}#preguntaLienzo.fuera svg,#preguntaLienzo.fuera p{animation:none;opacity:0;transition:opacity .2s ease}
+#preguntaLienzo.fuera{opacity:0;transition-delay:.14s;pointer-events:none}#preguntaLienzo.fuera svg,#preguntaLienzo.fuera p{animation:none;opacity:0;transition:opacity .2s ease}
 #preguntaLienzo.crece{animation:tp-abre .618s cubic-bezier(.2,.8,.2,1)}
 #preguntaLienzo svg{position:absolute;left:50%;top:calc({arriba}*100%);width:clamp(84px,calc({esquina}*109.0909vmin),190px);height:auto;transform:translate(-50%,-50%);overflow:visible}
 #preguntaLienzo.crece svg{animation:tp-viaja .618s cubic-bezier(.2,.8,.2,1)}

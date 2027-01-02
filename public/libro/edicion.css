@@ -227,6 +227,7 @@ html.lt-en-cine #vinilo{display:none!important}
 .lt-repisa+.lt-repisa{height:clamp(110px,19vh,178px)}#libroT .lt-repisa>*+*{margin-left:5px}
 #libroT .lt-lomo{position:relative;flex:none;width:42px;height:var(--alto);display:grid;place-items:center;overflow:hidden;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(0,0,0,.27),transparent 22%,rgba(255,255,255,.2) 38%,transparent 60%,rgba(0,0,0,.33)),linear-gradient(var(--u) 0 7%,var(--v) 7% 9%,var(--c) 9% 90%,var(--v) 90% 92%,var(--u) 92%);color:var(--k);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #libroT button.lt-lomo:hover{transform:translateY(-8px)}
+#libroT button.lt-lomo[aria-busy]{transform:translateY(-14px);animation:none}   /* ya lo sacó de la repisa: viene en camino */
 #libroT .lt-lomo:focus-visible{outline-color:#fff;outline-offset:2px}
 .lt-lomo.lt-cae{animation:lt-cae .7s cubic-bezier(.3,1.45,.5,1) calc(.16s + var(--tras,0ms)) both}
 @keyframes lt-cae{from{transform:translateY(-150px) rotate(-5deg);opacity:0}}
