@@ -56,7 +56,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.triggui.app",
-      "buildNumber": "1.1.4",
+      "buildNumber": "1.1.5",
       "icon": {
         "light": "./assets/adaptive-icon-1024.png",
         "dark": "./assets/icono-oscuro.png",

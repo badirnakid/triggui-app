@@ -191,11 +191,12 @@ const Presentacion = memo(function Presentacion({ lista, va, colores, dile }) {
   const v = useRef(null); if (!v.current) v.current = { raya: new Animated.Value(0), luz: new Animated.Value(0), viaje: new Animated.Value(0), nombre: new Animated.Value(1), velo: new Animated.Value(1), queda: new Animated.Value(1) };
   const { raya, luz, viaje, nombre, velo, queda } = v.current, [caja, ponCaja] = useState(null), [vista, ponVista] = useState(false), [fuera, ponFuera] = useState(false), ya = useRef(false), quieto = useRef(false), sale = useRef(0);
   const corre = (x, toValue, duration, easing, delay = 0) => Animated.timing(x, { toValue, duration, easing, delay, useNativeDriver: true });
-  const empieza = useCallback(() => {
-    if (ya.current) return; ya.current = true;
+  // La presentación del teléfono se quita cuando esta ya está pintada, y no antes: lo avisa su imagen. Antes, a los 500 milésimas se quitaba de todos modos, y en iOS 26 se alcanzaba a asomar lo de atrás: un destello blanco (2 de enero de 2027).
+  const empieza = useCallback((e) => {
+    if (ya.current) return; ya.current = true; anota('la presentación empieza', e ? 'ya está pintada' : 'sin que avisara la imagen');
     requestAnimationFrame(() => { SplashScreen.hideAsync().catch(nada); corre(raya, 1, DIBUJA, Easing.bezier(0.3, 0, 0.1, 1), 160).start(() => setTimeout(() => ponVista(true), REPOSA)); });
   }, [raya]);
-  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 500); return () => clearTimeout(t); }, [empieza]);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((x) => { quieto.current = !!x; }).catch(nada); const t = setTimeout(empieza, 3000); return () => clearTimeout(t); }, [empieza]);
   useEffect(() => { if (!vista || lista) return undefined; const a = Animated.loop(Animated.sequence([corre(luz, 1, 1100, Easing.bezier(0.65, 0, 0.35, 1)), Animated.delay(420)])); a.start(); return () => { a.stop(); luz.setValue(0); }; }, [vista, lista, luz]);
   const d = vista && lista && caja && !quieto.current ? va.current : null;
   useEffect(() => {

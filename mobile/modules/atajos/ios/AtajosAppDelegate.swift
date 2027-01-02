@@ -5,6 +5,11 @@ import UIKit
 public class AtajosAppDelegate: ExpoAppDelegateSubscriber {
   private var yaFue = false
 
+  /// Detrás de todo, el mismo negro de la presentación (NOCHE, en App.js). De fábrica es blanco, y si al abrir se asoma un instante es un destello: pasó en iOS 26 (2 de enero de 2027).
+  public func customizeRootView(_ rootView: UIView) {
+    rootView.backgroundColor = UIColor(red: 5 / 255, green: 5 / 255, blue: 7 / 255, alpha: 1)
+  }
+
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     if let atajo = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem { yaFue = deja(atajo) }
     return true
