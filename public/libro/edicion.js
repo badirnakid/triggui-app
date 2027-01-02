@@ -489,6 +489,8 @@ window.TrigguiLibro = (function () {
   /* ---------- 2 · sus páginas: el scroll las pasa ---------- */
   var H = {}, LIGERA = L.LIGERA;
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+  /** La puntita: lo que se toca se queda quieto; adentro, una pieza se dobla y otra respira. Dos movimientos en la misma pieza, y el teléfono la mueve a mano, cuadro por cuadro. */
+  function dobla(e) { e.append(el('i')); return e; }
   function boton(c, q) { var b = el('button', c); b.type = 'button'; b.setAttribute('data-h', q); return b; }
   /** Las páginas de todos los libros: un archivo chico, aparte del catálogo. Se pide una vez por modo; si no llega, cada libro se cuenta con sus propias frases. */
   function deArchivo(p) { return p.then(function (r) { if (!r.ok) throw new Error('paginas ' + r.status); return r.json(); }).then(function (d) { return d.libros || {}; }); }
@@ -531,14 +533,14 @@ window.TrigguiLibro = (function () {
   var CABE = { corta: 12, media: 13, justa: 15, larga: 17 };
   function deCuento(l, h, i, o) {
     var p = el('article', 'lt-p lt-cuento'), d = el('div', 'lt-p-in'), t = h.p[i], tam = medidaDe(t), c = acomoda(l.b.colores[o[i]]); p.style.setProperty('--f', c[0]); p.style.setProperty('--t', c[1]); p.style.setProperty('--q', h.p.length - i + 1); p._color = c[0]; p._dice = t.replace(/\*/g, '');
-    if (i === 0 && l.palabra) p.append(el('p', 'lt-p-voz', l.palabra)); d.append(el('p', 'lt-p-e', sinColor(h.d[i])), escribe(el('p', 'lt-p-l ' + tam), t, CABE[tam])); d.firstChild.setAttribute('aria-hidden', 'true'); p.append(d, el('p', 'lt-p-n', String(i + 1)), el('span', 'lt-punta')); p.style.setProperty('--rev', hex(L.mez(L.rgb(c[0]), [255, 255, 255], .26))); return p;
+    if (i === 0 && l.palabra) p.append(el('p', 'lt-p-voz', l.palabra)); d.append(el('p', 'lt-p-e', sinColor(h.d[i])), escribe(el('p', 'lt-p-l ' + tam), t, CABE[tam])); d.firstChild.setAttribute('aria-hidden', 'true'); p.append(d, el('p', 'lt-p-n', String(i + 1)), dobla(el('span', 'lt-punta'))); p.style.setProperty('--rev', hex(L.mez(L.rgb(c[0]), [255, 255, 255], .26))); return p;
   }
   /* ---------- 3 · y al final, la portada, en su página de papel ---------- */
   function deFin(l, h) {
     var b = l.b, p = el('article', 'lt-p lt-pagina'), d = el('div', 'lt-fin'), tapa = el('div', 'lt-tapa'), resto = el('div', 'lt-resto'), mandos = el('div', 'lt-mandos'), a = el('div', 'lt-acciones'), r = tintes(b, l.k), t = titulo(b), k, quiero = el('a', 'lt-boton lt-quiero', di('quiero')), voz = l.linea === null ? null : pagina(b, l.linea);
     for (k in r) p.style.setProperty('--lt-' + k, r[k]); p.style.setProperty('--q', 1); p._color = r.papel;
     var port = boton('lt-portada', 'tarjeta'), me = boton('lt-me', 'me'); port.setAttribute('aria-label', di('portada', { t: t, a: b.autor })); me.textContent = '😍'; me.setAttribute('aria-label', di('encanto')); me.setAttribute('aria-pressed', String(!!(mio(l.c) || {}).g)); tapa.append(port);
-    var lee = boton('lt-lee', 'tarjeta'), punta = boton('lt-punta', 'pasa'); lee.textContent = '📖'; lee.tabIndex = -1; lee.setAttribute('aria-hidden', 'true'); mandos.append(me, lee, el('i', 'lt-disco')); mandos.lastChild.hidden = !conMusica(b); resto.append(mandos); punta.setAttribute('aria-label', di('punta')); p.style.setProperty('--rev', hex(L.mez(L.rgb(r.papel), [0, 0, 0], .075)));   // el 📖 hace lo mismo que la portada: es para que se vea que se toca
+    var lee = boton('lt-lee', 'tarjeta'), punta = dobla(boton('lt-punta', 'pasa')); lee.textContent = '📖'; lee.tabIndex = -1; lee.setAttribute('aria-hidden', 'true'); mandos.append(me, lee, el('i', 'lt-disco')); mandos.lastChild.hidden = !conMusica(b); resto.append(mandos); punta.setAttribute('aria-label', di('punta')); p.style.setProperty('--rev', hex(L.mez(L.rgb(r.papel), [0, 0, 0], .075)));   // el 📖 hace lo mismo que la portada: es para que se vea que se toca
     if (voz) resto.append(el('p', 'lt-voz', voz.palabra)); else if (ingles() && b.titulo_en && b.titulo_en !== b.titulo && !b.__en) resto.append(el('p', 'lt-rotulo', di('rotulo', { t: b.titulo_en, a: b.autor })));   // en inglés, con la portada en español, su nombre
     var linea = voz ? (voz.emoji ? voz.emoji + ' ' : '') + conMarca(voz) : h.e; resto.append(escribe(el('p', 'lt-frase'), linea, 16)); p._dice = t + ', ' + b.autor + '. ' + linea.replace(/\*/g, '');
     var manda = boton('lt-boton lt-mandar', 'mandar'), cierra = boton('lt-cerrar', 'cerrar'); manda.textContent = di('mandar'); cierra.textContent = di('cerrar'); quiero.target = '_blank'; quiero.rel = 'noopener noreferrer'; quiero.setAttribute('data-h', 'quiero'); a.append(manda, quiero, cierra); resto.append(a, el('div', 'lt-renglon'), el('p', 'lt-nota', di('nota')));
@@ -652,7 +654,8 @@ window.TrigguiLibro = (function () {
   /** El vinilo es el de siempre; aquí va en la esquina de la portada. */
   function lugarDelVinilo() { var q = R.P[R.antes]; if (!q || !q._disco) return; var d = q._disco.getBoundingClientRect(), p = q.getBoundingClientRect(), s = html.style; if (!d.width) return; s.setProperty('--lt-vt', d.top + 'px'); s.setProperty('--lt-vr', (innerWidth - d.right) + 'px'); s.setProperty('--lt-vl', Math.max(8, p.left + 13) + 'px'); var c = q.querySelector('.lt-acciones').getBoundingClientRect(); s.setProperty('--lt-cl', c.left + 'px'); s.setProperty('--lt-cr', (innerWidth - c.right) + 'px'); }
   function mideRollo(n) { if (n === undefined) n = Math.round(toca()); R.alto = $.rollo.clientHeight || 1; raiz.style.setProperty('--lt-alto', R.alto + 'px'); if (!R.P.length) return; $.rollo.scrollTop = n * R.alto; R.P.forEach(function (q) { q._cabe = ''; }); pinta(); lugarDelVinilo(); }
-  function pasa(d) { if (!R.P.length) return; var n = Math.max(0, Math.min(R.P.length - 1, Math.round(toca()) + d)); $.rollo.scrollTo({ top: n * R.alto, behavior: QUIETO ? 'auto' : 'smooth' }); }
+  /** Pasa una página. Si algo la detiene a medio camino (en el iPhone, que llegue lo que sigue del libro mientras se desliza), se le pide otra vez: un toque nunca se queda sin su página. */
+  function pasa(d) { if (!R.P.length) return; var n = Math.max(0, Math.min(R.P.length - 1, Math.round(toca()) + d)), P = R.P, v = 0, ve = function () { $.rollo.scrollTo({ top: n * R.alto, behavior: QUIETO ? 'auto' : 'smooth' }); clearTimeout(R.vela); R.vela = setTimeout(function () { if (R.va === n && R.P === P && Math.abs(toca() - n) > .5 && /^(hojas|pagina)$/.test(E.vista) && !raiz.hidden && v++ < 3) ve(); }, 950); }; R.va = n; ve(); }
   /** Si nadie se mueve, la página se levanta tantito, como cuando le entra aire. Sin letreros. */
   function avisaQueSigue() { clearTimeout(R.asoma); if (R.movio || QUIETO || R.veces > 3) return; R.asoma = setTimeout(function () { var q = R.P[R.antes]; if (R.movio || !q || !/^(hojas|pagina)$/.test(E.vista) || !$.sobre.hidden || document.hidden || !q.animate) return; R.veces = (R.veces || 0) + 1; q.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-19deg)' }, { transform: 'rotateY(0deg)' }], { duration: 1150, easing: 'cubic-bezier(.45,0,.3,1)' }); avisaQueSigue(); }, 4800); }
   function movio() { R.movio = true; clearTimeout(R.asoma); }
@@ -837,7 +840,7 @@ window.TrigguiLibro = (function () {
   /** Directo a su primera página. A quien le llegó en un mensaje, o la vio en una historia de las redes («Pasa la página»), ya la leyó ahí: se pasa sola. */
   function porLiga() { E.abiertas = []; abreEn(pideHoja ? pideHoja - 1 : 1); if (/^(amigo|whatsapp|correo|redes|aviso)$/.test(viene) && !QUIETO) sePasa(); }
   /** Si la app todavía no está a la vista (en el teléfono, al tocar el aviso, la página carga antes de que se vea), espera a que lo esté. */
-  function sePasa() { setTimeout(function () { if (R.movio || R.antes !== 0 || E.vista !== 'hojas') return; if (document.hidden) { document.addEventListener('visibilitychange', sePasa, { once: true }); return; } pasa(1); }, 1100); }
+  function sePasa() { setTimeout(function () { if (R.movio || R.antes !== 0 || E.vista !== 'hojas') return; if (document.hidden) { document.addEventListener('visibilitychange', function () { sePasa(); }, { once: true }); return; } pasa(1); }, 1100); }
   function PORTADAS(i) { return /^https?:/.test(i) ? i : 'https://app.triggui.com/portadas/' + i; }
   /** Un libro, con lo que trae su ficha: mientras llega el catálogo, basta. */
   function deFicha(c, f) {
@@ -905,7 +908,7 @@ window.TrigguiLibro = (function () {
   function listo() {
     listo.ya = true; if (!vivo || !pide) return; var d = (window.__TRIGGUI_DATA__ || {}).libros || [], hay = d.some(function (b) { return clave(b) === pide; }); setTimeout(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }, 5000);
     if (!hay && E.de === 'bienvenida') { pide = ''; return; }   // su primer libro salió del catálogo: se lee con su ficha
-    if (!hay) { aSuPagina(pide); pide = ''; return; } BarraMagica.submit(MARCA + pide); setTimeout(function () { if (raiz) raiz.classList.remove('lt-encima'); }, 1700);
+    if (!hay) { aSuPagina(pide); pide = ''; return; } BarraMagica.submit(MARCA + pide); setTimeout(cuida(function () { if (!raiz || !raiz.classList.contains('lt-encima')) return; raiz.classList.remove('lt-encima'); if (E.vista === 'librero') librero([]); }), 1700);   // si ya lo cerró, su librero apenas ahora puede ofrecerle otro
   }
   /** Ese libro ya no está en el catálogo, pero su página sí (hay 60 así): ahí se abre. Si tampoco tiene página, la pregunta, como siempre. */
   function aSuPagina(c) {
@@ -950,7 +953,7 @@ window.TrigguiLibro = (function () {
   function amarraRollo() {
     var r = $.rollo, falta = 0, x0 = 0, y0 = 0, suma = 0, ultima = 0, vuelta = 0, ve = function () { return !raiz.hidden && !raiz.inert && (E.vista === 'hojas' || E.vista === 'pagina') && $.sobre.hidden && !conTarjeta(); };
     r.addEventListener('scroll', function () { if (!falta) falta = requestAnimationFrame(function () { falta = 0; if (!vivo) return; try { if (E.vista === 'hojas' || E.vista === 'pagina') pinta(); } catch (e) { falla(e); } }); }, { passive: true });
-    r.addEventListener('pointerdown', despierta); r.addEventListener('touchmove', movio, { passive: true }); r.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    r.addEventListener('pointerdown', despierta); r.addEventListener('touchmove', movio, { passive: true }); r.addEventListener('touchstart', function (e) { R.va = -1; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     r.addEventListener('touchend', cuida(function (e) { var t = e.changedTouches[0], x = t.clientX - x0, y = t.clientY - y0; if (ve() && Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.6) { movio(); pasa(x < 0 ? 1 : -1); } }), { passive: true });
     // Con la rueda o el panel táctil de una computadora: un empujón, una página
     r.addEventListener('wheel', cuida(function (e) {

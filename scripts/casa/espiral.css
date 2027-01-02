@@ -52,16 +52,25 @@ html:not([lang^="en"]) #tgLangEs,html[lang^="en"] #tgLangEn{color:#0b0b0d!import
 /* Los avisos, en el renglón de arriba, como en el libro */
 #toast{position:fixed;z-index:70;left:0;right:0;top:calc(var(--arriba) - 2px);width:-webkit-fit-content;width:fit-content;max-width:min(22em,calc(100vw - 32px));margin:0 auto;padding:10px 18px;border-radius:20px;background:#16161a;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(-13px);transition:opacity .3s,transform .3s;pointer-events:none}#toast.ver{opacity:1;transform:none}
 /* En la computadora, las flechas */
-#flechas{position:absolute;z-index:5;right:14px;top:50%;transform:translateY(-50%);display:none}@media (pointer:fine){#flechas{display:block}}#flechas button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.1)}#flechas button+button{margin-top:10px}
+#flechas{position:absolute;z-index:5;right:14px;top:50%;transform:translateY(-50%);display:none}@media (pointer:fine) and (min-width:700px) and (min-height:501px){#flechas{display:block}}#flechas button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.1)}#flechas button+button{margin-top:10px}
 @media (min-width:700px) and (min-height:900px){.f-portada{height:min(24vh,260px)}}
 @media (max-height:700px){#lienzo{margin-top:1vh}.f-portada{height:min(20vh,140px)}#foco{padding-bottom:calc(72px + var(--ob))}}
 
 /* Teléfono acostado: la hélice a la izquierda; su frase y su portada, a la derecha. Y nada en la muesca ni en las esquinas redondas. */
 @media (max-height:500px) and (orientation:landscape){
   #hud-volver,#puertaCierra{left:max(8px,calc(var(--o-left,env(safe-area-inset-left,0px)) - 8px))}#hud-datos{left:max(50px,calc(var(--o-left,env(safe-area-inset-left,0px)) + 34px))}#tgLangPill,#hud-salir{right:max(16px,var(--o-right,env(safe-area-inset-right,0px)))}#puenteGuardados{left:max(16px,var(--o-left,env(safe-area-inset-left,0px)))}
-  #lienzo{margin-top:0}#cima,#foco{left:50%;right:max(16px,var(--o-right,env(safe-area-inset-right,0px)));padding-left:0;padding-right:0}#cima{top:calc(var(--arriba) + 50px)}#foco{padding-bottom:calc(74px + var(--ob))}.f-portada{height:36vh}
+  #lienzo{margin-top:0}#cima,#foco{left:50%;right:max(16px,var(--o-right,env(safe-area-inset-right,0px)));padding-left:0;padding-right:0}#cima{top:calc(var(--arriba) + 50px)}#foco{padding-bottom:calc(74px + var(--ob))}
+  /* la frase puede traer tres renglones, y la portada le deja su lugar: mide lo que quede entre ella y el renglón de abajo */
+  #app{--fl:clamp(17px,5.4vh,20px)}.c-senal{max-width:100%;font-size:var(--fl)}.f-portada{height:min(36vh,calc(100vh - var(--arriba) - var(--ob) - 132px - 3.96*var(--fl)))}
   #vinBarra{left:50%;right:max(16px,var(--o-right,env(safe-area-inset-right,0px)));margin:0 auto}
 }
+
+/* Computadora y tableta acostada: lado a lado también. La frase y la portada van juntas, y la portada a la altura del libro de enfrente (spiral.js, mide). */
+@media (min-width:700px) and (min-height:501px) and (min-aspect-ratio:5/4){
+  #lienzo{margin-top:0}#cima,#foco{left:50%;right:auto;width:min(calc(50vw - 16px),540px);padding:0}#cima{top:auto;bottom:calc(60% + 34px)}.c-senal{max-width:100%}#foco{top:40%;bottom:auto}.f-portada{height:40vh}
+  #vinBarra{left:50%;right:auto;width:min(calc(50vw - 16px),540px);max-width:none;margin:0}#flechas{top:auto;bottom:calc(78px + var(--ob));right:16px;transform:none}
+}
+@media (min-width:900px) and (min-height:501px) and (max-height:640px){.c-senal{font-size:25px}}
 
 /* La puerta: cuando todavía no hay libros, o para poner la clave */
 #puerta{position:fixed;z-index:50;top:0;right:0;bottom:0;left:0;display:none;padding:calc(var(--arriba) + 50px) 28px calc(28px + var(--ob));overflow:auto;background:radial-gradient(90% 46% at 8% 0,#3A6BFF57,transparent),radial-gradient(80% 50% at 104% 34%,#FF5C7A42,transparent),radial-gradient(110% 40% at 30% 104%,#FFE14D3d,transparent),#050507}#puerta.ver{display:flex}

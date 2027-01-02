@@ -16,6 +16,7 @@
 #libroT :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 #libroT [tabindex="-1"]:focus-visible{outline:none}
 html.con-libro #grid,html.con-libro #cta,html.con-libro #progressBadge{visibility:hidden}
+html.con-libro #intro .t,html.con-libro #grid *{animation-play-state:paused!important}   /* lo que está debajo del libro no se mueve: nadie lo ve, y gasta */
 html.libro-vivo #barraStreak{display:none!important}
 .lt-capa{position:absolute;top:0;right:0;bottom:0;left:0;transition:opacity .4s ease,visibility 0s}
 .lt-capa.lt-fuera{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -90,10 +91,11 @@ html[data-libro="hojas"] #libroT .lt-idioma,html.lt-pasando #libroT .lt-idioma{o
 .lt-hay>.lt-punta{display:block}
 #libroT button.lt-punta{pointer-events:auto}
 #libroT button.lt-punta::after{content:'';position:absolute;top:0;right:0;bottom:-7px;left:-7px}
-.lt-punta::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-bottom-left-radius:8px;transform-origin:100% 0;background:linear-gradient(45deg,#ffffff00 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--rev,#ddd) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--sig,#111);box-shadow:-3px 4px 10px -2px #0006}
-.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
-.lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both,lt-respira 4.4s ease-in-out 1.7s infinite}
-html.lt-sabe .lt-pagina.lt-llego>.lt-punta::before{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}
+.lt-punta>i,.lt-punta>i::before{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:100% 0}
+.lt-punta>i::before{content:'';border-bottom-left-radius:8px;background:linear-gradient(45deg,#ffffff00 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--rev,#ddd) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--sig,#111);box-shadow:-3px 4px 10px -2px #0006}
+.lt-llego>.lt-punta>i{animation:lt-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s backwards}
+.lt-pagina.lt-llego>.lt-punta>i::before{animation:lt-respira 4.4s ease-in-out 1.7s infinite}
+html.lt-sabe .lt-pagina.lt-llego>.lt-punta>i::before{animation:none}
 @keyframes lt-dobla{from{transform:scale(0)}}
 @keyframes lt-respira{0%,58%,100%{transform:none}70%{transform:scale(1.26)}80%{transform:scale(1.05)}89%{transform:scale(1.14)}}
 
@@ -135,7 +137,7 @@ html.con-libro.lt-con-video #vinilo.on:not(.sonando){display:none!important}
 html.con-libro #vinilo{z-index:620}
 html.con-libro:not([data-libro="librero"]):not([data-libro="hojas"]):not(.lt-sobrepuesto):not(.lt-con-video) #vinilo.on.fuera:not(.tapado),html.con-libro[data-libro="hojas"]:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado),html.con-libro.lt-con-video:not(.lt-sobrepuesto) #vinilo.on.sonando:not(.tapado){display:flex!important}
 html[data-libro="pagina"] #vinilo:not(.abierta){box-shadow:none}
-html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:vinVivo 9s ease-in-out infinite,lt-entra .5s ease .5s both}
+html[data-libro="pagina"] #vinilo{bottom:auto;top:var(--lt-vt,96px);left:auto;right:var(--lt-vr,34px);width:48px;height:48px;transform:none;animation:lt-entra .5s ease .5s both}
 /* Abierto dice qué suena, en dos renglones y casi del alto de su botón: no tapa ni la portada ni la frase. Es la misma pieza que los avisos, y lo que lleva va en el aro de su botón, con el color del libro. */
 html.con-libro #vinilo.abierta{box-sizing:border-box;left:16px;right:16px;height:56px;min-height:0;padding:9px 16px 9px 9px;border-radius:99px;background:#16161a!important;box-shadow:0 0 0 .5px #ffffff2e,0 10px 30px rgba(0,0,0,.4)}
 html.con-libro #vinilo.abierta::before,html.con-libro #vinilo.abierta::after,html.con-libro #vinilo.abierta #vinBar,html.con-libro #vinilo.abierta #vinBorde,html.con-libro #vinilo.abierta #vinLuz,html.con-libro #vinilo.abierta #viniloPie{display:none}
@@ -279,10 +281,10 @@ html.lt-sin-luz .lt-librero>:not(.lt-papel),html.lt-sin-luz #libroT .lt-atras{op
   html[data-libro="mesa"] #vinilo.abierta{left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));right:auto;width:min(350px,43vw)}
   html[data-libro="pagina"] #vinilo.abierta{top:auto;bottom:max(13px,var(--ob));left:var(--lt-cl,50%);right:var(--lt-cr,34px)}html[data-mode="kids"][data-libro="pagina"] #vinilo.abierta{bottom:calc(var(--ob) + 13px)}
   html[data-libro="hojas"] #vinilo{right:max(76px,calc(var(--o-right,env(safe-area-inset-right,0px)) + 16px))}html[data-mode="kids"][data-libro="hojas"] #vinilo{right:calc(var(--o-right,env(safe-area-inset-right,0px)) + 66px)}
-  html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));transform:none;animation:vinVivo 9s ease-in-out infinite}
+  html[data-libro="mesa"] #vinilo:not(.abierta){left:max(21px,var(--o-left,env(safe-area-inset-left,0px)));transform:none;animation:none}
   .lt-p-in{padding:21px max(44px,var(--o-right,env(safe-area-inset-right,0px))) 40px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}.lt-p-voz{left:max(55px,var(--o-left,env(safe-area-inset-left,0px)));top:var(--arriba)}.lt-p-n{bottom:16px}
   .lt-p-e{font-size:44px;margin-bottom:8px!important}.lt-p-l{font-size:28px}.lt-p-l.corta{font-size:40px}.lt-p-l.media{font-size:33px}.lt-p-l.larga{font-size:25px}
-  .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(55px,var(--o-left,env(safe-area-inset-left,0px)))}
+  .lt-fin{flex-direction:row;justify-content:center;gap:89px;padding:13px max(34px,var(--o-right,env(safe-area-inset-right,0px))) 13px max(56px,calc(var(--o-left,env(safe-area-inset-left,0px)) + 40px))}   /* a la izquierda, el lugar del regreso: 44 px y 4 de aire */
   .lt-mandos{position:absolute;left:-68px;top:50%;margin:0;flex-direction:column;transform:translateY(-50%)}#libroT .lt-mandos>*+*{margin:8px 0 0}.lt-resto{position:relative}   /* acostado, los tres van en fila hacia abajo, entre la portada y la frase */.lt-fin::before,.lt-fin::after{display:none}.lt-resto{margin:0;padding:calc(var(--arriba) + 30px) 0 clamp(0px,calc(100vh - 325px),50px);flex:0 1 340px}
   .lt-frase{font-size:21px}.lt-acciones{margin-top:13px}#libroT .lt-acciones .lt-boton{min-height:46px}#libroT .lt-cerrar{min-height:38px}.lt-nota{display:none}
   .lt-librero{padding-top:calc(var(--arriba) + 2px)}.lt-librero h2{font-size:26px}.lt-cuantos{max-width:none;margin-top:3px!important}.lt-repisas{margin:10px 0 13px}.lt-repisa,.lt-repisa+.lt-repisa{height:110px}.lt-papel{max-width:38em;font-size:17px}.lt-chips{margin-top:9px}
@@ -307,7 +309,7 @@ html[data-mode="kids"] .lt-p{box-shadow:inset 0 0 0 2.5px #000,1px 0 0 #000,var(
 html[data-mode="kids"] .lt-p-voz,html[data-mode="kids"] .lt-voz{font:700 17px/1.2 var(--d);color:inherit}html[data-mode="kids"] .lt-p-voz{line-height:36px}
 html[data-mode="kids"] #libroT .lt-portada{border-radius:8px;box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-lee{background:#fff;box-shadow:0 0 0 2.5px #000}
-html[data-mode="kids"] .lt-punta::before{box-shadow:-2.5px 2.5px 0 #000}
+html[data-mode="kids"] .lt-punta>i::before{box-shadow:-2.5px 2.5px 0 #000}
 html[data-mode="kids"] .lt-pieza{box-shadow:0 0 0 2.5px #000}
 html[data-mode="kids"] #libroT .lt-me{background:#fff;box-shadow:0 0 0 2.5px #000}html[data-mode="kids"] #libroT .lt-me[aria-pressed="true"]{background:#FFD60A}
 html[data-mode="kids"] #libroT .lt-mandar{box-shadow:inset 0 0 0 2.5px #000}
@@ -340,7 +342,7 @@ html[data-mode="kids"] #barraLibrero:focus-visible{outline-color:#000}
 /* En el más bajito de los acostados no hay lugar para decir qué suena: se queda en su botón, y lo dice la tarjeta */
 @media (max-height:350px) and (orientation:landscape){html[data-libro="pagina"] #vinilo.abierta{top:var(--lt-vt,96px);bottom:auto;left:auto;right:var(--lt-vr,34px);width:48px;height:48px;padding:5px}html[data-libro="pagina"] #vinilo.abierta .vinExt{display:none}}
 @media (prefers-reduced-motion:reduce){html.lt-nace .lt-logo,html.lt-nace #libroT .lt-idioma,html.lt-nace .lt-cabeza h2 span{animation:none!important}html.lt-nace .lt-mesa::before{display:none}}
-@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-punta::before,.lt-pagina.lt-llego>.lt-punta::before,.lt-z-i,#libroCine{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lt-capa,.lt-capa.lt-fuera,.lt-sobre>div,.lt-aviso,.lt-p-l mark,.lt-frase mark,#libroT .lt-me{transition:none}.lt-rollo.lt-abre,.lt-lomo.lt-cae,html[data-libro="pagina"] #vinilo,.lt-llego>.lt-punta>i,.lt-pagina.lt-llego>.lt-punta>i::before,.lt-z-i,#libroCine{animation:none!important}}
 
 /* De noche: la portada y los dibujos bajan con lo demás */
 html.lt-noche #libroT .lt-portada img{filter:brightness(.84) sepia(.13)}

@@ -19,3 +19,12 @@ html.libro-viene #tgLangPill,html.con-libro #tgLangPill{display:none!important}
 
 /* 🧸 Kids: hoja blanca, como su app. */
 html[data-mode="kids"],html[data-mode="kids"] body{background:#fff!important}
+
+/* La melodía de cada página venía con un brillo que volvía a pintar el botón sin parar. El mismo brillo, con transform: el teléfono descansa (scripts/test-pantalla-quieta.mjs). */
+html:not([data-libro="pagina"]) #vinilo.on:not(.nace){animation:none}html #vinilo.on{background-position:50% 50%}html #vinilo:not(.abierta) #vinBar{transition:none}
+html #vinLuz{overflow:hidden;background:none;animation:none!important}
+html #vinLuz::after{content:"";position:absolute;top:0;bottom:0;left:-90%;width:280%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);transform:translateX(-42%);animation:lt-barrido 5.8s ease-in-out infinite}
+html #vinilo.abierta #vinLuz::after{animation:lt-destello .8s cubic-bezier(.19,1,.22,1) both}
+@keyframes lt-barrido{0%,72%{transform:translateX(-42%)}88%,100%{transform:translateX(42%)}}
+@keyframes lt-destello{from{transform:translateX(-42%)}to{transform:translateX(42%)}}
+@media (prefers-reduced-motion:reduce){html #vinLuz::after{animation:none!important}}
